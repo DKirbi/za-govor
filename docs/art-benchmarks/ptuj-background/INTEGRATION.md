@@ -1,15 +1,17 @@
 # Ptuj parallax backgrounds and integration
 
-**Status:** the sunset and winter packs are proposed previews. Variant A remains in use; the background test stays off.
+**Status:** the folk-art winter pack is variant B and the default in PR #49. Other Ptuj packs stay available as previews;
+the live-test flag remains off.
 
 | Variant | Description | Access |
 |---|---|---|
-| A | Existing snowy Ptuj | Default until approved |
-| B | Sunset Ptuj, bridge, far-bank wall and outer-bank trees | `?ozadje=B`, preview only |
+| A | Existing snowy pixel-art Ptuj | `?ozadje=A` |
+| B | Winter folk-art Ptuj, nine parallax layers | Default; also `?ozadje=B` |
 | C | Claude's independent evening pack | `?ozadje=C`, preview only |
-| D | Snowy Ptuj companion for Kurent's recruitment scene | `?ozadje=D`, preview only |
+| D | Snowy pixel-art Ptuj companion for Kurent's recruitment scene | `?ozadje=D`, preview only |
+| E | Sunset pixel-art Ptuj, bridge, far-bank wall and outer-bank trees | `?ozadje=E`, preview only |
 
-The pack retains sunset and winter as separate seasonal variants in one manifest. The D winter preview has share 0. This does not assign winter scenes elsewhere or turn on the A/B test.
+Ptuj's folk-art summer study remains in `docs/art-benchmarks/ptuj-parallax/`; variant B uses the winter redraw. No test assignment is enabled.
 
 ## Changes in the combined pack
 
@@ -33,7 +35,7 @@ Cloud drift uses the existing renderer's tiled-layer movement and respects reduc
 - No test assignment has been enabled. Preview links do not change player assignment.
 - The road is the original road tile at half size, and its top follows the characters (below).
 
-## Size: WebP for the build
+## Pixel-art packs: WebP for the build
 
 - The game embeds every picture in one HTML file. Since 19 Nov (Game Director) the Ptuj layers are embedded as
   quality-90 WebP: 0.44 MB sunset and 0.51 MB winter, against 5.5 and 6.3 MB of PNG. The build is 4.0 MB.
@@ -44,18 +46,15 @@ Cloud drift uses the existing renderer's tiled-layer movement and respects reduc
 - Checked: alpha identical to the PNG in every layer; the road tile's wrap edge differs from its PNG by about as
   much as two neighbouring pixels do (no visible seam); the battle scene on a 412 px phone looks the same.
 
-## Kakovost slik (Visoka / Nizka)
+The folk-art winter variant B is separate: its nine layers and assembled preview are documented in the
+[Ptuj winter parallax study](../ptuj-winter-parallax/README.md).
 
-- *Nastavitve → Razvoj → Kakovost slik* chooses which Ptuj picture the travel and battle scenes show, stored in
-  `zg-fidelity`. *Samodejno* (the default) leaves the choice to the A/B test. *Visoka* shows the Codex sunset pack
-  (B) where the test would show A. *Nizka* shows the picture already in the game (A, `BG.ptuj` in
-  `src/art-extra.js`, 384×120) where the test would show B.
-- Winter (D, `ptuj-zima`) has no low picture yet, so it stays on its Codex pack under both settings. Only
-  `?ozadje=D` shows it until the Game Director assigns it.
-- The Codex pack's low copies were removed: they were half-size Codex layers, not the lower tier.
-- Martin Krpan's sprites followed this setting from 18 Nov to 0.20.0 (Codex's sheet in *Visoka*). Since 0.21.0
-  (Game Director, 25 Nov 2026) heroes and enemies draw their pixel sprites in every setting, and (26 Nov 2026) the painted skill
-  cards are the default in every setting too: *Kakovost slik* changes only the backgrounds.
+## Default and preview variants
+
+- Since PR #49, folk variant B is the default. The A, C, D and E address overrides remain available for review.
+- `?ozadje=A` still shows the original in-game pixel scene; `?ozadje=D` shows the separate snowy pixel-art companion;
+  `?ozadje=E` shows the sunset pixel pack.
+- The old *Kakovost slik* setting was removed in 0.25.0. Heroes and enemies keep their pixel sprites over every background.
 
 ## The road: smaller cobbles, a thinner strip
 

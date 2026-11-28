@@ -51,11 +51,12 @@ run(async () => {
     'the sunset pack (E) is the combined seasonal pack: twelve sunset layers back to front, fitted through a 1672×560 view, clouds and road tile horizontally', JSON.stringify(built.B));
   check(built.road.scale === 0.5 && built.road.w === 2172 && built.road.stand === 30 && built.castle.scale === 0.6 && built.castle.x === 560, 'the road is the original tile at half size and follows the characters (stand 30); the castle hill keeps Codex\'s 0.6 scale, as data/backgrounds.json places them', JSON.stringify({ road: [built.road.w, built.road.scale, built.road.y], castle: [built.castle.x, built.castle.y, built.castle.scale] }));
   check(built.C && built.C.ids === ORDER_C && built.C.canvas.w === 640 && built.C.front === 'foreground', 'variant C is Claude\'s pack: ten layers on 640×165, the foreground in front', JSON.stringify(built.C));
-  check(built.test.share.C === 0 && built.test.live === false && built.v === 'A' && !('ptuj' in JSON.parse(built.ab || '{}')) && built.tags.includes('ozadje-ptuj=A') && built.tags.filter(t => t.startsWith('ozadje-')).every(t => t.endsWith('=A')),
-    'the test is not live and C has no share: everyone sees A, nobody is assigned, the statistics say ozadje-ptuj=A', JSON.stringify(built.test));
+  // 28 Nov 2026 (Game Director): the folk packs are the default everywhere; Kakovost slik is gone
+  check(built.test.share.C === 0 && built.test.live === false && built.v === 'B' && !('ptuj' in JSON.parse(built.ab || '{}')) && built.tags.includes('ozadje-ptuj=B') && built.tags.filter(t => t.startsWith('ozadje-')).every(t => t.endsWith('=B')),
+    'no test is live: everyone sees the folk pack (B) in every region, nobody is assigned, the statistics say ozadje-…=B', JSON.stringify({ test: built.test, tags: built.tags }));
 
-  // ---------------------------------------------------------------- variant A, as before
-  await ev(() => { const Z = window.__ZG; Z.S.testMode = true; Z.S.mode = 'calm'; Z.newRun('krpan'); Z.joinHero('kurent'); Z.joinHero('matjaz'); Z.go('travel'); }); await sleep(250);
+  // ---------------------------------------------------------------- variant A, as before (now only by the address, ?ozadje=A)
+  await ev(() => { const Z = window.__ZG; Z.setBgForce('A'); Z.S.testMode = true; Z.S.mode = 'calm'; Z.newRun('krpan'); Z.joinHero('kurent'); Z.joinHero('matjaz'); Z.go('travel'); }); await sleep(250);
   const ptujA = await sceneInfo();
   check(ptujA && !ptujA.pbg && ptujA.layers.length === 0 && /data:image\/png/.test(ptujA.bgimg) && ptujA.roadShown === true, 'variant A on the Ptuj road: the one picture and the road strip, no layers', JSON.stringify(ptujA));
   await ev(() => { const Z = window.__ZG; Z.stopBattle(Z.S.run.stops.find(s => s.kind === 'battle')); }); await sleep(250);
@@ -141,7 +142,8 @@ run(async () => {
   // other regions are never touched by the Ptuj test
   await ev(() => { const Z = window.__ZG; Z.enterRegion(1); Z.go('travel'); }); await sleep(250);
   const peca = await sceneInfo();
-  check(!peca.pbg && peca.layers.length === 0 && /data:image\/png/.test(peca.bgimg), 'Peca keeps its own picture with a Ptuj preview on', peca.cls);
+  const pecaIds = await ev(() => window.__ZG.BGX.packs['peca-ljudska'].layers.map(l => l.id).join());
+  check(peca.pbg && peca.layers.join() === pecaIds && peca.layers.join() !== ORDER_C, 'Peca keeps its own (folk) background with a Ptuj preview on', JSON.stringify({ cls: peca.cls, layers: peca.layers }));
 
   // the gallery shows every pack variant (Ptuj B folk, C, D winter, E sunset; the other regions' folk B) next to the pictures of A
   await ev(() => window.__ZG.go('gallery')); await sleep(400);
@@ -170,48 +172,43 @@ run(async () => {
   check(draw.gone === 'A' && JSON.parse(draw.keptAfter).ptuj === 'B' && draw.back === 'B', 'a build without a variant\'s pack shows A but keeps the assignment for when it is back');
   check(draw.seen.A > 140 && draw.seen.B > 140 && draw.seen.C === 0, 'the 50/50 share splits installs between A and B; C (share 0) is never drawn', JSON.stringify(draw.seen));
 
-  // ---------------------------------------------------------------- Nastavitve → Razvoj → Kakovost slik: auto, high, low
-  const fidVar = await ev(() => { const Z = window.__ZG, T = Z.BGX.tests.ptuj, live = T.live; T.live = false;
-    const pick = (f, forced) => { if (f) localStorage.setItem('zg-fidelity', f); else localStorage.removeItem('zg-fidelity'); Z.setBgForce(forced || null); return Z.bgVariant('ptuj'); };
-    const out = { auto: pick(null, null), autoB: pick(null, 'B'), high: pick('high', null), highA: pick('high', 'A'),
-      lowB: pick('low', 'B'), lowD: pick('low', 'D'), highD: pick('high', 'D') };
+  // ---------------------------------------------------------------- the folk packs by default; Kakovost slik is gone (Game Director, 28 Nov 2026)
+  const defVar = await ev(() => { const Z = window.__ZG, T = Z.BGX.tests.ptuj, live = T.live; T.live = false; localStorage.setItem('zg-fidelity', 'low');   // an old stored choice is ignored
+    const pick = forced => { Z.setBgForce(forced || null); return Z.bgVariant('ptuj'); };
+    const out = { def: pick(null), A: pick('A'), D: pick('D') };
+    const pack = Z.BGX.packs['ptuj-ljudska']; delete Z.BGX.packs['ptuj-ljudska']; out.noPack = pick(null); Z.BGX.packs['ptuj-ljudska'] = pack;
     T.live = live; Z.setBgForce(null); localStorage.removeItem('zg-fidelity'); return out; });
-  check(fidVar.auto === 'A' && fidVar.autoB === 'B' && fidVar.high === 'B' && fidVar.highA === 'B' && fidVar.lowB === 'A' && fidVar.lowD === 'D' && fidVar.highD === 'D',
-    'Samodejno keeps the test\'s choice; Visoka shows B (Codex\'s folk pack) and Nizka the picture in the game (A); winter (D) stays D', JSON.stringify(fidVar));
+  check(defVar.def === 'B' && defVar.A === 'A' && defVar.D === 'D' && defVar.noPack === 'A',
+    'the folk pack (B) is everyone\'s default, whatever was stored before; ?ozadje=A still previews the old picture, D the winter pack; a region without a pack shows A', JSON.stringify(defVar));
   const scene = await ev(() => { const Z = window.__ZG, layered = () => !!document.querySelector('.scene [data-layer="town"]'), out = {};
-    const radios = () => Object.fromEntries([...document.querySelectorAll('input.set-fid')].map(r => [r.value, r.checked]));
     Z.S.testMode = true; Z.S.mode = 'calm';
-    const run = (f, forced) => { if (f) localStorage.setItem('zg-fidelity', f); else localStorage.removeItem('zg-fidelity'); Z.setBgForce(forced || null);
-      Z.newRun('krpan'); Z.joinHero('kurent'); Z.joinHero('matjaz'); Z.go('travel'); return layered(); };
-    out.auto = run(null, null); out.high = run('high', null); out.lowB = run('low', 'B'); out.lowD = run('low', 'D');
-    localStorage.removeItem('zg-fidelity'); Z.setBgForce(null); Z.go('settings'); out.radiosAuto = radios();
-    localStorage.setItem('zg-fidelity', 'low'); Z.go('settings'); out.radiosLow = radios();
-    localStorage.removeItem('zg-fidelity'); return out; });
-  check(!scene.auto && scene.high && !scene.lowB && scene.lowD && scene.radiosAuto.auto === true && scene.radiosLow.low === true && scene.radiosLow.auto === false,
-    'the travel scene: Visoka draws the layered pack, Nizka the picture in the game, winter stays layered; Nastavitve shows the stored choice', JSON.stringify(scene));
+    const run = forced => { Z.setBgForce(forced || null); Z.newRun('krpan'); Z.joinHero('kurent'); Z.joinHero('matjaz'); Z.go('travel'); return layered(); };
+    out.def = run(null); out.A = run('A'); out.D = run('D');
+    Z.setBgForce(null); Z.go('settings'); out.setting = !!document.querySelector('input.set-fid') || /Kakovost slik/.test(document.querySelector('.page').textContent);
+    return out; });
+  check(scene.def && !scene.A && scene.D && !scene.setting,
+    'the travel scene draws the layered folk pack by default (the old picture only by the address); Nastavitve no longer has Kakovost slik', JSON.stringify(scene));
 
-  // ---------------------------------------------------------------- heroes keep their pixel sprites in every quality (Game Director, 25 Nov 2026)
-  // Krpan's Codex sheet left the game in 0.21.0: Visoka, Samodejno and Nizka all draw the sprite in SPRITES, and his
-  // skills still fire with the early-handheld lunge.
+  // ---------------------------------------------------------------- heroes keep their pixel sprites over every background (Game Director, 25 Nov 2026)
+  // Krpan's Codex sheet left the game in 0.21.0: over the folk pack and over the old picture (?ozadje=A) he draws the
+  // sprite in SPRITES, and his skills still fire with the early-handheld lunge.
   const kp = await ev(async () => { const Z = window.__ZG, out = {}, wait = ms => new Promise(r => setTimeout(r, ms));
     Z.S.testMode = true; Z.S.mode = 'calm';
-    const look = async f => { if (f) localStorage.setItem('zg-fidelity', f); else localStorage.removeItem('zg-fidelity');
-      Z.go('settings'); const r = document.querySelector(`input.set-fid[value="${f || 'auto'}"]`); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); await wait(50);
+    const look = async f => { Z.setBgForce(f || null);
       Z.newRun('krpan'); Z.joinHero('kurent'); Z.go('travel'); await wait(80);
       const k = document.querySelector('.party .spr[data-hero="krpan"]');
       return { found: !!k, hi: !!(k && k.classList.contains('hi')), bg: k ? k.querySelector('.sp').style.backgroundImage : '' }; };
-    out.auto = await look(null); out.high = await look('high'); out.low = await look('low');
+    out.auto = await look(null); out.high = await look('B'); out.low = await look('A'); Z.setBgForce(null);
     out.heroesKey = 'heroes' in Z.BGX;
-    // Visoka: every skill and rank plays the lunge, the strike frame of the pixel strip, as before the sheet
+    // every skill and rank plays the lunge, the strike frame of the pixel strip, as before the sheet
     const spr = document.querySelector('.party .spr[data-hero="krpan"]'); out.atk = {};
-    localStorage.setItem('zg-fidelity', 'high');
     for (const t of [1, 2, 3]) { Z.attackAnim(spr, t, document.querySelector('.scene')); const cs = getComputedStyle(spr.querySelector('.sp'));
       out.atk[t] = { anim: cs.animationName, pos: cs.backgroundPosition }; }
-    localStorage.removeItem('zg-fidelity'); return out; });
+    return out; });
   check(kp.auto.found && kp.high.found && kp.low.found && !kp.auto.hi && !kp.high.hi && !kp.low.hi && kp.auto.bg && kp.high.bg === kp.auto.bg && kp.low.bg === kp.auto.bg && !kp.heroesKey,
-    'Martin Krpan draws the same pixel sprite in Samodejno, Visoka and Nizka; the build carries no hero sheets', JSON.stringify({ ...kp, auto: { ...kp.auto, bg: kp.auto.bg.length }, high: { ...kp.high, bg: kp.high.bg.length }, low: { ...kp.low, bg: kp.low.bg.length } }));
+    'Martin Krpan draws the same pixel sprite over the folk pack and the old picture; the build carries no hero sheets', JSON.stringify({ ...kp, auto: { ...kp.auto, bg: kp.auto.bg.length }, high: { ...kp.high, bg: kp.high.bg.length }, low: { ...kp.low, bg: kp.low.bg.length } }));
   check(kp.atk[1].anim === 'lunge' && kp.atk[2].anim === 'lunge' && kp.atk[3].anim === 'lunge3' && Object.values(kp.atk).every(x => /^100%/.test(x.pos)),
-    'in Visoka his three skills lunge with the strike frame of the pixel strip (tier 3 the bigger lunge)', JSON.stringify(kp.atk));
+    'his three skills lunge with the strike frame of the pixel strip (tier 3 the bigger lunge)', JSON.stringify(kp.atk));
 
   // ---------------------------------------------------------------- the Ptuj packs ship as WebP (tools/art_bg_webp.py) and decode at their size
   const wp = await ev(async () => { const P = window.__ZG.BGX.packs, out = {};

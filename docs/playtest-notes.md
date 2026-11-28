@@ -32,7 +32,7 @@ live in the puzzles themselves. What changed is in the CHANGELOG (0.10.0) and
   and computer, the maker named on O igri.
 
 ### Still open from this round
-- ~~The crossword on phones: the letter wheel (next branch).~~ Built: the zagovor in 0.22.0, every crossword on every device in 0.23.0, with Nastavitve → Križanke (Kolo črk, Klasična križanka, Oboje).
+- ~~The crossword on phones: the letter wheel (next branch).~~ Built: the zagovor in 0.22.0, every crossword on every device in 0.26.0, with Nastavitve → Križanke (Kolo črk, Klasična križanka, Oboje).
 - Readability on phones: only small labels were enlarged; check again in the next round.
 - Round 2's questions still without data: attack-sound level, Delete to clear, text at 78 %
   scale (a desktop round is needed).

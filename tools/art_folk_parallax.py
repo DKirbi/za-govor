@@ -87,7 +87,9 @@ STUDIES = {
         ],
     },
     'ptuj': {
-        'study': 'ptuj', 'name': 'Ptuj — ljudska poslikava (Codex)',
+        # The reviewed summer masters remain in ptuj-parallax as the original study. Variant B now
+        # uses this winter set, as requested by the Game Director (Ptuj is always winter).
+        'study': 'ptuj-winter', 'name': 'Ptuj — ljudska poslikava (Codex)',
         'layers': [
             ('sky', 'sky.png', (-8, -8, 116, 116), 'fill', {'tile': True}),
             ('clouds', 'clouds.png', (0, 0, 100, 100), 'fill', {'tile': True}),

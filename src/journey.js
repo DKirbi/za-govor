@@ -273,6 +273,7 @@ function newRun(starterId) {
   S.run.heroAt = planHeroes(); S.run.shrines = planShrines(starterId); S.run.eventAt = planEvents(); S.run.wellAt = planWells();
   forgetNextGift();   // 24 Nov: a beaten god's gift no longer carries into the next journey (src/shrines.js)
   setParty([starterId]); S.meterBonus = 0;
+  achSkillLearned(starterId, 1);   // the first hero's first skill's card (src/achievements.js)
   enterRegion(0);
 }
 // ------------------------------------------------------------ who blocks the road (balance D, data/world.json → balance)
@@ -632,6 +633,7 @@ function renderEnding() {
       h('div', {}, 'Zlatniki'), h('div', {}, R.gold)),
     long.length ? h('div', { class: 'endwords' }, h('h3', {}, 'Najdaljše besede'),
       h('div', { class: 'pchips' }, long.map(w => h('span', { class: 'pchip w' }, UP(w), h('small', {}, ` ${[...w].length}`))))) : null,
+    achJourneyGot(R.got),   // every achievement and new card of the journey (src/achievements.js)
     h('p', { class: 'thanks' }, 'Hvala, ker si prehodil pot do konca.'),
     inspiredLine(),
     // below everything, centred, one under the other, like a game's last screen (Game Director, 27 Nov 2026)
@@ -639,6 +641,20 @@ function renderEnding() {
       h('button', { class: 'btn primary', onclick: () => leaveEnding('newrun') }, 'Nova pot', S.mobile ? null : [' ', h('kbd', {}, 'Enter')]),
       h('button', { class: 'btn', onclick: () => leaveEnding('title') }, 'Nazaj na meni', S.mobile ? null : [' ', h('kbd', {}, 'Esc')]))));
   sfx('win');
+}
+
+// ------------------------------------------------------------ a journey lost: what it unlocked stays
+// Game Director, 28 Nov 2026: the last battle lost still shows every achievement and new card of the journey; with
+// nothing new the menu comes at once, as before (afterResult in src/game.js)
+function renderJourneyEnd({ got, region } = {}) {
+  SCR.append(h('div', { class: 'title ending lost' },
+    h('div', { class: 'logo' }, 'Pot se je končala'),
+    h('div', { class: 'tagline' }, `Vsi junaki so obležali${region ? ` (${region})` : ''}. Kar si na poti odklenil, ostane.`),
+    h('div', { class: 'folk-rule' }),
+    achJourneyGot(got),
+    h('div', { class: 'endbtns' },
+      h('button', { class: 'btn primary', onclick: () => go('newrun') }, 'Nova pot', S.mobile ? null : [' ', h('kbd', {}, 'Enter')]),
+      h('button', { class: 'btn', onclick: () => go('title') }, 'Nazaj na meni', S.mobile ? null : [' ', h('kbd', {}, 'Esc')]))));
 }
 
 // ------------------------------------------------------------ gallery: road objects and items

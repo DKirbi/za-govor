@@ -1,13 +1,14 @@
-# Za govor — journey and progression design (updated 28 Nov 2026, v0.23.0)
+# Za govor — journey and progression design (updated 28 Nov 2026, v0.26.0)
 
 Prototype: https://claude.ai/artifact/NTdMnud7X8Um2p38G1fVnb
 
 This replaces the earlier "three starters and cursed-god bosses" proposal. Everything below is built in the browser prototype unless marked *not built*.
 
 ## Status at a glance
-- **28 Nov — v0.23.0, branch `feat/wheel-everywhere` (built, Game Director 28 Nov: "prioritise the wheels because the crosswords might be too difficult for some"):** every crossword — the zagovor, Zaseda, Vrtinec and Zmajeva uganka — opens on *Kolo črk* on every device; *Nastavitve → Križanke* offers **Kolo črk / Klasična križanka / Oboje** as an **accessibility choice, not a difficulty** (§11.4).
+- **28 Nov — v0.26.0, branch `feat/wheel-everywhere` (built, Game Director 28 Nov: "prioritise the wheels because the crosswords might be too difficult for some"):** every crossword — the zagovor and Zaseda, and a lock crossword should an enemy use one again (none has since v0.23.0) — opens on *Kolo črk* on every device; *Nastavitve → Križanke* offers **Kolo črk / Klasična križanka / Oboje** as an **accessibility choice, not a difficulty** (§11.4).
+- **28 Nov — v0.23.0, branch `feat/boss-bars-events` (built, stacked on PR #46):** bosses and mini-bosses with **health bars** — two for the gods and Povodni mož, three for the Lintvern — and a **timed letter-wheel event** at the middle of each bar (§12); the bar drains from the right; the old lock crossword and Zmajeva uganka gave way to the events.
 - **25 Nov — v0.20.0 (prepared 24 Nov as v0.18.0), PR #39 `feat/party-three-gods-queue` (built, Game Director's decisions of 24 Nov):** a party of **three** at most (§2); **two shrines** per journey, never in the last region, and the gods' new rules: a fair fight with everyone healed and skill points spendable before it, a won challenge keeps the gift to the journey's end (no longer into the next journey), a lost one never ends the journey and lets the gift go out after the next region (§2a); **at most three enemies on screen**, the rest wait in line (`docs/combat-system.md` §3).
-- **24 Nov (decided, *not built*):** the wheel-križanka on every device's settings, keeping the in-game keyboard (§11.4; built in 0.22.0 and 0.23.0); bosses and mini-bosses with **two or three health bars** and a **timed letter-wheel event** for each (§12).
+- **24 Nov (decided; built since):** the wheel-križanka on every device's settings, keeping the in-game keyboard (§11.4, built v0.22.0 for the zagovor and v0.26.0 for every crossword); bosses and mini-bosses with **two or three health bars** and a **timed letter-wheel event** for each (§12, built v0.23.0).
 - **25 Nov — v0.19.0, PR #38 `codex/folk-skill-cards` (built, draft for review):** Codex's painted skill cards in battle as an A/B test and collected on the hero screen; 59 achievements and 15 story cards (`docs/achievements-design.md`, `data/achievements.json`); Codex's folk parallax backgrounds for six regions as preview variants (§11.8; `docs/art-benchmarks/background-parallax-roadmap.md`).
 - **20 Nov — v0.17.0, branch `feat/balance-e` (built, balance E from simulations of the real game, §4c):** every hero levels on their own and more slowly, with one point of their own a level; skill points are spent, and skills shown, only at wells and signposts; three battles a region and one chest or trap; enemies steeper in the second half, tougher bosses, Knjižni molj steeper. Malček is won about half the time at a word every 10 s (balance D: 98 %). A simulator that plays the built game (`tools/sim/`).
 - **17 Nov — v0.13.0, branch `feat/balance-d` (built, balance version D from the simulations):** the party levels together and shares its skill points; a reviewed hero fires every skill they know up to the number of their letters; enemies grow by region, with a third enemy from Bled and strong enemies from Trnovski gozd; Ptuj is the same tutorial on every Znanje; Knjižni molj steepens towards the castle; Povodni mož and a new Lintvern with three attacks, scorched letters and wyverns; opt-in battle statistics for testers (§4b). Monsters and gods get their own review later; D is the working balance until then.
@@ -340,6 +341,7 @@ The six drawn enemies stay. Four regional enemies reuse their sprites with a col
 | Vešča (witch) | Mora, green | 26 / 4 | *Zli pogled*: a hero falls asleep |
 | Perkmandeljc (mine dwarf) | Škrat, blue-grey | 30 / 5 | *Zasutje*: buries four letters |
 | Pesjan (dog-headed raider) | Volkodlak, brown | 52 / 7 | *Lov*: a heavy hit on everyone |
+| *A bigger Pesjan* (CONFIRMED 28 Nov, *not built*) | Pesjan, larger | OPEN | takes the ordinary Volkodlak's place on the road; the Volkodlak becomes one mini-boss (§12) |
 | Zmajev mladič (the olm of Postojna, once believed to be a dragon's young) | Lintvern, pale | 40 / 6 | *Jamski prah*: buries four letters |
 
 ## 7. Items
@@ -443,18 +445,19 @@ Hard cap: **one** recruitable hero per region. Where two or more heroes belong t
 
 **Hints — built (v0.10.0):** *malček* — Namig (3 per battle), Razkrij črko, chest clue always; *učenjak* — Namig (1), Razkrij črko (2), the chest clue on about every other chest; *knjižni molj* — **no hints anywhere**: no Namig (not even with *Praprotno seme*), no Razkrij črko, no chest clue, and the buttons are gone.
 
-### 11.4 Wheel-križanka (*Kolo črk*) — built for the zagovor (v0.22.0, 27 Nov) and every other crossword (v0.23.0, 28 Nov)
+### 11.4 Wheel-križanka (*Kolo črk*) — built for the zagovor (v0.22.0, 27 Nov) and every other crossword (v0.26.0, 28 Nov)
 **Built (Game Director, 27 Nov 2026: "Zagovor should also have a crossword puzzle with the new circular Wordscapes style. Less words available make the puzzles harder"; `src/wheel.js`, `tests/wheel.test.js`):**
 - The zagovor opens on a wheel of 7 letters. The grid (at most 8 × 8) shows only progress; there are no clues. A word is made by dragging over the letters and letting go, or by tapping them one by one and the last one again; on a computer by typing and Enter. ⟳ shuffles the wheel.
 - **The theme is the key word** (PERUN, KRESNIK, KURENT, MOKOŠ, VILA, TRIGLAV, VELES), always on the wheel and in the grid (gold outline). The other grid words are **base forms** of everyday words (`LEX.suggestedWords` whose base form is the word itself): without clues an inflected form is guesswork.
 - **Difficulty = how many words the letters allow (CONFIRMED 28 Nov 2026):** of 36 random wheels, Malček gets the richest (about 33 words), Učenjak a middle one (about 18), Knjižni molj the poorest that still fills the grid (about 9). Malček: 5 words of 3–6 letters, about 30 % of the letters shown in the grid; Učenjak: 6 words of 3–7 letters, 12 % shown; Knjižni molj: 6 words of 4–7 letters, none shown. Every word keeps at least two letters to find. *Razkrij črko* as in the typed crossword (5 / 2 / 0; a word with a revealed letter hits at half power).
 - Each grid word found fires its hit as in the typed crossword, and the last one speaks the zagovor. **An extra word** (a real word from the wheel that is not in the grid) is a weak hit, once per word (CONFIRMED 28 Nov 2026).
 - ~~**Where (CONFIRMED 28 Nov 2026, with the values above and the extra word's weak hit):** a phone opens the wheel, a computer the typed crossword; *Nastavitve → Križanka zagovora* (Kolo črk / Klasična križanka) switches either way on any device (`zg-kolo`). Zaseda, Vrtinec and Zmajeva uganka stay typed for now, and so do the chest and the rock slide.~~ **SUPERSEDED** the same day by the next point (the values and the extra word's weak hit stand).
-- **Every crossword on the wheel; the choice is accessibility (CONFIRMED 28 Nov 2026, later: "We want to prioritise the wheels because the crosswords might be too difficult for some. But we want this also in the settings … either use the wheel, crossword or both. Where the choice is an accessibility one, not the difficulty setting"; built in v0.23.0):**
-  - The zagovor, **Zaseda**, **Vrtinec** and **Zmajeva uganka** all open on the wheel. The chest and the rock slide are not crosswords and are unchanged.
+- **Every crossword on the wheel; the choice is accessibility (CONFIRMED 28 Nov 2026, later: "We want to prioritise the wheels because the crosswords might be too difficult for some. But we want this also in the settings … either use the wheel, crossword or both. Where the choice is an accessibility one, not the difficulty setting"; built in v0.26.0):**
+  - The zagovor and **Zaseda** open on the wheel, and so does an enemy's lock crossword. *No enemy uses a lock crossword since v0.23.0:* *Vrtinec* and *Zmajeva uganka* gave way to the bosses' health-bar events (§12), which are always on the wheel. (This branch was written before that change and also put Vrtinec and Zmajeva uganka on the wheel; the lock's wheel below stays built for any enemy that gets a lock again.) The chest and the rock slide are not crosswords and are unchanged.
+  - **OPEN:** a boss's health-bar event has no typed version, so it stays on the wheel under *Klasična križanka* too and takes no turn of *Oboje*. Should *Klasična križanka* offer a typed event, or is the wheel fine for the bosses?
   - *Nastavitve → Križanke* (was *Križanka zagovora*): **Kolo črk** (default), **Klasična križanka**, **Oboje**. The page says it does not change the difficulty — Znanje does, for both forms — and it is never asked on *Nova pot*. Timers, hits and rewards are the same in either form. Stored as `zg-kolo` (`kolo`, `klasika`, `oboje`); a player who chose *Klasična križanka* before keeps it.
   - *PROPOSED (built, for the Game Director to confirm):* **the wheel is the default on computers too**, not only on phones ("prioritise the wheels"; one line in `wheelPref()` to go back to typed-on-computers). **Oboje alternates**, the wheel first, rather than picking at random, so nobody gets several typed crosswords in a row.
-  - *PROPOSED (built):* Zaseda and the locks keep their typed crossword's size and clock: **4 words** on a 7-letter wheel (Malček 3–5 letters, Učenjak 3–6, Knjižni molj 4–6; the same picks and shown letters by Znanje as the zagovor), Zaseda 30 s and the locks 34 s in real time, no clock in calm mode. **A lock's key word is its geslo:** URŠKA (Vrtinec) and ZMAJ (Zmajeva uganka) are always on the wheel with a gold outline, and finding one frees the party at once with the geslo's bonus for its hidden letters, as guessing the typed geslo does. Zaseda has no key word. The header keeps the typed crossword's way out: *Preskoči* (Zaseda), *Predaj se* (a lock in calm mode).
+  - *PROPOSED (built; the locks have no enemy since v0.23.0):* Zaseda and the locks keep their typed crossword's size and clock: **4 words** on a 7-letter wheel (Malček 3–5 letters, Učenjak 3–6, Knjižni molj 4–6; the same picks and shown letters by Znanje as the zagovor), Zaseda 30 s and the locks 34 s in real time, no clock in calm mode. **A lock's key word is its geslo:** URŠKA (Vrtinec) and ZMAJ (Zmajeva uganka) are always on the wheel with a gold outline, and finding one frees the party at once with the geslo's bonus for its hidden letters, as guessing the typed geslo does. Zaseda has no key word. The header keeps the typed crossword's way out: *Preskoči* (Zaseda), *Predaj se* (a lock in calm mode).
   - *PROPOSED (built):* the timed wheels explain themselves the first time (*Zaklepanje: kolo črk*, *Zaseda: kolo črk*, the clock stopped), as the typed crosswords do; the zagovor's wheel keeps its rules behind **?** (27 Nov). While nothing is being made, the word row says in a few words what a timed wheel wants (*zlata beseda te reši takoj*, *vsaka beseda je udarec*).
   - *Kako igrati* gets a *Kolo* slide before *Križanka* and the wheel's controls for computers and phones.
 
@@ -496,6 +499,13 @@ Built (v0.10.0): the rocks come from the region's rock words (`data/words.json`:
 - **Built:** hero screens (meeting a hero, after a battle, the party) end in a **full-width footer** right under the content; on a phone it sticks to the bottom of the screen, so the way on is never below the fold (checked on 360×640).
 - **Built:** *Upravljanje* in *Kako igrati* covers phone, tablet and computer (this device first), and says the game is most comfortable on a tablet or computer.
 - **Built (25 Nov, v0.19.0):** the character screen's toggle between the hero's card and the **folk skill cards** (*Karte veščin*), a tapped card full screen (tap or Esc closes it). A skill's card is collected the first time the skill fires in a real journey battle (Game Director, 25 Nov), with a toast. In battle the paintings were an A/B test against the SVG boards (Game Director, 25 Nov). **Superseded 26 Nov (0.21.0):** the paintings are the default in every *Kakovost slik* setting and the test is over; a hero's skill without a painting shows an empty board with **???** in battle, on the hero screen (*Karte veščin*, now on every hero) and in *Liki in karte*. Enemies keep their hand-made boards.
+- **Built (28 Nov, v0.24.0, Game Director):** a skill's card is won **when the skill is learned at a well or on a
+  signpost** (a hero's first skill's card when the hero starts or joins a journey, PROPOSED) and **flashes in** at once;
+  a tap turns it over, **✕ Zapri** on top closes it; the menu opens every card and every achievement the same way
+  without the effects. *Supersedes 25 Nov: "collected the first time the skill fires in a journey battle".* Achievement toasts come one at a time for three seconds (on a phone at
+  the top, in the middle); the end of a journey, won or lost, lists everything it unlocked. In the shipping builds the platforms' native
+  achievement pop-ups replace the toasts (Game Director, 28 Nov). Details in `docs/achievements-design.md` and
+  `docs/achievements-platforms.md`.
 - **Built (25 Nov, v0.19.0):** **achievements** in *Dosežki in junaki* (59, groups, tiers, progress bars, secrets) and the **story cards** earned at the Lintvern win, from [achievements-design.md](achievements-design.md); the profile survives journeys.
 - *Not built:* **post-match screen** (the team, the **last damage dealer** in front, statistics on the others and on their cards); the story cards' pictures; achievement icons (Codex, `achievement-art-spec.md`).
 
@@ -545,22 +555,117 @@ With this much reading (intros, bios, folk cards) and a long road, players must 
 - **A new, finished or lost journey removes the save.**
 - The sparse checkpoints are also the answer to quitting to undo a loss or reroll a stop: it costs the whole stretch since the last checkpoint. No per-stop saves, no seed, no special rule for a battle left midway.
 
-## 12. Bosses and mini-bosses: health bars and timed letter-wheel events (24 Nov) — *not built*
-Game Director, 24 Nov 2026. Builds on the wheel-križanka (§11.4). Mockups of the phone screen were drawn in the chat of 24 Nov.
+## 12. Bosses and mini-bosses: health bars and timed letter-wheel events (24 Nov) — built (v0.23.0, 28 Nov)
+Game Director, 24 Nov 2026; "implement bosses and minibosses (gods including) multiple healthbars and minigames" on
+28 Nov 2026. Builds on the wheel-križanka (§11.4). Code: `src/bosses.js`, hooks in `damageEnemy`, `openCrossword`,
+`battleTick` and the crossword's end (`src/game.js`) and in the wheel (`src/wheel.js`); tests: `tests/bosses.test.js`.
+
+**CONFIRMED** (IMPLEMENTED v0.23.0 unless marked)
+- **Mini-bosses have two health bars and two timed events:** the gods as challengers (§2a) and Povodni mož. **The
+  Lintvern has three.** The Volkodlak: see OPEN below (not built).
+- **A fixed rhythm:** the letter mesh takes an enemy to the **middle of a health bar**; there the **timed event** starts
+  and its words take the **rest of that bar**. Then the mesh again to the middle of the next bar, and the next event.
+  Half of a boss's health is fought on the mesh and half in the events, and the last event lands the last blow.
+- **The event is the wheel-križanka, timed:** **a minute** (`BOSS_EVENT.sec`). Every word finished takes its share of
+  the enemy's health (by its letters; half with a revealed letter). While it lasts, the enemy **hits every hero every
+  15 seconds**; the other enemies wait. The event cannot be cancelled (no ✕); its ? opens the wheel's rules.
+- **The event screen shows** the boss's health bars with the next events marked, the time, the seconds to the next blow
+  and the party's health bars, over the grid and the wheel.
+- **The health bar drains as one bar, from the right:** the full bars stay on the left, the first bar to fall is the
+  rightmost (Game Director, 28 Nov 2026, on the phone).
+- **Theme:** each event's key word is one part of the boss's theme (`BOSS_KEYS`).
+- **A big word only pushes the health to the middle of a bar, so the event starts** (Game Director, 28 Nov 2026):
+  damage outside an event stops there; during an event only its own words hurt the boss (burns and other blows do
+  nothing).
+- **The difficulty stays as built** (28 Nov 2026, after the simulator table below: "the bosses should stay this hard"),
+  the gods included.
+
+**PROPOSED — built this way, for the Game Director to confirm**
+- If the minute runs out, the rest of that bar is fought on the mesh and the next event still starts at the middle of
+  the next bar.
+- An event that comes due while the zagovor (or another crossword) is open waits and opens as it closes.
+- Names and key words: Povodni mož — **Vrtinec**, POVODNI then MOŽ; the Lintvern — **Ognjeni vihar**, ZMAJ, OGENJ, GRAD;
+  a god's event is named after their third skill (Perun's *Nevihta*) with two words of their theme (STRELA, NEVIHTA;
+  JEKLO, KOVAČ; ZEMLJA, VRETENO; MEDVED, ŽIVINA; ZARJA, SONCE; VETER, BURJA).
+- The blow: a god strikes with their special; Povodni mož and the Lintvern with half their attack on every hero
+  (`BOSS_EVENT.hit`; see Balance below).
+- **Mirni način:** no clock; the boss strikes after **every third word sent** (`BOSS_EVENT.calmEvery`), as enemy attacks
+  in calm mode already count words.
+- The events replace the old forced crosswords: Povodni mož's lock crossword (*Vrtinec*, the mesh closed) and the
+  Lintvern's *Zmajeva uganka*. Povodni mož's third move is now *Poplava* (the bottom row flooded). The Lintvern's fire
+  breath (66 % and 33 %) stays on the mesh; his second phase (half his health = the start of his second event) waits for
+  the end of that event, never inside it or on the blow that brings it.
+- An event's wheel has one word fewer than the zagovor's on the same Znanje (at least four).
+
+**OPEN**
+- **The boss flow stays as it is (Game Director, 28 Nov 2026):** Povodni mož at the Ljubljanica, the Lintvern at
+  Ljubljanski grad, the gods at their shrines. No new mini-boss encounter for now.
+- **Lore expansion — future mini-bosses, written down 28 Nov (not designed, not built):**
+  - *Volkodlak* — **CONFIRMED 28 Nov: the Volkodlak is one mini-boss, and the ordinary one on the road becomes just a
+    bigger version of the Pesjan** (whose sprite is already the Volkodlak's, tinted). *Not built.* OPEN: where he
+    fights (an idea: the last battle of Trnovski gozd, under its full moon, with two bars and two events); the bigger
+    Pesjan's name and numbers (Pesjan's moves, the old Volkodlak's strength, PROPOSED); whether "feeds on repeated
+    words" stays with the mini-boss; the Volkodlak's achievements (*Volkodlakov strah*, *… nočna mora*, the one about
+    repeated words, *every kind of foe*) — they count beaten Volkodlaki, so they wait for the mini-boss or move to the
+    bigger Pesjan.
+  - *Divji mož* — the wild man of Slovene folklore. He needs a folklore research pass (ChatGPT) before any design:
+    region, nature (foe or guardian), look and words.
+- Scorched letters carrying into the wheel — not built.
+- The gods other than Stribog still use only their special outside the events (Stribog got gusts between his letter
+  scrambles on 28 Nov). Whether they get plain attacks too is the Game Director's call.
+
+**Balance (simulator, 28 Nov, 100 journeys each, bot word pace 10 / 8 / 6 s on Malček / Učenjak / Knjižni molj)**
+
+| Build | journeys won M / U / KM | gods beaten M / U / KM | Lintvern at the first try (M) | Lintvern fight (M) |
+|---|---|---|---|---|
+| v0.22.0, no bars | 37 / 16 / 22 % | 59 / 68 / 70 % | 88 % | 110 s |
+| bars, blow 0.5 × attack every 15 s | 22 / 13 / 11 % | 49 / 38 / 56 % | 34 % | 206 s |
+| **bars, blow 0.3 × attack every 15 s (built)** | 29 / 8 / 17 % | 27 / 38 / 59 % | 52 % | 218 s |
+| bars, blow 0.3 × attack every 20 s | 35 / 19 / 21 % | 49 / 53 / 70 % | 67 % | 225 s |
+
+The target of 20 Nov (on Malček at least 4 of 10 journeys lost) holds in every row. With the bars a boss fight takes
+about twice as long. The bot plays an event word every pace × `cw` seconds and never uses Razkrij, so its events are
+slower than a player's, and the samples are small (a god's row moves by ±10 points between runs of the same build).
+The build keeps the confirmed 15 s and sets the blow of Povodni mož and the Lintvern to **0.3 × their attack**
+(PROPOSED). The gods strike with their special in the event (every 15 s, against every 9.5 s outside it); they are
+clearly harder than before because a fight with bars lasts longer; a lost challenge never ends a journey. The Game
+Director kept it so (28 Nov).
+
+**Ideas of 28 Nov (Game Director's brainstorm — not decided, not built)**
+- *Permanent unlocks on harder Znanje:* on the harder tiers some skills unlock for good, so heroes start a journey
+  stronger and earn less XP, and meet the bosses and gods stronger.
+- *Spread the bosses* (meet Povodni mož earlier, finish him later at half health) — **not pursued:** the Game Director
+  keeps the current flow (28 Nov). A note for later: the Ljubljanica never reaches Piran (it flows into the Sava); the
+  authentic link is the karst — the "river of seven names" runs underground near Postojna and rises at Vrhnika.
+- *More mini-bosses* — the lore expansion list above.
+- *Permanent unlocks* — decided the same day: §13.
+
+## 13. Lasting progress by *Znanje* (Game Director, 28 Nov 2026) — *not built*
 
 **CONFIRMED**
-- **Mini-bosses have two health bars and two timed events:** the gods (§2a), Povodni mož, the Volkodlak and mini-bosses added later. **The Lintvern has three.**
-- **A fixed rhythm:** the letter mesh takes an enemy to the **middle of a health bar**; there the **timed event** starts and its words take the **rest of that bar**. Then the mesh again to the middle of the next bar, and the next event. So half of a boss's health is fought on the mesh and half in the events, and the last event lands the last blow.
-- **The event is the wheel-križanka, timed:** about **a minute**. Every word finished takes its share of the enemy's health. While it lasts, the enemy **hits every hero about every 15 seconds**, so the faster the crossword is done, the fewer hits the party takes. If time runs out first, the party has taken every hit of the minute.
-- **The event screen shows** the enemy's health bars (the event's share marked) and the party's health bars, over the grid and the wheel.
-- **Theme:** each event is one part of the boss's crossword; its theme word is split into as many parts as there are events (§11.4).
+- **Malček never makes a hero permanently stronger.** It fills only some achievements of its own (achievements specific
+  to that difficulty), nothing else.
+- **On Učenjak and Knjižni molj XP is scarcer, and so the heroes' levels are permanent:** a hero keeps the levels, and
+  with them the skills, from one journey to the next.
+- **Skill cards won on the harder tiers look far more prominent and rare.**
+- **More achievements unlock on the harder tiers.**
 
-**PROPOSED / OPEN**
-- *PROPOSED:* damage on the mesh stops at the middle of a bar, so one big word cannot skip an event.
-- *PROPOSED:* the part of a bar an event did not win is fought on the mesh, and the next event still starts in the middle of the next bar.
-- *PROPOSED:* the Lintvern's blazing tornado (*ognjeni vihar*) takes Zmajeva uganka's place; his fire breath (now at 66 % and 33 %) and his second phase (50 %) move into the mesh halves of the fight, so they do not fire as an event begins or ends. Scorched letters could carry into the wheel.
-- *OPEN:* the Volkodlak is an ordinary enemy today (Trnovski gozd and others); as a mini-boss he needs his own encounter (a region's last battle, say), or every Volkodlak becomes a two-event fight.
-- *OPEN:* calm mode — proposed: the hits come every few submitted words instead of every 15 s, as enemy attacks in calm mode already do.
-- *OPEN:* three-part theme words for the Lintvern and for Povodni mož if he keeps two events (POVODNI + MOŽ has two parts).
-- Balance: events of heavy hits change how long a boss fight lasts; the simulator (`tools/sim`) must play them before numbers are set. Target from 20 Nov: on Malček at least 4 of 10 journeys lost.
-- **Build order:** the wheel on ordinary crosswords → events on Povodni mož with a simulator run → the gods → the Lintvern.
+When built, this supersedes "every journey starts at level 1" (`heroState`, §4 and §4c) on Učenjak and Knjižni molj.
+Malček keeps it.
+
+**OPEN — needs the Game Director's decisions before building**
+1. **One record or two?** Are a hero's lasting levels shared by Učenjak and Knjižni molj, or kept for each tier?
+2. **What carries over:** levels, XP, skill points not yet spent, the skills chosen and their stopnje? Gold, the bag,
+   relics, gifts and health would still start fresh. Does a lost journey keep what it earned?
+3. **How scarce:** the XP factor on each tier. The simulator proposes numbers once 1–2 are settled.
+4. **The ceiling:** levels stop at 9. A party that has reached 9 makes the harder tiers easier over time, so the enemy
+   curve (§4c) may need to follow the heroes' level, or the tier may need a prestige reset.
+5. **The rare cards:** what changes on a card won on Učenjak or Knjižni molj (frame, foil, a mark of the tier). This
+   needs an art spec (ChatGPT) before Codex paints anything.
+6. **Which achievements** belong to Malček only, and which are new on the harder tiers (`docs/achievements-design.md`).
+
+**Balancing it:** today every simulated journey starts from scratch. With lasting levels, a journey's difficulty
+depends on what earlier journeys earned. The simulator then needs fixed **player profiles** — saved starting states
+such as "first journey on Učenjak (everyone at level 1)", "after a few journeys (heroes at 4–5)" and "veteran (heroes
+at 9)" — and runs of several journeys in a row with the save carried over. That shows how fast heroes grow and when a
+tier stops being a challenge.

@@ -136,7 +136,7 @@ raised a little (0.12) and Triglav's foothills in an evening haze as far mountai
 3. Predjamski grad: exported without the stand-in, the mountain's summit is behind the cliff at every scroll position,
    and there is mountain or cliff in every column (the `predjama` check in `tests/parallax.test.js`).
 4. Everywhere: shown at 1.00 × (± 2 %), `npm test` passes, and the Game Director reviews the region on a phone
-   (`?ozadje=B`, or *Kakovost slik → Visoka*).
+   (the folk pack is the default; `?ozadje=B` forces it).
 
 ## The Game Director's answers (28 Nov 2026, CONFIRMED)
 

@@ -16,9 +16,10 @@ async function walk(page) {
   await page.keyboard.press('ArrowRight');
   for (let i = 0; i < 60; i++) { await sleep(200); if ((await state(page)).prompt) return; }
 }
-// win the current battle quickly: enemies are left with 1 health, then real words finish them
+// win the current battle quickly: enemies are left with 1 health (a boss's health-bar events as played,
+// tests/bosses.test.js), then real words finish them
 async function winBattle(page) {
-  await page.evaluate(() => window.__ZG.B.enemies.forEach(e => { e.hp = 1; }));
+  await page.evaluate(() => window.__ZG.B.enemies.forEach(e => { e.hp = 1; if (e.bars) e.evDone = e.bars; }));
   for (let i = 0; i < 8; i++) {
     const s = await page.evaluate(() => { const Z = window.__ZG, B = Z.B; if (!B || B.over || Z.S.screen !== 'battle') return 'done';
       const t = B.enemies.findIndex(e => e.hp > 0); if (t < 0) return 'done'; B.target = t;
@@ -360,8 +361,9 @@ run(async () => {
     path.forEach(i => { B.grid[i].owner = 0; B.grid[i].lockUntil = 0; B.grid[i].lockWords = 0; });   // only Perun's letters
     B.enemies[0].hp = B.enemies[0].maxHp = 999; B.enemies[0].charge = -5; B.path = path; B.typed = w; Z.renderWordForTest();
     const chip = (document.querySelector('.wordbar .chips .chip') || {}).textContent || '';
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await wait(700);
-    const cards = [...document.querySelectorAll('.cards .card')].map(c => c.textContent).join(' | ');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    // the card comes and goes: watch for it a while (a fixed 700 ms missed it once under the full suite's load)
+    let cards = ''; for (let t = 0; t < 30 && !/Skupni udarec/.test(cards); t++) { await wait(50); cards += [...document.querySelectorAll('.cards .card')].map(c => c.textContent).join(' | '); }
     return { title: B.node.title, foe: B.enemies[0].name, chip, common: /Skupni udarec/.test(cards) };
   });
   check(own.title === 'Izziv' && own.foe === 'Gromovnik Perun' && /ne udari/.test(own.chip) && own.common, 'Perun in the party does not strike his godly version (a word of his letters is only the party\'s common blow)', JSON.stringify(own));
@@ -414,9 +416,10 @@ run(async () => {
   check(easy.btns.join() === 'Umakni se Enter' && /edina druga priložnost/.test(easy.said) && easy.screen === 'travel' && easy.run && /umakne/.test(easy.prompt) && /Drugi poraz konča pot/.test(easy.prompt) && easy.hp.every(([hp, max, down]) => !down && hp === max),
     'Malček (Lahka): the first lost battle is not the end — the party withdraws with full health and the enemies still block the road', JSON.stringify(easy));
   const easy2 = await lose('lahka', true);
-  check(easy2.btns.join() === 'Konec poti Enter' && /že drugič/.test(easy2.said) && easy2.screen === 'title' && !easy2.run, 'Malček (Lahka): a second lost battle on the same journey ends it', JSON.stringify(easy2));
+  // (the journey's end shows what it unlocked first, if anything: Pot se je končala — tests/achievements.test.js)
+  check(easy2.btns.join() === 'Konec poti Enter' && /že drugič/.test(easy2.said) && ['title', 'journeyend'].includes(easy2.screen) && !easy2.run, 'Malček (Lahka): a second lost battle on the same journey ends it', JSON.stringify(easy2));
   const hard = await lose('srednja');
-  check(hard.btns.join() === 'Konec poti Enter' && hard.screen === 'title' && !hard.run, 'Učenjak (Srednja): a lost battle ends the journey (no retrying outside the test mode)', JSON.stringify(hard));
+  check(hard.btns.join() === 'Konec poti Enter' && ['title', 'journeyend'].includes(hard.screen) && !hard.run, 'Učenjak (Srednja): a lost battle ends the journey (no retrying outside the test mode)', JSON.stringify(hard));
   // 24 Nov: losing to the god never ends the journey, on any Znanje, and uses no withdrawal. The god leaves, every hero
   // is as healthy as they came, and the gift stays until the next region is behind the party.
   const loseGod = async d => {
