@@ -153,8 +153,8 @@ run(async () => {
   const anag = await page.evaluate(() => { const S = window.__ZG.S, E = S.ev, R = S.run;
     return { done: E.done, win: E.win, partial: E.partial, loot: !!E.loot, msg: E.msg, bonus: S.meterBonus, gold: R.gold, items: Object.values(R.bag).reduce((a, n) => a + n, 0) + R.relics.length }; });
   check(anag.done && !anag.win && anag.partial && anag.partial.share === 1 && anag.partial.gold >= 40 && anag.gold - chest0.gold === anag.partial.gold
-    && !anag.loot && anag.items === chest0.items && !anag.bonus && /skrita je bila NABREŽJE/.test(anag.msg),
-    'another real word from all the chest\'s letters (ŽREBANJE for NABREŽJE) opens it only a little: gold only, no item, no half-full zagovor', JSON.stringify({ ...anag, chest0 }));
+    && !anag.loot && anag.items === chest0.items && !anag.bonus && anag.msg === `NABREŽJE je prava beseda, ${anag.partial.gold} zlatnikov za alternativno besedo.`,
+    'another real word from all the chest\'s letters (ŽREBANJE for NABREŽJE) opens it only a little: gold only, no item, no half-full zagovor; the message names NABREŽJE and the gold', JSON.stringify({ ...anag, chest0 }));
   await page.keyboard.press('Enter'); await sleep(400);
   await page.evaluate(b => { window.__ZG.S.meterBonus = b; }, chest0.bonus);
 

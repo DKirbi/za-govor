@@ -44,15 +44,20 @@ only gold should be granted and not the items as well."
 
 - **Only the hidden word opens a chest:** gold (35–50), one item and a half-full zagovor in the next battle, as before.
 - **Another real word from all the letters now opens it only a little,** like a shorter word: gold by its share of
-  the letters (40, all of them), no item and no half-full zagovor. The message names the hidden word:
-  *»ŽREBANJE je prava beseda, a skrita je bila NABREŽJE. Skrinja se le priškrne: +40 zlatnikov.«* Until now any real
-  word from all the letters counted as the hidden one, and 92 of the 114 chest words have such a twin in the
-  lexicon (VITEZ/VZETI, OKLEP/PEKLO, TOP/POT, MORJE/MREJO …).
+  the letters (40, all of them), no item and no half-full zagovor. Until now any real word from all the letters
+  counted as the hidden one, and 92 of the 114 chest words have such a twin in the lexicon (VITEZ/VZETI,
+  OKLEP/PEKLO, TOP/POT, MORJE/MREJO …).
+- **Any real word that is not the hidden one is answered in one line** that names the hidden word and the gold
+  (Game Director, 28 Nov 2026): *»NABREŽJE je prava beseda, 40 zlatnikov za alternativno besedo.«* A shorter word
+  gets the same line with its own share. The player's word stays on the *Kaj pomeni?* chip under it.
+  *(Was: »ŽREBANJE je prava beseda, a ne iz vseh črk (skrita je bila …). Skrinja se le priškrne: +N zlatnikov.«)*
 - The chest's *Kako se igra* says so: *»Skrita beseda odpre skrinjo in prinese celo nagrado. Druga prava beseda,
   tudi iz vseh črk, jo le priškrne: prinese samo zlatnike.«*
-- **OPEN:** on *Knjižni molj* (never a clue) and on about half of *Učenjak*'s chests nothing tells twins such as
-  TOP/POT apart, so the whole reward is partly luck there.
-- Tests: `journey.test.js` (+1: ŽREBANJE for NABREŽJE pays gold only, no item, no half-full zagovor).
+- **Twins without a clue stay as they are (Game Director, 28 Nov 2026):** on *Knjižni molj* (never a clue) and on about
+  half of *Učenjak*'s chests, the region tells twins apart. The chest words come from the region's own list, so by
+  the river NABREŽJE is the word, not ŽREBANJE; the twin's partial gold is the trap.
+- Tests: `journey.test.js` (+1: ŽREBANJE for NABREŽJE pays gold only, no item, no half-full zagovor, and says
+  *»NABREŽJE je prava beseda, 40 zlatnikov za alternativno besedo.«*).
 
 ## 0.26.0 — 28 Nov 2026 · zaprta alfa · vibration on phones
 

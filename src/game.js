@@ -3244,7 +3244,9 @@ function chestSubmit() {
     // any other real word ends the chest with gold by its share of the letters: no item, no half-full zagovor
     const share = guess.length / total, gold = S.run ? gainGold(Math.max(1, Math.round(CHEST_PART * share))) : 0;
     E.done = true; E.win = false; E.partial = { w: guess, gold, share };
-    E.msg = `${UP(guess)} je prava beseda, a ${share < 1 ? 'ne iz vseh črk (skrita je bila ' + UP(E.item.w) + ')' : 'skrita je bila ' + UP(E.item.w)}. Skrinja se le priškrne` + (gold ? `: +${zlat(gold)}.` : '.');
+    // the message names the hidden word and the gold for the player's word (Game Director, 28 Nov 2026);
+    // the player's word stays on the meaning chip below
+    E.msg = `${UP(E.item.w)} je prava beseda` + (gold ? `, ${zlat(gold)} za alternativno besedo.` : '.');
     E.msgKind = 'warn';
   } else {
     noteRejected(guess, 'skrinja');
