@@ -36,10 +36,11 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
-## 0.26.0 — 28 Nov 2026 · zaprta alfa · every crossword on Kolo črk; Nastavitve → Križanke: Kolo črk, Klasična križanka or Oboje
+## 0.26.0 — 28 Nov 2026 · zaprta alfa · every crossword on Kolo črk; Nastavitve → Križanke: Kolo črk, Klasična križanka or Oboje, for the bosses' events too; Izhod from the pause window leaves at once
 
-Branch `feat/wheel-everywhere` (PR #52). Written as 0.23.0 before 0.23.0–0.25.0 (PRs #47–#49) were merged; renumbered
-when main was merged in. Since 0.23.0 no enemy uses a lock crossword: Povodni mož's *Vrtinec* and the Lintvern's
+Branch `feat/crosswords-wheel-and-pause-exit`: PR #52 (`feat/wheel-everywhere`, written as 0.23.0) and PR #53
+(`fix/pause-exit-direct`, written as 0.22.1) in one release, with main's 0.23.0–0.25.0 (PRs #47–#49) merged in;
+both earlier PRs were closed in its favour (Game Director, 28 Nov 2026). Since 0.23.0 no enemy uses a lock crossword: Povodni mož's *Vrtinec* and the Lintvern's
 *Zmajeva uganka* became the bosses' health-bar events, which are on the wheel anyway. So in play this release puts
 the **zagovor** and **Zaseda** on the wheel on every device; the locks' wheel below is built and tested for any enemy
 that gets a lock again.
@@ -63,8 +64,15 @@ too difficult for some")**
   (`zg-kolo`).
 - *PROPOSED, for the Game Director:* the wheel as the default on computers too (until now computers opened the typed
   crossword), and *Oboje* taking turns rather than choosing at random.
-- **A boss's health-bar event** (0.23.0) brings its own wheel: it has no typed version, so it stays on the wheel under
-  *Klasična križanka* and takes no turn of *Oboje*. OPEN for the Game Director whether that is right.
+- **The bosses' health-bar events (0.23.0) follow the choice too** (Game Director, 28 Nov 2026: "If in settings the
+  user selects the crossword, they will get the crossword. But we are putting the circle letter as a default."): on the
+  wheel by default, a **typed crossword with clues** under *Klasična križanka*, and under *Oboje* they take their turn.
+  The typed event keeps the event's title, the boss strip (health bars, time, next blow, the party) in place of the
+  timer bar, no way out, each word's share of the bar and the rest of it when solved. *PROPOSED (built):* it is
+  lock-sized (4 everyday words by Znanje, never a geslo); the key word is the ★ word only where a theme or the clue
+  banks already have a clue for it (OGENJ, GRAD, KOVAČ, ZEMLJA, MEDVED, SONCE, VETER, BURJA, ZMAJ; no clues were made
+  up for POVODNI, MOŽ, STRELA, NEVIHTA, JEKLO, VRETENO, ŽIVINA, ZARJA); in Mirni način the blow comes after every third
+  word solved; it explains itself the first time (*Preizkušnja: križanka*).
 
 **Kako igrati**
 - A *Kolo* slide before *Križanka* (now *Klasična križanka*, with a line on where to choose it), and the wheel's controls
@@ -74,7 +82,10 @@ too difficult for some")**
 computer, *Klasična križanka* and *Oboje*, the Vrtinec lock's clock, intro and URŠKA (opened by the test), Zaseda's hit on every enemy and its clock
 running out, Zmajeva uganka's *Predaj se*, and the three choices in Nastavitve. `tests/desktop.test.js` plays the
 zagovor and Zaseda on the wheel by keyboard (main's Lintvern event check, on the wheel, is kept); `tests/levels.test.js` checks the clues with
-*Klasična križanka*; `tests/menu.test.js` counts six slides.
+*Klasična križanka*; `tests/menu.test.js` counts six slides. `tests/bosses.test.js` (20 checks, 6 new): the event on the
+wheel by default, typed under *Klasična križanka* (strip, no way out, the phone keyboard; solved on a computer's keyboard;
+Mirni način's blow), *Oboje* taking turns; its "a minute" check now reads the event's length, not the running clock,
+which had sometimes ticked to 59 s before it was read.
 
 **Izhod from the pause window leaves at once (was PR #53, 0.22.1)**
 - **Fix:** *Izhod* in the pause window opened its question (*Izhod* / *Nazaj na premor*) underneath the pause
@@ -84,7 +95,7 @@ zagovor and Zaseda on the wheel by keyboard (main's Lintvern event check, on the
   buttons, since the question that used to say it is gone.
 - *Izhod* on the road still asks first, as does the Android back button there.
 - The question's window is now stacked above the pause window, should it ever be opened from there again.
-
+- Tests: `tests/save.test.js` (27 checks).
 
 ## 0.25.0 — 28 Nov 2026 · zaprta alfa · the folk backgrounds for everyone
 
