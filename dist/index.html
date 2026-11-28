@@ -864,14 +864,15 @@ body.mobile .btn.small.pausebtn { min-height: 40px; padding: 6px 12px; font-size
 .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 95; width: max-content; max-width: min(560px, 92vw);
   background: var(--panel2); border: 1px solid var(--gold); border-radius: 10px; padding: 10px 14px; font-size: 13.5px; line-height: 1.4;
   box-shadow: 0 10px 28px rgba(0, 0, 0, .5); }
-/* achievements and new cards: a column at the middle of the right side, each new one below the last, sliding down
-   into place (Game Director, 28 Nov 2026). Taps go through, so a word is never stopped (src/achievements.js, achPump) */
-.ach-stack { position: fixed; right: calc(env(safe-area-inset-right, 0px) + 8px); top: 42%; z-index: 96; width: min(280px, 56vw);
+/* achievements and new cards: one toast at a time, three seconds, then the next in the same place (Game Director,
+   28 Nov 2026). A computer: the middle of the right side; a phone: the top, in the middle, over the header and the
+   scene, never over the letters. Taps go through (src/achievements.js, achPump) */
+.ach-stack { position: fixed; right: calc(env(safe-area-inset-right, 0px) + 10px); top: 42%; z-index: 96; width: min(300px, 64vw);
   display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+body.mobile .ach-stack { top: calc(env(safe-area-inset-top, 0px) + 8px); right: auto; left: 50%; transform: translateX(-50%); width: min(340px, calc(100vw - 24px)); }
 .ach-stack .ach-toast { --t: #a8743a; border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, .5);
-  display: grid; grid-template-columns: 34px 1fr; gap: 9px; align-items: center; padding: 8px 11px; font-size: 13px; line-height: 1.3;
-  border: 1px solid color-mix(in srgb, var(--t) 70%, var(--line)); border-left: 4px solid var(--t);
-  background: color-mix(in srgb, var(--panel2) 92%, var(--t)); animation: atIn .34s cubic-bezier(.2,.8,.2,1) both; }
+  display: grid; grid-template-columns: 34px 1fr; gap: 9px; align-items: center; padding: 8px 12px; font-size: 13px; line-height: 1.3;
+  border: 3px solid var(--t); background: color-mix(in srgb, var(--panel2) 90%, var(--t)); animation: atIn .3s cubic-bezier(.2,.8,.2,1) both; }
 .ach-stack .ach-toast.t-srebrna { --t: #b9c2cc; } .ach-stack .ach-toast.t-zlata { --t: #e2b84a; }
 .ach-stack .ach-toast.is-card { --t: var(--gold); }
 .ach-stack .ach-toast.out { animation: atOut .3s ease-in both; }
@@ -884,7 +885,7 @@ body.mobile .btn.small.pausebtn { min-height: 40px; padding: 6px 12px; font-size
 .ach-toast .at-body b { font-size: 13.5px; overflow-wrap: anywhere; }
 .ach-toast .at-body span { font-size: 11.5px; color: var(--dim); }
 @keyframes atIn { from { opacity: 0; transform: translateY(-22px); } to { opacity: 1; transform: none; } }
-@keyframes atOut { to { opacity: 0; transform: translateX(24px); } }
+@keyframes atOut { to { opacity: 0; transform: translateY(-14px); } }
 
 /* Puzzle intro: what the puzzle wants, with a picture of a solved one */
 .tutdlg { width: min(720px, 96vw); max-height: 94vh; max-height: 94dvh; overflow: auto; padding: 18px 22px 20px; }
@@ -1693,6 +1694,26 @@ body .ending .endhero .hero.spr { --px: min(4px, calc(92cqw / var(--art, 48))); 
   .cv2.reveal .cv-flash, .cv2.reveal .cv-front::after { display: none; }
   .ach-stack .ach-toast, .ach-stack .ach-toast.out { animation-duration: .01s; }
 }
+
+/* what a journey unlocked, at its end (renderEnding, renderJourneyEnd; Game Director, 28 Nov 2026) */
+.endgot { width: min(720px, 100%); margin: 14px auto 0; text-align: left; }
+.endgot h3 { margin: 0 0 4px; }
+.endgot > p { margin: 0 0 8px; font-size: 12.5px; }
+.gotgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+body.mobile .gotgrid { grid-template-columns: 1fr 1fr; }
+.gottile { --t: #a8743a; display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: center; padding: 7px 9px; min-height: 52px; text-align: left;
+  font: inherit; color: inherit; cursor: pointer; border: 3px solid var(--t); border-radius: 10px; background: color-mix(in srgb, var(--panel2) 90%, var(--t)); }
+.gottile.t-srebrna { --t: #b9c2cc; } .gottile.t-zlata { --t: #e2b84a; } .gottile.is-card { --t: var(--gold); }
+.gottile:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.gottile .gt-icon { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; font-size: 16px; color: #1b130c;
+  background: radial-gradient(circle at 35% 30%, #fff8, transparent 55%), var(--t); }
+.gottile.skill .gt-icon { border-radius: 5px; height: 26px; }
+.gottile .gt-icon img { width: 100%; height: 100%; object-fit: cover; }
+.gottile .gt-body { display: grid; gap: 1px; min-width: 0; }
+.gottile .gt-body small { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--t); }
+.gottile .gt-body b { font-size: 13px; overflow-wrap: anywhere; }
+.gottile .gt-body span { font-size: 11px; color: var(--dim); }
+.ending.lost .logo { color: var(--dim); }
 
 /* ---------- Title scene: "Za govor!" over a dusk landscape (src/title.js, art from tools/art_title.py) ----------
    Sizes are in art pixels times --s, the whole-number scale; animations move one art pixel per step. */
@@ -3196,7 +3217,7 @@ function go(screen, arg) {
   }
   if (screen !== 'battle') { S.battle = null; B = null; }
   mountShell();
-  ({ title: renderTitle, newrun: renderNewRun, howto: renderHowto, about: renderAbout, heroes: renderHeroes, pick: renderPick, travel: renderTravel, ending: renderEnding,
+  ({ title: renderTitle, newrun: renderNewRun, howto: renderHowto, about: renderAbout, heroes: renderHeroes, pick: renderPick, travel: renderTravel, ending: renderEnding, journeyend: renderJourneyEnd,
     settings: renderSettings, train: renderTrain, battle: startBattle, chest: startChest, trap: startTrap, darts: startDarts, gallery: renderGallery, hero: renderHeroMoment,
     shrine: renderShrine, godcome: renderGodCome, godword: renderGodWord })[screen](arg);
   window.scrollTo(0, 0);
@@ -5193,7 +5214,10 @@ function afterResult(win) {
         next: () => { if (stop) stop.done = stop.passed = true; R.prompt = null; R.walking = false; go('travel'); }, nextLabel: 'Naprej ' });
     }
     if (canWithdraw(node)) return withdraw(node);
-    statJourney(false); resetRun(); return go('title');
+    statJourney(false);
+    const got = (R.got || []).slice(), region = WORLD.regions[R.ri] && WORLD.regions[R.ri].name;
+    resetRun();
+    return got.length ? go('journeyend', { got, region }) : go('title');   // what the journey unlocked, all of it (src/journey.js)
   }
   const last = R && node && node.stop && node.stop.kind === 'boss' && R.ri === WORLD.regions.length - 1;
   const done = () => { S.heroes.forEach(x => x.leveled = false); go(last ? 'ending' : R ? 'travel' : 'title'); };
@@ -6132,6 +6156,7 @@ function renderEnding() {
       h('div', {}, 'Zlatniki'), h('div', {}, R.gold)),
     long.length ? h('div', { class: 'endwords' }, h('h3', {}, 'Najdaljše besede'),
       h('div', { class: 'pchips' }, long.map(w => h('span', { class: 'pchip w' }, UP(w), h('small', {}, ` ${[...w].length}`))))) : null,
+    achJourneyGot(R.got),   // every achievement and new card of the journey (src/achievements.js)
     h('p', { class: 'thanks' }, 'Hvala, ker si prehodil pot do konca.'),
     inspiredLine(),
     // below everything, centred, one under the other, like a game's last screen (Game Director, 27 Nov 2026)
@@ -6139,6 +6164,20 @@ function renderEnding() {
       h('button', { class: 'btn primary', onclick: () => leaveEnding('newrun') }, 'Nova pot', S.mobile ? null : [' ', h('kbd', {}, 'Enter')]),
       h('button', { class: 'btn', onclick: () => leaveEnding('title') }, 'Nazaj na meni', S.mobile ? null : [' ', h('kbd', {}, 'Esc')]))));
   sfx('win');
+}
+
+// ------------------------------------------------------------ a journey lost: what it unlocked stays
+// Game Director, 28 Nov 2026: the last battle lost still shows every achievement and new card of the journey; with
+// nothing new the menu comes at once, as before (afterResult in src/game.js)
+function renderJourneyEnd({ got, region } = {}) {
+  SCR.append(h('div', { class: 'title ending lost' },
+    h('div', { class: 'logo' }, 'Pot se je končala'),
+    h('div', { class: 'tagline' }, `Vsi junaki so obležali${region ? ` (${region})` : ''}. Kar si na poti odklenil, ostane.`),
+    h('div', { class: 'folk-rule' }),
+    achJourneyGot(got),
+    h('div', { class: 'endbtns' },
+      h('button', { class: 'btn primary', onclick: () => go('newrun') }, 'Nova pot', S.mobile ? null : [' ', h('kbd', {}, 'Enter')]),
+      h('button', { class: 'btn', onclick: () => go('title') }, 'Nazaj na meni', S.mobile ? null : [' ', h('kbd', {}, 'Esc')]))));
 }
 
 // ------------------------------------------------------------ gallery: road objects and items
@@ -8752,12 +8791,13 @@ const ACH_CZS = /[čšž]/i;
 const ACH_LEN = w => [...w].length;   // Č, Š and Ž are one letter each (one code point in the word list)
 const ACH_TIERS = { bronasta: 'bronasta', srebrna: 'srebrna', zlata: 'zlata' };
 
-// ---------------------------------------------------------------- the toasts: a column on the right, at mid-height
-// Each new one comes in below the last, from the top down (Game Director, 28 Nov 2026); at most three at a time, the
-// rest wait. They let taps through, so they never stop a word, and the other toasts keep the bottom of the screen.
-// t: { kind, title, sub, tier, icon }; its whole sentence is the toast's aria-label (read out, and what tests see)
+// ---------------------------------------------------------------- the toasts: one at a time, in one place
+// Game Director, 28 Nov 2026: on a phone at the top in the middle, on a computer at the middle of the right side; one
+// toast at a time, three seconds at most, then the next one takes the same place, so no letters are covered. They let
+// taps through, and the other toasts keep the bottom of the screen. The journey's end lists them all again
+// (achJourneyGot). t: { kind, title, sub, tier, icon }; its whole sentence is the toast's aria-label.
 const ACH_QUEUE = [];
-const ACH_TOASTS = { max: 3, life: 4200 };
+const ACH_TOASTS = { max: 1, life: 2700, out: 300 };   // life + out = 3 s
 const achLine = t => [t.kind, t.title].filter(Boolean).join(': ') + (t.sub ? ` · ${t.sub}` : '');
 function achToast(t) { ACH_QUEUE.push(t); achPump(); }
 function achPump() {
@@ -8769,7 +8809,7 @@ function achPump() {
       h('span', { class: 'at-icon', 'aria-hidden': 'true' }, t.icon ? h('img', { src: t.icon, alt: '' }) : (t.card ? '❖' : '★')),
       h('span', { class: 'at-body' }, h('small', {}, t.kind), h('b', {}, t.title), t.sub ? h('span', {}, t.sub) : null));
     col.append(el);
-    setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); achPump(); }, 300); }, ACH_TOASTS.life);
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); achPump(); }, ACH_TOASTS.out); }, ACH_TOASTS.life);
   }
 }
 
@@ -8812,7 +8852,7 @@ function achCheck(ev, x) {
     if (p ? p[0] >= p[1] : ev && achEventMet(a.rule, ev, x || {})) got.push(a);
   });
   got.forEach(a => {
-    ACHP.unlocked[a.id] = Date.now();
+    ACHP.unlocked[a.id] = Date.now(); achGot({ a: a.id });
     if (a.card && a.group === 'Zgodbe') ACHP.cards.story[a.card] = ACHP.unlocked[a.id];
     achToast(a.card && a.group === 'Zgodbe' ? { kind: 'Nova karta zgodbe', title: a.title, sub: CHARS.find(c => c.id === a.card).name, card: true }
       : { kind: 'Dosežek', title: a.title, sub: ACH_TIERS[a.tier], tier: a.tier, icon: a.icon });
@@ -8897,7 +8937,7 @@ const ACH_REVEALS = [];
 function achSkillFired(id, tier) {
   const key = skillCardKey(id, tier);
   if (!achOn() || !BGX.cards[key] || ACHP.cards.skill[key]) return;
-  ACHP.cards.skill[key] = Date.now(); achSave();
+  ACHP.cards.skill[key] = Date.now(); achSave(); achGot({ c: id, t: tier });
   const ch = CHARS.find(c => c.id === id);
   achToast({ kind: 'Nova karta', title: ch.moves[tier - 1], sub: ch.name, card: true, icon: BGX.cards[key].src });
   if (!S.revealOff) ACH_REVEALS.push({ id, tier });
@@ -8983,6 +9023,30 @@ function skillCardsView(id) {
         h('div', { class: 'sc-cap' }, h('b', {}, ch.moves[t - 1]), h('span', {}, skillCardText(id, t))));
     })));
 }
+// ---------------------------------------------------------------- what a journey unlocked, all of it again at its end
+// Game Director, 28 Nov 2026: the toasts are short, so the end of a journey — the Lintvern won (renderEnding) or the
+// last battle lost (renderJourneyEnd) — shows every achievement and new card of the journey. Kept in the save (R.got).
+function achGot(x) { if (S.run) (S.run.got = S.run.got || []).push(x); }
+function achJourneyGot(got) {
+  const list = (got || []).filter(x => x.a ? ACH.achievements.some(a => a.id === x.a) : BGX.cards[skillCardKey(x.c, x.t)]);
+  if (!list.length) return null;
+  const tile = x => {
+    if (x.a) {
+      const a = ACH.achievements.find(b => b.id === x.a), story = a.card && a.group === 'Zgodbe';
+      return h('button', { class: 'gottile t-' + a.tier + (story ? ' is-card' : ''), onclick: () => openAchCard(a), 'aria-label': `${a.title}: odpri kot karto` },
+        h('span', { class: 'gt-icon', 'aria-hidden': 'true' }, a.icon ? h('img', { src: a.icon, alt: '' }) : (story ? '❖' : '★')),
+        h('span', { class: 'gt-body' }, h('small', {}, story ? 'Karta zgodbe' : 'Dosežek'), h('b', {}, a.title), h('span', {}, story ? CHARS.find(c => c.id === a.card).name : ACH_TIERS[a.tier])));
+    }
+    const ch = CHARS.find(c => c.id === x.c), name = ch.moves[x.t - 1];
+    return h('button', { class: 'gottile is-card skill', onclick: () => openSkillCard(x.c, x.t), 'aria-label': `${name} (${ch.name}): odpri karto` },
+      h('span', { class: 'gt-icon', 'aria-hidden': 'true' }, h('img', { src: BGX.cards[skillCardKey(x.c, x.t)].src, alt: '' })),
+      h('span', { class: 'gt-body' }, h('small', {}, 'Nova karta'), h('b', {}, name), h('span', {}, ch.name)));
+  };
+  const n = list.length;
+  return h('div', { class: 'endgot' }, h('h3', {}, 'Na tej poti odklenjeno', h('span', { class: 'muted' }, ` · ${n}`)),
+    h('p', { class: 'muted' }, 'Pritisni dosežek ali karto, da jo odpreš.'), h('div', { class: 'gotgrid' }, list.map(tile)));
+}
+
 // ---------------------------------------------------------------- one card over the whole screen (Game Director, 28 Nov 2026)
 // The front; a tap (Space or Enter) turns it over to read more; Zapri on top (or Esc) closes it. reveal: a card won for
 // the first time flashes in; the menu shows the same card without the effects. Returns false if another window is open.
@@ -9481,6 +9545,7 @@ document.addEventListener('keydown', e => {
   if (S.screen === 'train') { if (e.key === 'Escape') { e.preventDefault(); S.trainArg.back(); } return; }
   if (S.screen === 'travel') { travelKey(e); return; }
   if (S.screen === 'ending') { if (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('button'))) { e.preventDefault(); leaveEnding('newrun'); } else if (e.key === 'Escape') { e.preventDefault(); leaveEnding('title'); } return; }
+  if (S.screen === 'journeyend') { if (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('button'))) { e.preventDefault(); go('newrun'); } else if (e.key === 'Escape') { e.preventDefault(); go('title'); } return; }
   if (S.screen === 'shrine') { shrineKey(e); return; }
   if ((S.screen === 'godcome' || S.screen === 'godword') && e.key === 'Enter') { e.preventDefault(); const A = S.godArg; if (A) (A.go || A.next)(); return; }
   if (S.screen === 'result') { if (e.key === 'Enter') { e.preventDefault(); const w = !!(B && B.won); S.resultEl.remove(); afterResult(w); } return; }

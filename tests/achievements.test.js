@@ -2,7 +2,8 @@
 // Only real journeys count: not test mode, not practice battles. The profile (zg-dosezki) survives a reload and a new
 // journey; toasts come one after another; the Dosežki in junaki page groups them with tiers and progress bars; a story
 // card is earned by the heroes alive when Lintvern falls; a skill's painted card is collected the first time it fires.
-// 28 Nov 2026 (Game Director): the toasts stand in a column at the middle of the right side, each new one below the last;
+// 28 Nov 2026 (Game Director): one toast at a time, three seconds, then the next in the same place — on a computer at the
+// middle of the right side, on a phone at the top in the middle; the end of a journey lists everything it unlocked;
 // a card won for the first time flashes in over the battle's result; every card, and every achievement in the menu,
 // opens as one card on the whole screen that a tap turns over and ✕ Zapri closes.
 // Battle cards (Game Director, 26 Nov 2026): a hero's skill shows Codex's painting in every Kakovost slik setting, or an
@@ -58,8 +59,27 @@ run(async () => {
   check(card && card.img, 'the battle card shows Codex\'s painting by default (no setting, no address)', JSON.stringify(card));
   check(/^(Dosežek: Prva beseda|Nova karta: )/.test(toast1), 'a short toast, never a dialog: the first unlock is on screen', toast1);
   check(col && col.right <= 12 && col.top > 0.3 && col.top < 0.55 && col.pe === 'none', 'the toasts stand at the middle of the right side and let taps through', JSON.stringify(col));
-  const queued = await ev(async () => { const seen = new Set(), t0 = Date.now(); while (Date.now() - t0 < 7200) { document.querySelectorAll('.ach-stack .ach-toast').forEach(t => seen.add(t.getAttribute('aria-label'))); await new Promise(r => setTimeout(r, 150)); } return [...seen]; });
-  check(queued.length >= 2 && queued.some(t => /^Nova karta: .+ · (Martin Krpan|Kurent)$/.test(t)) && queued.some(t => /Prva beseda/.test(t)), 'several unlocks at once: the toasts come one below the other', JSON.stringify(queued));
+  const queued = await ev(async () => { const seen = new Map(), t0 = Date.now(); let most = 0;
+    while (Date.now() - t0 < 7400) { const ts = document.querySelectorAll('.ach-stack .ach-toast'); most = Math.max(most, ts.length);
+      ts.forEach(t => { const k = t.getAttribute('aria-label'); if (!seen.has(k)) seen.set(k, Date.now()); }); await new Promise(r => setTimeout(r, 100)); }
+    const at = [...seen.values()]; return { seen: [...seen.keys()], most, gap: at.length > 1 ? at[1] - at[0] : null }; });
+  check(queued.seen.length >= 2 && queued.seen.some(t => /^Nova karta: .+ · (Martin Krpan|Kurent)$/.test(t)) && queued.seen.some(t => /Prva beseda/.test(t)) && queued.most === 1,
+    'several unlocks at once: one toast at a time, never two on screen', JSON.stringify(queued));
+  // two new ones when none is showing: the first stays three seconds, then the second takes its place
+  const timing = await ev(async () => { const Z = window.__ZG, wait = ms => new Promise(r => setTimeout(r, ms)), q = l => [...document.querySelectorAll('.ach-stack .ach-toast')].find(t => t.getAttribute('aria-label') === l);
+    for (let i = 0; i < 80 && document.querySelector('.ach-stack .ach-toast'); i++) await wait(100);
+    Z.achToast({ kind: 'Dosežek', title: 'A' }); Z.achToast({ kind: 'Dosežek', title: 'B' }); const t0 = performance.now();
+    await wait(450); const rA = q('Dosežek: A').getBoundingClientRect();
+    let tGone = null, tB = null; while (performance.now() - t0 < 4500 && tB == null) { if (tGone == null && !q('Dosežek: A')) tGone = performance.now() - t0; if (q('Dosežek: B')) tB = performance.now() - t0; await wait(40); }
+    await wait(450); const rB = q('Dosežek: B').getBoundingClientRect();
+    return { tB: Math.round(tB), same: Math.abs(rA.top - rB.top) < 2 && Math.abs(rA.left - rB.left) < 2 }; });
+  check(timing.tB >= 2900 && timing.tB <= 3300 && timing.same, 'a toast lasts three seconds; the next takes the same place', JSON.stringify(timing));
+  // on a phone: the top, in the middle, over the header, never over the letters
+  const ph = await ev(async () => { const Z = window.__ZG; Z.setLayout(true); Z.achToast({ kind: 'Dosežek', title: 'Preizkus', sub: 'zlata', tier: 'zlata' });
+    await new Promise(r => setTimeout(r, 400)); const t = [...document.querySelectorAll('.ach-stack .ach-toast')].pop(), r = t.getBoundingClientRect(), cs = getComputedStyle(t);
+    const out = { top: Math.round(r.top), mid: Math.round((r.left + r.right) / 2 - innerWidth / 2), border: [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth] };
+    Z.setLayout(false); return out; });
+  check(ph.top <= 24 && Math.abs(ph.mid) <= 3 && ph.border.every(b => b === '3px'), 'on a phone the toast comes at the top, in the middle; a thick border all round', JSON.stringify(ph));
 
   // the card test is gone from the tester statistics
   const tags = await ev(() => window.__ZG.bgStatTags());
@@ -143,7 +163,32 @@ run(async () => {
     'two cards won in a battle: nothing during the puzzle; over Zmaga! the first flashes in (Nova karta veščine)', JSON.stringify({ won, beforeShow, rv }));
   check(turnedKey && second && second.reveal && second.label !== rv.label && !rest.open && rest.left === 0 && rest.result === 'result',
     'Space turns it over; Zapri brings the next one; then the result waits for Naprej', JSON.stringify({ turnedKey, second, rest }));
+  const kept = await ev(() => JSON.stringify(window.__ZG.S.run.got || []));
+  check(won.left.every(([id, t]) => kept.includes(`{"c":"${id}","t":${t}}`)), 'the journey keeps every card and achievement it unlocked', kept);
   await ev(() => { const Z = window.__ZG; Z.S.revealOff = true; if (Z.S.resultEl) Z.S.resultEl.remove(); Z.go('title'); }); await sleep(200);
+
+  // ---------------------------------------------------------------- the end of a journey shows all it unlocked
+  // the Lintvern won: the ending lists them; the last battle lost: Pot se je končala lists them (nothing new: the menu)
+  const endv = await ev(async () => { const Z = window.__ZG; Z.S.testMode = false; Z.newRun('krpan'); Z.S.run.got = [{ a: 'prva-zmaga' }, { c: 'krpan', t: 1 }]; Z.go('ending');
+    await new Promise(r => setTimeout(r, 200)); return [...document.querySelectorAll('.ending .endgot .gottile')].map(b => b.getAttribute('aria-label')); });
+  check(endv.length >= 2 && endv.some(l => /^Prva zmaga/.test(l)) && endv.some(l => /^Lipov kij \(Martin Krpan\)/.test(l)), 'the ending lists every achievement and new card of the journey', JSON.stringify(endv));
+  await ev(() => window.__ZG.go('title'));
+  const lostEnd = async got => {
+    await ev(got => { const Z = window.__ZG; Z.setDiff('srednja'); Z.S.testMode = false; Z.newRun('krpan'); Z.enterRegion(1); Z.S.run.got = got;
+      Z.stopBattle(Z.S.run.stops.find(x => x.enemies)); Z.B.enemies.forEach(e => { e.charge = -99; }); Z.S.heroes.forEach((x, k) => woundHero(k, 9999)); checkEnd(); }, got);
+    await sleep(1600); await page.keyboard.press('Enter'); await sleep(500);
+    return ev(() => ({ screen: window.__ZG.S.screen, run: !!window.__ZG.S.run, logo: (document.querySelector('.ending.lost .logo') || {}).textContent, tiles: document.querySelectorAll('.ending.lost .gottile').length,
+      btns: [...document.querySelectorAll('.ending.lost .endbtns .btn')].map(b => b.textContent.trim()) }));
+  };
+  const lost = await lostEnd([{ a: 'prva-zmaga' }, { c: 'krpan', t: 1 }]);
+  const tileOpen = await ev(async () => { document.querySelector('.ending.lost .gottile').click(); await new Promise(r => setTimeout(r, 100)); const v = !!document.querySelector('.cv2:not(.reveal)'); document.querySelector('.cv2 .cv-close').click(); return v; });
+  await page.keyboard.press('Escape'); await sleep(300);
+  const afterLost = await ev(() => window.__ZG.S.screen);
+  check(lost.screen === 'journeyend' && !lost.run && lost.logo === 'Pot se je končala' && lost.tiles === 2 && /^Nova pot/.test(lost.btns[0]) && /^Nazaj na meni/.test(lost.btns[1]) && tileOpen && afterLost === 'title',
+    'the last battle lost: Pot se je končala lists what the journey unlocked; a tile opens its card; Esc to the menu', JSON.stringify({ lost, tileOpen, afterLost }));
+  const nothing = await lostEnd([]);
+  check(nothing.screen === 'title', 'a lost journey that unlocked nothing goes to the menu at once, as before', JSON.stringify(nothing));
+  await ev(() => window.__ZG.setDiff('lahka'));
   await ev(() => { const Z = window.__ZG; Z.go('hero', { kind: 'codex', ids: ['jurij'], crumb: 'Nazaj', next: () => Z.go('heroes') }); }); await sleep(300);
   const tbd = await ev(async () => { const btn = [...document.querySelectorAll('.hm-actions .btn')].find(b => b.textContent === 'Karte veščin'); if (!btn) return null; btn.click();
     await new Promise(r => setTimeout(r, 100)); const q = s => [...document.querySelectorAll(s)];

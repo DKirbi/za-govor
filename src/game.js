@@ -1083,7 +1083,7 @@ function go(screen, arg) {
   }
   if (screen !== 'battle') { S.battle = null; B = null; }
   mountShell();
-  ({ title: renderTitle, newrun: renderNewRun, howto: renderHowto, about: renderAbout, heroes: renderHeroes, pick: renderPick, travel: renderTravel, ending: renderEnding,
+  ({ title: renderTitle, newrun: renderNewRun, howto: renderHowto, about: renderAbout, heroes: renderHeroes, pick: renderPick, travel: renderTravel, ending: renderEnding, journeyend: renderJourneyEnd,
     settings: renderSettings, train: renderTrain, battle: startBattle, chest: startChest, trap: startTrap, darts: startDarts, gallery: renderGallery, hero: renderHeroMoment,
     shrine: renderShrine, godcome: renderGodCome, godword: renderGodWord })[screen](arg);
   window.scrollTo(0, 0);
@@ -3080,7 +3080,10 @@ function afterResult(win) {
         next: () => { if (stop) stop.done = stop.passed = true; R.prompt = null; R.walking = false; go('travel'); }, nextLabel: 'Naprej ' });
     }
     if (canWithdraw(node)) return withdraw(node);
-    statJourney(false); resetRun(); return go('title');
+    statJourney(false);
+    const got = (R.got || []).slice(), region = WORLD.regions[R.ri] && WORLD.regions[R.ri].name;
+    resetRun();
+    return got.length ? go('journeyend', { got, region }) : go('title');   // what the journey unlocked, all of it (src/journey.js)
   }
   const last = R && node && node.stop && node.stop.kind === 'boss' && R.ri === WORLD.regions.length - 1;
   const done = () => { S.heroes.forEach(x => x.leveled = false); go(last ? 'ending' : R ? 'travel' : 'title'); };
@@ -3396,6 +3399,7 @@ document.addEventListener('keydown', e => {
   if (S.screen === 'train') { if (e.key === 'Escape') { e.preventDefault(); S.trainArg.back(); } return; }
   if (S.screen === 'travel') { travelKey(e); return; }
   if (S.screen === 'ending') { if (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('button'))) { e.preventDefault(); leaveEnding('newrun'); } else if (e.key === 'Escape') { e.preventDefault(); leaveEnding('title'); } return; }
+  if (S.screen === 'journeyend') { if (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('button'))) { e.preventDefault(); go('newrun'); } else if (e.key === 'Escape') { e.preventDefault(); go('title'); } return; }
   if (S.screen === 'shrine') { shrineKey(e); return; }
   if ((S.screen === 'godcome' || S.screen === 'godword') && e.key === 'Enter') { e.preventDefault(); const A = S.godArg; if (A) (A.go || A.next)(); return; }
   if (S.screen === 'result') { if (e.key === 'Enter') { e.preventDefault(); const w = !!(B && B.won); S.resultEl.remove(); afterResult(w); } return; }

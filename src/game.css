@@ -857,14 +857,15 @@ body.mobile .btn.small.pausebtn { min-height: 40px; padding: 6px 12px; font-size
 .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 95; width: max-content; max-width: min(560px, 92vw);
   background: var(--panel2); border: 1px solid var(--gold); border-radius: 10px; padding: 10px 14px; font-size: 13.5px; line-height: 1.4;
   box-shadow: 0 10px 28px rgba(0, 0, 0, .5); }
-/* achievements and new cards: a column at the middle of the right side, each new one below the last, sliding down
-   into place (Game Director, 28 Nov 2026). Taps go through, so a word is never stopped (src/achievements.js, achPump) */
-.ach-stack { position: fixed; right: calc(env(safe-area-inset-right, 0px) + 8px); top: 42%; z-index: 96; width: min(280px, 56vw);
+/* achievements and new cards: one toast at a time, three seconds, then the next in the same place (Game Director,
+   28 Nov 2026). A computer: the middle of the right side; a phone: the top, in the middle, over the header and the
+   scene, never over the letters. Taps go through (src/achievements.js, achPump) */
+.ach-stack { position: fixed; right: calc(env(safe-area-inset-right, 0px) + 10px); top: 42%; z-index: 96; width: min(300px, 64vw);
   display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+body.mobile .ach-stack { top: calc(env(safe-area-inset-top, 0px) + 8px); right: auto; left: 50%; transform: translateX(-50%); width: min(340px, calc(100vw - 24px)); }
 .ach-stack .ach-toast { --t: #a8743a; border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, .5);
-  display: grid; grid-template-columns: 34px 1fr; gap: 9px; align-items: center; padding: 8px 11px; font-size: 13px; line-height: 1.3;
-  border: 1px solid color-mix(in srgb, var(--t) 70%, var(--line)); border-left: 4px solid var(--t);
-  background: color-mix(in srgb, var(--panel2) 92%, var(--t)); animation: atIn .34s cubic-bezier(.2,.8,.2,1) both; }
+  display: grid; grid-template-columns: 34px 1fr; gap: 9px; align-items: center; padding: 8px 12px; font-size: 13px; line-height: 1.3;
+  border: 3px solid var(--t); background: color-mix(in srgb, var(--panel2) 90%, var(--t)); animation: atIn .3s cubic-bezier(.2,.8,.2,1) both; }
 .ach-stack .ach-toast.t-srebrna { --t: #b9c2cc; } .ach-stack .ach-toast.t-zlata { --t: #e2b84a; }
 .ach-stack .ach-toast.is-card { --t: var(--gold); }
 .ach-stack .ach-toast.out { animation: atOut .3s ease-in both; }
@@ -877,7 +878,7 @@ body.mobile .btn.small.pausebtn { min-height: 40px; padding: 6px 12px; font-size
 .ach-toast .at-body b { font-size: 13.5px; overflow-wrap: anywhere; }
 .ach-toast .at-body span { font-size: 11.5px; color: var(--dim); }
 @keyframes atIn { from { opacity: 0; transform: translateY(-22px); } to { opacity: 1; transform: none; } }
-@keyframes atOut { to { opacity: 0; transform: translateX(24px); } }
+@keyframes atOut { to { opacity: 0; transform: translateY(-14px); } }
 
 /* Puzzle intro: what the puzzle wants, with a picture of a solved one */
 .tutdlg { width: min(720px, 96vw); max-height: 94vh; max-height: 94dvh; overflow: auto; padding: 18px 22px 20px; }
@@ -1686,3 +1687,23 @@ body .ending .endhero .hero.spr { --px: min(4px, calc(92cqw / var(--art, 48))); 
   .cv2.reveal .cv-flash, .cv2.reveal .cv-front::after { display: none; }
   .ach-stack .ach-toast, .ach-stack .ach-toast.out { animation-duration: .01s; }
 }
+
+/* what a journey unlocked, at its end (renderEnding, renderJourneyEnd; Game Director, 28 Nov 2026) */
+.endgot { width: min(720px, 100%); margin: 14px auto 0; text-align: left; }
+.endgot h3 { margin: 0 0 4px; }
+.endgot > p { margin: 0 0 8px; font-size: 12.5px; }
+.gotgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+body.mobile .gotgrid { grid-template-columns: 1fr 1fr; }
+.gottile { --t: #a8743a; display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: center; padding: 7px 9px; min-height: 52px; text-align: left;
+  font: inherit; color: inherit; cursor: pointer; border: 3px solid var(--t); border-radius: 10px; background: color-mix(in srgb, var(--panel2) 90%, var(--t)); }
+.gottile.t-srebrna { --t: #b9c2cc; } .gottile.t-zlata { --t: #e2b84a; } .gottile.is-card { --t: var(--gold); }
+.gottile:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.gottile .gt-icon { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; font-size: 16px; color: #1b130c;
+  background: radial-gradient(circle at 35% 30%, #fff8, transparent 55%), var(--t); }
+.gottile.skill .gt-icon { border-radius: 5px; height: 26px; }
+.gottile .gt-icon img { width: 100%; height: 100%; object-fit: cover; }
+.gottile .gt-body { display: grid; gap: 1px; min-width: 0; }
+.gottile .gt-body small { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--t); }
+.gottile .gt-body b { font-size: 13px; overflow-wrap: anywhere; }
+.gottile .gt-body span { font-size: 11px; color: var(--dim); }
+.ending.lost .logo { color: var(--dim); }

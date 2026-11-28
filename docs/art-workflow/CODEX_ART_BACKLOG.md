@@ -16,7 +16,7 @@ only, never `art/exports/`, `data/backgrounds.json`, `src/` or `dist/` (as in th
 | 3 | Painted skill cards for Zeleni Jurij, Peter Klepec and the six gods | 24 cards | §A below (style: [`FOLK_SKILL_CARDS_SPEC.md`](FOLK_SKILL_CARDS_SPEC.md)) | an empty board with ??? |
 | 4 | Pixel sprites for five enemies that borrow another enemy's sprite in another colour | 5 sprites | §B below | Vešča is a recoloured Mora, Perkmandeljc a Škrat, Pesjan a Volkodlak, Zmajček and Zmajev mladič the Lintvern |
 | 5 | Final-battle story cards, one per hero and god | 15 cards | [`../achievement-art-spec.md`](../achievement-art-spec.md), "Final-battle story cards" | a letter in a circle |
-| 6 | Achievement icons, including the new *Mojster veščine* | 60 icons | [`../achievement-art-spec.md`](../achievement-art-spec.md) | a letter in a circle |
+| 6 | Achievement icons, including the new *Mojster veščine*; with their **platform exports** (Apple 1024, Google 512, Steam 256 in colour and grey; the Game Director, 28 Nov: native achievements everywhere, with our images) | 60 icons | [`../achievement-art-spec.md`](../achievement-art-spec.md), "Platform exports" | a letter in a circle |
 
 Items 1 and 2 change what the player sees all journey long. Items 3–6 fill collections that already show ??? or a
 letter.

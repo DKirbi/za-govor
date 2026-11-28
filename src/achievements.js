@@ -27,12 +27,13 @@ const ACH_CZS = /[čšž]/i;
 const ACH_LEN = w => [...w].length;   // Č, Š and Ž are one letter each (one code point in the word list)
 const ACH_TIERS = { bronasta: 'bronasta', srebrna: 'srebrna', zlata: 'zlata' };
 
-// ---------------------------------------------------------------- the toasts: a column on the right, at mid-height
-// Each new one comes in below the last, from the top down (Game Director, 28 Nov 2026); at most three at a time, the
-// rest wait. They let taps through, so they never stop a word, and the other toasts keep the bottom of the screen.
-// t: { kind, title, sub, tier, icon }; its whole sentence is the toast's aria-label (read out, and what tests see)
+// ---------------------------------------------------------------- the toasts: one at a time, in one place
+// Game Director, 28 Nov 2026: on a phone at the top in the middle, on a computer at the middle of the right side; one
+// toast at a time, three seconds at most, then the next one takes the same place, so no letters are covered. They let
+// taps through, and the other toasts keep the bottom of the screen. The journey's end lists them all again
+// (achJourneyGot). t: { kind, title, sub, tier, icon }; its whole sentence is the toast's aria-label.
 const ACH_QUEUE = [];
-const ACH_TOASTS = { max: 3, life: 4200 };
+const ACH_TOASTS = { max: 1, life: 2700, out: 300 };   // life + out = 3 s
 const achLine = t => [t.kind, t.title].filter(Boolean).join(': ') + (t.sub ? ` · ${t.sub}` : '');
 function achToast(t) { ACH_QUEUE.push(t); achPump(); }
 function achPump() {
@@ -44,7 +45,7 @@ function achPump() {
       h('span', { class: 'at-icon', 'aria-hidden': 'true' }, t.icon ? h('img', { src: t.icon, alt: '' }) : (t.card ? '❖' : '★')),
       h('span', { class: 'at-body' }, h('small', {}, t.kind), h('b', {}, t.title), t.sub ? h('span', {}, t.sub) : null));
     col.append(el);
-    setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); achPump(); }, 300); }, ACH_TOASTS.life);
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); achPump(); }, ACH_TOASTS.out); }, ACH_TOASTS.life);
   }
 }
 
@@ -87,7 +88,7 @@ function achCheck(ev, x) {
     if (p ? p[0] >= p[1] : ev && achEventMet(a.rule, ev, x || {})) got.push(a);
   });
   got.forEach(a => {
-    ACHP.unlocked[a.id] = Date.now();
+    ACHP.unlocked[a.id] = Date.now(); achGot({ a: a.id });
     if (a.card && a.group === 'Zgodbe') ACHP.cards.story[a.card] = ACHP.unlocked[a.id];
     achToast(a.card && a.group === 'Zgodbe' ? { kind: 'Nova karta zgodbe', title: a.title, sub: CHARS.find(c => c.id === a.card).name, card: true }
       : { kind: 'Dosežek', title: a.title, sub: ACH_TIERS[a.tier], tier: a.tier, icon: a.icon });
@@ -172,7 +173,7 @@ const ACH_REVEALS = [];
 function achSkillFired(id, tier) {
   const key = skillCardKey(id, tier);
   if (!achOn() || !BGX.cards[key] || ACHP.cards.skill[key]) return;
-  ACHP.cards.skill[key] = Date.now(); achSave();
+  ACHP.cards.skill[key] = Date.now(); achSave(); achGot({ c: id, t: tier });
   const ch = CHARS.find(c => c.id === id);
   achToast({ kind: 'Nova karta', title: ch.moves[tier - 1], sub: ch.name, card: true, icon: BGX.cards[key].src });
   if (!S.revealOff) ACH_REVEALS.push({ id, tier });
@@ -258,6 +259,30 @@ function skillCardsView(id) {
         h('div', { class: 'sc-cap' }, h('b', {}, ch.moves[t - 1]), h('span', {}, skillCardText(id, t))));
     })));
 }
+// ---------------------------------------------------------------- what a journey unlocked, all of it again at its end
+// Game Director, 28 Nov 2026: the toasts are short, so the end of a journey — the Lintvern won (renderEnding) or the
+// last battle lost (renderJourneyEnd) — shows every achievement and new card of the journey. Kept in the save (R.got).
+function achGot(x) { if (S.run) (S.run.got = S.run.got || []).push(x); }
+function achJourneyGot(got) {
+  const list = (got || []).filter(x => x.a ? ACH.achievements.some(a => a.id === x.a) : BGX.cards[skillCardKey(x.c, x.t)]);
+  if (!list.length) return null;
+  const tile = x => {
+    if (x.a) {
+      const a = ACH.achievements.find(b => b.id === x.a), story = a.card && a.group === 'Zgodbe';
+      return h('button', { class: 'gottile t-' + a.tier + (story ? ' is-card' : ''), onclick: () => openAchCard(a), 'aria-label': `${a.title}: odpri kot karto` },
+        h('span', { class: 'gt-icon', 'aria-hidden': 'true' }, a.icon ? h('img', { src: a.icon, alt: '' }) : (story ? '❖' : '★')),
+        h('span', { class: 'gt-body' }, h('small', {}, story ? 'Karta zgodbe' : 'Dosežek'), h('b', {}, a.title), h('span', {}, story ? CHARS.find(c => c.id === a.card).name : ACH_TIERS[a.tier])));
+    }
+    const ch = CHARS.find(c => c.id === x.c), name = ch.moves[x.t - 1];
+    return h('button', { class: 'gottile is-card skill', onclick: () => openSkillCard(x.c, x.t), 'aria-label': `${name} (${ch.name}): odpri karto` },
+      h('span', { class: 'gt-icon', 'aria-hidden': 'true' }, h('img', { src: BGX.cards[skillCardKey(x.c, x.t)].src, alt: '' })),
+      h('span', { class: 'gt-body' }, h('small', {}, 'Nova karta'), h('b', {}, name), h('span', {}, ch.name)));
+  };
+  const n = list.length;
+  return h('div', { class: 'endgot' }, h('h3', {}, 'Na tej poti odklenjeno', h('span', { class: 'muted' }, ` · ${n}`)),
+    h('p', { class: 'muted' }, 'Pritisni dosežek ali karto, da jo odpreš.'), h('div', { class: 'gotgrid' }, list.map(tile)));
+}
+
 // ---------------------------------------------------------------- one card over the whole screen (Game Director, 28 Nov 2026)
 // The front; a tap (Space or Enter) turns it over to read more; Zapri on top (or Esc) closes it. reveal: a card won for
 // the first time flashes in; the menu shows the same card without the effects. Returns false if another window is open.
