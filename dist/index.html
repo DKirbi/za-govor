@@ -202,8 +202,8 @@ h1, h2, h3 { margin: 0; }
 .cwhead { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
 .cwhead .k, .whead .k { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; padding: 2px 8px; border-radius: 99px; }
 .cwhead .k.finisher, .whead .k.finisher { background: var(--gold); color: #1d1608; }
-.cwhead .k.lock { background: var(--danger); color: #2a0b0b; }
-.cwhead .k.ambush { background: var(--water); color: #08202b; }
+.cwhead .k.lock, .whead .k.lock { background: var(--danger); color: #2a0b0b; }
+.cwhead .k.ambush, .whead .k.ambush { background: var(--water); color: #08202b; }
 .cwhead h3 { font-size: 15px; }
 .cwhead .grow { flex: 1; }   /* not .sp: that class is the sprite layer (absolute, inset 0) */
 .timer { height: 6px; background: #0f1015; border-radius: 3px; overflow: hidden; margin: 0 0 10px; }
@@ -1490,7 +1490,7 @@ body.mobile .report .rp-send .btn, body.mobile .report .rp-close { min-height: 4
 .gpaint { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
 .gpaint figure { margin: 0; display: grid; gap: 6px; font-size: 12px; color: var(--dim); }
 
-/* Kolo črk: the zagovor's crossword on a letter wheel (src/wheel.js) */
+/* Kolo črk: every crossword on a letter wheel (src/wheel.js) */
 .wbody { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .wgridwrap { max-width: 100%; overflow-x: auto; }
 .wgrid .cell { cursor: default; }
@@ -1501,17 +1501,21 @@ body.mobile .report .rp-send .btn, body.mobile .report .rp-close { min-height: 4
 @keyframes cwflash { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
 .battle.wheelon .wordbar { display: none; }   /* the wheel shows its own word: nothing between the scene and the puzzle */
 .battle.wheelon .side:empty { display: none; }
-.whead { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; min-height: 34px; }
-.whead b { font-size: 15px; }
+.whead { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; min-height: 34px; }
+.whead b { font-size: 15px; line-height: 1.2; }
 .whead .grow { flex: 1; }
-.whead .wq, .whead .wx { position: relative; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg2); color: var(--ink);
+.whead .wq, .whead .wx { position: relative; flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg2); color: var(--ink);
   font: inherit; font-weight: 800; font-size: 16px; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.whead .wout { min-height: 34px; padding: 4px 9px; font-size: 13px; white-space: nowrap; flex: none; }
+.whead .k { white-space: nowrap; flex: none; }
+.whead + .timer { margin: 0 0 6px; }
 .whead .wq.new::after { content: ''; position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px var(--panel); }
 .wrow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; width: min(100%, 360px); min-height: 32px; }
 .wrow > :first-child { justify-self: start; } .wrow > :last-child { justify-self: end; font-size: 13px; }
-.wrow .wrev { min-height: 30px; padding: 3px 10px; font-size: 13px; }
+.wrow .wrev { min-height: 30px; padding: 3px 10px; font-size: 13px; white-space: nowrap; }
 .wword { min-height: 30px; font-size: 22px; font-weight: 800; letter-spacing: .08em; color: var(--gold); text-align: center; white-space: nowrap; }
 .wword.said { font-size: 16px; letter-spacing: 0; }
+.wword .ph { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: 0; line-height: 1.25; color: var(--dim); white-space: normal; }
 .wword.said.ok { color: var(--good); }
 .wword.said.warn { color: var(--dim); }
 .wword.said.bad { color: #f08a7a; animation: shake .3s; }
@@ -3073,7 +3077,7 @@ const xpNeed = () => 100 * S.level;
 const letterEq = (tile, typed) => tile === typed;
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.22.0", "stage": "zaprta alfa", "commit": ""};
+const BUILD = {"version": "0.23.0", "stage": "zaprta alfa", "commit": "3d1246b"};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
@@ -3778,7 +3782,7 @@ function renderWord() {
   if (!UI.word) return;
   UI.word.innerHTML = ''; UI.chips.innerHTML = '';
   if (B.cw) {
-    UI.word.className = 'word'; UI.word.append(h('span', { class: 'ph' }, isWheel() ? 'Zagovor: sestavljaj besede na kolesu črk.' : S.mobile ? 'Križanka je odprta — tipkaj s tipkami spodaj.' : 'Križanka je odprta — tipkaj v polja.'));
+    UI.word.className = 'word'; UI.word.append(h('span', { class: 'ph' }, isWheel() ? `${CW_LABEL[B.cw.kind]}: sestavljaj besede na kolesu črk.` : S.mobile ? 'Križanka je odprta — tipkaj s tipkami spodaj.' : 'Križanka je odprta — tipkaj v polja.'));
     if (UI.send) UI.send.style.visibility = 'hidden';
     if (UI.clr) UI.clr.style.visibility = 'hidden';
     renderProposals(); return;
@@ -4689,8 +4693,9 @@ function openFinisher() {
   openCrossword('finisher', id);
 }
 function openCrossword(kind, id, opts = {}) {
-  // the zagovor on a letter wheel where the device or Nastavitve says so (src/wheel.js); the typed crossword otherwise
-  const D = (kind === 'finisher' && wheelOn() && makeWheel(id)) || makeCrossword(kind, id);
+  // every crossword on the letter wheel unless Nastavitve → Križanke says otherwise (src/wheel.js); the typed crossword
+  // otherwise, and when no wheel fills the grid
+  const D = (wheelNext() && makeWheel(id, kind)) || makeCrossword(kind, id);
   const cells = new Map();
   D.entries.forEach((e, k) => {
     for (let p = 0; p < e.answer.length; p++) {
@@ -4711,8 +4716,9 @@ function openCrossword(kind, id, opts = {}) {
   // Opened by a tap or key press, this also opens the phone keyboard; opened by an enemy, the player taps the grid.
   focusCwInput();
   if (S.mobile) UI.puzzle.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  // the wheel's rules wait behind its ? button (Game Director, 27 Nov 2026); the typed crosswords still introduce themselves
-  fitSoon(); if (D.style !== 'wheel') showTut(kind);
+  // the zagovor's wheel keeps its rules behind its ? button (Game Director, 27 Nov 2026); the timed wheels (Zaseda, the
+  // locks) and the typed crosswords introduce themselves the first time, with the clock stopped
+  fitSoon(); if (D.style !== 'wheel') showTut(kind); else if (kind !== 'finisher') showTut(wheelTutKind(kind));
 }
 const cellKey = (e, p) => (e.row + (e.dir === 'D' ? p : 0)) + ',' + (e.col + (e.dir === 'A' ? p : 0));
 // Pressing a clue, a cell or a banner button must not blur the input first: the blur redraws the banner,
@@ -4723,12 +4729,13 @@ const keepCwFocus = {
 };
 function focusCwInput() { const C = B && B.cw; if (C && C.input) { try { C.input.focus({ preventScroll: true }); } catch (e) { C.input.focus(); } } }
 
+const CW_LABEL = { finisher: 'Zagovor', lock: 'Zaklepanje', ambush: 'Zaseda' };
 // Built once per crossword; typing only repaints (so the input keeps focus and the phone keyboard stays open)
 function renderCrossword() {
   const bt = UI.puzzle && UI.puzzle.closest('.battle'); if (bt) bt.classList.toggle('wheelon', isWheel());   // no word bar under the scene for the wheel
   if (isWheel()) { renderWheel(); return; }   // Kolo črk (src/wheel.js)
   const C = B.cw, D = C.D;
-  const label = { finisher: 'Zagovor', lock: 'Zaklepanje', ambush: 'Zaseda' }[C.kind];
+  const label = CW_LABEL[C.kind];
   const G = D.style === 'geslo';
   const head = { finisher: G ? `${D.title} — vsaka pravilna beseda sproži napad. Uganeš geslo v zlatem stolpcu? Zagovor se izreče takoj.`
       : `${D.title} — vsaka pravilna beseda sproži napad, cela križanka še mogočnejšega.`,
@@ -6406,7 +6413,7 @@ window.addEventListener('blur', () => { if (S.mode === 'real' && !held()) setPau
 const TUT_SEEN = new Set((() => { try { return JSON.parse(localStorage.getItem('zg-tut') || '[]'); } catch (e) { return []; } })());
 function saveTutSeen() { try { localStorage.setItem('zg-tut', JSON.stringify([...TUT_SEEN])); } catch (e) { /* no storage */ } }
 function resetTuts() { TUT_SEEN.clear(); saveTutSeen(); }
-const curTutKind = () => S.screen === 'battle' ? (B && B.cw ? (B.cw.D.style === 'wheel' ? 'kolo' : B.cw.kind) : 'mesh') : S.screen;
+const curTutKind = () => S.screen === 'battle' ? (B && B.cw ? (B.cw.D.style === 'wheel' ? wheelTutKind(B.cw.kind) : B.cw.kind) : 'mesh') : S.screen;
 const K = t => h('kbd', {}, t);
 
 // Figures are built from the real game pieces (tiles, cells, rocks, the chest sprite) in a solved state.
@@ -6494,6 +6501,25 @@ function tutCross(kind) {
         : [K('Tab'), ' skoči na naslednjo besedo', ...(LV().reveals ? [', ', K('?'), ' razkrije eno črko (število je omejeno).'] : ['.'])],
       geslo ? ['Zlat stolpec skriva geslo. Če ga uganeš, je križanka rešena takoj.'] : null] };
 }
+// Kolo črk (src/wheel.js): the same wheel for every crossword; the zagovor, Zaseda and the locks differ in what a word
+// does, the clock, and how a lock ends (its gold key word is the geslo)
+function tutWheel(kind) {
+  const real = S.mode === 'real', C = B && B.cw && B.cw.D.style === 'wheel' ? B.cw : null, secs = C && C.timerMax !== Infinity ? Math.round(C.timerMax) : 0;
+  const key = !C || C.D.entries.some(e => e.main);
+  const lead = { finisher: 'Zagovor je poln. Iz črk na kolesu sestavi besede, ki se skrivajo v križanki. Vsaka je napad, cela križanka še mogočnejši udarec.',
+    lock: 'Nasprotnik te je ujel v uganko. Mreža črk je zaprta, dokler iz črk na kolesu ne sestaviš besed v križanki.',
+    ambush: 'Tokrat udariš prvi. Iz črk na kolesu sestavi besede v križanki: vsaka je udarec, preden te nasprotniki opazijo.' }[kind];
+  const time = kind === 'finisher' ? (real ? 'Časa ni, a nasprotniki napadajo naprej, le pol počasneje. Zagovor lahko prekličeš; moč ostane.' : 'Časa ni in nasprotniki čakajo. Zagovor lahko prekličeš; moč ostane.')
+    : !secs ? (C ? 'V mirnem načinu časa ni.' : 'V realnem času kaže rdeča črta nad križanko, koliko časa ostane; v mirnem načinu časa ni.')
+    : kind === 'lock' ? `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, nasprotnik udari z vso močjo.`
+    : `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, te opazijo in bitka se nadaljuje v mreži črk.`;
+  return { title: { finisher: 'Zagovor: kolo črk', lock: 'Zaklepanje: kolo črk', ambush: 'Zaseda: kolo črk' }[kind], lead, fig: figWheel(), calm: kind === 'finisher' || !secs, time,
+    steps: [
+      S.mobile ? ['Vleci s prstom po črkah na kolesu in ga dvigni, ko je beseda cela. Črke lahko tudi pritiskaš eno za drugo in zadnjo pritisneš še enkrat.'] : ['Vleci z miško po črkah na kolesu ali tipkaj črke; ', K('Enter'), ' pošlje besedo.'],
+      ['Opisov ni: dolžino besede kaže križanka, nekaj črk je že vpisanih. Beseda iz križanke pozeleni in takoj sproži napad.'],
+      kind === 'lock' && key ? ['Zlato obrobljena beseda je geslo: ko jo najdeš, se rešiš takoj. Čim manj njenih črk je bilo vidnih, tem močnejši je protinapad.'] : null,
+      ['Prava beseda, ki je ni v križanki, je dodatna beseda: šibek udarec. ⟳ v sredini kolesa premeša črke.' + (LV().reveals ? ' Gumb »Razkrij črko« pokaže eno črko.' : '')]] };
+}
 // seconds of the running event, when there is one (Kako igrati shows the same intros without an event)
 const evSecs = k => S.ev && S.ev[k] ? ` (${Math.round(S.ev[k])} s)` : '';
 const TUT = {
@@ -6506,13 +6532,7 @@ const TUT = {
       [h('span', { class: 'tile own mini', style: { '--c': ownC(0) } }, h('span', { class: 'ini' }, ROSTER.krpan.ini), 'd'), ' Barvne črke pripadajo junakom: ko jih uporabiš, napade junak te barve. Več črk iste barve sproži močnejšo veščino.'],
       S.mobile ? ['Vsaka črka polni zagovor. Ko je poln, gumb Izreci zagovor odpre križanko za mogočen udarec.'] : ['Vsaka črka polni zagovor. Ko je poln, ', K('presledek'), ' odpre križanko za mogočen udarec.']].filter(Boolean) }),
   finisher: () => tutCross('finisher'), lock: () => tutCross('lock'), ambush: () => tutCross('ambush'),
-  kolo: () => ({ title: 'Zagovor: kolo črk', lead: 'Zagovor je poln. Iz črk na kolesu sestavi besede, ki se skrivajo v križanki. Vsaka je napad, cela križanka še mogočnejši udarec.',
-    fig: figWheel(), calm: true,
-    time: S.mode === 'real' ? 'Časa ni, a nasprotniki napadajo naprej, le pol počasneje. Zagovor lahko prekličeš; moč ostane.' : 'Časa ni in nasprotniki čakajo. Zagovor lahko prekličeš; moč ostane.',
-    steps: [
-      S.mobile ? ['Vleci s prstom po črkah na kolesu in ga dvigni, ko je beseda cela. Črke lahko tudi pritiskaš eno za drugo in zadnjo pritisneš še enkrat.'] : ['Vleci z miško po črkah na kolesu ali tipkaj črke; ', K('Enter'), ' pošlje besedo.'],
-      ['Opisov ni: dolžino besede kaže križanka, nekaj črk je že vpisanih. Beseda iz križanke pozeleni in takoj sproži napad.'],
-      ['Prava beseda, ki je ni v križanki, je dodatna beseda: šibek udarec. ⟳ v sredini kolesa premeša črke.' + (LV().reveals ? ' Gumb »Razkrij črko« pokaže eno črko.' : '')]] }),
+  kolo: () => tutWheel('finisher'), 'kolo-lock': () => tutWheel('lock'), 'kolo-ambush': () => tutWheel('ambush'),
   chest: () => ({ title: 'Zaklenjena skrinja', lead: 'Iz premešanih črk sestavi skrito besedo. Namig pove, kaj iščeš.', fig: figChest(),
     time: `Rdeča črta je čas${evSecs('timeMax')}. Ko poteče, skrinja ostane zaklenjena.`,
     steps: [
@@ -7228,7 +7248,9 @@ const CONTROLS_DESK = [
   ['Mreža črk', [[['a–ž'], 'tipkaj besedo; pot po sosednjih črkah se poišče sama'], ['miška', 'vleci čez sosednje črke ali klikaj eno za drugo; klik na zadnjo jo pošlje'],
     [['Enter'], 'pošlji besedo'], [['Backspace', 'Del'], 'briši črko · počisti besedo'], [['presledek'], 'izreci zagovor, ko je poln'],
     [['←', '→'], 'izberi nasprotnika, ki ga napadeš'], [['1', '2', '3'], 'namig · premešaj mrežo · torba']]],
-  ['Križanka', [[['a–ž'], 'vpiši odgovor'], [['Tab', 'Enter'], 'naslednja beseda (Shift + Tab: prejšnja)'], [['←', '↑', '↓', '→'], 'premik po mreži'],
+  ['Kolo črk', [[['a–ž'], 'izberi črko na kolesu'], ['miška', 'vleci čez črke in spusti ali klikaj eno za drugo in zadnjo še enkrat'], [['Enter'], 'pošlji besedo'],
+    [['Backspace'], 'briši zadnjo črko'], [['presledek'], 'premešaj kolo'], [['?'], 'razkrij črko (število je omejeno)']]],
+  ['Klasična križanka', [[['a–ž'], 'vpiši odgovor'], [['Tab', 'Enter'], 'naslednja beseda (Shift + Tab: prejšnja)'], [['←', '↑', '↓', '→'], 'premik po mreži'],
     [['Backspace'], 'briši črko'], [['?'], 'razkrij črko (število je omejeno)']]],
   ['Skrinja, konice in plaz', [[['a–ž'], 'tipkaj črke ali klikaj nanje'], [['Enter'], 'pošlji besedo'], [['Backspace', 'Del'], 'briši črko · počisti besedo']]],
 ];
@@ -7237,14 +7259,16 @@ const CONTROLS_PHONE = [
   ['Na poti', [['Gumbi', 'pod sliko: hodi naprej ali izberi, kaj narediš na postaji'], ['Torba', 'napoji, strupi in predmeti']]],
   ['Mreža črk', [['Vleci', 'po sosednjih črkah, tudi poševno, in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko, nato Pošlji ob besedi ali še enkrat zadnjo črko'],
     ['Predlog', 'pritisk na predlog ga pošlje'], ['Gumbi', 'Zagovor, Namig, Premešaj in Torba so pod mrežo']]],
-  ['Križanka in plaz', [['Tipkovnica', 'slovenska tipkovnica v igri, s Č, Š in Ž'], ['Naprej', 'skoči na naslednjo besedo; izbereš jo lahko tudi s pritiskom na mrežo'], ['Razkrij črko', 'pokaže eno črko (ne na stopnji Knjižni molj)']]],
+  ['Kolo črk', [['Vleci', 'po črkah na kolesu in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko in zadnjo še enkrat'], ['⟳', 'v sredini kolesa premeša črke'],
+    ['Razkrij', 'pokaže eno črko (ne na stopnji Knjižni molj)']]],
+  ['Klasična križanka in plaz', [['Tipkovnica', 'slovenska tipkovnica v igri, s Č, Š in Ž'], ['Naprej', 'skoči na naslednjo besedo; izbereš jo lahko tudi s pritiskom na mrežo'], ['Razkrij črko', 'pokaže eno črko (ne na stopnji Knjižni molj)']]],
   ['Skrinja in konice', [['Pritiskaj', 'črke v pravem vrstnem redu'], ['✕ in Pošlji', 'ob besedi: počisti jo ali jo oddaj']]],
 ];
 // what each kind of device is, and why a bigger screen is nicer
 const PLATFORMS = [
   { id: 'telefon', name: 'Telefon', note: 'Vse gre s prstom. Na manjšem zaslonu je vse bolj stisnjeno.' },
   { id: 'tablica', name: 'Tablica', note: 'Enako kot na telefonu, a z več prostora: večja mreža črk in križanke, manj pomikanja.' },
-  { id: 'racunalnik', name: 'Računalnik', note: 'Tipkovnica in miška: besede tipkaš, križanke izpolnjuješ kot na papirju. Igra je tu najudobnejša.' }];
+  { id: 'racunalnik', name: 'Računalnik', note: 'Tipkovnica in miška: besede tipkaš, tudi na kolesu črk; klasične križanke izpolnjuješ kot na papirju. Igra je tu najudobnejša.' }];
 const devicePlatform = () => S.mobile ? (Math.min(screen.width, screen.height) >= 600 ? 'tablica' : 'telefon') : 'racunalnik';
 function controlsEl(platform = S.ctlPlatform || devicePlatform()) {
   // keys of a keyboard are keycaps; the names of touch gestures and buttons are chips
@@ -7269,12 +7293,18 @@ function controlsSection() {
 // the puzzle explanations of the game (src/playtest.js), with timing told for both paces
 function howtoSlides() {
   const T = k => TUT[k]();
-  const cross = tutCross('finisher');
+  const cross = tutCross('finisher'), wheel = tutWheel('finisher');
+  const [drag, noClues, extra] = wheel.steps.filter(Boolean);
   return [
     { id: 'mesh', short: 'Mreža', ...T('mesh'),
       time: 'Realni čas: nasprotniki napadajo sproti, zato so hitre besede vredne več kot popolne. Mirni način: nasprotniki počakajo na tvojo besedo.' },
-    { id: 'cross', short: 'Križanka', title: 'Križanka', fig: cross.fig, steps: cross.steps,
-      lead: 'Križanko odpre poln zagovor (mogočen udarec), nasprotnikovo zaklepanje (mreža črk je zaprta, dokler je ne rešiš) ali zaseda (udariš prvi). Vsaka pravilno rešena beseda je napad.',
+    // every crossword opens on the wheel unless Nastavitve → Križanke says otherwise (src/wheel.js), so it comes first
+    { id: 'kolo', short: 'Kolo', title: 'Kolo črk', fig: wheel.fig,
+      steps: [drag, noClues, ['Pri zaklepanju je zlato obrobljena beseda geslo: ko jo najdeš, se rešiš takoj.'], extra],
+      lead: 'Križanke rešuješ na kolesu črk. Odpre jih poln zagovor (mogočen udarec), nasprotnikovo zaklepanje (mreža črk je zaprta, dokler je ne rešiš) ali zaseda (udariš prvi). Vsaka najdena beseda je napad.',
+      time: 'Pri zagovoru časa ni. Pri zaklepanju in zasedi kaže rdeča črta nad križanko, koliko časa ostane; v mirnem načinu časa ni.' },
+    { id: 'cross', short: 'Križanka', title: 'Klasična križanka', fig: cross.fig, steps: cross.steps,
+      lead: 'Namesto kolesa črk lahko v Nastavitvah (Križanke) izbereš klasično križanko z opisi besed ali oboje izmenično. Odpre jo poln zagovor, zaklepanje ali zaseda; vsaka pravilno rešena beseda je napad.',
       time: 'Pri zagovoru časa ni. Pri zaklepanju in zasedi kaže rdeča črta nad križanko, koliko časa ostane; v mirnem načinu časa ni.' },
     { id: 'chest', short: 'Skrinja', ...T('chest'), time: 'Rdeča črta je čas. Ko poteče, skrinja ostane zaklenjena. V mirnem načinu je časa dvakrat več.' },
     { id: 'darts', short: 'Konice', ...T('darts'), time: 'Rdeča črta je čas. Ko poteče, se vse konice sprožijo nate. V mirnem načinu je časa dvakrat več.' },
@@ -7367,12 +7397,15 @@ function renderSettings() {
     crumb(),
     pageH1('Nastavitve'),
     h('section', {}, h('h2', {}, 'Zvok'), soundControls()),
-    // Kolo črk (src/wheel.js): the zagovor's crossword on a letter wheel or typed; PROPOSED default: the wheel on a phone
-    h('section', {}, h('h2', { id: 'set-kolo' }, 'Križanka zagovora'),
-      h('div', { role: 'radiogroup', 'aria-labelledby': 'set-kolo' },
-        ...[['kolo', 'Kolo črk', 'Besede sestavljaš z vlečenjem po črkah na kolesu, brez opisov. Manj besed na kolesu, težja uganka.'],
-          ['klasika', 'Klasična križanka', S.mobile ? 'Opisi besed, odgovore tipkaš s tipkovnico igre.' : 'Opisi besed, odgovore tipkaš.']].map(([v, label, hint]) =>
-          h('label', { class: 'toggle' }, h('input', { type: 'radio', name: 'set-kolo', class: 'set-kolo', value: v, checked: wheelOn() === (v === 'kolo'), onchange: () => setWheelPref(v) }),
+    // Križanke (src/wheel.js; Game Director, 28 Nov 2026): how every crossword is played, on any device. An accessibility
+    // choice, not a difficulty one: Znanje on Nova pot sets that, for the wheel and the typed crossword alike
+    h('section', {}, h('h2', { id: 'set-kolo' }, 'Križanke'),
+      h('p', { class: 'muted sec-lead', id: 'set-kolo-lead' }, 'Izberi, kako ti je udobneje reševati križanke: zagovor, zasedo in zaklepanja. Težavnosti to ne spremeni, to določa Znanje ob začetku poti. Velja od naslednje križanke.'),
+      h('div', { role: 'radiogroup', 'aria-labelledby': 'set-kolo', 'aria-describedby': 'set-kolo-lead' },
+        ...[['kolo', 'Kolo črk (privzeto)', 'Besede sestavljaš z vlečenjem po črkah na kolesu. Brez opisov in brez tipkanja.'],
+          ['klasika', 'Klasična križanka', S.mobile ? 'Opisi besed, odgovore tipkaš s tipkovnico igre.' : 'Opisi besed, odgovore tipkaš.'],
+          ['oboje', 'Oboje', 'Kolo črk in klasična križanka se izmenjujeta, najprej kolo.']].map(([v, label, hint]) =>
+          h('label', { class: 'toggle' }, h('input', { type: 'radio', name: 'set-kolo', class: 'set-kolo', value: v, checked: wheelPref() === v, onchange: () => setWheelPref(v) }),
             h('span', {}, label, h('small', {}, hint)))))),
     statsSection(),
     h('section', {}, h('div', { class: 'devbox' }, h('span', { class: 'devtag' }, 'Razvoj'),
@@ -8869,7 +8902,7 @@ function galleryPaintedCards() {
     })))];
 }
 
-// ============================================================ Kolo črk: the zagovor's crossword on a letter wheel
+// ============================================================ Kolo črk: every crossword on a letter wheel
 // Game Director, 27 Nov 2026: the zagovor gets a crossword "with the new circular Wordscapes style. Less words
 // available make the puzzles harder." As decided on 24 Nov (docs/progression-design.md §11.4): the grid only shows
 // progress; words are made by dragging over the letters of a wheel; there are no clues. Help is letters already
@@ -8878,19 +8911,36 @@ function galleryPaintedCards() {
 // Difficulty is how many words the letters allow: of several wheels, Malček gets the richest, Učenjak a middle one and
 // Knjižni molj the poorest that still fills the grid (about 25, 18 and 9 words). Fewer words on the wheel, fewer lucky
 // finds; Malček's words are also shorter and some of their letters are shown.
-// PROPOSED defaults (24 Nov, not answered yet): the wheel on a phone, the typed crossword on a computer; Nastavitve
-// switches either way on any device (zg-kolo). A real word from the wheel that is not in the grid is an extra word:
-// a weak hit (once per word). The other crosswords (Zaseda, Vrtinec, Zmajeva uganka) stay typed for now.
+// A real word from the wheel that is not in the grid is an extra word: a weak hit (once per word).
+// Every crossword (Game Director, 28 Nov 2026: "prioritise the wheels because the crosswords might be too difficult for
+// some"): the zagovor, Zaseda, Vrtinec and Zmajeva uganka all open on the wheel unless the player chooses otherwise in
+// Nastavitve → Križanke: Kolo črk (the default on every device), Klasična križanka, or Oboje (they take turns, the
+// wheel first). An accessibility choice, not a difficulty one: Znanje sets the difficulty of both, the timers, hits and
+// rewards are the same, and the choice is never part of Nova pot. Stored as zg-kolo ('kolo', 'klasika', 'oboje').
 const WHEEL_LV = {
   malcek: { letters: 7, count: 5, minLen: 3, maxLen: 6, pick: 'rich', given: 0.3 },
   ucenjak: { letters: 7, count: 6, minLen: 3, maxLen: 7, pick: 'mid', given: 0.12 },
   molj: { letters: 7, count: 6, minLen: 4, maxLen: 7, pick: 'poor', given: 0 },
 };
-const WL = () => WHEEL_LV[S.know] || WHEEL_LV.malcek;
-let WHEEL_PREF = (() => { try { return localStorage.getItem('zg-kolo'); } catch (e) { return null; } })();   // 'kolo', 'klasika' or unset
-const wheelOn = () => WHEEL_PREF ? WHEEL_PREF === 'kolo' : !!S.mobile;
-function setWheelPref(v) { WHEEL_PREF = v; try { localStorage.setItem('zg-kolo', v); } catch (e) { /* no storage */ } }
+// Zaseda and the enemies' locks (Vrtinec, Zmajeva uganka) are short and timed: four words, as their typed crosswords
+// have (LEVELS[…].easy.count), and shorter ones on Malček
+const WHEEL_EASY = {
+  malcek: { letters: 7, count: 4, minLen: 3, maxLen: 5, pick: 'rich', given: 0.3 },
+  ucenjak: { letters: 7, count: 4, minLen: 3, maxLen: 6, pick: 'mid', given: 0.12 },
+  molj: { letters: 7, count: 4, minLen: 4, maxLen: 6, pick: 'poor', given: 0 },
+};
+const WL = kind => { const T = kind && kind !== 'finisher' ? WHEEL_EASY : WHEEL_LV; return T[S.know] || T.malcek; };
+const WHEEL_PREFS = ['kolo', 'klasika', 'oboje'];
+let WHEEL_PREF = (() => { try { return localStorage.getItem('zg-kolo'); } catch (e) { return null; } })();
+const wheelPref = () => WHEEL_PREFS.includes(WHEEL_PREF) ? WHEEL_PREF : 'kolo';
+const wheelOn = () => wheelPref() !== 'klasika';   // the wheel may come (always, or every other crossword)
+function setWheelPref(v) { WHEEL_PREF = v; wheelTurn = 0; try { localStorage.setItem('zg-kolo', v); } catch (e) { /* no storage */ } }
+// Oboje: the crosswords take turns, the wheel first; the turn is asked only when a crossword opens
+let wheelTurn = 0;
+function wheelNext() { const p = wheelPref(); if (p !== 'oboje') return p === 'kolo'; return wheelTurn++ % 2 === 0; }
 const isWheel = () => !!(B && B.cw && B.cw.D.style === 'wheel');
+// the wheel's Kako se igra: one per kind, since Zaseda and the locks are timed and end differently
+const wheelTutKind = kind => kind && kind !== 'finisher' ? 'kolo-' + kind : 'kolo';
 
 // a word fits the wheel when it needs no letter more often than the wheel has it (Č, Š and Ž are letters of their own)
 const letterCounts = w => { const m = new Map(); for (const ch of w) m.set(ch, (m.get(ch) || 0) + 1); return m; };
@@ -8915,14 +8965,15 @@ function wheelLetters(key, n) {
   }
   return out;
 }
-function makeWheel(id, L = WL()) {
+function makeWheel(id, kind = 'finisher', L = WL(kind)) {
   const th = CLUES.themes[id] || { title: 'Zagovor', keys: [] };
   const keys = shuffle(th.keys.map(k => k[0].toLowerCase()).filter(k => [...k].length <= L.letters));
   for (const key of [...keys, null]) {
     const cands = [];
     for (let t = 0; t < 36; t++) {
       const letters = wheelLetters(key, L.letters), words = wheelWords(letters, L).filter(w => w !== key);
-      if (words.length >= L.count + 2) cands.push({ letters, words });
+      // without a key word the grid starts from a word of 5 letters or more (genCross), so the wheel must spell one
+      if (words.length >= L.count + 2 && (key || words.some(w => w.length >= 5))) cands.push({ letters, words });
     }
     if (!cands.length) continue;
     cands.sort((a, b) => a.words.length - b.words.length);
@@ -8940,7 +8991,7 @@ function makeWheel(id, L = WL()) {
 // letters already shown in the grid (Malček and Učenjak): every word keeps at least two of its letters to find
 function wheelSetup(C) {
   C.given = new Set(); C.extra = new Set(); C.sel = []; C.drag = false; C.moved = false;
-  const share = WL().given, total = C.cells.size;
+  const share = WL(C.kind).given, total = C.cells.size;
   for (const key of shuffle([...C.cells.keys()])) {
     if (C.given.size >= Math.round(total * share)) break;
     const ok = C.cells.get(key).ents.every(k => { const e = C.D.entries[k];
@@ -8953,10 +9004,17 @@ function renderWheel() {
   const C = B.cw, D = C.D, n = D.letters.length;
   // one short row (Game Director, 27 Nov 2026: save vertical space, no rules repeated): the rules are behind ?, which
   // opens Kako se igra over the puzzle and stops the clock; a gold dot marks it until it has been opened once
-  const seen = TUT_SEEN.has('kolo');
-  UI.puzzle.append(h('div', { class: 'whead' }, h('span', { class: 'k finisher' }, 'Zagovor'), h('b', {}, D.title), h('span', { class: 'grow' }),
-    h('button', { class: 'wq' + (seen ? '' : ' new'), type: 'button', 'aria-label': 'Kako se igra kolo črk', title: 'Kako se igra', onclick: () => { showTut('kolo', true); wheelPaint(); } }, '?'),
-    h('button', { class: 'wx', type: 'button', 'aria-label': 'Prekliči zagovor (moč ostane)', title: 'Prekliči zagovor — moč ostane', onclick: () => { closeCrossword(); fb('Zagovor prekinjen — moč ostane shranjena.', 'warn'); } }, '✕')));
+  // Zaseda and the locks keep their typed crossword's way out: Preskoči, and Predaj se when there is no clock
+  const tk = wheelTutKind(C.kind), seen = TUT_SEEN.has(tk);
+  const out = C.kind === 'finisher'
+    ? h('button', { class: 'wx', type: 'button', 'aria-label': 'Prekliči zagovor (moč ostane)', title: 'Prekliči zagovor — moč ostane', onclick: () => { closeCrossword(); fb('Zagovor prekinjen — moč ostane shranjena.', 'warn'); } }, '✕')
+    : C.kind === 'ambush' ? h('button', { class: 'btn small wout', type: 'button', title: 'Preskoči zasedo — bitka se začne v mreži črk', onclick: () => cwFail() }, 'Preskoči')
+    : C.timer === Infinity ? h('button', { class: 'btn small wout', type: 'button', title: 'Predaj se — nasprotnik udari z vso močjo', onclick: () => cwFail() }, 'Predaj se') : null;
+  UI.puzzle.append(h('div', { class: 'whead' }, h('span', { class: 'k ' + C.kind }, CW_LABEL[C.kind]), h('b', {}, D.title), h('span', { class: 'grow' }),
+    h('button', { class: 'wq' + (seen ? '' : ' new'), type: 'button', 'aria-label': 'Kako se igra kolo črk', title: 'Kako se igra', onclick: () => { showTut(tk, true); wheelPaint(); } }, '?'),
+    out));
+  UI.cwTimer = null;
+  if (C.timer !== Infinity) UI.puzzle.append(h('div', { class: 'timer' }, h('i', { ref: el => UI.cwTimer = el, style: { width: clamp(100 * C.timer / C.timerMax, 0, 100) + '%' } })));
   C.cellEls = new Map();
   const grid = h('div', { class: 'cwgrid wgrid', style: { 'grid-template-columns': `repeat(${D.cols}, var(--cell))` } });
   for (let r = 0; r < D.rows; r++) for (let c = 0; c < D.cols; c++) {
@@ -8991,11 +9049,16 @@ function wheelPaint() {
   C.wlEls.forEach((el, i) => { el.textContent = UP(C.D.letters[i]); el.classList.toggle('on', C.sel.includes(i)); });
   const pts = C.sel.map(i => C.pos[i]); if (C.drag && C.pt && pts.length) pts.push(C.pt);
   C.line.setAttribute('points', pts.map(p => p.join(',')).join(' '));
-  if (!C.wordEl.classList.contains('said')) C.wordEl.textContent = UP(C.sel.map(i => C.D.letters[i]).join(''));
+  if (!C.wordEl.classList.contains('said')) {
+    C.wordEl.textContent = UP(C.sel.map(i => C.D.letters[i]).join(''));
+    // a timed wheel says in a few words what it wants while nothing is being made (the rules are behind ?)
+    if (!C.sel.length && C.kind !== 'finisher') C.wordEl.append(h('span', { class: 'ph' }, C.kind === 'ambush' ? 'vsaka beseda je udarec'
+      : C.D.entries.some(e => e.main) ? 'zlata beseda te reši takoj' : 'reši križanko, da se rešiš'));
+  }
   if (C.revBtn) { C.revBtn.textContent = `Razkrij · ${C.reveals}`; C.revBtn.disabled = C.reveals <= 0; }
   C.extraEl.textContent = `še ${C.D.entries.length - C.solved.size}` + (C.extra.size ? ` · +${C.extra.size}` : '');
   C.extraEl.title = `Besed v križanki še: ${C.D.entries.length - C.solved.size}` + (C.extra.size ? `; dodatnih besed: ${C.extra.size}` : '');
-  const q = UI.puzzle.querySelector('.wq'); if (q) q.classList.toggle('new', !TUT_SEEN.has('kolo'));
+  const q = UI.puzzle.querySelector('.wq'); if (q) q.classList.toggle('new', !TUT_SEEN.has(wheelTutKind(C.kind)));
 }
 // drag over the letters (the line follows the finger) and let go to send; or tap them one by one and tap the last
 // one again to send. Going back to the letter before the last takes the last one off.
@@ -9055,6 +9118,9 @@ function wheelSolve(k) {
   keys.forEach((key, p) => { C.locked.add(key); C.fill.set(key, e.answer[p].toLowerCase()); C.flash.add(key); });
   setTimeout(() => { keys.forEach(key => C.flash.delete(key)); if (B && B.cw === C) wheelPaint(); }, 700);
   sfx('sel', { rate: 1.5 });
+  // a lock's key word (URŠKA, ZMAJ) is its geslo: found, it frees the party at once, stronger the less of it was shown,
+  // as guessing the typed crossword's geslo does
+  if (e.main && C.kind === 'lock') { cwEntrySolved({ ...e, geslo: true }, hidden, aided); if (B.cw === C) cwComplete(); return; }
   cwEntrySolved(e, hidden, aided);
   if (B.cw !== C) return;   // that hit ended the battle
   if (C.solved.size === C.D.entries.length) { cwComplete(); return; }
