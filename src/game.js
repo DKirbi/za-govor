@@ -2004,6 +2004,7 @@ function resolveWord(w, path) {
     acts.push({ k, tier, rank, dom, ups, krit, crit: crit > 1 || krit, power: (rev ? 1 : TIER[tier] * RANK_POW[rank]) * word, gift: TIER[tier] * word });
   });
   if (!acts.length) acts.push({ k: -1, tier: 1, power: 0.6 * lenM * rep * crit * gear * lvl });
+  if (acts.some(a => a.k >= 0)) haptic('cast');   // a skill fires: a short buzz (src/mobile.js); Družina's strike alone stays still
 
   // feedback line: explain what modified the attack
   const notes = [];
@@ -2163,6 +2164,7 @@ function damageEnemy(e, amount, opts = {}) {
   if (e.breath && e.hp > 0) breathCheck(e);
   if (e.hp <= 0) {
     sfx('dead', { delay: .28 });
+    setTimeout(() => haptic('kill'), KILL_BUZZ_MS);   // a stronger buzz with the death sound (src/mobile.js)
     achKill(e, !opts.burn);   // src/achievements.js: the enemy's kind, and the word that beat it
     e.charge = 0; e.burn = null; e.burnTurns = 0;
     // every defeated enemy drops gold and gives experience to every hero still standing: its own XP, or for a
@@ -2913,7 +2915,7 @@ function cwEntrySolved(e, hidden = 0, aided = false) {
   if (C.kind === 'finisher') {
     const fx = FINISHER_FX[C.id], hk = fxHero(fx), hero = HEROES[hk];
     const card = { tier: 2, c: hero.c, name: hero.name, move: fx.move, word, art: hero.id };
-    attackAnim(UI.heroEls[hk], 2, UI.scene);
+    attackAnim(UI.heroEls[hk], 2, UI.scene); haptic('cast');   // the zagovor's word fires the hero's move (src/mobile.js)
     if (C.id === 'mokos') {
       const heal = Math.round(1.5 * len * lv * pw), got = healParty(heal, HEAL_CAP);
       renderPartyHp(); if (got) floatOn(UI.party, `+${got}`, 'heal');
@@ -2941,7 +2943,7 @@ function cwComplete() {
   B.stats.cw++;
   if (C.kind === 'boss') { bossEventDone(C, true); renderSide(); return; }
   if (C.kind === 'finisher') {
-    B.meter = 0;
+    B.meter = 0; haptic('cast');   // the zagovor itself; when its last word just buzzed, that one buzz is enough (src/mobile.js)
     const fx = FINISHER_FX[C.id], hk = fxHero(fx), hero = HEROES[hk];
     const power = (8 * D.entries.length + letters) * lv * (C.gesloBonus || 1);   // bonus on top of the per-entry hits
     const alive = B.enemies.filter(e => e.hp > 0);
@@ -3435,6 +3437,6 @@ function frame(t) {
 requestAnimationFrame(frame);
 
 // test hook for automated checks (harmless in play)
-window.__ZG = { ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, cardPainting, hasSkillCard, openSkillCard, openAchCard, achToast, ACH_REVEALS, achRevealNext, achSkillLearned, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
+window.__ZG = { ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, cardPainting, hasSkillCard, openSkillCard, openAchCard, achToast, ACH_REVEALS, achRevealNext, achSkillLearned, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, get VIBRA_ON() { return VIBRA_ON; }, setVibra, haptic, HAPTIC, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
 go('title');
 

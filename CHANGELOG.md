@@ -36,6 +36,29 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.26.0 — 28 Nov 2026 · zaprta alfa · vibration on phones
+
+Branch `feat/haptics`, stacked on PR #49 (0.25.0). Game Director, 28 Nov 2026: punchy vibrations on the phone whenever a
+correct word is cast and a skill is used (short, medium strength), a stronger but short one when an enemy is defeated,
+and a switch in the settings.
+
+- **A correct word that fires a skill buzzes once, short and of medium strength:** a hero's skill on the letter mesh,
+  a word of the zagovor (crossword or Kolo črk) and the zagovor itself. One buzz a word, however many skills it fires.
+  Družina's strikes are no skill and stay still: a mesh word with none of the heroes' letters, Zaseda, a counterattack,
+  a boss's event and Kolo črk's extra word (OPEN: whether they should buzz too).
+- **A defeated enemy buzzes stronger, still short**, with its death sound 0,28 s after the blow, so a word that kills
+  is felt twice: the skill, then the fall. Enemies falling to the same blow buzz once. Burning or poison counts too.
+- **A buzz never cuts a stronger one short;** a stronger one may cut a weaker one.
+- ***Nastavitve → Vibriranje → Vibriranje telefona*** (on by default, `zg-vibra`) turns off every buzz, the in-game
+  keyboard's light key taps included; turned on, it gives the skill's buzz as a sample. Shown only on a phone that
+  can vibrate.
+- **Strength:** the Android app now includes **Capacitor's Haptics plugin** (`@capacitor/haptics` 8.0.2, MIT, part
+  of Capacitor): a skill is a MEDIUM impact (43 ms at 180/255), a defeated enemy a HEAVY one (60 ms at 255), a key
+  8 ms. A phone browser has only `navigator.vibrate`, which sets length but not strength: 30 ms and 60 ms there, and
+  nothing is asked of it before the player first touches the page. A phone whose vibrator has no amplitude control
+  also tells them apart by length alone. **Not tried on a real phone yet.**
+- Tests: `haptics.test.js` (19 checks, the vibrator and the plugin stubbed).
+
 ## 0.25.0 — 28 Nov 2026 · zaprta alfa · the folk backgrounds for everyone
 
 Branch `feat/folk-backgrounds-default`, stacked on PR #48 (0.24.0). Game Director, 28 Nov 2026: "remove the kakovost

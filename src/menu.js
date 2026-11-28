@@ -289,12 +289,13 @@ function renderAbout(at) {
 }
 
 // ------------------------------------------------------------ Nastavitve
-// Sound for now; on a computer also fullscreen (a phone app is always full screen).
+// Sound; on a phone that can vibrate also Vibriranje (src/mobile.js); on a computer fullscreen (a phone app is always full screen).
 function renderSettings() {
   SCR.append(h('div', { class: 'page settings' },
     crumb(),
     pageH1('Nastavitve'),
     h('section', {}, h('h2', {}, 'Zvok'), soundControls()),
+    S.mobile && canVibrate() ? h('section', {}, h('h2', {}, 'Vibriranje'), vibraControl()) : null,
     // Kolo črk (src/wheel.js): the zagovor's crossword on a letter wheel or typed; PROPOSED default: the wheel on a phone
     h('section', {}, h('h2', { id: 'set-kolo' }, 'Križanka zagovora'),
       h('div', { role: 'radiogroup', 'aria-labelledby': 'set-kolo' },

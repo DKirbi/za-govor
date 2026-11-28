@@ -39,6 +39,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- light haptics on key taps and hits (navigator.vibrate) -->
+    <!-- haptics: key taps, skills and defeated enemies (Capacitor Haptics, src/mobile.js); Nastavitve turns them off -->
     <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>
