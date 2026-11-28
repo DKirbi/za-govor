@@ -44,6 +44,10 @@ binary DAWG; a full form list would be too big for low-end phones.
   Android export (LineEdit + virtual keyboard). The prototype's phone mode already works
   this way, so the Godot version copies a tested design.
 - **Android back button:** pauses, closes a panel, steps back; exits only from the start screen.
+- **Haptics (Game Director, 28 Nov 2026):** a word that fires a skill gives a short buzz of medium strength, a
+  defeated enemy a stronger one that is still short, and *Nastavitve → Vibriranje* turns every buzz off. The
+  prototype's Android app uses Capacitor's Haptics plugin (MEDIUM 43 ms at 180/255, HEAVY 60 ms at 255; the same plugin
+  covers iOS later). Godot: `Input.vibrate_handheld(duration_ms, amplitude)` takes both (amplitude since 4.3).
 - **Controller (Steam Deck):** d-pad over the mesh, buttons for select / undo / send; for
   crosswords open Steam's on-screen keyboard or provide a controller-only letter picker.
   Deck Verified requires a default controller configuration that reaches everything.

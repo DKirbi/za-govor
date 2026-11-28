@@ -358,8 +358,13 @@ Malček is the game as it was before the levels were added.
   screen never jumps, nothing autocorrects, and every phone behaves the same.
 - **Premor** is a labelled button in the puzzle's header; the game also pauses when it goes to the
   background, and the Android back button pauses instead of closing the game.
+- **Vibriranje:** a correct word that fires a skill gives a short buzz of medium strength, a
+  defeated enemy a stronger one that is still short (with its death sound), and the in-game
+  keyboard's keys a light tap. *Nastavitve → Vibriranje* turns all of it off. The Android app
+  sets the strength with Capacitor's Haptics plugin (medium and heavy impacts); a phone browser
+  can only vary the length (30 ms and 60 ms).
 - Thumb-size targets (40 px and up), secondary text at least 12 px with 4.5:1 contrast,
-  safe areas for notches and gesture bars, light haptics on Android.
+  safe areas for notches and gesture bars.
 
 **Android test app.** Every push to `main` or `android-expansion` builds a debug APK with
 GitHub Actions (*Actions → Android test APK → Artifacts → za-govor-debug-apk*). Unzip it,
@@ -423,7 +428,7 @@ Confirmed words go into `data/allow.json` (lemma → forms); then rebuild the wo
 | Clear the word | `Delete` | ✕ next to the word |
 | Leave for the menu | — | *Izhod* in the road's header and in the pause window; it says where the game last saved |
 | Pause (battle, crosswords, chest, rock slide, spikes) | `Esc` | *Premor* at the right of the puzzle's header |
-| Sound, volume, fullscreen | — | *Nastavitve* in the main menu (sound and volume also in the pause window) |
+| Sound, volume, fullscreen, vibration | — | *Nastavitve* in the main menu (sound and volume also in the pause window; vibration on a phone only) |
 | Remove the last letter | `Backspace` | *Briši* |
 | Speak the zagovor (meter full) | `Space` | *Izreci zagovor* |
 | Hint / reshuffle / look into the bag | `1` / `2` / `3` | *Namig* / *Premešaj* / *Torba* |
@@ -504,6 +509,7 @@ CHROME_PATH=/path/to/chrome npm test      # if Chrome isn't found automatically
 | `tests/screens.test.js` | On a phone: the party's letters red, green and blue by their place in the party (far apart on the colour wheel) with a diamond of that colour under each hero and on the skill screen's dots; *Premor* as a tall, centred menu in one column; skill cards with a full border (dashed while not learned); the chest's one line and its square shape; a remedy offered only for the hurt heroes, healing the chosen one and waiting in a battle. |
 | `tests/wheel.test.js` | Kolo črk: every zagovor makes a 7-letter wheel on every Znanje with base-form words from its letters and the key word in the grid; fewer words on Knjižni molj's wheels than Učenjak's and Malček's; on a phone the wheel instead of clues and keyboard, some letters shown on Malček; a dragged grid word fills in and hits, again does nothing; an extra word hits weakly; letters that make no word do nothing; tapping works; ⟳ keeps the letters; the last word speaks the zagovor; the keyboard on a computer; the setting in Nastavitve. |
 | `tests/bosses.test.js` | Bosses' health bars (two for Povodni mož and the gods, three for the Lintvern, the Volkodlak ordinary): the mesh stops at the middle of a bar and the bar drains from the right; the timed event on the letter wheel (title, key word, a minute, no ✕), its words' share, nothing else hurts the boss meanwhile, a blow on every hero every 15 s while the other enemies wait, the time running out, the second event, the last blow; Mirni način (a blow every third word); an event waiting for the zagovor; the Lintvern enraging after his second event, not on the blow that brings it; Perun's event |
+| `tests/haptics.test.js` | *Vibriranje* on a phone (the vibrator stubbed): on by default; nothing asked of the browser before the first touch; a word that fires a skill buzzes once, short; a word with none of the heroes' letters (Družina) stays still; a defeated enemy buzzes stronger with its death sound, two at once buzz once; a weaker buzz never cuts a stronger one; the zagovor's words on Kolo črk; the keyboard's light tap; the switch in *Nastavitve* (off is saved, survives a reload and stills everything; on gives a sample buzz); the Android app's Haptics plugin (medium and heavy impacts, the key through the plugin, navigator.vibrate unused, a failing call swallowed); nothing on a computer |
 | `tests/backgrounds.test.js` | Background A/B tests for Ptuj: the Codex pack built in as variant B (eight layers placed through a 1672×560 view, the road enlarged 1.3×) and Claude's pack as preview-only variant C; variant A unchanged on the road and in battle while the test is off; `?ozadje=B`/`C` previews marked in the statistics; every hero and enemy standing on the ground layer (read from the image) in battle and on the road; town, river and reflections moving together; smooth shrinking for B and hard pixels for C; a short, wide scene covered without side gaps; C's tiling speeds, drift and reduced motion; the foreground in front of the actors and under the battle UI; other regions untouched; the gallery entries; a live test assigning A or B per install by its share and never C |
 
 Screenshots from each run land in `test-output/` (ignored by git).
