@@ -74,7 +74,8 @@ function setPause(on) {
         h('button', { class: 'btn', onclick: () => showTut(curTutKind(), true) }, 'Kako se igra'),
         reportButton(),
         S.mobile ? null : h('button', { class: 'btn', onclick: toggleFullscreen }, isFs() ? 'Zapri cel zaslon' : 'Cel zaslon'),
-        S.run ? exitBtn() : null),
+        S.run ? exitBtn('', leaveJourney) : null),
+      S.run ? h('p', { class: 'muted saveline' }, saveLine()) : null,
       soundControls()));
     document.body.append(G.pauseEl);
     first.focus();
@@ -268,7 +269,7 @@ function closeTut() {
 // Overlay keys come first (capture), so nothing typed reaches the puzzle underneath, and Esc pauses from anywhere,
 // including the crossword and rock-slide text fields.
 window.addEventListener('keydown', e => {
-  // the exit question (src/save.js) sits over everything, the pause window included
+  // the exit question (src/save.js) takes the keys while it is open (it is asked on the road only)
   if (S.exitEl) { if (S.overlayKey) S.overlayKey(e); e.stopImmediatePropagation(); return; }
   if (G.tut || G.paused) {
     const onControl = e.target && e.target.closest && e.target.closest('.overlay button, .overlay input');

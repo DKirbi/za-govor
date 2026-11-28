@@ -76,6 +76,16 @@ running out, Zmajeva uganka's *Predaj se*, and the three choices in Nastavitve. 
 zagovor and Zaseda on the wheel by keyboard (main's Lintvern event check, on the wheel, is kept); `tests/levels.test.js` checks the clues with
 *Klasična križanka*; `tests/menu.test.js` counts six slides.
 
+**Izhod from the pause window leaves at once (was PR #53, 0.22.1)**
+- **Fix:** *Izhod* in the pause window opened its question (*Izhod* / *Nazaj na premor*) underneath the pause
+  window, so *Nadaljuj* had to be pressed first to reach it. Game Director, 28 Nov 2026: from the pause window
+  *Izhod* now goes straight to the start screen. A battle left midway still starts again from its beginning.
+- The pause window shows where the game last saved (*»Napredek je shranjen po zadnji zmagi – Peca.«*) under its
+  buttons, since the question that used to say it is gone.
+- *Izhod* on the road still asks first, as does the Android back button there.
+- The question's window is now stacked above the pause window, should it ever be opened from there again.
+
+
 ## 0.25.0 — 28 Nov 2026 · zaprta alfa · the folk backgrounds for everyone
 
 Branch `feat/folk-backgrounds-default`, stacked on PR #48 (0.24.0). Game Director, 28 Nov 2026: "remove the kakovost
