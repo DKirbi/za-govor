@@ -361,8 +361,9 @@ run(async () => {
     path.forEach(i => { B.grid[i].owner = 0; B.grid[i].lockUntil = 0; B.grid[i].lockWords = 0; });   // only Perun's letters
     B.enemies[0].hp = B.enemies[0].maxHp = 999; B.enemies[0].charge = -5; B.path = path; B.typed = w; Z.renderWordForTest();
     const chip = (document.querySelector('.wordbar .chips .chip') || {}).textContent || '';
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await wait(700);
-    const cards = [...document.querySelectorAll('.cards .card')].map(c => c.textContent).join(' | ');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    // the card comes and goes: watch for it a while (a fixed 700 ms missed it once under the full suite's load)
+    let cards = ''; for (let t = 0; t < 30 && !/Skupni udarec/.test(cards); t++) { await wait(50); cards += [...document.querySelectorAll('.cards .card')].map(c => c.textContent).join(' | '); }
     return { title: B.node.title, foe: B.enemies[0].name, chip, common: /Skupni udarec/.test(cards) };
   });
   check(own.title === 'Izziv' && own.foe === 'Gromovnik Perun' && /ne udari/.test(own.chip) && own.common, 'Perun in the party does not strike his godly version (a word of his letters is only the party\'s common blow)', JSON.stringify(own));
