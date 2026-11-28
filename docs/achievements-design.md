@@ -12,6 +12,30 @@
 - Count only accepted words and completed encounters in a real journey. Exclude practice battles and developer test mode so a player cannot farm a repeatable encounter.
 - A word achievement counts each accepted battle word once when it is sent. Track unique words by base form, and count Slovene letters so Č, Š and Ž each count as one letter.
 - Unlock achievements immediately, then show a small toast and an entry in *Dosežki in junaki*. Keep a compact progress bar for long goals. Avoid interrupting a puzzle with a full-screen award dialog.
+- **Native pop-ups in the shipping builds (Game Director, 28 Nov 2026):** on Android, iOS and Steam the platform's own
+  achievement pop-up is used, where the platform shows it. The game's toast below shows instead when the player isn't
+  signed in to Google Play Games or Game Center, and in the browser prototype. *Dosežki in junaki* always shows the
+  game's own achievements (`docs/achievements-platforms.md`).
+- **Where the prototype's toasts stand (Game Director, 28 Nov 2026; built v0.24.0):** **one toast at a time, three seconds at
+  most**; the next one then takes **the same place**, so no letters are covered. On a **phone at the top, in the
+  middle**; on a computer at the middle of the right side. A **thick border all round** in the tier's colour. They let
+  taps through. Each shows its medal (or the card), *Dosežek* / *Nova karta*, the title and the tier or the hero.
+  *(Superseded the same day: a column of three on the right side, each new one below the last.)*
+- **The end of a journey shows everything it unlocked (Game Director, 28 Nov 2026; built v0.24.0):** the toasts are
+  short, so the ending (the Lintvern won) lists every achievement and new card of the journey, and a journey's last
+  battle lost now opens **Pot se je končala** with the same list (with nothing new, the menu as before). Each tile
+  opens its card. The list is kept in the journey's save (`run.got`).
+- **Cards over the whole screen (Game Director, 28 Nov 2026; built v0.24.0):** a skill card won for the first time
+  **flashes in** (a burst of light, the card spins in, a shine runs over it). **A skill's card is won when the skill is
+  learned at a well or on a signpost**, and a hero's first skill's card when the hero starts or joins a journey (Game
+  Director, 28 Nov: skills are hardly looked at in a battle). *Supersedes 25 Nov "collected the first time it fires in a
+  battle"; the first skill's card on joining is PROPOSED, as that skill is never learned.* Never during a puzzle;
+  several come one after another. A tap turns the card over to read more (the skill at
+  each stopnja, when it was won); **✕ Zapri on top** closes it. In the menu every skill card and **every achievement**
+  opens the same way, without the effects (an achievement's front is its medal; its back what it asks and how far you are).
+- **Native achievements on Steam, Google Play and Apple:** research in [achievements-platforms.md](achievements-platforms.md).
+  **CONFIRMED 28 Nov 2026:** the same achievements are used natively on every platform, with **our own generated
+  images** (sizes in [achievement-art-spec.md](achievement-art-spec.md), *Platform exports*).
 - Completing a run earns the run and challenge awards even if a later profile migration changes the hero roster. A special character card is permanently collected on that profile and can be earned on a later run if missed.
 - The special-card condition follows the existing character briefs: the named character must be alive in the active party when the player defeats Lintvern. Joining or starting with that character alone is not enough.
 
@@ -117,6 +141,11 @@ Some titles above are working titles, not finalized claims about folklore. In pa
 As a separate hidden skill challenge, **Zadnja beseda**: defeat Lintvern on *Knjižni molj* in *realni tempo*, with all three heroes alive, and land the final blow with a nine-letter-or-longer word containing Č, Š or Ž. Award a badge/title rather than another character card, so the all-character card collection remains the biggest art reward.
 
 ## Scope and implementation notes
+
+- **28 Nov 2026 (Game Director, not built):** *Malček* fills only some achievements of its own, and **more achievements
+  unlock on Učenjak and Knjižni molj** (`docs/progression-design.md` §13); which ones is OPEN. The Volkodlak becomes one
+  mini-boss and the ordinary one on the road a bigger Pesjan (§12), so the achievements that count beaten Volkodlaki
+  (*Volkodlakov strah*, *Volkodlakova nočna mora*, the repeated-words one, every kind of foe) need new targets — OPEN.
 
 This is a catalog, not the achievement code or a promise that every proposed card has approved folklore art. The first implementation slice could add persistent counters, the progress list and the first word, battle, journey and first-card unlocks. Add the remaining counters when their events can be recorded reliably. Keep platform achievements (Steam/Play Games) as optional mirrors of in-game unlocks; the in-game collection remains the source of truth.
 

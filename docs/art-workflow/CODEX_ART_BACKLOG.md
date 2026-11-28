@@ -12,12 +12,12 @@ only, never `art/exports/`, `data/backgrounds.json`, `src/` or `dist/` (as in th
 | # | What | Count | Detailed spec | Status in the game now |
 |---|---|---|---|---|
 | 1 | Three recomposed backgrounds: Ljubljanica (left bank, Tromostovje in the background), **Ljubljanski grad (inside the walls, in the courtyard)**, Predjama's karst mountain | 3 scenes | [`FOLK_PARALLAX_SCENES_SPEC.md`](FOLK_PARALLAX_SCENES_SPEC.md) (all questions answered 28 Nov) | stand-ins for Ljubljanica and Predjama; Ljubljanski grad still shows a far view of the castle |
-| 1a | **Ptuj in winter**: the folk Ptuj scene redrawn as a winter scene (Game Director, 25 Nov: "Ptuj should always be winter") | 1 scene, 9 layers | §W below | the folk Ptuj (*Kakovost slik → Visoka*) is still a summer scene; only the pixel scenes are snowy |
+| 1a | ~~**Ptuj in winter**~~ — **DELIVERED 28 Nov** (PR #49, `docs/art-benchmarks/ptuj-winter-parallax/`), the folk Ptuj by default | 1 scene, 9 layers | §W below | done |
 | 2 | Corrections to the other seven folk backgrounds: bases under floating slices, passing trees, seamless edge trees, strips at their in-game shape | 7 packs | [`FOLK_PARALLAX_CORRECTIONS_SPEC.md`](FOLK_PARALLAX_CORRECTIONS_SPEC.md) | the export tool paints stand-ins |
 | 3 | Painted skill cards for Zeleni Jurij, Peter Klepec and the six gods | 24 cards | §A below (style: [`FOLK_SKILL_CARDS_SPEC.md`](FOLK_SKILL_CARDS_SPEC.md)) | an empty board with ??? |
 | 4 | Pixel sprites for five enemies that borrow another enemy's sprite in another colour | 5 sprites | §B below | Vešča is a recoloured Mora, Perkmandeljc a Škrat, Pesjan a Volkodlak, Zmajček and Zmajev mladič the Lintvern |
 | 5 | Final-battle story cards, one per hero and god | 15 cards | [`../achievement-art-spec.md`](../achievement-art-spec.md), "Final-battle story cards" | a letter in a circle |
-| 6 | Achievement icons, including the new *Mojster veščine* | 60 icons | [`../achievement-art-spec.md`](../achievement-art-spec.md) | a letter in a circle |
+| 6 | Achievement icons, including the new *Mojster veščine*; with their **platform exports** (Apple 1024, Google 512, Steam 256 in colour and grey; the Game Director, 28 Nov: native achievements everywhere, with our images) | 60 icons | [`../achievement-art-spec.md`](../achievement-art-spec.md), "Platform exports" | a letter in a circle |
 
 Items 1 and 2 change what the player sees all journey long. Items 3–6 fill collections that already show ??? or a
 letter.
@@ -66,7 +66,11 @@ the same pixel density and outline as `skrat`, `mora`, `volkodlak` and `lintvern
 - Deliver PNG masters under `art/source/enemies/<id>/` with a short README (what it is, what is folklore and what is
   the game's fiction). Claude wires them into `SPRITES` and removes the borrowed art and colour filters.
 
-## W. Ptuj in winter (folk background)
+## W. Ptuj in winter (folk background) — DELIVERED
+
+**Delivered 28 Nov 2026** on PR #49 (commit `5118bce`): the nine winter layers in
+`docs/art-benchmarks/ptuj-winter-parallax/`, exported as the folk Ptuj (B), the default since 0.25.0. Checked by Claude:
+the export check, the Ptuj parallax tests (desktop and phone) and the game on a phone. Do not redo.
 
 **Why:** the Game Director decided on 25 Nov 2026 that **Ptuj is always winter**
 (`docs/art-benchmarks/background-parallax-roadmap.md`). The journey starts there in snow, and Kurent, Ptuj's hero, is

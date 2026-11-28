@@ -36,6 +36,78 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.25.0 — 28 Nov 2026 · zaprta alfa · the folk backgrounds for everyone
+
+Branch `feat/folk-backgrounds-default`, stacked on PR #48 (0.24.0). Game Director, 28 Nov 2026: "remove the kakovost
+slik → visoka and keep the high fidelity as the default one; we can keep the low fidelity pics in the repo for now".
+
+- **Codex's folk parallax backgrounds are everyone's default**, in all ten regions (variant B of each region's test in
+  `data/backgrounds.json`; `bgDefault` in `src/backgrounds.js`). An old stored choice (`zg-fidelity`) is ignored.
+- ***Nastavitve → Razvoj → Kakovost slik* is gone.**
+- The earlier pixel backgrounds (A, `tools/art_extra.py`) stay in the repository and in the build: `?ozadje=A` still
+  previews them, and a region without a pack falls back to them. A/B tests (`live: true`) still work if one is run.
+- Ptuj's folk pack now uses the winter redraw as variant B. The summer masters remain in the original parallax study;
+  the snowy pixel-art scene and companion pack remain available as A and D previews.
+- Tests: `backgrounds.test.js` (41 checks: the folk default, an old stored choice ignored, `?ozadje=A` and `D`, no
+  setting in Nastavitve, Krpan's pixel sprite over every background); `achievements.test.js` checks the painted cards
+  over both backgrounds.
+
+## 0.24.0 — 28 Nov 2026 · zaprta alfa · achievement toasts on the right, skill cards revealed, cards over the whole screen
+
+Branch `feat/achievement-toasts-cards`, stacked on PR #47 (0.23.0). Game Director, 28 Nov 2026.
+
+- **Toasts:** one at a time, **three seconds** at most, then the next takes **the same place**, so no letters are
+  covered; on a **phone at the top, in the middle**, on a computer at the middle of the right side; a **thick border
+  all round** in the tier's colour; taps go through. Each shows its medal or the card's painting, the kind, the title
+  and the tier or hero; the sentence is the toast's label for screen readers. Other toasts keep the bottom of the
+  screen. (The first take the same day was a column of three on the right side.)
+- **The end of a journey lists everything it unlocked:** the ending (the Lintvern won) and the new **Pot se je
+  končala** after a journey's last lost battle (only when something was unlocked; otherwise the menu, as before).
+  Each tile opens its card; the list is kept in the journey's save (`run.got`).
+- **Native achievements everywhere, with our images; the platforms' own pop-ups replace ours** (Game Director): the
+  toast above stays for players not signed in to Google Play Games or Game Center and in the browser prototype;
+  *Dosežki* keeps showing the game's own achievements; the catalogue and its rules carry over to Godot. Recorded in
+  `docs/achievements-platforms.md` and `docs/platform-roadmap.md`; icon sizes for Apple, Google and Steam in
+  `docs/achievement-art-spec.md` and the Codex backlog.
+- **A skill's card is won when the skill is learned at a well or on a signpost** (Game Director: skills are hardly
+  looked at in a battle), and a hero's first skill's card when the hero starts or joins a journey; it **flashes in** at
+  once — a burst of light, the card spins in, a shine runs over it, the level-up chorus; several come one after another,
+  and never during a puzzle. Supersedes 25 Nov ("the first time it fires in a battle").
+- **One card over the whole screen** (`cardViewer`): a tap (Space, Enter) turns it over to its back — the skill at each
+  stopnja and when it was won; **✕ Zapri** on top or Esc closes it. The hero screen's *Karte veščin*, *Liki in karte*
+  and **every achievement in *Dosežki*** open this way, without the effects (an achievement: its medal in front, what
+  it asks and how far you are behind). Reduced motion turns the effects off.
+- Research: native achievements on Google Play, Apple Game Center and Steam, and what makes achievements work —
+  `docs/achievements-platforms.md`.
+- Tests: `achievements.test.js` (35 checks) covers one toast at a time for three seconds in the same place, the phone
+  position and border, the first skills' cards on starting and joining, a card flashing in as a skill is learned (none
+  for raising a known skill), the turned card, an achievement as a card, the journey's record, the ending's list and
+  Pot se je končala. `tests/harness.js` switches the reveal off unless a test asks for it
+  (`openGame({ reveals: true })`, kept across reloads), as it does with the puzzle intros.
+
+## 0.23.0 — 28 Nov 2026 · zaprta alfa · bosses and mini-bosses in health bars, with timed letter-wheel events
+
+Branch `feat/boss-bars-events`, stacked on PR #46 (`review/folk-backgrounds`, 0.22.0). Game Director, 24 Nov and
+28 Nov 2026: "implement bosses and minibosses (gods including) multiple healthbars and minigames"
+(`docs/progression-design.md` §12, `docs/combat-system.md` §3a).
+
+- **Health bars:** the gods as challengers and Povodni mož have two, the Lintvern three. The bar under a boss shows one
+  segment per bar and a gold mark where each event starts; it drains as one bar, from the right (Game Director, 28 Nov).
+- **Events (*Preizkušnja*):** the letter mesh takes a boss to the middle of a bar; there a one-minute event opens on the
+  letter wheel (Kolo črk) — *Vrtinec* (POVODNI, MOŽ), *Ognjeni vihar* (ZMAJ, OGENJ, GRAD), a god's third skill (Perun's
+  *Nevihta*: STRELA, NEVIHTA …). Its words take the rest of the bar, the last event lands the last blow. Over the wheel:
+  the boss's bars, the time, the next blow and the party's health; no ✕, the ? opens the rules.
+- While an event lasts the boss **strikes every hero every 15 s** (0.3 × attack; a god with their special), only the
+  event's words hurt it and the other enemies wait. **Mirni način:** no clock, a blow every third word sent.
+- If the minute runs out, the rest of the bar is fought on the mesh; an event never opens over the zagovor, it waits.
+- PROPOSED with the build: the events replace Povodni mož's lock crossword and the Lintvern's *Zmajeva uganka*;
+  Povodni mož's third move is now *Poplava*; the Lintvern enrages after his second event, never inside it.
+- *Nasprotniki* shows a boss's event among its attacks and how many health bars it has; texts of the Ljubljanica and
+  Ljubljanski grad battles and the gallery updated.
+- Tests: `tests/bosses.test.js` (new, 15 checks); the desktop walk-through types the Lintvern's second event on the
+  wheel; balance and achievement tests mark the Lintvern's events as played where they test other things. The
+  simulator's bot plays events on the wheel and can override `BOSS_EVENT` (balance table in §12).
+
 ## 0.22.0 — 27 Nov 2026 · zaprta alfa · ten folk parallax backgrounds for review, measured on phones; the phone's tip behind a ? button; a clearer hero picker; phone review fixes; gold from chests, remedies
 
 Branch `review/folk-backgrounds`: PRs #40, #41, #43, #44 and #45 (Codex's four later parallax studies and their runtime
