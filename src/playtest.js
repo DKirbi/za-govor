@@ -204,7 +204,7 @@ const TUT = {
     steps: [
       S.mobile ? ['Pritiskaj črke v pravem vrstnem redu. Če se zmotiš, besedo počisti z ✕.'] : ['Tipkaj črke ali klikaj nanje. Če se zmotiš, besedo počisti z ✕ ali tipko Del.'],
       S.mobile ? ['Pritisni Pošlji. Prva prava beseda zaključi dogodek.'] : [K('Enter'), ' odda besedo. Prva prava beseda zaključi dogodek.'],
-      ['Beseda iz vseh črk odpre skrinjo in prinese celo nagrado. Krajša prava beseda prinese le del.']] }),
+      ['Skrita beseda odpre skrinjo in prinese celo nagrado. Druga prava beseda, tudi iz vseh črk, jo le priškrne: prinese samo zlatnike.']] }),
   darts: () => ({ title: 'Past s konicami', lead: 'Zid z režami. Iz vsake reže vzemi eno črko, od leve proti desni.', fig: figDarts(),
     time: `Rdeča črta je čas${evSecs('timeMax')}. Ko poteče, se vse konice sprožijo nate.`,
     steps: [
