@@ -11,6 +11,7 @@ const EXPECT = {
 
 run(async () => {
   const ctx = await openGame();
+  await ctx.page.evaluate(() => window.__ZG.setWheelPref('klasika'));   // clues and their lengths: the typed crossword (Kolo črk is the default, tests/wheel.test.js)
   const { page, errors, shot } = ctx;
 
   await page.evaluate(() => window.__ZG.go('newrun')); await sleep(150);

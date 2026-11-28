@@ -24,12 +24,16 @@ async function playWord(page) {
   return w;
 }
 
-// Type the current entry's answer until the crossword closes.
+// Type the current entry's answer until the crossword closes. Every crossword opens on Kolo črk by default
+// (28 Nov 2026): there a word's letters are typed and Enter sends it.
 async function solveCrossword(page) {
   for (let i = 0; i < 10; i++) {
-    const cur = await page.evaluate(() => { const C = window.__ZG.B && window.__ZG.B.cw; return C ? C.D.entries[C.cur.e].answer : null; });
+    const cur = await page.evaluate(() => { const C = window.__ZG.B && window.__ZG.B.cw; if (!C) return null;
+      if (C.D.style !== 'wheel') return { word: C.D.entries[C.cur.e].answer };
+      const e = C.D.entries.find((e, k) => !C.solved.has(k) && !e.main) || C.D.entries.find((e, k) => !C.solved.has(k)); return { word: e.answer, wheel: true }; });
     if (!cur) return true;
-    await typeText(page, cur);
+    await typeText(page, cur.word);
+    if (cur.wheel) await page.keyboard.press('Enter');
     await sleep(150);
   }
   return page.evaluate(() => !window.__ZG.B.cw);
@@ -101,9 +105,9 @@ run(async () => {
   await playWord(page); await sleep(500);
   await page.evaluate(() => { window.__ZG.B.meter = 30; });
   await page.keyboard.press(' '); await sleep(300);
-  check((await state(page)).cw === 'finisher', 'Space with a full meter opens the finisher crossword');
+  check((await state(page)).cw === 'finisher' && await page.evaluate(() => window.__ZG.B.cw.D.style === 'wheel'), 'Space with a full meter opens the finisher crossword, on Kolo črk by default');
   await shot('desktop-03-finisher');
-  check(await solveCrossword(page), 'finisher crossword can be solved by typing');
+  check(await solveCrossword(page), 'finisher crossword can be solved by typing on the wheel');
 
   // Battle 4 (Ljubljanski grad): the Lintvern of balance D — Topot knocks a hero out of the mesh; at 66 % he draws
   // breath (a stun does not stop him) and Ognjeni dih burns the heroes and scorches letters; phase 2 forces a crossword
