@@ -3152,8 +3152,8 @@ function letterKey(e) {
 }
 
 // ============================================================ chest event (timed)
-// Any real word built from the letters earns a partial reward (longer word, bigger reward).
-// The hidden word opens the chest and earns the big reward.
+// Any real word built from the letters earns a partial reward, gold only (longer word, more gold).
+// Only the hidden word opens the chest and earns the big reward (an item, a half-full zagovor).
 const REGION_WORDS = (() => { try { return JSON.parse($('#wordsdata').textContent).regions || {}; } catch (e) { return {}; } })();
 const ALL_CHESTS = Object.values(REGION_WORDS).flatMap(r => (r.chest || []).map(([w, clue]) => ({ w, clue }))).concat(CHESTS);
 // The chest word comes from the region's list; a word already opened on this journey is not offered again.
@@ -3232,17 +3232,19 @@ function chestSubmit() {
   if (guess.length < MINW()) { E.msg = `Beseda mora imeti vsaj ${MINW()} črke.`; E.msgKind = 'warn'; renderChest(); return; }
   const total = E.item.w.length;
   if (WORDS.has(guess) || guess === E.item.w) { E.word = guess; E.isNew = noteFound(guess, 'skrinja'); }
-  if (guess === E.item.w || (guess.length === total && WORDS.has(guess))) {
+  // only the hidden word opens the chest (Game Director, 28 Nov 2026): another real word from all the letters
+  // (ŽREBANJE for NABREŽJE) is no longer a whole chest; like a shorter word it opens it a little, gold only
+  if (guess === E.item.w) {
     E.done = true; E.win = true; S.meterBonus = 0.5;   // chests pay gold and items; experience comes from enemies only
     const loot = S.run ? randomItem() : null, gold = S.run ? gainGold(CHEST_GOLD + rnd(CHEST_GOLD_SPREAD + 1)) : 0;
     if (loot) { giveItem(loot.id); E.loot = loot; }
     E.msg = `Skrinja se odpre: ${UP(guess)}!` + (gold ? ` +${zlat(gold)}` : '') + (loot ? (gold ? ',' : '') + ` v njej je ${loot.name}` : '') + '. Zagovor v naslednji bitki začne napolnjen do polovice.';
     E.msgKind = 'ok';
   } else if (WORDS.has(guess)) {
-    // a real word that does not use every letter ends the chest with part of the reward
+    // any other real word ends the chest with gold by its share of the letters: no item, no half-full zagovor
     const share = guess.length / total, gold = S.run ? gainGold(Math.max(1, Math.round(CHEST_PART * share))) : 0;
     E.done = true; E.win = false; E.partial = { w: guess, gold, share };
-    E.msg = `${UP(guess)} je prava beseda, a ne iz vseh črk (skrita je bila ${UP(E.item.w)}). Skrinja se le priškrne` + (gold ? `: +${zlat(gold)}.` : '.');
+    E.msg = `${UP(guess)} je prava beseda, a ${share < 1 ? 'ne iz vseh črk (skrita je bila ' + UP(E.item.w) + ')' : 'skrita je bila ' + UP(E.item.w)}. Skrinja se le priškrne` + (gold ? `: +${zlat(gold)}.` : '.');
     E.msgKind = 'warn';
   } else {
     noteRejected(guess, 'skrinja');

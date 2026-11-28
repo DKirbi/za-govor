@@ -140,6 +140,24 @@ run(async () => {
   check(s.gold - gold0 >= 35 && items === 1 && s.xp.join() === xp0.join(), 'the chest pays the gold (35 or more, 27 Nov 2026) and holds one item; it gives no experience', JSON.stringify({ gold: s.gold, bag: s.bag, relics: s.relics, xp: s.xp }));
   await page.keyboard.press('Enter'); await sleep(400);
 
+  // only the hidden word opens a chest (Game Director, 28 Nov 2026): another real word from all its letters
+  // (ŽREBANJE for NABREŽJE) opens it a little: gold only, no item and no half-full zagovor
+  const chest0 = await page.evaluate(async () => {
+    const Z = window.__ZG, S = Z.S, bonus = S.meterBonus;
+    S.meterBonus = 0; Z.go('chest', { id: 'skrinja' }); await new Promise(r => setTimeout(r, 200));
+    Object.assign(S.ev, { item: { w: 'nabrežje', clue: 'Ulica ob reki' }, letters: [...'žrebanje'].map(ch => ({ ch, used: false })), sel: [] });
+    const R = S.run; return { bonus, gold: R.gold, items: Object.values(R.bag).reduce((a, n) => a + n, 0) + R.relics.length };
+  });
+  for (const ch of 'žrebanje') await page.evaluate(c => document.dispatchEvent(new KeyboardEvent('keydown', { key: c, bubbles: true, cancelable: true })), ch);
+  await page.keyboard.press('Enter'); await sleep(300);
+  const anag = await page.evaluate(() => { const S = window.__ZG.S, E = S.ev, R = S.run;
+    return { done: E.done, win: E.win, partial: E.partial, loot: !!E.loot, msg: E.msg, bonus: S.meterBonus, gold: R.gold, items: Object.values(R.bag).reduce((a, n) => a + n, 0) + R.relics.length }; });
+  check(anag.done && !anag.win && anag.partial && anag.partial.share === 1 && anag.partial.gold >= 40 && anag.gold - chest0.gold === anag.partial.gold
+    && !anag.loot && anag.items === chest0.items && !anag.bonus && /skrita je bila NABREŽJE/.test(anag.msg),
+    'another real word from all the chest\'s letters (ŽREBANJE for NABREŽJE) opens it only a little: gold only, no item, no half-full zagovor', JSON.stringify({ ...anag, chest0 }));
+  await page.keyboard.press('Enter'); await sleep(400);
+  await page.evaluate(b => { window.__ZG.S.meterBonus = b; }, chest0.bonus);
+
   // a hero you walk past stays unknown
   const passBy = await page.evaluate(async () => { const Z = window.__ZG, R = Z.S.run, id = Z.CHARS.find(c => !Z.UNLOCKED.has(c.id) && !Z.ROSTER[c.id].god && !Z.HEROES.some(h => h.id === c.id)).id;
     const stop = { kind: 'hero', hero: id, x: R.x, done: false, passed: false }; R.stops.unshift(stop); R.prompt = null;

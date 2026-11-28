@@ -36,6 +36,24 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.27.0 — 28 Nov 2026 · zaprta alfa · only the hidden word opens a chest
+
+Branch `fix/chest-anagram-gold-only`, stacked on PR #50 (0.26.0). Game Director, 28 Nov 2026, from a phone playtest:
+ŽREBANJE opened the NABREŽJE chest (*Ulica ob reki*) with the full reward, the item included. "For still false words
+only gold should be granted and not the items as well."
+
+- **Only the hidden word opens a chest:** gold (35–50), one item and a half-full zagovor in the next battle, as before.
+- **Another real word from all the letters now opens it only a little,** like a shorter word: gold by its share of
+  the letters (40, all of them), no item and no half-full zagovor. The message names the hidden word:
+  *»ŽREBANJE je prava beseda, a skrita je bila NABREŽJE. Skrinja se le priškrne: +40 zlatnikov.«* Until now any real
+  word from all the letters counted as the hidden one, and 92 of the 114 chest words have such a twin in the
+  lexicon (VITEZ/VZETI, OKLEP/PEKLO, TOP/POT, MORJE/MREJO …).
+- The chest's *Kako se igra* says so: *»Skrita beseda odpre skrinjo in prinese celo nagrado. Druga prava beseda,
+  tudi iz vseh črk, jo le priškrne: prinese samo zlatnike.«*
+- **OPEN:** on *Knjižni molj* (never a clue) and on about half of *Učenjak*'s chests nothing tells twins such as
+  TOP/POT apart, so the whole reward is partly luck there.
+- Tests: `journey.test.js` (+1: ŽREBANJE for NABREŽJE pays gold only, no item, no half-full zagovor).
+
 ## 0.26.0 — 28 Nov 2026 · zaprta alfa · vibration on phones
 
 Branch `feat/haptics`, stacked on PR #49 (0.25.0). Game Director, 28 Nov 2026: punchy vibrations on the phone whenever a
