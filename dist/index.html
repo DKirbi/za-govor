@@ -834,6 +834,8 @@ body.held .puzzle, body.held .wordbar, body.held .event .panel, body.held .lanes
 .pause-actions { display: grid; gap: 12px; width: min(100%, 320px); margin: 28px auto 6px; }
 .pause-actions .btn { width: 100%; min-height: 54px; font-size: 17px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .pause-actions .btn kbd { font-size: 11px; }
+/* Izhod in the pause window leaves at once, so the line that says where the game last saved sits right under the buttons */
+.overlay.pause .dialog > .saveline { margin: 4px 0 0; max-width: 32ch; font-size: 14px; }
 .overlay.pause .soundctl { width: min(100%, 320px); text-align: left; margin-top: 22px; }
 body.mobile .overlay.pause .dialog { min-height: min(720px, 86vh); }
 .volrow { display: flex; align-items: center; gap: 12px; margin-top: 16px; color: var(--dim); font-size: 13px; }
@@ -1350,6 +1352,7 @@ body.mobile .shrine-body { grid-template-columns: 1fr; padding: 12px; } body.mob
 .exitbtn:hover { border-color: var(--gold); }
 .bhead .exitbtn.small { padding: 6px 12px; }
 body.mobile .bhead .exitbtn.small { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+.overlay.exitdlg { z-index: 75; }   /* over the pause window (70), should it ever be asked from there */
 .exitdlg .dialog { max-width: 420px; }
 .exitdlg .saveline { margin: 8px 0 16px; font-size: 15px; }
 .savednote { margin: 8px 0; padding: 8px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--good) 45%, var(--line));
@@ -4715,8 +4718,18 @@ const isTextInput = el => el && el.tagName === 'INPUT' && el.type === 'text';
 const CLUES = JSON.parse($('#cluedata').textContent);
 const BANKS = Object.fromEntries(Object.entries(CLUES.banks).map(([k, rows]) => [k, rows.map(([a, c, t, d]) => ({ a, c, t, d }))]));
 
-function makeCrossword(kind, id) {
-  const th = CLUES.themes[id] || { title: 'Križanka', style: 'cross', keys: [] };
+// opt.key, opt.title: a boss's event typed (src/bosses.js; Nastavitve → Križanke → Klasična križanka): a lock-sized
+// crossword of everyday words with its title, and the event's key word as ★ when a theme or the clue banks have a clue
+// for it (no clues are made up; without one the event is everyday words only). Never a geslo: it would end the event.
+function bossKeyClue(key) {
+  const K = key && UP(key); if (!K) return [];
+  const t = Object.values(CLUES.themes).flatMap(th => th.keys || []).find(k => k[0] === K && k[1]);
+  if (t) return [[K, t[1]]];
+  const b = Object.values(BANKS).flat().find(w => w.a === K && w.c);
+  return b ? [[K, b.c]] : [];
+}
+function makeCrossword(kind, id, opt = {}) {
+  const th = opt.title ? { title: opt.title, style: 'cross', keys: bossKeyClue(opt.key) } : CLUES.themes[id] || { title: 'Križanka', style: 'cross', keys: [] };
   const cfg = kind === 'finisher' ? LV().fin : LV().easy, seen = new Set();
   const pool = cfg.banks.flatMap(b => BANKS[b])
     .filter(w => w.a.length <= cfg.maxLen && (!cfg.d || w.d <= cfg.d) && !seen.has(w.a) && seen.add(w.a));
@@ -4724,7 +4737,8 @@ function makeCrossword(kind, id) {
   let D = null;
   if (style === 'geslo' && th.keys.length) D = genGeslo(pick(th.keys), pool, cfg);
   if (!D) {
-    const main = kind === 'finisher' && th.keys.length && Math.random() < 0.4 ? pick(th.keys.filter(k => k[0].length <= cfg.size - 2)) : null;
+    const fits = th.keys.filter(k => k[0].length <= cfg.size - 2);
+    const main = fits.length && (kind === 'boss' || (kind === 'finisher' && Math.random() < 0.4)) ? pick(fits) : null;
     D = genCross(pool, { main, count: cfg.count, maxR: cfg.size, maxC: cfg.size });
   }
   D.title = th.title;
@@ -4828,7 +4842,8 @@ function openFinisher() {
 }
 function openCrossword(kind, id, opts = {}) {
   // every crossword on the letter wheel unless Nastavitve → Križanke says otherwise (src/wheel.js); the typed crossword
-  // otherwise, and when no wheel fills the grid. A boss's event brings its own wheel (src/bosses.js) and takes no turn of Oboje
+  // otherwise, and when no wheel fills the grid. A boss's event brings its own wheel or typed crossword (src/bosses.js
+  // asks the same setting)
   const D = opts.D || (wheelNext() && makeWheel(id, kind)) || makeCrossword(kind, id);
   const cells = new Map();
   D.entries.forEach((e, k) => {
@@ -4875,13 +4890,17 @@ function renderCrossword() {
   const head = { finisher: G ? `${D.title} — vsaka pravilna beseda sproži napad. Uganeš geslo v zlatem stolpcu? Zagovor se izreče takoj.`
       : `${D.title} — vsaka pravilna beseda sproži napad, cela križanka še mogočnejšega.`,
     lock: C.id === 'zmaj' ? 'Lintvern te sili v zmajevo uganko. Mreža je zaprta — uganeš geslo, se rešiš takoj.' : 'Vrtinec! Reši križanko ali ugani geslo, da se izviješ. Mreža je zaprta.',
-    ambush: 'Zaseda! Vsaka pravilna beseda je udarec, preden te opazijo.' }[C.kind];
+    ambush: 'Zaseda! Vsaka pravilna beseda je udarec, preden te opazijo.',
+    boss: `${D.title} — vsaka pravilna beseda ${C.enemy && C.enemy.f ? 'ji' : 'mu'} vzame del vrstice zdravja.` }[C.kind];
   const btn = C.kind === 'finisher' ? h('button', { class: 'btn small', onclick: () => { closeCrossword(); fb('Zagovor prekinjen — moč ostane shranjena.', 'warn'); } }, 'Prekliči zagovor')
     : C.kind === 'ambush' ? h('button', { class: 'btn small', onclick: () => cwFail() }, 'Preskoči')
-    : C.timer === Infinity ? h('button', { class: 'btn small', onclick: () => cwFail() }, 'Predaj se (prejmi udarec)') : null;
+    : C.kind === 'lock' && C.timer === Infinity ? h('button', { class: 'btn small', onclick: () => cwFail() }, 'Predaj se (prejmi udarec)') : null;   // a boss's event: no way out
   UI.puzzle.append(h('div', { class: 'cwhead' }, h('span', { class: 'k ' + C.kind }, label), h('h3', {}, head), h('span', { class: 'grow' }), btn));
+  // a boss's event typed: its strip (health bars, time, next blow, the party) as on the wheel, instead of the timer bar
   UI.cwTimer = null;
-  if (C.timer !== Infinity) UI.puzzle.append(h('div', { class: 'timer' }, h('i', { ref: el => UI.cwTimer = el, style: { width: clamp(100 * C.timer / C.timerMax, 0, 100) + '%' } })));
+  UI.bossStrip = C.kind === 'boss' ? h('div', { class: 'bossstrip', 'aria-live': 'off' }) : null;
+  if (UI.bossStrip) UI.puzzle.append(UI.bossStrip);
+  else if (C.timer !== Infinity) UI.puzzle.append(h('div', { class: 'timer' }, h('i', { ref: el => UI.cwTimer = el, style: { width: clamp(100 * C.timer / C.timerMax, 0, 100) + '%' } })));
 
   C.banner = h('div', { class: 'curclue' });
   C.cellEls = new Map();
@@ -4928,6 +4947,7 @@ function renderCrossword() {
 function cwPaint() {
   if (isWheel()) { wheelPaint(); return; }
   const C = B && B.cw; if (!C || !C.cellEls) return;
+  if (C.kind === 'boss') bossStrip();
   const curE = C.D.entries[C.cur.e], curKey = cellKey(curE, C.cur.p);
   for (const [key, el] of C.cellEls) {
     const cell = C.cells.get(key), val = C.fill.get(key) || '';
@@ -5032,6 +5052,7 @@ function cwCheck() {
     keys.forEach((key, p) => { C.locked.add(key); C.fill.set(key, e.answer[p].toLowerCase()); C.flash.add(key); });
     setTimeout(() => { keys.forEach(key => C.flash.delete(key)); if (B && B.cw === C) cwPaint(); }, 700);
     cwEntrySolved(e, hidden, aided);
+    if (B.cw === C) bossEventSent();   // a boss's event typed, Mirni način: a blow after every third word (src/bosses.js)
   });
   if (B.cw !== C) return;
   if (C.solved.size === C.D.entries.length || C.D.entries.some((e, k) => e.geslo && C.solved.has(k))) { cwComplete(); return; }
@@ -6542,7 +6563,8 @@ function setPause(on) {
         h('button', { class: 'btn', onclick: () => showTut(curTutKind(), true) }, 'Kako se igra'),
         reportButton(),
         S.mobile ? null : h('button', { class: 'btn', onclick: toggleFullscreen }, isFs() ? 'Zapri cel zaslon' : 'Cel zaslon'),
-        S.run ? exitBtn() : null),
+        S.run ? exitBtn('', leaveJourney) : null),
+      S.run ? h('p', { class: 'muted saveline' }, saveLine()) : null,
       soundControls()));
     document.body.append(G.pauseEl);
     first.focus();
@@ -6635,12 +6657,15 @@ function tutCross(kind) {
   const real = S.mode === 'real', C = B && B.cw, geslo = !!(C && C.D && C.D.style === 'geslo'), secs = C && C.timerMax !== Infinity ? Math.round(C.timerMax) : 0;
   const lead = { finisher: 'Zagovor je poln. Vsaka pravilno rešena beseda je napad, cela križanka pa še mogočnejši udarec.',
     lock: 'Nasprotnik te je ujel v križanko. Mreža črk je zaprta, dokler križanke ne rešiš.',
-    ambush: 'Tokrat udariš prvi. Vsaka pravilno rešena beseda je udarec, preden te nasprotniki opazijo.' }[kind];
-  const time = kind === 'finisher' ? (real ? 'Časa ni, a nasprotniki napadajo naprej, le pol počasneje. Križanko lahko prekličeš; moč zagovora ostane.' : 'Časa ni in nasprotniki čakajo. Križanko lahko prekličeš; moč zagovora ostane.')
+    ambush: 'Tokrat udariš prvi. Vsaka pravilno rešena beseda je udarec, preden te nasprotniki opazijo.',
+    boss: 'Preizkušnja! Vsaka pravilno rešena beseda nasprotniku vzame del vrstice zdravja. Ko je križanka rešena, pade cela vrstica.' }[kind];
+  const time = kind === 'boss' ? (secs ? `Čas kaže črta nad križanko (${secs} s). Vsakih ${BOSS_EVENT.every} sekund nasprotnik udari vso družino. Ko čas poteče, preostanek vrstice vzameš na mreži črk.`
+      : `Časa ni, a na vsake ${BOSS_EVENT.calmEvery} pravilne besede nasprotnik udari vso družino.`)
+    : kind === 'finisher' ? (real ? 'Časa ni, a nasprotniki napadajo naprej, le pol počasneje. Križanko lahko prekličeš; moč zagovora ostane.' : 'Časa ni in nasprotniki čakajo. Križanko lahko prekličeš; moč zagovora ostane.')
     : !secs ? 'V mirnem načinu časa ni.'
     : kind === 'lock' ? `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, nasprotnik udari z vso močjo.`
     : `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, te opazijo in bitka se nadaljuje v mreži črk.`;
-  return { title: { finisher: 'Zagovor: križanka', lock: 'Zaklepanje: križanka', ambush: 'Zaseda: križanka' }[kind], lead, fig: figCross(), calm: kind === 'finisher' || !secs, time,
+  return { title: { finisher: 'Zagovor: križanka', lock: 'Zaklepanje: križanka', ambush: 'Zaseda: križanka', boss: 'Preizkušnja: križanka' }[kind], lead, fig: figCross(), calm: kind === 'finisher' || !secs, time,
     steps: [
       S.mobile ? ['Rumeno polje kaže opis označene besede. Odgovor vpiši s tipkovnico pod križanko.'] : ['Rumeno polje kaže opis označene besede. Vpiši odgovor.'],
       ['Prava beseda pozeleni in takoj sproži napad. Črne črke pomenijo, da beseda še ni prava.'],
@@ -6678,7 +6703,7 @@ const TUT = {
       B && B.starters && B.starters.length ? ['Na začetku poti v vrsticah mreže ležijo cele besede, z leve ali z desne. Poišči jih za prve udarce.'] : null,
       [h('span', { class: 'tile own mini', style: { '--c': ownC(0) } }, h('span', { class: 'ini' }, ROSTER.krpan.ini), 'd'), ' Barvne črke pripadajo junakom: ko jih uporabiš, napade junak te barve. Več črk iste barve sproži močnejšo veščino.'],
       S.mobile ? ['Vsaka črka polni zagovor. Ko je poln, gumb Izreci zagovor odpre križanko za mogočen udarec.'] : ['Vsaka črka polni zagovor. Ko je poln, ', K('presledek'), ' odpre križanko za mogočen udarec.']].filter(Boolean) }),
-  finisher: () => tutCross('finisher'), lock: () => tutCross('lock'), ambush: () => tutCross('ambush'),
+  finisher: () => tutCross('finisher'), lock: () => tutCross('lock'), ambush: () => tutCross('ambush'), boss: () => tutCross('boss'),
   kolo: () => tutWheel('finisher'), 'kolo-lock': () => tutWheel('lock'), 'kolo-ambush': () => tutWheel('ambush'),
   chest: () => ({ title: 'Zaklenjena skrinja', lead: 'Iz premešanih črk sestavi skrito besedo. Namig pove, kaj iščeš.', fig: figChest(),
     time: `Rdeča črta je čas${evSecs('timeMax')}. Ko poteče, skrinja ostane zaklenjena.`,
@@ -6736,7 +6761,7 @@ function closeTut() {
 // Overlay keys come first (capture), so nothing typed reaches the puzzle underneath, and Esc pauses from anywhere,
 // including the crossword and rock-slide text fields.
 window.addEventListener('keydown', e => {
-  // the exit question (src/save.js) sits over everything, the pause window included
+  // the exit question (src/save.js) takes the keys while it is open (it is asked on the road only)
   if (S.exitEl) { if (S.overlayKey) S.overlayKey(e); e.stopImmediatePropagation(); return; }
   if (G.tut || G.paused) {
     const onControl = e.target && e.target.closest && e.target.closest('.overlay button, .overlay input');
@@ -8669,7 +8694,7 @@ function challengeLost(node) {
 // The save lives in this browser (localStorage `zg-save`), so closing the page at any moment is safe:
 // Nadaljuj pot on the start screen picks the journey up from the last checkpoint, and whatever happened
 // after it is played again. Starting a new journey, reaching the end or losing the journey removes it.
-// Izhod (on the road and in the pause window) says where the game last saved before it leaves.
+// Izhod says where the game last saved: on the road in the question it asks, in the pause window under the button.
 const SAVE_KEY = 'zg-save', SAVE_V = 1;
 const CHECKPOINTS = WORLD.checkpoints || {};
 const checkpointIds = (know = S.know) => CHECKPOINTS[know] || CHECKPOINTS.malcek || [];
@@ -8743,29 +8768,30 @@ function saveLine() {
 }
 
 // ------------------------------------------------------------ Izhod: leave for the start screen
-// On the road and in the pause window. In a battle, the battle starts again from its beginning
-// when the journey continues (health, bag and gold go back to how they were when it began).
-function exitBtn(cls = '') {
-  return h('button', { class: 'btn exitbtn ' + cls, onclick: askExit, title: 'Izhod na glavni meni' },
+// On the road Izhod asks first (one tap away from the walk, easy to hit by mistake). In the pause
+// window it leaves at once: Premor is already the deliberate stop, and the window itself shows where
+// the game last saved. In a battle, the battle starts again from its beginning when the journey
+// continues (health, bag and gold go back to how they were when it began).
+function exitBtn(cls = '', onclick = askExit) {
+  return h('button', { class: 'btn exitbtn ' + cls, onclick, title: 'Izhod na glavni meni' },
     h('span', { 'aria-hidden': 'true' }, '⏏ '), 'Izhod');
+}
+function leaveJourney() {
+  if (B && S.screen === 'battle' && !B.over) {
+    S.heroes = JSON.parse(B.snap);
+    if (S.run && B.snapBag) { S.run.bag = JSON.parse(B.snapBag); S.run.gold = B.snapGold; }
+    if (B.node.stop) B.node.stop.passed = false;
+    B.over = true;
+  }
+  if (S.run) { S.run.prompt = null; S.run.walking = false; }
+  if (G.paused) setPause(false);
+  LATER.length = 0;
+  go('title');
 }
 function askExit() {
   if (S.exitEl) return;
-  const wasPaused = G.paused;
   const close = () => { ov.remove(); S.exitEl = null; S.overlayKey = keep; };
-  const leave = () => {
-    close();
-    if (B && S.screen === 'battle' && !B.over) {
-      S.heroes = JSON.parse(B.snap);
-      if (S.run && B.snapBag) { S.run.bag = JSON.parse(B.snapBag); S.run.gold = B.snapGold; }
-      if (B.node.stop) B.node.stop.passed = false;
-      B.over = true;
-    }
-    if (S.run) { S.run.prompt = null; S.run.walking = false; }
-    if (G.paused) setPause(false);
-    LATER.length = 0;
-    go('title');
-  };
+  const leave = () => { close(); leaveJourney(); };
   const keep = S.overlayKey;
   if (S.run && S.screen === 'travel' && S.run.walking) { S.run.walking = false; renderTravelPanel(); }
   let first;
@@ -8773,7 +8799,7 @@ function askExit() {
     h('h2', {}, 'Izhod'),
     h('p', { class: 'saveline' }, saveLine()),
     h('div', { class: 'row' },
-      h('button', { class: 'btn', ref: el => first = el, onclick: close }, wasPaused ? 'Nazaj na premor' : 'Ostani'),
+      h('button', { class: 'btn', ref: el => first = el, onclick: close }, 'Ostani'),
       h('button', { class: 'btn primary', onclick: leave }, 'Izhod ', h('kbd', {}, 'Enter')))));
   document.body.append(ov); S.exitEl = ov;
   S.overlayKey = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'Enter') { e.preventDefault(); leave(); } };
@@ -9135,8 +9161,8 @@ function galleryPaintedCards() {
 // wheel first). An accessibility choice, not a difficulty one: Znanje sets the difficulty of both, the timers, hits and
 // rewards are the same, and the choice is never part of Nova pot. Stored as zg-kolo ('kolo', 'klasika', 'oboje').
 // No enemy uses a lock crossword since the bosses' health bars (0.23.0) took Vrtinec's and Zmajeva uganka's place; the
-// lock's wheel stays ready for one. A boss's health-bar events (src/bosses.js) are always on the wheel and bring their
-// own (they have no typed version), so they neither follow Nastavitve → Križanke nor take a turn of Oboje (OPEN).
+// lock's wheel stays ready for one. A boss's health-bar events (src/bosses.js) follow the same choice (Game Director,
+// 28 Nov 2026): on the wheel by default, a typed crossword under Klasična križanka, and under Oboje they take their turn.
 const WHEEL_LV = {
   malcek: { letters: 7, count: 5, minLen: 3, maxLen: 6, pick: 'rich', given: 0.3 },
   ucenjak: { letters: 7, count: 6, minLen: 3, maxLen: 7, pick: 'mid', given: 0.12 },
@@ -9388,7 +9414,10 @@ function wheelKey(e) {
 // (gods including) multiple healthbars and minigames"):
 // - the mini-bosses (the gods as challengers, Povodni mož) have two health bars, the Lintvern three;
 // - the letter mesh takes a boss to the middle of a bar; there a timed event starts on the letter wheel (Kolo črk,
-//   about a minute) and its words take the rest of that bar. Damage outside the event stops at the middle, so one big
+//   about a minute) and its words take the rest of that bar. Like every crossword it follows Nastavitve → Križanke
+//   (Game Director, 28 Nov 2026: "If in settings the user selects the crossword, they will get the crossword. But we
+//   are putting the circle letter as a default"): Kolo črk (default) the wheel, Klasična križanka a typed crossword
+//   with clues, Oboje takes turns with the other crosswords. Damage outside the event stops at the middle, so one big
 //   word cannot skip an event (PROPOSED on 24 Nov, built);
 // - while an event lasts, the boss hits every hero about every 15 s (Mirni način: after every 3 words sent), and the
 //   other enemies wait; if time runs out, the rest of that bar is fought on the mesh and the next event still waits
@@ -9430,9 +9459,10 @@ function bossEventMaybe() {
 function openBossEvent(e) {
   const i = e.evDone || 0, id = e.god || e.key, keys = BOSS_KEYS[id] || [], key = keys[i] || keys[keys.length - 1];
   e.eventDue = false;
-  const L = { ...WL(), count: Math.max(4, WL().count - 1) };
-  const D = makeWheel(null, 'boss', L, { keys: key ? [key] : [], title: `${evName(e)} · ${i + 1}/${e.bars}` });
-  if (!D) { e.evDone = i + 1; return; }   // no wheel could be made: the bar is fought on the mesh
+  const L = { ...WL(), count: Math.max(4, WL().count - 1) }, title = `${evName(e)} · ${i + 1}/${e.bars}`;
+  // the wheel or the typed crossword, as Nastavitve → Križanke says (src/wheel.js); typed also when no wheel can be made
+  const D = (wheelNext() && makeWheel(null, 'boss', L, { keys: key ? [key] : [], title })) || makeCrossword('boss', id, { key, title });
+  if (!D || !D.entries.length) { e.evDone = i + 1; return; }   // no puzzle could be made: the bar is fought on the mesh
   openCrossword('boss', id, { enemy: e, D, boss: { evI: i, share: evMid(e, i) - evEnd(e, i), letters: D.entries.reduce((s, x) => s + [...x.answer].length, 0), hitT: 0, sent: 0 } });
   spawnCard(e.el, { tier: 3, foe: true, name: e.name, move: evName(e), extra: `${i + 1}. od ${e.bars}: sestavi besede, preden te premaga`, portrait: e.name[0] });
   log(`${e.name}: ${evName(e)}! ${S.mode === 'real' ? 'Minuta časa: vsakih 15 sekund udari vso družino.' : 'Na vsake tri besede udari vso družino.'} Besede s kolesa mu vzamejo preostanek ${i + 1}. vrstice zdravja.`);
@@ -9454,7 +9484,7 @@ function bossEventHit(e) {
     spawnCard(e.el, { tier: 3, foe: true, name: e.name, move: evName(e), value: d ? `−${d} vsem` : 'ščit ujame', portrait: e.name[0] });
     log(d ? `${e.name}: ${evName(e)} (−${d} vsem).` : `${e.name}: ${evName(e)} — ščit ujame udarec.`);
   }
-  renderEnemies(); renderPartyHp(); if (B.cw) wheelPaint();
+  renderEnemies(); renderPartyHp(); if (B.cw) cwPaint();   // the wheel or the typed crossword
 }
 function bossEventTick(dt) {   // real time (battleTick)
   const C = B.cw; if (!C || C.kind !== 'boss') return;
@@ -9463,7 +9493,7 @@ function bossEventTick(dt) {   // real time (battleTick)
   C.stripAcc = (C.stripAcc || 0) + dt;
   if (B.cw === C && C.stripAcc >= 0.25) { C.stripAcc = 0; bossStrip(); }   // four times a second is enough for seconds
 }
-function bossEventSent() {   // Mirni način: every third word sent (src/wheel.js)
+function bossEventSent() {   // Mirni način: every third word sent on the wheel (src/wheel.js), or solved typed (cwCheck)
   const C = B.cw; if (!C || C.kind !== 'boss' || S.mode === 'real') return;
   if (++C.sent % BOSS_EVENT.calmEvery === 0) bossEventHit(C.enemy);
 }
