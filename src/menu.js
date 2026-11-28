@@ -303,12 +303,6 @@ function renderSettings() {
           h('label', { class: 'toggle' }, h('input', { type: 'radio', name: 'set-kolo', class: 'set-kolo', value: v, checked: wheelOn() === (v === 'kolo'), onchange: () => setWheelPref(v) }),
             h('span', {}, label, h('small', {}, hint)))))),
     statsSection(),
-    h('section', {}, h('div', { class: 'devbox' }, h('span', { class: 'devtag' }, 'Razvoj'),
-      h('h2', {}, 'Kakovost slik'),
-      h('p', { class: 'muted sec-lead' }, 'Velja samo za ozadja. Visoka: slojevita ozadja (Codex). Nizka: slike, ki so v igri doslej. Zimska različica Ptuja nima nizke kakovosti in ostane visoka. Samodejno prepusti izbiro preizkusu A/B. Velja za naslednjo sliko.'),
-      ...[['auto', 'Samodejno (privzeto)'], ['high', 'Visoka kakovost'], ['low', 'Nizka kakovost']].map(([v, label]) =>
-        h('label', { class: 'toggle' }, h('input', { type: 'radio', name: 'set-fid', class: 'set-fid', value: v, checked: fidelity() === v, onchange: () => setFidelity(v) }),
-          h('span', {}, label))))),
     S.mobile ? null : h('section', {}, h('h2', {}, 'Zaslon'),
       h('label', { class: 'toggle' },
         h('input', { type: 'checkbox', class: 'set-fs', checked: isFs(), onchange: e => {
@@ -374,7 +368,7 @@ function foesSection() {
   const box = h('div', { class: 'foeinfo', 'aria-live': 'polite' });
   const show = k => {
     const e = ENEMIES[k], where = WORLD.regions.filter(r => [...(r.pool || []), ...(r.boss || []), ...(r.adds ? [r.adds.key] : [])].includes(k)).map(r => r.name);
-    const moves = [...new Set(Object.values(e.moves || {}))], n = foeBeaten(k);
+    const moves = [...new Set([...Object.values(e.moves || {}), ...(e.bars > 1 && BOSS_EVENT_NAME[k] ? [BOSS_EVENT_NAME[k]] : [])])], n = foeBeaten(k);   // a boss's event (src/bosses.js)
     box.innerHTML = '';
     const art = e.art || k;
     box.append(h('div', { class: 'pickinfo foepick', style: { '--c': e.boss ? '#c0506a' : '#8b93a6' } },
@@ -384,6 +378,7 @@ function foesSection() {
         h('h2', {}, e.name),
         h('div', { class: 'ptags' }, e.boss ? h('span', { class: 'rtag', style: { '--tc': '#e8b74a' } }, h('img', { class: 'fxi', src: pxUrl('crown'), alt: '' }), 'glavni nasprotnik') : null,
           h('span', { class: 'php' }, pxIcon('heart'), ` ${e.hpBy ? Math.max(...Object.values(e.hpBy)) : e.hp}`),
+          e.bars > 1 ? h('span', { class: 'muted' }, `${e.bars} vrstice zdravja`) : null,
           h('span', { class: 'muted' }, `premagan${e.f ? 'a' : ''} ${n}-krat`)),
         h('div', { class: 'psec' }, h('h3', {}, 'Napadi'), h('div', { class: 'pchips' }, moves.map(m => h('span', { class: 'pchip' }, m)))),
         where.length ? h('div', { class: 'psec' }, h('h3', {}, 'Srečaš ' + (e.f ? 'jo' : 'ga')), h('div', { class: 'pchips' }, where.map(m => h('span', { class: 'pchip' }, m)))) : null)));
