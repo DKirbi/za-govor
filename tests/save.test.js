@@ -92,14 +92,12 @@ run(async () => {
   await page.evaluate(() => { const st = window.__ZG.S.heroes[0]; st.hp = Math.max(1, st.hp - 9); });
   await page.evaluate(() => window.__ZG.setPause(true)); await sleep(200);
   check(await page.evaluate(() => !!document.querySelector('.overlay.pause .exitbtn')), 'the pause window of a journey battle has Izhod');
-  await page.click('.overlay.pause .exitbtn'); await sleep(200);
-  check(await page.evaluate(() => !!document.querySelector('.exitdlg') && !!document.querySelector('.overlay.pause')), 'Izhod from the pause asks over the pause window');
-  await page.keyboard.press('Escape'); await sleep(200);
-  check(await page.evaluate(() => !document.querySelector('.exitdlg') && window.__ZG.G.paused), 'Esc closes the question and the game stays paused');
-  await page.click('.overlay.pause .exitbtn'); await sleep(200);
-  await page.keyboard.press('Enter'); await sleep(400);
-  const left = await page.evaluate(() => { const Z = window.__ZG; return { screen: Z.S.screen, paused: Z.G.paused, hp: Z.S.heroes[0].hp, over: !document.querySelector('.overlay') }; });
-  check(left.screen === 'title' && !left.paused && left.hp === hp0 && left.over, 'leaving mid-battle resets that battle (health as it began) and unpauses', JSON.stringify({ ...left, hp0 }));
+  const pline = await page.evaluate(() => { const p = document.querySelector('.overlay.pause .saveline'); return p && p.textContent; });
+  check(pline === 'Napredek je shranjen po zadnji zmagi – Peca.', 'the pause window says where the game last saved', pline);
+  await page.click('.overlay.pause .exitbtn'); await sleep(400);
+  const left = await page.evaluate(() => { const Z = window.__ZG; return { screen: Z.S.screen, paused: Z.G.paused, hp: Z.S.heroes[0].hp, over: !document.querySelector('.overlay'), asked: !!document.querySelector('.exitdlg') }; });
+  check(left.screen === 'title' && !left.asked, 'Izhod from the pause goes straight to the start screen, with no second question', JSON.stringify(left));
+  check(!left.paused && left.hp === hp0 && left.over, 'leaving mid-battle resets that battle (health as it began), unpauses and leaves no window open', JSON.stringify({ ...left, hp0 }));
 
   // Knjižni molj: Peca is no checkpoint, Trnovski gozd is
   await start(page, 'molj');

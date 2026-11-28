@@ -74,7 +74,8 @@ function setPause(on) {
         h('button', { class: 'btn', onclick: () => showTut(curTutKind(), true) }, 'Kako se igra'),
         reportButton(),
         S.mobile ? null : h('button', { class: 'btn', onclick: toggleFullscreen }, isFs() ? 'Zapri cel zaslon' : 'Cel zaslon'),
-        S.run ? exitBtn() : null),
+        S.run ? exitBtn('', leaveJourney) : null),
+      S.run ? h('p', { class: 'muted saveline' }, saveLine()) : null,
       soundControls()));
     document.body.append(G.pauseEl);
     first.focus();
@@ -92,7 +93,7 @@ window.addEventListener('blur', () => { if (S.mode === 'real' && !held()) setPau
 const TUT_SEEN = new Set((() => { try { return JSON.parse(localStorage.getItem('zg-tut') || '[]'); } catch (e) { return []; } })());
 function saveTutSeen() { try { localStorage.setItem('zg-tut', JSON.stringify([...TUT_SEEN])); } catch (e) { /* no storage */ } }
 function resetTuts() { TUT_SEEN.clear(); saveTutSeen(); }
-const curTutKind = () => S.screen === 'battle' ? (B && B.cw ? (B.cw.D.style === 'wheel' ? 'kolo' : B.cw.kind) : 'mesh') : S.screen;
+const curTutKind = () => S.screen === 'battle' ? (B && B.cw ? (B.cw.D.style === 'wheel' ? wheelTutKind(B.cw.kind) : B.cw.kind) : 'mesh') : S.screen;
 const K = t => h('kbd', {}, t);
 
 // Figures are built from the real game pieces (tiles, cells, rocks, the chest sprite) in a solved state.
@@ -167,18 +168,40 @@ function tutCross(kind) {
   const real = S.mode === 'real', C = B && B.cw, geslo = !!(C && C.D && C.D.style === 'geslo'), secs = C && C.timerMax !== Infinity ? Math.round(C.timerMax) : 0;
   const lead = { finisher: 'Zagovor je poln. Vsaka pravilno rešena beseda je napad, cela križanka pa še mogočnejši udarec.',
     lock: 'Nasprotnik te je ujel v križanko. Mreža črk je zaprta, dokler križanke ne rešiš.',
-    ambush: 'Tokrat udariš prvi. Vsaka pravilno rešena beseda je udarec, preden te nasprotniki opazijo.' }[kind];
-  const time = kind === 'finisher' ? (real ? 'Časa ni, a nasprotniki napadajo naprej, le pol počasneje. Križanko lahko prekličeš; moč zagovora ostane.' : 'Časa ni in nasprotniki čakajo. Križanko lahko prekličeš; moč zagovora ostane.')
+    ambush: 'Tokrat udariš prvi. Vsaka pravilno rešena beseda je udarec, preden te nasprotniki opazijo.',
+    boss: 'Preizkušnja! Vsaka pravilno rešena beseda nasprotniku vzame del vrstice zdravja. Ko je križanka rešena, pade cela vrstica.' }[kind];
+  const time = kind === 'boss' ? (secs ? `Čas kaže črta nad križanko (${secs} s). Vsakih ${BOSS_EVENT.every} sekund nasprotnik udari vso družino. Ko čas poteče, preostanek vrstice vzameš na mreži črk.`
+      : `Časa ni, a na vsake ${BOSS_EVENT.calmEvery} pravilne besede nasprotnik udari vso družino.`)
+    : kind === 'finisher' ? (real ? 'Časa ni, a nasprotniki napadajo naprej, le pol počasneje. Križanko lahko prekličeš; moč zagovora ostane.' : 'Časa ni in nasprotniki čakajo. Križanko lahko prekličeš; moč zagovora ostane.')
     : !secs ? 'V mirnem načinu časa ni.'
     : kind === 'lock' ? `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, nasprotnik udari z vso močjo.`
     : `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, te opazijo in bitka se nadaljuje v mreži črk.`;
-  return { title: { finisher: 'Zagovor: križanka', lock: 'Zaklepanje: križanka', ambush: 'Zaseda: križanka' }[kind], lead, fig: figCross(), calm: kind === 'finisher' || !secs, time,
+  return { title: { finisher: 'Zagovor: križanka', lock: 'Zaklepanje: križanka', ambush: 'Zaseda: križanka', boss: 'Preizkušnja: križanka' }[kind], lead, fig: figCross(), calm: kind === 'finisher' || !secs, time,
     steps: [
       S.mobile ? ['Rumeno polje kaže opis označene besede. Odgovor vpiši s tipkovnico pod križanko.'] : ['Rumeno polje kaže opis označene besede. Vpiši odgovor.'],
       ['Prava beseda pozeleni in takoj sproži napad. Črne črke pomenijo, da beseda še ni prava.'],
       S.mobile ? ['Tipka Naprej skoči na naslednjo besedo; izbereš jo lahko tudi s pritiskom na mrežo.' + (LV().reveals ? ' Gumb »Razkrij črko« pokaže eno črko.' : '')]
         : [K('Tab'), ' skoči na naslednjo besedo', ...(LV().reveals ? [', ', K('?'), ' razkrije eno črko (število je omejeno).'] : ['.'])],
       geslo ? ['Zlat stolpec skriva geslo. Če ga uganeš, je križanka rešena takoj.'] : null] };
+}
+// Kolo črk (src/wheel.js): the same wheel for every crossword; the zagovor, Zaseda and the locks differ in what a word
+// does, the clock, and how a lock ends (its gold key word is the geslo)
+function tutWheel(kind) {
+  const real = S.mode === 'real', C = B && B.cw && B.cw.D.style === 'wheel' ? B.cw : null, secs = C && C.timerMax !== Infinity ? Math.round(C.timerMax) : 0;
+  const key = !C || C.D.entries.some(e => e.main);
+  const lead = { finisher: 'Zagovor je poln. Iz črk na kolesu sestavi besede, ki se skrivajo v križanki. Vsaka je napad, cela križanka še mogočnejši udarec.',
+    lock: 'Nasprotnik te je ujel v uganko. Mreža črk je zaprta, dokler iz črk na kolesu ne sestaviš besed v križanki.',
+    ambush: 'Tokrat udariš prvi. Iz črk na kolesu sestavi besede v križanki: vsaka je udarec, preden te nasprotniki opazijo.' }[kind];
+  const time = kind === 'finisher' ? (real ? 'Časa ni, a nasprotniki napadajo naprej, le pol počasneje. Zagovor lahko prekličeš; moč ostane.' : 'Časa ni in nasprotniki čakajo. Zagovor lahko prekličeš; moč ostane.')
+    : !secs ? (C ? 'V mirnem načinu časa ni.' : 'V realnem času kaže rdeča črta nad križanko, koliko časa ostane; v mirnem načinu časa ni.')
+    : kind === 'lock' ? `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, nasprotnik udari z vso močjo.`
+    : `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, te opazijo in bitka se nadaljuje v mreži črk.`;
+  return { title: { finisher: 'Zagovor: kolo črk', lock: 'Zaklepanje: kolo črk', ambush: 'Zaseda: kolo črk' }[kind], lead, fig: figWheel(), calm: kind === 'finisher' || !secs, time,
+    steps: [
+      S.mobile ? ['Vleci s prstom po črkah na kolesu in ga dvigni, ko je beseda cela. Črke lahko tudi pritiskaš eno za drugo in zadnjo pritisneš še enkrat.'] : ['Vleci z miško po črkah na kolesu ali tipkaj črke; ', K('Enter'), ' pošlje besedo.'],
+      ['Opisov ni: dolžino besede kaže križanka, nekaj črk je že vpisanih. Beseda iz križanke pozeleni in takoj sproži napad.'],
+      kind === 'lock' && key ? ['Zlato obrobljena beseda je geslo: ko jo najdeš, se rešiš takoj. Čim manj njenih črk je bilo vidnih, tem močnejši je protinapad.'] : null,
+      ['Prava beseda, ki je ni v križanki, je dodatna beseda: šibek udarec. ⟳ v sredini kolesa premeša črke.' + (LV().reveals ? ' Gumb »Razkrij črko« pokaže eno črko.' : '')]] };
 }
 // seconds of the running event, when there is one (Kako igrati shows the same intros without an event)
 const evSecs = k => S.ev && S.ev[k] ? ` (${Math.round(S.ev[k])} s)` : '';
@@ -191,14 +214,8 @@ const TUT = {
       B && B.starters && B.starters.length ? ['Na začetku poti v vrsticah mreže ležijo cele besede, z leve ali z desne. Poišči jih za prve udarce.'] : null,
       [h('span', { class: 'tile own mini', style: { '--c': ownC(0) } }, h('span', { class: 'ini' }, ROSTER.krpan.ini), 'd'), ' Barvne črke pripadajo junakom: ko jih uporabiš, napade junak te barve. Več črk iste barve sproži močnejšo veščino.'],
       S.mobile ? ['Vsaka črka polni zagovor. Ko je poln, gumb Izreci zagovor odpre križanko za mogočen udarec.'] : ['Vsaka črka polni zagovor. Ko je poln, ', K('presledek'), ' odpre križanko za mogočen udarec.']].filter(Boolean) }),
-  finisher: () => tutCross('finisher'), lock: () => tutCross('lock'), ambush: () => tutCross('ambush'),
-  kolo: () => ({ title: 'Zagovor: kolo črk', lead: 'Zagovor je poln. Iz črk na kolesu sestavi besede, ki se skrivajo v križanki. Vsaka je napad, cela križanka še mogočnejši udarec.',
-    fig: figWheel(), calm: true,
-    time: S.mode === 'real' ? 'Časa ni, a nasprotniki napadajo naprej, le pol počasneje. Zagovor lahko prekličeš; moč ostane.' : 'Časa ni in nasprotniki čakajo. Zagovor lahko prekličeš; moč ostane.',
-    steps: [
-      S.mobile ? ['Vleci s prstom po črkah na kolesu in ga dvigni, ko je beseda cela. Črke lahko tudi pritiskaš eno za drugo in zadnjo pritisneš še enkrat.'] : ['Vleci z miško po črkah na kolesu ali tipkaj črke; ', K('Enter'), ' pošlje besedo.'],
-      ['Opisov ni: dolžino besede kaže križanka, nekaj črk je že vpisanih. Beseda iz križanke pozeleni in takoj sproži napad.'],
-      ['Prava beseda, ki je ni v križanki, je dodatna beseda: šibek udarec. ⟳ v sredini kolesa premeša črke.' + (LV().reveals ? ' Gumb »Razkrij črko« pokaže eno črko.' : '')]] }),
+  finisher: () => tutCross('finisher'), lock: () => tutCross('lock'), ambush: () => tutCross('ambush'), boss: () => tutCross('boss'),
+  kolo: () => tutWheel('finisher'), 'kolo-lock': () => tutWheel('lock'), 'kolo-ambush': () => tutWheel('ambush'),
   chest: () => ({ title: 'Zaklenjena skrinja', lead: 'Iz premešanih črk sestavi skrito besedo. Namig pove, kaj iščeš.', fig: figChest(),
     time: `Rdeča črta je čas${evSecs('timeMax')}. Ko poteče, skrinja ostane zaklenjena.`,
     steps: [
@@ -255,7 +272,7 @@ function closeTut() {
 // Overlay keys come first (capture), so nothing typed reaches the puzzle underneath, and Esc pauses from anywhere,
 // including the crossword and rock-slide text fields.
 window.addEventListener('keydown', e => {
-  // the exit question (src/save.js) sits over everything, the pause window included
+  // the exit question (src/save.js) takes the keys while it is open (it is asked on the road only)
   if (S.exitEl) { if (S.overlayKey) S.overlayKey(e); e.stopImmediatePropagation(); return; }
   if (G.tut || G.paused) {
     const onControl = e.target && e.target.closest && e.target.closest('.overlay button, .overlay input');

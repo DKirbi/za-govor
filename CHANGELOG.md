@@ -36,6 +36,67 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.26.0 — 28 Nov 2026 · zaprta alfa · every crossword on Kolo črk; Nastavitve → Križanke: Kolo črk, Klasična križanka or Oboje, for the bosses' events too; Izhod from the pause window leaves at once
+
+Branch `feat/crosswords-wheel-and-pause-exit`: PR #52 (`feat/wheel-everywhere`, written as 0.23.0) and PR #53
+(`fix/pause-exit-direct`, written as 0.22.1) in one release, with main's 0.23.0–0.25.0 (PRs #47–#49) merged in;
+both earlier PRs were closed in its favour (Game Director, 28 Nov 2026). Since 0.23.0 no enemy uses a lock crossword: Povodni mož's *Vrtinec* and the Lintvern's
+*Zmajeva uganka* became the bosses' health-bar events, which are on the wheel anyway. So in play this release puts
+the **zagovor** and **Zaseda** on the wheel on every device; the locks' wheel below is built and tested for any enemy
+that gets a lock again.
+
+**Every crossword on the wheel (Game Director, 28 Nov 2026: "prioritise the wheels because the crosswords might be
+too difficult for some")**
+- **Zaseda and the lock crosswords** open on *Kolo črk* like the zagovor, on phones and computers alike. Their
+  wheels are as short as their typed crosswords: 4 words from 7 letters (Malček 3–5 letters, Učenjak 3–6, Knjižni molj
+  4–6), with the zagovor's picks and shown letters by Znanje. The clocks stay (Zaseda 30 s, the locks 34 s, none in
+  calm mode), and so do *Preskoči* and *Predaj se* in the header.
+- **A lock's key word is its geslo:** URŠKA and ZMAJ (the old Vrtinec and Zmajeva uganka themes) are always on the wheel, outlined in gold; finding one frees the
+  party at once, with the geslo's bonus for its hidden letters. Every other word still hits back.
+- The timed wheels explain themselves the first time, with the clock stopped (*Zaklepanje: kolo črk*, *Zaseda: kolo
+  črk*); the zagovor's wheel keeps its rules behind **?**. While nothing is being made, the word row says what a
+  timed wheel wants (*zlata beseda te reši takoj*, *vsaka beseda je udarec*).
+
+**Nastavitve → Križanke (was *Križanka zagovora*)**
+- Three choices for every crossword: **Kolo črk** (the default on every device), **Klasična križanka**, **Oboje** (they
+  take turns, the wheel first). The page says it is not a difficulty: Znanje sets that for both forms, and the timers,
+  hits and rewards are the same. It applies from the next crossword. A player who chose *Klasična križanka* keeps it
+  (`zg-kolo`).
+- *PROPOSED, for the Game Director:* the wheel as the default on computers too (until now computers opened the typed
+  crossword), and *Oboje* taking turns rather than choosing at random.
+- **The bosses' health-bar events (0.23.0) follow the choice too** (Game Director, 28 Nov 2026: "If in settings the
+  user selects the crossword, they will get the crossword. But we are putting the circle letter as a default."): on the
+  wheel by default, a **typed crossword with clues** under *Klasična križanka*, and under *Oboje* they take their turn.
+  The typed event keeps the event's title, the boss strip (health bars, time, next blow, the party) in place of the
+  timer bar, no way out, each word's share of the bar and the rest of it when solved. *PROPOSED (built):* it is
+  lock-sized (4 everyday words by Znanje, never a geslo); the key word is the ★ word only where a theme or the clue
+  banks already have a clue for it (OGENJ, GRAD, KOVAČ, ZEMLJA, MEDVED, SONCE, VETER, BURJA, ZMAJ; no clues were made
+  up for POVODNI, MOŽ, STRELA, NEVIHTA, JEKLO, VRETENO, ŽIVINA, ZARJA); in Mirni način the blow comes after every third
+  word solved; it explains itself the first time (*Preizkušnja: križanka*).
+
+**Kako igrati**
+- A *Kolo* slide before *Križanka* (now *Klasična križanka*, with a line on where to choose it), and the wheel's controls
+  for computers (letters, Enter, Backspace, the space bar shuffles, `?` reveals) and phones.
+
+**Tests:** `tests/wheel.test.js` (28 checks) covers Zaseda's and the locks' wheels on every Znanje, the default on a
+computer, *Klasična križanka* and *Oboje*, the Vrtinec lock's clock, intro and URŠKA (opened by the test), Zaseda's hit on every enemy and its clock
+running out, Zmajeva uganka's *Predaj se*, and the three choices in Nastavitve. `tests/desktop.test.js` plays the
+zagovor and Zaseda on the wheel by keyboard (main's Lintvern event check, on the wheel, is kept); `tests/levels.test.js` checks the clues with
+*Klasična križanka*; `tests/menu.test.js` counts six slides. `tests/bosses.test.js` (20 checks, 6 new): the event on the
+wheel by default, typed under *Klasična križanka* (strip, no way out, the phone keyboard; solved on a computer's keyboard;
+Mirni način's blow), *Oboje* taking turns; its "a minute" check now reads the event's length, not the running clock,
+which had sometimes ticked to 59 s before it was read.
+
+**Izhod from the pause window leaves at once (was PR #53, 0.22.1)**
+- **Fix:** *Izhod* in the pause window opened its question (*Izhod* / *Nazaj na premor*) underneath the pause
+  window, so *Nadaljuj* had to be pressed first to reach it. Game Director, 28 Nov 2026: from the pause window
+  *Izhod* now goes straight to the start screen. A battle left midway still starts again from its beginning.
+- The pause window shows where the game last saved (*»Napredek je shranjen po zadnji zmagi – Peca.«*) under its
+  buttons, since the question that used to say it is gone.
+- *Izhod* on the road still asks first, as does the Android back button there.
+- The question's window is now stacked above the pause window, should it ever be opened from there again.
+- Tests: `tests/save.test.js` (27 checks).
+
 ## 0.25.0 — 28 Nov 2026 · zaprta alfa · the folk backgrounds for everyone
 
 Branch `feat/folk-backgrounds-default`, stacked on PR #48 (0.24.0). Game Director, 28 Nov 2026: "remove the kakovost

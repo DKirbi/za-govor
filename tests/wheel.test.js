@@ -1,7 +1,8 @@
 // Kolo črk (src/wheel.js; Game Director, 27 Nov 2026): the zagovor's crossword on a letter wheel, Wordscapes style.
 // The grid shows progress, there are no clues, words are dragged over the wheel's letters. Fewer words on the wheel
 // make it harder: Malček gets the richest of several wheels, Knjižni molj the poorest that still fills the grid.
-// PROPOSED defaults: the wheel on a phone, the typed crossword on a computer; Nastavitve switches it.
+// 28 Nov 2026: every crossword (the zagovor, Zaseda, Vrtinec, Zmajeva uganka) opens on the wheel on every device;
+// Nastavitve → Križanke offers Kolo črk, Klasična križanka or Oboje, an accessibility choice, not a difficulty.
 const { openGame, runner, sleep } = require('./harness');
 const { check, run } = runner('Kolo črk: the zagovor on a letter wheel');
 
@@ -32,10 +33,38 @@ run(async () => {
   check(!gen.bad.length, 'every zagovor makes a wheel on every Znanje: 7 letters, every grid word spelled from them (base forms), at most 8 × 8', gen.bad.slice(0, 6).join('; ') || `${gen.n} wheels`);
   check(gen.keys >= gen.n * 0.9, 'the zagovor\'s key word (PERUN, KRESNIK, MOKOŠ …) is in its grid', `${gen.keys} of ${gen.n}`);
   check(gen.mean.malcek > gen.mean.ucenjak && gen.mean.ucenjak > gen.mean.molj, 'fewer words on the wheel make it harder: Malček\'s wheels allow the most words, Učenjak\'s fewer, Knjižni molj\'s the fewest', JSON.stringify(gen.mean));
+  // Zaseda and the locks: four words of a 7-letter wheel; Vrtinec and Zmajeva uganka keep their key word (URŠKA, ZMAJ)
+  const easy = await desk.page.evaluate(() => {
+    const Z = window.__ZG, out = { bad: [], keys: 0, locks: 0, n: 0 };
+    const fits = (w, letters) => { const left = [...letters]; return [...w].every(ch => { const i = left.indexOf(ch); if (i < 0) return false; left.splice(i, 1); return true; }); };
+    for (const know of ['malcek', 'ucenjak', 'molj']) {
+      Z.S.know = know;
+      for (const [kind, id] of [['ambush', 'zaseda'], ['lock', 'vrtinec'], ['lock', 'zmaj']]) for (let t = 0; t < 4; t++) {
+        const D = Z.makeWheel(id, kind); out.n++;
+        if (!D) { out.bad.push(`${know} ${kind}/${id}: none`); continue; }
+        if (D.entries.length !== 4) out.bad.push(`${know} ${id}: ${D.entries.length} words`);
+        D.entries.forEach(e => { if (!fits(e.answer.toLowerCase(), D.letters)) out.bad.push(`${know} ${id}: ${e.answer} not from ${D.letters.join('')}`); });
+        if (D.rows > 8 || D.cols > 8) out.bad.push(`${know} ${id}: ${D.rows}x${D.cols}`);
+        if (kind === 'lock') { out.locks++; if (D.entries.some(e => e.main && ['URŠKA', 'ZMAJ'].includes(e.answer))) out.keys++; }
+      }
+    }
+    return out;
+  });
+  check(!easy.bad.length, 'Zaseda, Vrtinec and Zmajeva uganka make a wheel on every Znanje: 4 words from its 7 letters, at most 8 × 8', easy.bad.slice(0, 6).join('; ') || `${easy.n} wheels`);
+  check(easy.keys === easy.locks, 'the locks keep their key word on the wheel and in the grid (URŠKA, ZMAJ)', `${easy.keys} of ${easy.locks}`);
   const dflt = await desk.page.evaluate(() => { const Z = window.__ZG; Z.S.tutOn = false; Z.S.mode = 'calm'; Z.S.know = 'malcek'; Z.go('battle', Z.NODES[2]); return null; });
   await sleep(500);
-  const deskStyle = await desk.page.evaluate(() => { const Z = window.__ZG; Z.B.meter = 30; Z.openCrossword('finisher', 'perun'); const s = Z.B.cw.D.style; return s; });
-  check(deskStyle !== 'wheel', 'on a computer the zagovor stays the typed crossword unless Nastavitve says otherwise', deskStyle);
+  const deskStyle = await desk.page.evaluate(() => { const Z = window.__ZG, out = []; Z.B.meter = 30;
+    for (const [k, id] of [['finisher', 'perun'], ['ambush', 'zaseda'], ['lock', 'vrtinec'], ['lock', 'zmaj']]) { Z.openCrossword(k, id, { enemy: Z.B.enemies[0] }); out.push(Z.B.cw.D.style); Z.B.cw = null; }
+    return out.join(); });
+  check(deskStyle === 'wheel,wheel,wheel,wheel', 'on a computer too, every crossword opens on the wheel by default: the zagovor, Zaseda, Vrtinec and Zmajeva uganka', deskStyle);
+  // Klasična križanka: all typed again; Oboje: they take turns, the wheel first
+  const pref = await desk.page.evaluate(() => { const Z = window.__ZG, run = () => { const out = [];
+      for (const [k, id] of [['finisher', 'perun'], ['ambush', 'zaseda'], ['lock', 'vrtinec'], ['lock', 'zmaj']]) { Z.B.meter = 30; Z.openCrossword(k, id, { enemy: Z.B.enemies[0] }); out.push(Z.B.cw.D.style === 'wheel' ? 'kolo' : 'tip'); Z.B.cw = null; }
+      return out.join(); };
+    Z.setWheelPref('klasika'); const klasika = run(); Z.setWheelPref('oboje'); const oboje = run(); Z.setWheelPref('kolo');
+    return { klasika, oboje, stored: localStorage.getItem('zg-kolo') }; });
+  check(pref.klasika === 'tip,tip,tip,tip' && pref.oboje === 'kolo,tip,kolo,tip' && pref.stored === 'kolo', 'Klasična križanka types every crossword; Oboje takes turns, the wheel first; the choice is kept (zg-kolo)', JSON.stringify(pref));
   if (desk.errors.length) check(false, 'no page errors (computer)', desk.errors.join(' | '));
 
   // ---------------------------------------------------------------- on a phone
@@ -118,19 +147,52 @@ run(async () => {
   await sleep(300);
   check(!done.open && done.meter === 0, 'the last word speaks the zagovor: the wheel closes and the meter is spent', JSON.stringify(done));
 
-  // keys on a computer with the wheel switched on in Nastavitve
-  await ev(() => window.__ZG.setWheelPref('kolo'));
-  const kd = await desk.page.evaluate(() => { const Z = window.__ZG; Z.setWheelPref('kolo'); Z.B.cw = null; Z.B.meter = 30; Z.openCrossword('finisher', 'kres'); Z.closeTut();
+  // ---------------------------------------------------------------- Zaseda and the locks on a phone (28 Nov 2026)
+  await ev(() => { const Z = window.__ZG; Z.S.tutOn = true; Z.TUT_SEEN.add('mesh'); Z.S.mode = 'real'; Z.B.enemies.forEach(e => { e.charge = -99; e.hp = e.maxHp = 900; }); });
+  const lk = await ev(() => { const Z = window.__ZG; Z.TUT_SEEN.delete('kolo-lock'); Z.openCrossword('lock', 'vrtinec', { enemy: Z.B.enemies[0] }); const C = Z.B.cw;
+    return { style: C.D.style, timer: C.timerMax, bar: !!document.querySelector('.whead + .timer'), chip: document.querySelector('.whead .k').textContent, kb: !!document.querySelector('.side .vkbd'),
+      tut: Z.G.tut && Z.G.tut.kind, title: (document.querySelector('.overlay.tut h2') || {}).textContent, geslo: !!document.querySelector('.overlay.tut') && /geslo/.test(document.querySelector('.overlay.tut').textContent) }; });
+  check(lk.style === 'wheel' && lk.timer === 34 && lk.bar && lk.chip === 'Zaklepanje' && !lk.kb, 'Vrtinec locks the mesh with a wheel: its clock (34 s) runs over the grid, no keyboard', JSON.stringify(lk));
+  check(lk.tut === 'kolo-lock' && lk.title === 'Zaklepanje: kolo črk' && lk.geslo, 'a timed wheel explains itself the first time, the clock stopped, and tells that the gold word is the geslo', JSON.stringify(lk));
+  await ev(() => window.__ZG.closeTut()); await sleep(150);
+  const unlock = await ev(() => { const Z = window.__ZG, C = Z.B.cw, e0 = C.enemy.hp, say = w => { C.sel = []; const used = [];
+      [...w].forEach(ch => { const i = C.D.letters.findIndex((x, j) => x === ch && !used.includes(j)); used.push(i); C.sel.push(i); }); Z.wheelSubmit(); };
+    say(C.D.entries.find(e => !e.main).answer.toLowerCase()); const mid = { open: Z.B.cw === C, hit: C.enemy.hp < e0 };
+    say(C.D.entries.find(e => e.main).answer.toLowerCase());
+    return { mid, open: !!Z.B.cw, hp: C.enemy.hp, e0, bonus: C.gesloBonus, log: Z.B.logLines[0] }; });
+  check(unlock.mid.open && unlock.mid.hit && !unlock.open && unlock.hp < unlock.e0 && unlock.bonus > 1 && /Vrtinec premagan/.test(unlock.log),
+    'a word of the grid hits back and the lock stays; the key word frees the party at once, stronger for its hidden letters', JSON.stringify(unlock));
+  // Zaseda: every word hits every enemy; the clock running out lets the battle go on in the mesh
+  const am = await ev(() => { const Z = window.__ZG; Z.TUT_SEEN.add('kolo-ambush'); Z.openCrossword('ambush', 'zaseda'); const C = Z.B.cw, e0 = Z.B.enemies.map(e => e.hp);
+    C.sel = []; const used = []; [...C.D.entries[0].answer.toLowerCase()].forEach(ch => { const i = C.D.letters.findIndex((x, j) => x === ch && !used.includes(j)); used.push(i); C.sel.push(i); }); Z.wheelSubmit();
+    return { style: C.D.style, timer: C.timerMax, out: (document.querySelector('.whead .wout') || {}).textContent, ph: (document.querySelector('.wword .ph') || {}).textContent,
+      all: Z.B.enemies.every((e, i) => e.hp < e0[i]) }; });
+  await ev(() => { window.__ZG.B.cw.timer = 0.05; }); await sleep(400);
+  const am2 = await ev(() => ({ open: !!window.__ZG.B.cw, log: window.__ZG.B.logLines[0] }));
+  check(am.style === 'wheel' && am.timer === 30 && am.out === 'Preskoči' && am.all && !am2.open && /Opazili so te/.test(am2.log), 'Zaseda on the wheel: a word hits every enemy; Preskoči is there; when the clock runs out the battle goes on', JSON.stringify({ ...am, ...am2 }));
+  // Zmajeva uganka in calm mode: no clock, Predaj se takes the blow
+  const zm = await ev(() => { const Z = window.__ZG; Z.S.mode = 'calm'; Z.TUT_SEEN.add('kolo-lock'); Z.openCrossword('lock', 'zmaj', { enemy: Z.B.enemies[0] }); const C = Z.B.cw;
+    const out = { style: C.D.style, bar: !!document.querySelector('.whead + .timer'), key: C.D.entries.some(e => e.main && e.answer === 'ZMAJ'), hp0: Z.S.hp };
+    document.querySelector('.whead .wout').click(); return { ...out, open: !!Z.B.cw, hp: Z.S.hp }; });
+  check(zm.style === 'wheel' && zm.key && !zm.bar && !zm.open, 'Zmajeva uganka in calm mode: a wheel with ZMAJ in it, no clock, and Predaj se ends it with a blow', JSON.stringify(zm));
+  await ev(() => { window.__ZG.S.tutOn = false; window.__ZG.S.mode = 'calm'; });
+
+  // keys on a computer (the wheel is the default there too)
+  const kd = await desk.page.evaluate(() => { const Z = window.__ZG; Z.B.cw = null; Z.B.meter = 30; Z.openCrossword('finisher', 'kres'); Z.closeTut();
     const C = Z.B.cw; return { style: C.D.style, word: C.D.entries.find(e => !e.main).answer.toLowerCase() }; });
   for (const ch of kd.word) await desk.page.keyboard.type(ch);
   await desk.page.keyboard.press('Enter'); await sleep(200);
   const k1 = await desk.page.evaluate(() => window.__ZG.B.cw && window.__ZG.B.cw.solved.size);
-  check(kd.style === 'wheel' && k1 === 1, 'Nastavitve → Kolo črk on a computer: letters typed on the keyboard and Enter send a word', JSON.stringify({ ...kd, k1 }));
+  check(kd.style === 'wheel' && k1 === 1, 'Kolo črk on a computer: letters typed on the keyboard and Enter send a word', JSON.stringify({ ...kd, k1 }));
 
   // Nastavitve lists the choice
   await ev(() => { window.__ZG.go('settings'); }); await sleep(300);
-  const set = await ev(() => [...document.querySelectorAll('.set-kolo')].map(i => `${i.value}:${i.checked}`));
-  check(set.join() === 'kolo:true,klasika:false', 'Nastavitve: Križanka zagovora, Kolo črk or Klasična križanka', set.join());
+  const set = await ev(() => ({ radios: [...document.querySelectorAll('.set-kolo')].map(i => `${i.value}:${i.checked}`).join(), h: document.getElementById('set-kolo').textContent,
+    lead: document.getElementById('set-kolo-lead').textContent }));
+  check(set.radios === 'kolo:true,klasika:false,oboje:false' && set.h === 'Križanke' && /Težavnosti to ne spremeni/.test(set.lead),
+    'Nastavitve → Križanke: Kolo črk (the default), Klasična križanka or Oboje, said to leave the difficulty alone', JSON.stringify(set));
+  await ev(() => document.querySelector('.set-kolo[value="oboje"]').click());
+  check(await ev(() => localStorage.getItem('zg-kolo') === 'oboje'), 'choosing Oboje in Nastavitve keeps it');
 
   check(errors.length === 0 && desk.errors.length === 0, 'no page or console errors', errors.concat(desk.errors).join(' | '));
 });

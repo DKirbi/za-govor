@@ -145,17 +145,18 @@ run(async () => {
     groups: [...document.querySelectorAll('.ctl-group h3')].map(x => x.textContent), slides: document.querySelectorAll('.car-slide').length,
     tabs: [...document.querySelectorAll('.car-tab')].map(t => t.textContent), count: document.querySelector('.car-count').textContent,
     hidden: [...document.querySelectorAll('.car-slide')].map(s => s.getAttribute('aria-hidden') === 'true') }));
-  check(/Računalnik/.test(ht.tag) && /ta naprava/.test(ht.tag) && ht.kbd > 15 && ht.groups.includes('Mreža črk') && ht.groups.includes('Križanka'), 'the desktop gets keyboard and mouse controls, grouped by puzzle', JSON.stringify(ht.groups));
-  check(ht.slides === 5 && ht.tabs.join() === 'Mreža,Križanka,Skrinja,Konice,Plaz' && ht.count === '1 / 5' && ht.hidden.join() === 'false,true,true,true,true', 'the five puzzles are a carousel with one slide in view', JSON.stringify(ht));
+  check(/Računalnik/.test(ht.tag) && /ta naprava/.test(ht.tag) && ht.kbd > 15 && ht.groups.includes('Mreža črk') && ht.groups.includes('Kolo črk') && ht.groups.includes('Klasična križanka'), 'the desktop gets keyboard and mouse controls, grouped by puzzle', JSON.stringify(ht.groups));
+  // Kolo črk before Križanka: every crossword opens on the wheel unless Nastavitve → Križanke says otherwise (28 Nov 2026)
+  check(ht.slides === 6 && ht.tabs.join() === 'Mreža,Kolo,Križanka,Skrinja,Konice,Plaz' && ht.count === '1 / 6' && ht.hidden.join() === 'false,true,true,true,true,true', 'the six puzzles are a carousel with one slide in view', JSON.stringify(ht));
   await shot('menu-04-howto');
   await page.click('.car-nav .car-btn:last-child'); await sleep(700);
   await page.keyboard.press('ArrowRight'); await sleep(700);
   const car = await page.evaluate(() => { const t = document.querySelector('.car-track'), cur = document.querySelectorAll('.car-slide')[2];
     return { idx: window.__ZG.car.idx, count: document.querySelector('.car-count').textContent, tab: document.querySelector('.car-tab[aria-current="true"]').textContent,
       inView: Math.abs(cur.offsetLeft - t.scrollLeft) < 2, h: Math.abs(t.offsetHeight - cur.offsetHeight) <= 1 }; });
-  check(car.idx === 2 && car.count === '3 / 5' && car.tab === 'Skrinja' && car.inView && car.h, 'Naslednja and → move one slide; the track fits the slide in view', JSON.stringify(car));
+  check(car.idx === 2 && car.count === '3 / 6' && car.tab === 'Križanka' && car.inView && car.h, 'Naslednja and → move one slide; the track fits the slide in view', JSON.stringify(car));
   await page.evaluate(() => [...document.querySelectorAll('.car-tab')].find(t => t.textContent === 'Plaz').click()); await sleep(700);
-  check(await page.evaluate(() => /Na glavni meni/.test(document.querySelector('.car-nav .car-btn:last-child').textContent) && document.querySelector('.car-count').textContent === '5 / 5'), 'a tab jumps straight to its puzzle; on the last one the button on the right leads to the menu');
+  check(await page.evaluate(() => /Na glavni meni/.test(document.querySelector('.car-nav .car-btn:last-child').textContent) && document.querySelector('.car-count').textContent === '6 / 6'), 'a tab jumps straight to its puzzle; on the last one the button on the right leads to the menu');
   await shot('menu-05-howto-carousel');
 
   // 7. Dosežki in junaki: met heroes open their card, the others are silhouettes; the dev gallery is one step deeper
@@ -248,7 +249,7 @@ run(async () => {
   check(/Telefon/.test(hp.tag) && hp.kbd === 0 && /Vleci/.test(hp.text) && /slovenska tipkovnica/.test(hp.text), 'the phone gets touch controls instead of keys', JSON.stringify({ tag: hp.tag, kbd: hp.kbd }));
   // a swipe is a scroll of the track; the carousel follows it
   await page.evaluate(() => { const t = document.querySelector('.car-track'); t.scrollTo({ left: document.querySelectorAll('.car-slide')[1].offsetLeft }); }); await sleep(500);
-  check(await page.evaluate(() => window.__ZG.car.idx === 1 && document.querySelector('.car-count').textContent === '2 / 5'), 'swiping the carousel moves to the next puzzle');
+  check(await page.evaluate(() => window.__ZG.car.idx === 1 && document.querySelector('.car-count').textContent === '2 / 6'), 'swiping the carousel moves to the next puzzle');
   await shot('menu-08-phone-howto');
   // Android back: hero choice → Nova pot → menu → exit
   const back = await page.evaluate(async () => { const Z = window.__ZG, wait = ms => new Promise(r => setTimeout(r, ms)), out = [];

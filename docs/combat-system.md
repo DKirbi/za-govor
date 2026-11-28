@@ -52,7 +52,9 @@ The same interruption rule applies to both sides: hero attacks can be interrupte
 - The gods as challengers and Povodni mož have **two health bars**, the Lintvern **three**. The bar drains as one bar,
   from the right.
 - Damage on the letter mesh stops at the **middle of a bar**. There a **timed event** opens on the letter wheel (Kolo
-  črk, a minute): its words take the rest of that bar, and the last event lands the last blow.
+  črk, a minute; a typed crossword with clues when the player chose *Klasična križanka* in *Nastavitve → Križanke*,
+  and taking turns under *Oboje*, since v0.26.0): its words take the rest of that bar, and the last event lands the
+  last blow.
 - While an event lasts, only its words hurt the boss, the boss **strikes every hero every 15 s** (Mirni način: after
   every third word sent) and every other enemy, burn and timer of the mesh waits.
 - If the minute runs out, the rest of that bar goes back to the mesh. An event never opens over another crossword: it

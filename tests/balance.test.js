@@ -186,7 +186,7 @@ run(async () => {
   const end = await ev(page, () => { const Z = window.__ZG; window.__posted.length = 0; Z.S.run.battles = 3; const r = Z.statJourney(false), again = Z.statJourney(false); return { r, again }; });
   check(end.r && end.r.w === 'pot-končana' && /bitke=3/.test(end.r.meta) && /trajanje=\d+min/.test(end.r.meta) && end.again === null, 'a journey that ends sends one row (pot-končana, battles, minutes)', JSON.stringify(end));
   const off = await ev(page, () => { const Z = window.__ZG; window.fetch = async () => { throw new Error('offline'); }; Z.S.run.statDone = false; Z.statJourney(true); const waiting = Z.STATS.length;
-    Z.go('settings'); const box = document.querySelector('.set-stats'), had = box.checked, note = (document.querySelector('.settings .muted') || {}).textContent;
+    Z.go('settings'); const box = document.querySelector('.set-stats'), had = box.checked, note = (box.closest('section').querySelector('p.muted') || {}).textContent;   // the statistics section's own note (Križanke has a lead above it)
     box.click(); return { waiting, had, note, now: Z.STATS_OK, queue: Z.STATS.length, stored: localStorage.getItem('zg-stats-ok') }; });
   check(off.waiting === 1 && off.had && /Čaka na pošiljanje: 1/.test(off.note) && off.now === false && off.queue === 0 && off.stored === '0', 'offline rows wait; switching it off in Nastavitve drops them', JSON.stringify(off));
   await ev(page, () => { localStorage.removeItem('zg-stats-ok'); });

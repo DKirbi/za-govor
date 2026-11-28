@@ -8,7 +8,7 @@
 // The save lives in this browser (localStorage `zg-save`), so closing the page at any moment is safe:
 // Nadaljuj pot on the start screen picks the journey up from the last checkpoint, and whatever happened
 // after it is played again. Starting a new journey, reaching the end or losing the journey removes it.
-// Izhod (on the road and in the pause window) says where the game last saved before it leaves.
+// Izhod says where the game last saved: on the road in the question it asks, in the pause window under the button.
 const SAVE_KEY = 'zg-save', SAVE_V = 1;
 const CHECKPOINTS = WORLD.checkpoints || {};
 const checkpointIds = (know = S.know) => CHECKPOINTS[know] || CHECKPOINTS.malcek || [];
@@ -82,29 +82,30 @@ function saveLine() {
 }
 
 // ------------------------------------------------------------ Izhod: leave for the start screen
-// On the road and in the pause window. In a battle, the battle starts again from its beginning
-// when the journey continues (health, bag and gold go back to how they were when it began).
-function exitBtn(cls = '') {
-  return h('button', { class: 'btn exitbtn ' + cls, onclick: askExit, title: 'Izhod na glavni meni' },
+// On the road Izhod asks first (one tap away from the walk, easy to hit by mistake). In the pause
+// window it leaves at once: Premor is already the deliberate stop, and the window itself shows where
+// the game last saved. In a battle, the battle starts again from its beginning when the journey
+// continues (health, bag and gold go back to how they were when it began).
+function exitBtn(cls = '', onclick = askExit) {
+  return h('button', { class: 'btn exitbtn ' + cls, onclick, title: 'Izhod na glavni meni' },
     h('span', { 'aria-hidden': 'true' }, '⏏ '), 'Izhod');
+}
+function leaveJourney() {
+  if (B && S.screen === 'battle' && !B.over) {
+    S.heroes = JSON.parse(B.snap);
+    if (S.run && B.snapBag) { S.run.bag = JSON.parse(B.snapBag); S.run.gold = B.snapGold; }
+    if (B.node.stop) B.node.stop.passed = false;
+    B.over = true;
+  }
+  if (S.run) { S.run.prompt = null; S.run.walking = false; }
+  if (G.paused) setPause(false);
+  LATER.length = 0;
+  go('title');
 }
 function askExit() {
   if (S.exitEl) return;
-  const wasPaused = G.paused;
   const close = () => { ov.remove(); S.exitEl = null; S.overlayKey = keep; };
-  const leave = () => {
-    close();
-    if (B && S.screen === 'battle' && !B.over) {
-      S.heroes = JSON.parse(B.snap);
-      if (S.run && B.snapBag) { S.run.bag = JSON.parse(B.snapBag); S.run.gold = B.snapGold; }
-      if (B.node.stop) B.node.stop.passed = false;
-      B.over = true;
-    }
-    if (S.run) { S.run.prompt = null; S.run.walking = false; }
-    if (G.paused) setPause(false);
-    LATER.length = 0;
-    go('title');
-  };
+  const leave = () => { close(); leaveJourney(); };
   const keep = S.overlayKey;
   if (S.run && S.screen === 'travel' && S.run.walking) { S.run.walking = false; renderTravelPanel(); }
   let first;
@@ -112,7 +113,7 @@ function askExit() {
     h('h2', {}, 'Izhod'),
     h('p', { class: 'saveline' }, saveLine()),
     h('div', { class: 'row' },
-      h('button', { class: 'btn', ref: el => first = el, onclick: close }, wasPaused ? 'Nazaj na premor' : 'Ostani'),
+      h('button', { class: 'btn', ref: el => first = el, onclick: close }, 'Ostani'),
       h('button', { class: 'btn primary', onclick: leave }, 'Izhod ', h('kbd', {}, 'Enter')))));
   document.body.append(ov); S.exitEl = ov;
   S.overlayKey = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'Enter') { e.preventDefault(); leave(); } };

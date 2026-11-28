@@ -1774,7 +1774,7 @@ function renderWord() {
   if (!UI.word) return;
   UI.word.innerHTML = ''; UI.chips.innerHTML = '';
   if (B.cw) {
-    UI.word.className = 'word'; UI.word.append(h('span', { class: 'ph' }, isWheel() ? 'Zagovor: sestavljaj besede na kolesu črk.' : S.mobile ? 'Križanka je odprta — tipkaj s tipkami spodaj.' : 'Križanka je odprta — tipkaj v polja.'));
+    UI.word.className = 'word'; UI.word.append(h('span', { class: 'ph' }, isWheel() ? `${CW_LABEL[B.cw.kind]}: sestavljaj besede na kolesu črk.` : S.mobile ? 'Križanka je odprta — tipkaj s tipkami spodaj.' : 'Križanka je odprta — tipkaj v polja.'));
     if (UI.send) UI.send.style.visibility = 'hidden';
     if (UI.clr) UI.clr.style.visibility = 'hidden';
     renderProposals(); return;
@@ -2577,8 +2577,18 @@ const isTextInput = el => el && el.tagName === 'INPUT' && el.type === 'text';
 const CLUES = JSON.parse($('#cluedata').textContent);
 const BANKS = Object.fromEntries(Object.entries(CLUES.banks).map(([k, rows]) => [k, rows.map(([a, c, t, d]) => ({ a, c, t, d }))]));
 
-function makeCrossword(kind, id) {
-  const th = CLUES.themes[id] || { title: 'Križanka', style: 'cross', keys: [] };
+// opt.key, opt.title: a boss's event typed (src/bosses.js; Nastavitve → Križanke → Klasična križanka): a lock-sized
+// crossword of everyday words with its title, and the event's key word as ★ when a theme or the clue banks have a clue
+// for it (no clues are made up; without one the event is everyday words only). Never a geslo: it would end the event.
+function bossKeyClue(key) {
+  const K = key && UP(key); if (!K) return [];
+  const t = Object.values(CLUES.themes).flatMap(th => th.keys || []).find(k => k[0] === K && k[1]);
+  if (t) return [[K, t[1]]];
+  const b = Object.values(BANKS).flat().find(w => w.a === K && w.c);
+  return b ? [[K, b.c]] : [];
+}
+function makeCrossword(kind, id, opt = {}) {
+  const th = opt.title ? { title: opt.title, style: 'cross', keys: bossKeyClue(opt.key) } : CLUES.themes[id] || { title: 'Križanka', style: 'cross', keys: [] };
   const cfg = kind === 'finisher' ? LV().fin : LV().easy, seen = new Set();
   const pool = cfg.banks.flatMap(b => BANKS[b])
     .filter(w => w.a.length <= cfg.maxLen && (!cfg.d || w.d <= cfg.d) && !seen.has(w.a) && seen.add(w.a));
@@ -2586,7 +2596,8 @@ function makeCrossword(kind, id) {
   let D = null;
   if (style === 'geslo' && th.keys.length) D = genGeslo(pick(th.keys), pool, cfg);
   if (!D) {
-    const main = kind === 'finisher' && th.keys.length && Math.random() < 0.4 ? pick(th.keys.filter(k => k[0].length <= cfg.size - 2)) : null;
+    const fits = th.keys.filter(k => k[0].length <= cfg.size - 2);
+    const main = fits.length && (kind === 'boss' || (kind === 'finisher' && Math.random() < 0.4)) ? pick(fits) : null;
     D = genCross(pool, { main, count: cfg.count, maxR: cfg.size, maxC: cfg.size });
   }
   D.title = th.title;
@@ -2689,8 +2700,10 @@ function openFinisher() {
   openCrossword('finisher', id);
 }
 function openCrossword(kind, id, opts = {}) {
-  // the zagovor on a letter wheel where the device or Nastavitve says so (src/wheel.js); the typed crossword otherwise
-  const D = opts.D || (kind === 'finisher' && wheelOn() && makeWheel(id)) || makeCrossword(kind, id);   // a boss's event brings its own wheel
+  // every crossword on the letter wheel unless Nastavitve → Križanke says otherwise (src/wheel.js); the typed crossword
+  // otherwise, and when no wheel fills the grid. A boss's event brings its own wheel or typed crossword (src/bosses.js
+  // asks the same setting)
+  const D = opts.D || (wheelNext() && makeWheel(id, kind)) || makeCrossword(kind, id);
   const cells = new Map();
   D.entries.forEach((e, k) => {
     for (let p = 0; p < e.answer.length; p++) {
@@ -2712,8 +2725,9 @@ function openCrossword(kind, id, opts = {}) {
   // Opened by a tap or key press, this also opens the phone keyboard; opened by an enemy, the player taps the grid.
   focusCwInput();
   if (S.mobile) UI.puzzle.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  // the wheel's rules wait behind its ? button (Game Director, 27 Nov 2026); the typed crosswords still introduce themselves
-  fitSoon(); if (D.style !== 'wheel') showTut(kind);
+  // the zagovor's wheel keeps its rules behind its ? button (Game Director, 27 Nov 2026); the timed wheels (Zaseda, the
+  // locks) and the typed crosswords introduce themselves the first time, with the clock stopped
+  fitSoon(); if (D.style !== 'wheel') showTut(kind); else if (shortWheel(kind)) showTut(wheelTutKind(kind));
 }
 const cellKey = (e, p) => (e.row + (e.dir === 'D' ? p : 0)) + ',' + (e.col + (e.dir === 'A' ? p : 0));
 // Pressing a clue, a cell or a banner button must not blur the input first: the blur redraws the banner,
@@ -2724,23 +2738,28 @@ const keepCwFocus = {
 };
 function focusCwInput() { const C = B && B.cw; if (C && C.input) { try { C.input.focus({ preventScroll: true }); } catch (e) { C.input.focus(); } } }
 
+const CW_LABEL = { finisher: 'Zagovor', lock: 'Zaklepanje', ambush: 'Zaseda', boss: 'Preizkušnja' };   // boss: a boss's event (src/bosses.js)
 // Built once per crossword; typing only repaints (so the input keeps focus and the phone keyboard stays open)
 function renderCrossword() {
   const bt = UI.puzzle && UI.puzzle.closest('.battle'); if (bt) bt.classList.toggle('wheelon', isWheel());   // no word bar under the scene for the wheel
   if (isWheel()) { renderWheel(); return; }   // Kolo črk (src/wheel.js)
   const C = B.cw, D = C.D;
-  const label = { finisher: 'Zagovor', lock: 'Zaklepanje', ambush: 'Zaseda' }[C.kind];
+  const label = CW_LABEL[C.kind];
   const G = D.style === 'geslo';
   const head = { finisher: G ? `${D.title} — vsaka pravilna beseda sproži napad. Uganeš geslo v zlatem stolpcu? Zagovor se izreče takoj.`
       : `${D.title} — vsaka pravilna beseda sproži napad, cela križanka še mogočnejšega.`,
     lock: C.id === 'zmaj' ? 'Lintvern te sili v zmajevo uganko. Mreža je zaprta — uganeš geslo, se rešiš takoj.' : 'Vrtinec! Reši križanko ali ugani geslo, da se izviješ. Mreža je zaprta.',
-    ambush: 'Zaseda! Vsaka pravilna beseda je udarec, preden te opazijo.' }[C.kind];
+    ambush: 'Zaseda! Vsaka pravilna beseda je udarec, preden te opazijo.',
+    boss: `${D.title} — vsaka pravilna beseda ${C.enemy && C.enemy.f ? 'ji' : 'mu'} vzame del vrstice zdravja.` }[C.kind];
   const btn = C.kind === 'finisher' ? h('button', { class: 'btn small', onclick: () => { closeCrossword(); fb('Zagovor prekinjen — moč ostane shranjena.', 'warn'); } }, 'Prekliči zagovor')
     : C.kind === 'ambush' ? h('button', { class: 'btn small', onclick: () => cwFail() }, 'Preskoči')
-    : C.timer === Infinity ? h('button', { class: 'btn small', onclick: () => cwFail() }, 'Predaj se (prejmi udarec)') : null;
+    : C.kind === 'lock' && C.timer === Infinity ? h('button', { class: 'btn small', onclick: () => cwFail() }, 'Predaj se (prejmi udarec)') : null;   // a boss's event: no way out
   UI.puzzle.append(h('div', { class: 'cwhead' }, h('span', { class: 'k ' + C.kind }, label), h('h3', {}, head), h('span', { class: 'grow' }), btn));
+  // a boss's event typed: its strip (health bars, time, next blow, the party) as on the wheel, instead of the timer bar
   UI.cwTimer = null;
-  if (C.timer !== Infinity) UI.puzzle.append(h('div', { class: 'timer' }, h('i', { ref: el => UI.cwTimer = el, style: { width: clamp(100 * C.timer / C.timerMax, 0, 100) + '%' } })));
+  UI.bossStrip = C.kind === 'boss' ? h('div', { class: 'bossstrip', 'aria-live': 'off' }) : null;
+  if (UI.bossStrip) UI.puzzle.append(UI.bossStrip);
+  else if (C.timer !== Infinity) UI.puzzle.append(h('div', { class: 'timer' }, h('i', { ref: el => UI.cwTimer = el, style: { width: clamp(100 * C.timer / C.timerMax, 0, 100) + '%' } })));
 
   C.banner = h('div', { class: 'curclue' });
   C.cellEls = new Map();
@@ -2787,6 +2806,7 @@ function renderCrossword() {
 function cwPaint() {
   if (isWheel()) { wheelPaint(); return; }
   const C = B && B.cw; if (!C || !C.cellEls) return;
+  if (C.kind === 'boss') bossStrip();
   const curE = C.D.entries[C.cur.e], curKey = cellKey(curE, C.cur.p);
   for (const [key, el] of C.cellEls) {
     const cell = C.cells.get(key), val = C.fill.get(key) || '';
@@ -2891,6 +2911,7 @@ function cwCheck() {
     keys.forEach((key, p) => { C.locked.add(key); C.fill.set(key, e.answer[p].toLowerCase()); C.flash.add(key); });
     setTimeout(() => { keys.forEach(key => C.flash.delete(key)); if (B && B.cw === C) cwPaint(); }, 700);
     cwEntrySolved(e, hidden, aided);
+    if (B.cw === C) bossEventSent();   // a boss's event typed, Mirni način: a blow after every third word (src/bosses.js)
   });
   if (B.cw !== C) return;
   if (C.solved.size === C.D.entries.length || C.D.entries.some((e, k) => e.geslo && C.solved.has(k))) { cwComplete(); return; }
