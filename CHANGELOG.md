@@ -36,6 +36,16 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.22.1 — 28 Nov 2026 · zaprta alfa · Izhod from the pause window leaves at once
+
+- **Fix:** *Izhod* in the pause window opened its question (*Izhod* / *Nazaj na premor*) underneath the pause
+  window, so *Nadaljuj* had to be pressed first to reach it. Game Director, 28 Nov 2026: from the pause window
+  *Izhod* now goes straight to the start screen. A battle left midway still starts again from its beginning.
+- The pause window shows where the game last saved (*»Napredek je shranjen po zadnji zmagi – Peca.«*) under its
+  buttons, since the question that used to say it is gone.
+- *Izhod* on the road still asks first, as does the Android back button there.
+- The question's window is now stacked above the pause window, should it ever be opened from there again.
+
 ## 0.22.0 — 27 Nov 2026 · zaprta alfa · ten folk parallax backgrounds for review, measured on phones; the phone's tip behind a ? button; a clearer hero picker; phone review fixes; gold from chests, remedies
 
 Branch `review/folk-backgrounds`: PRs #40, #41, #43, #44 and #45 (Codex's four later parallax studies and their runtime

@@ -834,6 +834,8 @@ body.held .puzzle, body.held .wordbar, body.held .event .panel, body.held .lanes
 .pause-actions { display: grid; gap: 12px; width: min(100%, 320px); margin: 28px auto 6px; }
 .pause-actions .btn { width: 100%; min-height: 54px; font-size: 17px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .pause-actions .btn kbd { font-size: 11px; }
+/* Izhod in the pause window leaves at once, so the line that says where the game last saved sits right under the buttons */
+.overlay.pause .dialog > .saveline { margin: 4px 0 0; max-width: 32ch; font-size: 14px; }
 .overlay.pause .soundctl { width: min(100%, 320px); text-align: left; margin-top: 22px; }
 body.mobile .overlay.pause .dialog { min-height: min(720px, 86vh); }
 .volrow { display: flex; align-items: center; gap: 12px; margin-top: 16px; color: var(--dim); font-size: 13px; }
@@ -1330,6 +1332,7 @@ body.mobile .shrine-body { grid-template-columns: 1fr; padding: 12px; } body.mob
 .exitbtn:hover { border-color: var(--gold); }
 .bhead .exitbtn.small { padding: 6px 12px; }
 body.mobile .bhead .exitbtn.small { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+.overlay.exitdlg { z-index: 75; }   /* over the pause window (70), should it ever be asked from there */
 .exitdlg .dialog { max-width: 420px; }
 .exitdlg .saveline { margin: 8px 0 16px; font-size: 15px; }
 .savednote { margin: 8px 0; padding: 8px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--good) 45%, var(--line));
@@ -3073,7 +3076,7 @@ const xpNeed = () => 100 * S.level;
 const letterEq = (tile, typed) => tile === typed;
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.22.0", "stage": "zaprta alfa", "commit": ""};
+const BUILD = {"version": "0.22.1", "stage": "zaprta alfa", "commit": ""};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
@@ -6388,7 +6391,8 @@ function setPause(on) {
         h('button', { class: 'btn', onclick: () => showTut(curTutKind(), true) }, 'Kako se igra'),
         reportButton(),
         S.mobile ? null : h('button', { class: 'btn', onclick: toggleFullscreen }, isFs() ? 'Zapri cel zaslon' : 'Cel zaslon'),
-        S.run ? exitBtn() : null),
+        S.run ? exitBtn('', leaveJourney) : null),
+      S.run ? h('p', { class: 'muted saveline' }, saveLine()) : null,
       soundControls()));
     document.body.append(G.pauseEl);
     first.focus();
@@ -6569,7 +6573,7 @@ function closeTut() {
 // Overlay keys come first (capture), so nothing typed reaches the puzzle underneath, and Esc pauses from anywhere,
 // including the crossword and rock-slide text fields.
 window.addEventListener('keydown', e => {
-  // the exit question (src/save.js) sits over everything, the pause window included
+  // the exit question (src/save.js) takes the keys while it is open (it is asked on the road only)
   if (S.exitEl) { if (S.overlayKey) S.overlayKey(e); e.stopImmediatePropagation(); return; }
   if (G.tut || G.paused) {
     const onControl = e.target && e.target.closest && e.target.closest('.overlay button, .overlay input');
@@ -8492,7 +8496,7 @@ function challengeLost(node) {
 // The save lives in this browser (localStorage `zg-save`), so closing the page at any moment is safe:
 // Nadaljuj pot on the start screen picks the journey up from the last checkpoint, and whatever happened
 // after it is played again. Starting a new journey, reaching the end or losing the journey removes it.
-// Izhod (on the road and in the pause window) says where the game last saved before it leaves.
+// Izhod says where the game last saved: on the road in the question it asks, in the pause window under the button.
 const SAVE_KEY = 'zg-save', SAVE_V = 1;
 const CHECKPOINTS = WORLD.checkpoints || {};
 const checkpointIds = (know = S.know) => CHECKPOINTS[know] || CHECKPOINTS.malcek || [];
@@ -8566,29 +8570,30 @@ function saveLine() {
 }
 
 // ------------------------------------------------------------ Izhod: leave for the start screen
-// On the road and in the pause window. In a battle, the battle starts again from its beginning
-// when the journey continues (health, bag and gold go back to how they were when it began).
-function exitBtn(cls = '') {
-  return h('button', { class: 'btn exitbtn ' + cls, onclick: askExit, title: 'Izhod na glavni meni' },
+// On the road Izhod asks first (one tap away from the walk, easy to hit by mistake). In the pause
+// window it leaves at once: Premor is already the deliberate stop, and the window itself shows where
+// the game last saved. In a battle, the battle starts again from its beginning when the journey
+// continues (health, bag and gold go back to how they were when it began).
+function exitBtn(cls = '', onclick = askExit) {
+  return h('button', { class: 'btn exitbtn ' + cls, onclick, title: 'Izhod na glavni meni' },
     h('span', { 'aria-hidden': 'true' }, '⏏ '), 'Izhod');
+}
+function leaveJourney() {
+  if (B && S.screen === 'battle' && !B.over) {
+    S.heroes = JSON.parse(B.snap);
+    if (S.run && B.snapBag) { S.run.bag = JSON.parse(B.snapBag); S.run.gold = B.snapGold; }
+    if (B.node.stop) B.node.stop.passed = false;
+    B.over = true;
+  }
+  if (S.run) { S.run.prompt = null; S.run.walking = false; }
+  if (G.paused) setPause(false);
+  LATER.length = 0;
+  go('title');
 }
 function askExit() {
   if (S.exitEl) return;
-  const wasPaused = G.paused;
   const close = () => { ov.remove(); S.exitEl = null; S.overlayKey = keep; };
-  const leave = () => {
-    close();
-    if (B && S.screen === 'battle' && !B.over) {
-      S.heroes = JSON.parse(B.snap);
-      if (S.run && B.snapBag) { S.run.bag = JSON.parse(B.snapBag); S.run.gold = B.snapGold; }
-      if (B.node.stop) B.node.stop.passed = false;
-      B.over = true;
-    }
-    if (S.run) { S.run.prompt = null; S.run.walking = false; }
-    if (G.paused) setPause(false);
-    LATER.length = 0;
-    go('title');
-  };
+  const leave = () => { close(); leaveJourney(); };
   const keep = S.overlayKey;
   if (S.run && S.screen === 'travel' && S.run.walking) { S.run.walking = false; renderTravelPanel(); }
   let first;
@@ -8596,7 +8601,7 @@ function askExit() {
     h('h2', {}, 'Izhod'),
     h('p', { class: 'saveline' }, saveLine()),
     h('div', { class: 'row' },
-      h('button', { class: 'btn', ref: el => first = el, onclick: close }, wasPaused ? 'Nazaj na premor' : 'Ostani'),
+      h('button', { class: 'btn', ref: el => first = el, onclick: close }, 'Ostani'),
       h('button', { class: 'btn primary', onclick: leave }, 'Izhod ', h('kbd', {}, 'Enter')))));
   document.body.append(ov); S.exitEl = ov;
   S.overlayKey = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'Enter') { e.preventDefault(); leave(); } };
