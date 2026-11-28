@@ -1767,7 +1767,7 @@ function renderWord() {
   if (!UI.word) return;
   UI.word.innerHTML = ''; UI.chips.innerHTML = '';
   if (B.cw) {
-    UI.word.className = 'word'; UI.word.append(h('span', { class: 'ph' }, isWheel() ? 'Zagovor: sestavljaj besede na kolesu črk.' : S.mobile ? 'Križanka je odprta — tipkaj s tipkami spodaj.' : 'Križanka je odprta — tipkaj v polja.'));
+    UI.word.className = 'word'; UI.word.append(h('span', { class: 'ph' }, isWheel() ? `${CW_LABEL[B.cw.kind]}: sestavljaj besede na kolesu črk.` : S.mobile ? 'Križanka je odprta — tipkaj s tipkami spodaj.' : 'Križanka je odprta — tipkaj v polja.'));
     if (UI.send) UI.send.style.visibility = 'hidden';
     if (UI.clr) UI.clr.style.visibility = 'hidden';
     renderProposals(); return;
@@ -2678,8 +2678,9 @@ function openFinisher() {
   openCrossword('finisher', id);
 }
 function openCrossword(kind, id, opts = {}) {
-  // the zagovor on a letter wheel where the device or Nastavitve says so (src/wheel.js); the typed crossword otherwise
-  const D = (kind === 'finisher' && wheelOn() && makeWheel(id)) || makeCrossword(kind, id);
+  // every crossword on the letter wheel unless Nastavitve → Križanke says otherwise (src/wheel.js); the typed crossword
+  // otherwise, and when no wheel fills the grid
+  const D = (wheelNext() && makeWheel(id, kind)) || makeCrossword(kind, id);
   const cells = new Map();
   D.entries.forEach((e, k) => {
     for (let p = 0; p < e.answer.length; p++) {
@@ -2700,8 +2701,9 @@ function openCrossword(kind, id, opts = {}) {
   // Opened by a tap or key press, this also opens the phone keyboard; opened by an enemy, the player taps the grid.
   focusCwInput();
   if (S.mobile) UI.puzzle.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  // the wheel's rules wait behind its ? button (Game Director, 27 Nov 2026); the typed crosswords still introduce themselves
-  fitSoon(); if (D.style !== 'wheel') showTut(kind);
+  // the zagovor's wheel keeps its rules behind its ? button (Game Director, 27 Nov 2026); the timed wheels (Zaseda, the
+  // locks) and the typed crosswords introduce themselves the first time, with the clock stopped
+  fitSoon(); if (D.style !== 'wheel') showTut(kind); else if (kind !== 'finisher') showTut(wheelTutKind(kind));
 }
 const cellKey = (e, p) => (e.row + (e.dir === 'D' ? p : 0)) + ',' + (e.col + (e.dir === 'A' ? p : 0));
 // Pressing a clue, a cell or a banner button must not blur the input first: the blur redraws the banner,
@@ -2712,12 +2714,13 @@ const keepCwFocus = {
 };
 function focusCwInput() { const C = B && B.cw; if (C && C.input) { try { C.input.focus({ preventScroll: true }); } catch (e) { C.input.focus(); } } }
 
+const CW_LABEL = { finisher: 'Zagovor', lock: 'Zaklepanje', ambush: 'Zaseda' };
 // Built once per crossword; typing only repaints (so the input keeps focus and the phone keyboard stays open)
 function renderCrossword() {
   const bt = UI.puzzle && UI.puzzle.closest('.battle'); if (bt) bt.classList.toggle('wheelon', isWheel());   // no word bar under the scene for the wheel
   if (isWheel()) { renderWheel(); return; }   // Kolo črk (src/wheel.js)
   const C = B.cw, D = C.D;
-  const label = { finisher: 'Zagovor', lock: 'Zaklepanje', ambush: 'Zaseda' }[C.kind];
+  const label = CW_LABEL[C.kind];
   const G = D.style === 'geslo';
   const head = { finisher: G ? `${D.title} — vsaka pravilna beseda sproži napad. Uganeš geslo v zlatem stolpcu? Zagovor se izreče takoj.`
       : `${D.title} — vsaka pravilna beseda sproži napad, cela križanka še mogočnejšega.`,

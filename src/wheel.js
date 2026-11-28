@@ -1,5 +1,5 @@
 
-// ============================================================ Kolo črk: the zagovor's crossword on a letter wheel
+// ============================================================ Kolo črk: every crossword on a letter wheel
 // Game Director, 27 Nov 2026: the zagovor gets a crossword "with the new circular Wordscapes style. Less words
 // available make the puzzles harder." As decided on 24 Nov (docs/progression-design.md §11.4): the grid only shows
 // progress; words are made by dragging over the letters of a wheel; there are no clues. Help is letters already
@@ -8,19 +8,36 @@
 // Difficulty is how many words the letters allow: of several wheels, Malček gets the richest, Učenjak a middle one and
 // Knjižni molj the poorest that still fills the grid (about 25, 18 and 9 words). Fewer words on the wheel, fewer lucky
 // finds; Malček's words are also shorter and some of their letters are shown.
-// PROPOSED defaults (24 Nov, not answered yet): the wheel on a phone, the typed crossword on a computer; Nastavitve
-// switches either way on any device (zg-kolo). A real word from the wheel that is not in the grid is an extra word:
-// a weak hit (once per word). The other crosswords (Zaseda, Vrtinec, Zmajeva uganka) stay typed for now.
+// A real word from the wheel that is not in the grid is an extra word: a weak hit (once per word).
+// Every crossword (Game Director, 28 Nov 2026: "prioritise the wheels because the crosswords might be too difficult for
+// some"): the zagovor, Zaseda, Vrtinec and Zmajeva uganka all open on the wheel unless the player chooses otherwise in
+// Nastavitve → Križanke: Kolo črk (the default on every device), Klasična križanka, or Oboje (they take turns, the
+// wheel first). An accessibility choice, not a difficulty one: Znanje sets the difficulty of both, the timers, hits and
+// rewards are the same, and the choice is never part of Nova pot. Stored as zg-kolo ('kolo', 'klasika', 'oboje').
 const WHEEL_LV = {
   malcek: { letters: 7, count: 5, minLen: 3, maxLen: 6, pick: 'rich', given: 0.3 },
   ucenjak: { letters: 7, count: 6, minLen: 3, maxLen: 7, pick: 'mid', given: 0.12 },
   molj: { letters: 7, count: 6, minLen: 4, maxLen: 7, pick: 'poor', given: 0 },
 };
-const WL = () => WHEEL_LV[S.know] || WHEEL_LV.malcek;
-let WHEEL_PREF = (() => { try { return localStorage.getItem('zg-kolo'); } catch (e) { return null; } })();   // 'kolo', 'klasika' or unset
-const wheelOn = () => WHEEL_PREF ? WHEEL_PREF === 'kolo' : !!S.mobile;
-function setWheelPref(v) { WHEEL_PREF = v; try { localStorage.setItem('zg-kolo', v); } catch (e) { /* no storage */ } }
+// Zaseda and the enemies' locks (Vrtinec, Zmajeva uganka) are short and timed: four words, as their typed crosswords
+// have (LEVELS[…].easy.count), and shorter ones on Malček
+const WHEEL_EASY = {
+  malcek: { letters: 7, count: 4, minLen: 3, maxLen: 5, pick: 'rich', given: 0.3 },
+  ucenjak: { letters: 7, count: 4, minLen: 3, maxLen: 6, pick: 'mid', given: 0.12 },
+  molj: { letters: 7, count: 4, minLen: 4, maxLen: 6, pick: 'poor', given: 0 },
+};
+const WL = kind => { const T = kind && kind !== 'finisher' ? WHEEL_EASY : WHEEL_LV; return T[S.know] || T.malcek; };
+const WHEEL_PREFS = ['kolo', 'klasika', 'oboje'];
+let WHEEL_PREF = (() => { try { return localStorage.getItem('zg-kolo'); } catch (e) { return null; } })();
+const wheelPref = () => WHEEL_PREFS.includes(WHEEL_PREF) ? WHEEL_PREF : 'kolo';
+const wheelOn = () => wheelPref() !== 'klasika';   // the wheel may come (always, or every other crossword)
+function setWheelPref(v) { WHEEL_PREF = v; wheelTurn = 0; try { localStorage.setItem('zg-kolo', v); } catch (e) { /* no storage */ } }
+// Oboje: the crosswords take turns, the wheel first; the turn is asked only when a crossword opens
+let wheelTurn = 0;
+function wheelNext() { const p = wheelPref(); if (p !== 'oboje') return p === 'kolo'; return wheelTurn++ % 2 === 0; }
 const isWheel = () => !!(B && B.cw && B.cw.D.style === 'wheel');
+// the wheel's Kako se igra: one per kind, since Zaseda and the locks are timed and end differently
+const wheelTutKind = kind => kind && kind !== 'finisher' ? 'kolo-' + kind : 'kolo';
 
 // a word fits the wheel when it needs no letter more often than the wheel has it (Č, Š and Ž are letters of their own)
 const letterCounts = w => { const m = new Map(); for (const ch of w) m.set(ch, (m.get(ch) || 0) + 1); return m; };
@@ -45,14 +62,15 @@ function wheelLetters(key, n) {
   }
   return out;
 }
-function makeWheel(id, L = WL()) {
+function makeWheel(id, kind = 'finisher', L = WL(kind)) {
   const th = CLUES.themes[id] || { title: 'Zagovor', keys: [] };
   const keys = shuffle(th.keys.map(k => k[0].toLowerCase()).filter(k => [...k].length <= L.letters));
   for (const key of [...keys, null]) {
     const cands = [];
     for (let t = 0; t < 36; t++) {
       const letters = wheelLetters(key, L.letters), words = wheelWords(letters, L).filter(w => w !== key);
-      if (words.length >= L.count + 2) cands.push({ letters, words });
+      // without a key word the grid starts from a word of 5 letters or more (genCross), so the wheel must spell one
+      if (words.length >= L.count + 2 && (key || words.some(w => w.length >= 5))) cands.push({ letters, words });
     }
     if (!cands.length) continue;
     cands.sort((a, b) => a.words.length - b.words.length);
@@ -70,7 +88,7 @@ function makeWheel(id, L = WL()) {
 // letters already shown in the grid (Malček and Učenjak): every word keeps at least two of its letters to find
 function wheelSetup(C) {
   C.given = new Set(); C.extra = new Set(); C.sel = []; C.drag = false; C.moved = false;
-  const share = WL().given, total = C.cells.size;
+  const share = WL(C.kind).given, total = C.cells.size;
   for (const key of shuffle([...C.cells.keys()])) {
     if (C.given.size >= Math.round(total * share)) break;
     const ok = C.cells.get(key).ents.every(k => { const e = C.D.entries[k];
@@ -83,10 +101,17 @@ function renderWheel() {
   const C = B.cw, D = C.D, n = D.letters.length;
   // one short row (Game Director, 27 Nov 2026: save vertical space, no rules repeated): the rules are behind ?, which
   // opens Kako se igra over the puzzle and stops the clock; a gold dot marks it until it has been opened once
-  const seen = TUT_SEEN.has('kolo');
-  UI.puzzle.append(h('div', { class: 'whead' }, h('span', { class: 'k finisher' }, 'Zagovor'), h('b', {}, D.title), h('span', { class: 'grow' }),
-    h('button', { class: 'wq' + (seen ? '' : ' new'), type: 'button', 'aria-label': 'Kako se igra kolo črk', title: 'Kako se igra', onclick: () => { showTut('kolo', true); wheelPaint(); } }, '?'),
-    h('button', { class: 'wx', type: 'button', 'aria-label': 'Prekliči zagovor (moč ostane)', title: 'Prekliči zagovor — moč ostane', onclick: () => { closeCrossword(); fb('Zagovor prekinjen — moč ostane shranjena.', 'warn'); } }, '✕')));
+  // Zaseda and the locks keep their typed crossword's way out: Preskoči, and Predaj se when there is no clock
+  const tk = wheelTutKind(C.kind), seen = TUT_SEEN.has(tk);
+  const out = C.kind === 'finisher'
+    ? h('button', { class: 'wx', type: 'button', 'aria-label': 'Prekliči zagovor (moč ostane)', title: 'Prekliči zagovor — moč ostane', onclick: () => { closeCrossword(); fb('Zagovor prekinjen — moč ostane shranjena.', 'warn'); } }, '✕')
+    : C.kind === 'ambush' ? h('button', { class: 'btn small wout', type: 'button', title: 'Preskoči zasedo — bitka se začne v mreži črk', onclick: () => cwFail() }, 'Preskoči')
+    : C.timer === Infinity ? h('button', { class: 'btn small wout', type: 'button', title: 'Predaj se — nasprotnik udari z vso močjo', onclick: () => cwFail() }, 'Predaj se') : null;
+  UI.puzzle.append(h('div', { class: 'whead' }, h('span', { class: 'k ' + C.kind }, CW_LABEL[C.kind]), h('b', {}, D.title), h('span', { class: 'grow' }),
+    h('button', { class: 'wq' + (seen ? '' : ' new'), type: 'button', 'aria-label': 'Kako se igra kolo črk', title: 'Kako se igra', onclick: () => { showTut(tk, true); wheelPaint(); } }, '?'),
+    out));
+  UI.cwTimer = null;
+  if (C.timer !== Infinity) UI.puzzle.append(h('div', { class: 'timer' }, h('i', { ref: el => UI.cwTimer = el, style: { width: clamp(100 * C.timer / C.timerMax, 0, 100) + '%' } })));
   C.cellEls = new Map();
   const grid = h('div', { class: 'cwgrid wgrid', style: { 'grid-template-columns': `repeat(${D.cols}, var(--cell))` } });
   for (let r = 0; r < D.rows; r++) for (let c = 0; c < D.cols; c++) {
@@ -121,11 +146,16 @@ function wheelPaint() {
   C.wlEls.forEach((el, i) => { el.textContent = UP(C.D.letters[i]); el.classList.toggle('on', C.sel.includes(i)); });
   const pts = C.sel.map(i => C.pos[i]); if (C.drag && C.pt && pts.length) pts.push(C.pt);
   C.line.setAttribute('points', pts.map(p => p.join(',')).join(' '));
-  if (!C.wordEl.classList.contains('said')) C.wordEl.textContent = UP(C.sel.map(i => C.D.letters[i]).join(''));
+  if (!C.wordEl.classList.contains('said')) {
+    C.wordEl.textContent = UP(C.sel.map(i => C.D.letters[i]).join(''));
+    // a timed wheel says in a few words what it wants while nothing is being made (the rules are behind ?)
+    if (!C.sel.length && C.kind !== 'finisher') C.wordEl.append(h('span', { class: 'ph' }, C.kind === 'ambush' ? 'vsaka beseda je udarec'
+      : C.D.entries.some(e => e.main) ? 'zlata beseda te reši takoj' : 'reši križanko, da se rešiš'));
+  }
   if (C.revBtn) { C.revBtn.textContent = `Razkrij · ${C.reveals}`; C.revBtn.disabled = C.reveals <= 0; }
   C.extraEl.textContent = `še ${C.D.entries.length - C.solved.size}` + (C.extra.size ? ` · +${C.extra.size}` : '');
   C.extraEl.title = `Besed v križanki še: ${C.D.entries.length - C.solved.size}` + (C.extra.size ? `; dodatnih besed: ${C.extra.size}` : '');
-  const q = UI.puzzle.querySelector('.wq'); if (q) q.classList.toggle('new', !TUT_SEEN.has('kolo'));
+  const q = UI.puzzle.querySelector('.wq'); if (q) q.classList.toggle('new', !TUT_SEEN.has(wheelTutKind(C.kind)));
 }
 // drag over the letters (the line follows the finger) and let go to send; or tap them one by one and tap the last
 // one again to send. Going back to the letter before the last takes the last one off.
@@ -185,6 +215,9 @@ function wheelSolve(k) {
   keys.forEach((key, p) => { C.locked.add(key); C.fill.set(key, e.answer[p].toLowerCase()); C.flash.add(key); });
   setTimeout(() => { keys.forEach(key => C.flash.delete(key)); if (B && B.cw === C) wheelPaint(); }, 700);
   sfx('sel', { rate: 1.5 });
+  // a lock's key word (URŠKA, ZMAJ) is its geslo: found, it frees the party at once, stronger the less of it was shown,
+  // as guessing the typed crossword's geslo does
+  if (e.main && C.kind === 'lock') { cwEntrySolved({ ...e, geslo: true }, hidden, aided); if (B.cw === C) cwComplete(); return; }
   cwEntrySolved(e, hidden, aided);
   if (B.cw !== C) return;   // that hit ended the battle
   if (C.solved.size === C.D.entries.length) { cwComplete(); return; }
