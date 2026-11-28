@@ -1,8 +1,9 @@
 // Bosses' health bars and timed letter-wheel events (src/bosses.js; docs/progression-design.md §12).
 // Game Director, 24 Nov 2026, built 28 Nov 2026: mini-bosses (the gods, Povodni mož) have two health bars, the
-// Lintvern three; the mesh takes a boss to the middle of a bar, a timed event on the letter wheel takes the rest;
+// Lintvern three; the mesh takes a boss to the middle of a bar, a timed event on the letter wheel takes the rest (a typed
+// crossword under Nastavitve → Križanke → Klasična križanka, 28 Nov 2026);
 // while it lasts the boss hits every hero every 15 s (Mirni način: every 3 words), the other enemies wait.
-const { openGame, runner, sleep } = require('./harness');
+const { openGame, runner, sleep, typeText } = require('./harness');
 const { check, run } = runner('Bosses: health bars and letter-wheel events');
 
 run(async () => {
@@ -30,8 +31,8 @@ run(async () => {
     const d = Z.damageEnemy(e, 9999); return { d, hp: e.hp, mid: Z.evMid(e, 0), seg: document.querySelectorAll('.enemies .bossbar .seg').length, marks: document.querySelectorAll('.enemies .bossbar .evmark').length, fills: [...document.querySelectorAll('.enemies .bossbar .seg i')].map(i => Math.round(parseFloat(i.style.width))) }; });
   check(hit.hp === hit.mid && hit.d === p.max - hit.mid && hit.seg === 2 && hit.marks === 2 && hit.fills.join() === '100,50', 'one huge blow on the mesh stops at the middle of the first bar; the bar shows two segments, draining from the right (full on the left, half on the right), and where each event starts', JSON.stringify({ ...hit, max: p.max }));
   await sleep(900);
-  const E = await ev(() => { const Z = window.__ZG, C = Z.B.cw; return C && { kind: C.kind, style: C.D.style, title: C.D.title, key: (C.D.entries.find(x => x.main) || {}).answer, timer: Math.round(C.timer), strip: !!document.querySelector('.bossstrip'), x: !!document.querySelector('.whead .wx'), share: C.share }; });
-  check(E && E.kind === 'boss' && E.style === 'wheel' && E.title === 'Vrtinec · 1/2' && E.key === 'POVODNI' && E.timer === 60 && E.strip && !E.x,
+  const E = await ev(() => { const Z = window.__ZG, C = Z.B.cw; return C && { kind: C.kind, style: C.D.style, title: C.D.title, key: (C.D.entries.find(x => x.main) || {}).answer, timer: C.timerMax, left: Math.round(C.timer), strip: !!document.querySelector('.bossstrip'), x: !!document.querySelector('.whead .wx'), share: C.share }; });
+  check(E && E.kind === 'boss' && E.style === 'wheel' && E.title === 'Vrtinec · 1/2' && E.key === 'POVODNI' && E.timer === 60 && E.left >= 58 && E.strip && !E.x,
     'there the event opens: Vrtinec 1/2 on the letter wheel, POVODNI in the grid, a minute, the boss\'s and party\'s bars over it, no way to cancel it', JSON.stringify(E));
   const w1 = await ev(() => { const Z = window.__ZG, e = Z.B.cw.enemy; return e.hp; });
   const len = await solveOne();
@@ -92,5 +93,40 @@ run(async () => {
     return { title: C && C.D.title, key: (C.D.entries.find(x => x.main) || {}).answer, hurt: Z.HEROES.every((_, k) => Z.S.heroes[k].hp < hp[k]) }; });
   check(g.bars === 2 && g.hp === g.mid && gE.title === 'Nevihta · 1/2' && gE.key === 'STRELA' && gE.hurt, 'Perun\'s challenge: two bars, his first event is Nevihta with STRELA, and his chain of lightning strikes every 15 s', JSON.stringify({ g, gE }));
 
-  check(errors.length === 0, 'no page or console errors', errors.join(' | '));
+  // ---------------------------------------------------------------- Nastavitve → Križanke (Game Director, 28 Nov 2026)
+  // "If in settings the user selects the crossword, they will get the crossword. But we are putting the circle letter as a default."
+  const openEv = pref => ev(pref => { const Z = window.__ZG; Z.setWheelPref(pref); Z.S.tutOn = false; Z.S.mode = 'real'; Z.S.know = 'malcek'; Z.newRun('krpan'); Z.setParty(['krpan', 'kresnik', 'matjaz']);
+    Z.enterRegion(Z.WORLD.regions.findIndex(r => r.id === 'reka')); Z.stopBattle(Z.S.run.stops.find(s => s.kind === 'boss'));
+    const e = Z.B.enemies.find(x => x.key === 'povodni'); Z.B.enemies.forEach(x => { x.charge = -99; }); Z.openBossEvent(e); const C = Z.B.cw;
+    return { kind: C && C.kind, style: C && C.D.style, title: C && C.D.title, strip: !!document.querySelector('.bossstrip'), bar: !!document.querySelector('.puzzle .timer'),
+      out: !!document.querySelector('.cwhead .btn, .whead .wx, .whead .wout'), head: (document.querySelector('.cwhead h3') || {}).textContent || '', kb: !!document.querySelector('.side .vkbd') }; }, pref);
+  const dflt = await openEv(null);
+  check(dflt.kind === 'boss' && dflt.style === 'wheel', 'by default a boss\'s event is on the letter wheel', JSON.stringify(dflt));
+  const typed = await openEv('klasika');
+  check(typed.kind === 'boss' && typed.style === 'cross' && typed.title === 'Vrtinec · 1/2' && typed.strip && !typed.bar && !typed.out && /vrstice zdravja/.test(typed.head) && typed.kb,
+    'Klasična križanka: the event is a typed crossword with clues, its title, the boss strip (no second timer bar), no way out, the phone keyboard', JSON.stringify(typed));
+  // typed on a computer: every word fills in and hits; the last one takes the rest of the bar
+  const desk = await openGame({});
+  const dev = (fn, ...a) => desk.page.evaluate(fn, ...a);
+  const deskEv = (mode, evDone) => dev((mode, evDone) => { const Z = window.__ZG; Z.setWheelPref('klasika'); Z.S.tutOn = false; Z.S.mode = mode; Z.S.know = 'malcek'; Z.newRun('krpan'); Z.setParty(['krpan', 'kresnik', 'matjaz']);
+    Z.enterRegion(Z.WORLD.regions.findIndex(r => r.id === 'reka')); Z.stopBattle(Z.S.run.stops.find(s => s.kind === 'boss'));
+    const e = Z.B.enemies.find(x => x.key === 'povodni'); Z.B.enemies.forEach(x => { x.charge = -99; }); e.evDone = evDone; e.hp = Z.evMid(e, evDone); Z.openBossEvent(e);
+    return { style: Z.B.cw.D.style, n: Z.B.cw.D.entries.length, end: Z.evEnd(e, evDone) }; }, mode, evDone);
+  const typeCur = () => dev(() => { const C = window.__ZG.B.cw; return C ? C.D.entries[C.cur.e].answer.toLowerCase() : null; });
+  const d1 = await deskEv('real', 0);
+  for (let i = 0; i < 12; i++) { const w = await typeCur(); if (!w) break; await typeText(desk.page, w); await sleep(150); }
+  const d1b = await dev(() => { const Z = window.__ZG, e = Z.B.enemies.find(x => x.key === 'povodni'); return { open: !!Z.B.cw, hp: e.hp, evDone: e.evDone }; });
+  check(d1.style === 'cross' && !d1b.open && d1b.hp === d1.end && d1b.evDone === 1, 'typed on the keyboard, the event is solved and its bar falls', JSON.stringify({ d1, d1b }));
+  // Mirni način typed: a blow on the party after every third word solved
+  await deskEv('calm', 1);
+  for (let i = 0; i < 3; i++) { const w = await typeCur(); if (w) await typeText(desk.page, w); await sleep(150); }
+  const d2 = await dev(() => { const Z = window.__ZG, C = Z.B.cw; return { open: !!C, sent: C && C.sent, hit: Z.B.logLines.some(l => /Povodni mož: Vrtinec( \(−\d+ vsem\)| — ščit)/.test(l)) }; });
+  check(d2.open && d2.sent === 3 && d2.hit, 'Mirni način typed: after the third word solved the boss strikes the party', JSON.stringify(d2));
+  // Oboje: the events take turns with the other crosswords, the wheel first
+  const turns = await dev(() => { const Z = window.__ZG; Z.setWheelPref('oboje'); const e = Z.B.enemies.find(x => x.key === 'povodni'), s = [];
+    Z.closeCrossword(); Z.openBossEvent(e); s.push(Z.B.cw.D.style); Z.closeCrossword(); Z.openBossEvent(e); s.push(Z.B.cw.D.style); Z.closeCrossword();
+    Z.B.meter = 30; Z.openCrossword('finisher', 'perun'); s.push(Z.B.cw.D.style); Z.closeCrossword(); return s; });
+  check(turns[0] === 'wheel' && turns[1] === 'cross' && turns[2] === 'wheel', 'Oboje: a boss\'s event takes its turn like any crossword (wheel, typed, wheel)', JSON.stringify(turns));
+
+  check(errors.length === 0 && desk.errors.length === 0, 'no page or console errors', errors.concat(desk.errors).join(' | '));
 });
