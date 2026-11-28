@@ -36,6 +36,40 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.23.0 — 28 Nov 2026 · zaprta alfa · every crossword on Kolo črk; Nastavitve → Križanke: Kolo črk, Klasična križanka or Oboje
+
+Branch `feat/wheel-everywhere`.
+
+**Every crossword on the wheel (Game Director, 28 Nov 2026: "prioritise the wheels because the crosswords might be
+too difficult for some")**
+- **Zaseda, Vrtinec and Zmajeva uganka** open on *Kolo črk* like the zagovor, on phones and computers alike. Their
+  wheels are as short as their typed crosswords: 4 words from 7 letters (Malček 3–5 letters, Učenjak 3–6, Knjižni molj
+  4–6), with the zagovor's picks and shown letters by Znanje. The clocks stay (Zaseda 30 s, the locks 34 s, none in
+  calm mode), and so do *Preskoči* and *Predaj se* in the header.
+- **A lock's key word is its geslo:** URŠKA and ZMAJ are always on the wheel, outlined in gold; finding one frees the
+  party at once, with the geslo's bonus for its hidden letters. Every other word still hits back.
+- The timed wheels explain themselves the first time, with the clock stopped (*Zaklepanje: kolo črk*, *Zaseda: kolo
+  črk*); the zagovor's wheel keeps its rules behind **?**. While nothing is being made, the word row says what a
+  timed wheel wants (*zlata beseda te reši takoj*, *vsaka beseda je udarec*).
+
+**Nastavitve → Križanke (was *Križanka zagovora*)**
+- Three choices for every crossword: **Kolo črk** (the default on every device), **Klasična križanka**, **Oboje** (they
+  take turns, the wheel first). The page says it is not a difficulty: Znanje sets that for both forms, and the timers,
+  hits and rewards are the same. It applies from the next crossword. A player who chose *Klasična križanka* keeps it
+  (`zg-kolo`).
+- *PROPOSED, for the Game Director:* the wheel as the default on computers too (until now computers opened the typed
+  crossword), and *Oboje* taking turns rather than choosing at random.
+
+**Kako igrati**
+- A *Kolo* slide before *Križanka* (now *Klasična križanka*, with a line on where to choose it), and the wheel's controls
+  for computers (letters, Enter, Backspace, the space bar shuffles, `?` reveals) and phones.
+
+**Tests:** `tests/wheel.test.js` (28 checks) covers Zaseda's and the locks' wheels on every Znanje, the default on a
+computer, *Klasična križanka* and *Oboje*, Vrtinec's clock, intro and URŠKA, Zaseda's hit on every enemy and its clock
+running out, Zmajeva uganka's *Predaj se*, and the three choices in Nastavitve. `tests/desktop.test.js` plays the
+zagovor, Lintvern's lock and Zaseda on the wheel by keyboard; `tests/levels.test.js` checks the clues with
+*Klasična križanka*; `tests/menu.test.js` counts six slides.
+
 ## 0.22.0 — 27 Nov 2026 · zaprta alfa · ten folk parallax backgrounds for review, measured on phones; the phone's tip behind a ? button; a clearer hero picker; phone review fixes; gold from chests, remedies
 
 Branch `review/folk-backgrounds`: PRs #40, #41, #43, #44 and #45 (Codex's four later parallax studies and their runtime
