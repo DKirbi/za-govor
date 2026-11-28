@@ -3,9 +3,9 @@
 **In game:** all ten folk studies are built as **variant B** of each region's background test (`data/backgrounds.json`).
 **Since 0.25.0 (Game Director, 28 Nov 2026) B is everyone's default** and *Kakovost slik* is gone; the earlier pixel
 pictures (A) stay in the repository and the build, for `?ozadje=A` and as the fallback of a region without a pack.
-Ptuj's folk pack is still a summer scene until Codex's winter redraw (`../art-workflow/CODEX_ART_BACKLOG.md` §W). On Ptuj the folk pack is B and the earlier
-sunset pack moved to **E**. `tools/art_folk_parallax.py` makes the game layers from Codex's study PNGs, which stay
-unchanged: resized into one 996×560 view as Codex's composites place them, WebP q80. Nothing is drawn.
+Ptuj's folk pack B is now the winter redraw; the original summer masters remain in the [summer parallax study](ptuj-parallax/README.md).
+On Ptuj the folk pack is B and the earlier sunset pack remains **E**. `tools/art_folk_parallax.py` makes the game layers
+from Codex's study PNGs: resized into one 996×560 view as the composites place them, WebP q80.
 
 - **Speeds** are Codex's ratios against the walking lane (1.0), measured by `tests/parallax.test.js`. Changes, all
   reported to the Game Director: layers drawn over the lane move at least as fast as it (Game Director, 25 Nov: oak
@@ -59,16 +59,16 @@ unchanged: resized into one 996×560 view as Codex's composites place them, WebP
 - **Lanes** follow the actors' feet in battle (`stand`) but never sink below their painted place (`riseOnly`); the
   lane's mirror image below it lets it rise. Low front layers keep under the lowest feet (`below`). `focusY` picks the
   band a wide desktop scene shows, so the landmark stays in view.
-- **CONFIRMED (Game Director, 25 Nov): Ptuj should always be winter.** Codex's Ptuj study is not a winter scene, so a
-  winter redraw is to be requested from Codex; the folk Ptuj stands in as B until then.
+- **CONFIRMED (Game Director, 25 Nov): Ptuj should always be winter.** Variant B now uses the nine-layer winter folk-art
+  study at [`ptuj-winter-parallax`](ptuj-winter-parallax/README.md); the original summer study remains preserved.
 
-The campaign currently has ten implemented battle backgrounds. Their order and `bg` keys come from [`data/world.json`](../../data/world.json); [`src/game.js`](../../src/game.js) provides the background descriptions and lookup. Variant A remains the normal-quality pixel-art scene. All ten reviewed folk packs are available as variant B through `?ozadje=B` or the high-quality setting; their background tests are disabled, so they are not randomly assigned.
+The campaign currently has ten implemented battle backgrounds. Their order and `bg` keys come from [`data/world.json`](../../data/world.json); [`src/game.js`](../../src/game.js) provides the background descriptions and lookup. The folk pack B is the default in every region; `?ozadje=B` forces it for review and `?ozadje=A` shows the earlier pixel-art scene. The background tests remain disabled, so no install is randomly assigned.
 
 ## Implemented campaign backgrounds
 
 | Order | Campaign region | Runtime key | Game background | Folk-art reference / next step |
 | ---: | --- | --- | --- | --- |
-| 1 | Ptuj | `ptuj` | Implemented pixel-art scene | Folk panorama, first separate slices, motion preview and opt-in runtime variant B are in the [Ptuj parallax study](ptuj-parallax/README.md). The winter variant remains a separate art-direction requirement. |
+| 1 | Ptuj | `ptuj` | Implemented pixel-art scene | Winter folk panorama, nine layers, motion preview and runtime variant B are in the [Ptuj winter parallax study](ptuj-winter-parallax/README.md); the summer source remains in the [original study](ptuj-parallax/README.md). |
 | 2 | Peca | `peca` | Implemented pixel-art scene | Approved folk panorama, first-pass layers, camera preview and opt-in runtime variant B are in the [Peca parallax study](peca-parallax/README.md). |
 | 3 | Triglav | `triglav` | Implemented pixel-art scene | Approved side-scrolling panorama, first slices, motion preview and opt-in runtime variant B are in the [Triglav parallax study](triglav-parallax/README.md). |
 | 4 | Bled | `bled` | Implemented pixel-art scene | First-pass layers, rightward camera preview and opt-in runtime variant B are in the [Bled parallax study](bled-parallax/README.md). |

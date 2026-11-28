@@ -46,8 +46,8 @@ slik → visoka and keep the high fidelity as the default one; we can keep the l
 - ***Nastavitve → Razvoj → Kakovost slik* is gone.**
 - The earlier pixel backgrounds (A, `tools/art_extra.py`) stay in the repository and in the build: `?ozadje=A` still
   previews them, and a region without a pack falls back to them. A/B tests (`live: true`) still work if one is run.
-- Ptuj's folk pack is still a summer scene until Codex's winter redraw (backlog §W); the snowy pixel scene shows with
-  `?ozadje=A` and the winter pack with `?ozadje=D`.
+- Ptuj's folk pack now uses the winter redraw as variant B. The summer masters remain in the original parallax study;
+  the snowy pixel-art scene and companion pack remain available as A and D previews.
 - Tests: `backgrounds.test.js` (41 checks: the folk default, an old stored choice ignored, `?ozadje=A` and `D`, no
   setting in Nastavitve, Krpan's pixel sprite over every background); `achievements.test.js` checks the painted cards
   over both backgrounds.
