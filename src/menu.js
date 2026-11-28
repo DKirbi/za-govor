@@ -156,7 +156,9 @@ const CONTROLS_DESK = [
   ['Mreža črk', [[['a–ž'], 'tipkaj besedo; pot po sosednjih črkah se poišče sama'], ['miška', 'vleci čez sosednje črke ali klikaj eno za drugo; klik na zadnjo jo pošlje'],
     [['Enter'], 'pošlji besedo'], [['Backspace', 'Del'], 'briši črko · počisti besedo'], [['presledek'], 'izreci zagovor, ko je poln'],
     [['←', '→'], 'izberi nasprotnika, ki ga napadeš'], [['1', '2', '3'], 'namig · premešaj mrežo · torba']]],
-  ['Križanka', [[['a–ž'], 'vpiši odgovor'], [['Tab', 'Enter'], 'naslednja beseda (Shift + Tab: prejšnja)'], [['←', '↑', '↓', '→'], 'premik po mreži'],
+  ['Kolo črk', [[['a–ž'], 'izberi črko na kolesu'], ['miška', 'vleci čez črke in spusti ali klikaj eno za drugo in zadnjo še enkrat'], [['Enter'], 'pošlji besedo'],
+    [['Backspace'], 'briši zadnjo črko'], [['presledek'], 'premešaj kolo'], [['?'], 'razkrij črko (število je omejeno)']]],
+  ['Klasična križanka', [[['a–ž'], 'vpiši odgovor'], [['Tab', 'Enter'], 'naslednja beseda (Shift + Tab: prejšnja)'], [['←', '↑', '↓', '→'], 'premik po mreži'],
     [['Backspace'], 'briši črko'], [['?'], 'razkrij črko (število je omejeno)']]],
   ['Skrinja, konice in plaz', [[['a–ž'], 'tipkaj črke ali klikaj nanje'], [['Enter'], 'pošlji besedo'], [['Backspace', 'Del'], 'briši črko · počisti besedo']]],
 ];
@@ -165,14 +167,16 @@ const CONTROLS_PHONE = [
   ['Na poti', [['Gumbi', 'pod sliko: hodi naprej ali izberi, kaj narediš na postaji'], ['Torba', 'napoji, strupi in predmeti']]],
   ['Mreža črk', [['Vleci', 'po sosednjih črkah, tudi poševno, in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko, nato Pošlji ob besedi ali še enkrat zadnjo črko'],
     ['Predlog', 'pritisk na predlog ga pošlje'], ['Gumbi', 'Zagovor, Namig, Premešaj in Torba so pod mrežo']]],
-  ['Križanka in plaz', [['Tipkovnica', 'slovenska tipkovnica v igri, s Č, Š in Ž'], ['Naprej', 'skoči na naslednjo besedo; izbereš jo lahko tudi s pritiskom na mrežo'], ['Razkrij črko', 'pokaže eno črko (ne na stopnji Knjižni molj)']]],
+  ['Kolo črk', [['Vleci', 'po črkah na kolesu in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko in zadnjo še enkrat'], ['⟳', 'v sredini kolesa premeša črke'],
+    ['Razkrij', 'pokaže eno črko (ne na stopnji Knjižni molj)']]],
+  ['Klasična križanka in plaz', [['Tipkovnica', 'slovenska tipkovnica v igri, s Č, Š in Ž'], ['Naprej', 'skoči na naslednjo besedo; izbereš jo lahko tudi s pritiskom na mrežo'], ['Razkrij črko', 'pokaže eno črko (ne na stopnji Knjižni molj)']]],
   ['Skrinja in konice', [['Pritiskaj', 'črke v pravem vrstnem redu'], ['✕ in Pošlji', 'ob besedi: počisti jo ali jo oddaj']]],
 ];
 // what each kind of device is, and why a bigger screen is nicer
 const PLATFORMS = [
   { id: 'telefon', name: 'Telefon', note: 'Vse gre s prstom. Na manjšem zaslonu je vse bolj stisnjeno.' },
   { id: 'tablica', name: 'Tablica', note: 'Enako kot na telefonu, a z več prostora: večja mreža črk in križanke, manj pomikanja.' },
-  { id: 'racunalnik', name: 'Računalnik', note: 'Tipkovnica in miška: besede tipkaš, križanke izpolnjuješ kot na papirju. Igra je tu najudobnejša.' }];
+  { id: 'racunalnik', name: 'Računalnik', note: 'Tipkovnica in miška: besede tipkaš, tudi na kolesu črk; klasične križanke izpolnjuješ kot na papirju. Igra je tu najudobnejša.' }];
 const devicePlatform = () => S.mobile ? (Math.min(screen.width, screen.height) >= 600 ? 'tablica' : 'telefon') : 'racunalnik';
 function controlsEl(platform = S.ctlPlatform || devicePlatform()) {
   // keys of a keyboard are keycaps; the names of touch gestures and buttons are chips
@@ -197,12 +201,18 @@ function controlsSection() {
 // the puzzle explanations of the game (src/playtest.js), with timing told for both paces
 function howtoSlides() {
   const T = k => TUT[k]();
-  const cross = tutCross('finisher');
+  const cross = tutCross('finisher'), wheel = tutWheel('finisher');
+  const [drag, noClues, extra] = wheel.steps.filter(Boolean);
   return [
     { id: 'mesh', short: 'Mreža', ...T('mesh'),
       time: 'Realni čas: nasprotniki napadajo sproti, zato so hitre besede vredne več kot popolne. Mirni način: nasprotniki počakajo na tvojo besedo.' },
-    { id: 'cross', short: 'Križanka', title: 'Križanka', fig: cross.fig, steps: cross.steps,
-      lead: 'Križanko odpre poln zagovor (mogočen udarec), nasprotnikovo zaklepanje (mreža črk je zaprta, dokler je ne rešiš) ali zaseda (udariš prvi). Vsaka pravilno rešena beseda je napad.',
+    // every crossword opens on the wheel unless Nastavitve → Križanke says otherwise (src/wheel.js), so it comes first
+    { id: 'kolo', short: 'Kolo', title: 'Kolo črk', fig: wheel.fig,
+      steps: [drag, noClues, ['Pri zaklepanju je zlato obrobljena beseda geslo: ko jo najdeš, se rešiš takoj.'], extra],
+      lead: 'Križanke rešuješ na kolesu črk. Odpre jih poln zagovor (mogočen udarec), nasprotnikovo zaklepanje (mreža črk je zaprta, dokler je ne rešiš) ali zaseda (udariš prvi). Vsaka najdena beseda je napad.',
+      time: 'Pri zagovoru časa ni. Pri zaklepanju in zasedi kaže rdeča črta nad križanko, koliko časa ostane; v mirnem načinu časa ni.' },
+    { id: 'cross', short: 'Križanka', title: 'Klasična križanka', fig: cross.fig, steps: cross.steps,
+      lead: 'Namesto kolesa črk lahko v Nastavitvah (Križanke) izbereš klasično križanko z opisi besed ali oboje izmenično. Odpre jo poln zagovor, zaklepanje ali zaseda; vsaka pravilno rešena beseda je napad.',
       time: 'Pri zagovoru časa ni. Pri zaklepanju in zasedi kaže rdeča črta nad križanko, koliko časa ostane; v mirnem načinu časa ni.' },
     { id: 'chest', short: 'Skrinja', ...T('chest'), time: 'Rdeča črta je čas. Ko poteče, skrinja ostane zaklenjena. V mirnem načinu je časa dvakrat več.' },
     { id: 'darts', short: 'Konice', ...T('darts'), time: 'Rdeča črta je čas. Ko poteče, se vse konice sprožijo nate. V mirnem načinu je časa dvakrat več.' },
@@ -295,12 +305,15 @@ function renderSettings() {
     crumb(),
     pageH1('Nastavitve'),
     h('section', {}, h('h2', {}, 'Zvok'), soundControls()),
-    // Kolo črk (src/wheel.js): the zagovor's crossword on a letter wheel or typed; PROPOSED default: the wheel on a phone
-    h('section', {}, h('h2', { id: 'set-kolo' }, 'Križanka zagovora'),
-      h('div', { role: 'radiogroup', 'aria-labelledby': 'set-kolo' },
-        ...[['kolo', 'Kolo črk', 'Besede sestavljaš z vlečenjem po črkah na kolesu, brez opisov. Manj besed na kolesu, težja uganka.'],
-          ['klasika', 'Klasična križanka', S.mobile ? 'Opisi besed, odgovore tipkaš s tipkovnico igre.' : 'Opisi besed, odgovore tipkaš.']].map(([v, label, hint]) =>
-          h('label', { class: 'toggle' }, h('input', { type: 'radio', name: 'set-kolo', class: 'set-kolo', value: v, checked: wheelOn() === (v === 'kolo'), onchange: () => setWheelPref(v) }),
+    // Križanke (src/wheel.js; Game Director, 28 Nov 2026): how every crossword is played, on any device. An accessibility
+    // choice, not a difficulty one: Znanje on Nova pot sets that, for the wheel and the typed crossword alike
+    h('section', {}, h('h2', { id: 'set-kolo' }, 'Križanke'),
+      h('p', { class: 'muted sec-lead', id: 'set-kolo-lead' }, 'Izberi, kako ti je udobneje reševati križanke: zagovor, zasedo in zaklepanja. Težavnosti to ne spremeni, to določa Znanje ob začetku poti. Velja od naslednje križanke.'),
+      h('div', { role: 'radiogroup', 'aria-labelledby': 'set-kolo', 'aria-describedby': 'set-kolo-lead' },
+        ...[['kolo', 'Kolo črk (privzeto)', 'Besede sestavljaš z vlečenjem po črkah na kolesu. Brez opisov in brez tipkanja.'],
+          ['klasika', 'Klasična križanka', S.mobile ? 'Opisi besed, odgovore tipkaš s tipkovnico igre.' : 'Opisi besed, odgovore tipkaš.'],
+          ['oboje', 'Oboje', 'Kolo črk in klasična križanka se izmenjujeta, najprej kolo.']].map(([v, label, hint]) =>
+          h('label', { class: 'toggle' }, h('input', { type: 'radio', name: 'set-kolo', class: 'set-kolo', value: v, checked: wheelPref() === v, onchange: () => setWheelPref(v) }),
             h('span', {}, label, h('small', {}, hint)))))),
     statsSection(),
     h('section', {}, h('div', { class: 'devbox' }, h('span', { class: 'devtag' }, 'Razvoj'),
