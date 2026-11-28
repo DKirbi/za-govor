@@ -415,9 +415,10 @@ run(async () => {
   check(easy.btns.join() === 'Umakni se Enter' && /edina druga priložnost/.test(easy.said) && easy.screen === 'travel' && easy.run && /umakne/.test(easy.prompt) && /Drugi poraz konča pot/.test(easy.prompt) && easy.hp.every(([hp, max, down]) => !down && hp === max),
     'Malček (Lahka): the first lost battle is not the end — the party withdraws with full health and the enemies still block the road', JSON.stringify(easy));
   const easy2 = await lose('lahka', true);
-  check(easy2.btns.join() === 'Konec poti Enter' && /že drugič/.test(easy2.said) && easy2.screen === 'title' && !easy2.run, 'Malček (Lahka): a second lost battle on the same journey ends it', JSON.stringify(easy2));
+  // (the journey's end shows what it unlocked first, if anything: Pot se je končala — tests/achievements.test.js)
+  check(easy2.btns.join() === 'Konec poti Enter' && /že drugič/.test(easy2.said) && ['title', 'journeyend'].includes(easy2.screen) && !easy2.run, 'Malček (Lahka): a second lost battle on the same journey ends it', JSON.stringify(easy2));
   const hard = await lose('srednja');
-  check(hard.btns.join() === 'Konec poti Enter' && hard.screen === 'title' && !hard.run, 'Učenjak (Srednja): a lost battle ends the journey (no retrying outside the test mode)', JSON.stringify(hard));
+  check(hard.btns.join() === 'Konec poti Enter' && ['title', 'journeyend'].includes(hard.screen) && !hard.run, 'Učenjak (Srednja): a lost battle ends the journey (no retrying outside the test mode)', JSON.stringify(hard));
   // 24 Nov: losing to the god never ends the journey, on any Znanje, and uses no withdrawal. The god leaves, every hero
   // is as healthy as they came, and the gift stays until the next region is behind the party.
   const loseGod = async d => {

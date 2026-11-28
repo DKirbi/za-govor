@@ -52,7 +52,9 @@ const canLearn = (st, t) => !!st && heroPts(st) > 0 && st.sk[t - 1] === 0 && (t 
 const canUpgrade = (st, t) => !!st && heroPts(st) > 0 && st.sk[t - 1] > 0 && st.sk[t - 1] < MAX_RANK;
 function spendPoint(k, t) {
   const st = S.heroes[k]; if (!(canLearn(st, t) || canUpgrade(st, t))) return false;
-  st.pts--; st.sk[t - 1]++; return true;
+  st.pts--; st.sk[t - 1]++;
+  if (st.sk[t - 1] === 1) achSkillLearned(HEROES[k].id, t);   // a skill learned: its card flashes in (src/achievements.js)
+  return true;
 }
 const partyPoints = () => poolPts();
 // XP still needed for the next level (and its skill point); null at the top level
