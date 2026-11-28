@@ -156,6 +156,6 @@ ground textures less.
 
 ## Out of scope
 
-- Ptuj's winter redraw (a separate, earlier request).
+- Ptuj's winter redraw: its own item, [`CODEX_ART_BACKLOG.md`](CODEX_ART_BACKLOG.md) §W (apply this spec's rules to it from the start).
 - New regions, new landmarks, recolouring existing layers (except the three scenes of `FOLK_PARALLAX_SCENES_SPEC.md`).
 - The skill cards and achievement icons.

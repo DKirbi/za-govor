@@ -12,6 +12,7 @@ only, never `art/exports/`, `data/backgrounds.json`, `src/` or `dist/` (as in th
 | # | What | Count | Detailed spec | Status in the game now |
 |---|---|---|---|---|
 | 1 | Three recomposed backgrounds: Ljubljanica (left bank, Tromostovje in the background), **Ljubljanski grad (inside the walls, in the courtyard)**, Predjama's karst mountain | 3 scenes | [`FOLK_PARALLAX_SCENES_SPEC.md`](FOLK_PARALLAX_SCENES_SPEC.md) (all questions answered 28 Nov) | stand-ins for Ljubljanica and Predjama; Ljubljanski grad still shows a far view of the castle |
+| 1a | **Ptuj in winter**: the folk Ptuj scene redrawn as a winter scene (Game Director, 25 Nov: "Ptuj should always be winter") | 1 scene, 9 layers | §W below | the folk Ptuj (*Kakovost slik → Visoka*) is still a summer scene; only the pixel scenes are snowy |
 | 2 | Corrections to the other seven folk backgrounds: bases under floating slices, passing trees, seamless edge trees, strips at their in-game shape | 7 packs | [`FOLK_PARALLAX_CORRECTIONS_SPEC.md`](FOLK_PARALLAX_CORRECTIONS_SPEC.md) | the export tool paints stand-ins |
 | 3 | Painted skill cards for Zeleni Jurij, Peter Klepec and the six gods | 24 cards | §A below (style: [`FOLK_SKILL_CARDS_SPEC.md`](FOLK_SKILL_CARDS_SPEC.md)) | an empty board with ??? |
 | 4 | Pixel sprites for five enemies that borrow another enemy's sprite in another colour | 5 sprites | §B below | Vešča is a recoloured Mora, Perkmandeljc a Škrat, Pesjan a Volkodlak, Zmajček and Zmajev mladič the Lintvern |
@@ -64,6 +65,36 @@ the same pixel density and outline as `skrat`, `mora`, `volkodlak` and `lintvern
   thin (Zmajček, Pesjan's look), keep the design simple and say in the README that it is the game's interpretation.
 - Deliver PNG masters under `art/source/enemies/<id>/` with a short README (what it is, what is folklore and what is
   the game's fiction). Claude wires them into `SPRITES` and removes the borrowed art and colour filters.
+
+## W. Ptuj in winter (folk background)
+
+**Why:** the Game Director decided on 25 Nov 2026 that **Ptuj is always winter**
+(`docs/art-benchmarks/background-parallax-roadmap.md`). The journey starts there in snow, and Kurent, Ptuj's hero, is
+the one who drives winter away. The game's pixel scenes of Ptuj are snowy (A, and Codex's winter pack D, `ptuj-zima`),
+but the folk scene (B, `ptuj-ljudska`) is not. This item was asked for before the backlog and left out of it by
+mistake (added 28 Nov).
+
+**What:** the approved folk Ptuj, in winter. Keep the same composition, landmarks and palette family as
+[`../art-benchmarks/ptuj-parallax/README.md`](../art-benchmarks/ptuj-parallax/README.md): Ptuj Castle on its hill, the
+old-town roofs and church, the Drava, and the near road.
+- **Snow** lies on the roofs, the castle hill, the ground and the road. The trees are bare (the near oak too), with snow
+  on the branches.
+- **A winter sky** over the scene.
+- **The Drava:** open water or icy edges — Codex proposes in the preview.
+- **Kept readable:** the pixel heroes and enemies stand on the road. Shade the snow light blue-grey rather than pure
+  white, so their 1 px dark outline still reads, and keep the battle floor clear.
+- No people in the scene, and no carnival: Kurent is a hero in the party, not part of the background.
+
+**Steps:**
+1. **A still winter preview first**, for the Game Director's approval:
+   `docs/art-benchmarks/ptuj-winter-parallax/preview.png` with a short README.
+2. **After approval, the layer pack:** the same nine-layer stack and camera ratios as the summer study (sky, clouds,
+   distant hills, castle hill, town, Drava, reflections, foreground oak, road). Follow the rules of
+   [`FOLK_PARALLAX_CORRECTIONS_SPEC.md`](FOLK_PARALLAX_CORRECTIONS_SPEC.md) from the start: bases under every slice,
+   seamless edges, strips at their in-game shape.
+3. **Claude exports and wires it** as the folk Ptuj (B). The summer pack stays in the repository as a study.
+
+**Branch:** `codex/ptuj-winter-parallax`.
 
 ## C. What is ready already (do not redo)
 
