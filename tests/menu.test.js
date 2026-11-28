@@ -208,8 +208,8 @@ run(async () => {
 
   // 7c. Nastavitve: sound on/off and volume, remembered; fullscreen on a computer
   await page.evaluate(() => window.__ZG.go('settings')); await sleep(200);
-  const st0 = await page.evaluate(() => ({ snd: document.querySelector('.settings .snd-on').checked, fs: !!document.querySelector('.settings .set-fs'), range: !document.querySelector('.settings .volrow input').disabled }));
-  check(st0.snd && st0.range && st0.fs, 'Nastavitve: sound on with its volume, and a fullscreen switch on a computer', JSON.stringify(st0));
+  const st0 = await page.evaluate(() => ({ snd: document.querySelector('.settings .snd-on').checked, fs: !!document.querySelector('.settings .set-fs'), range: !document.querySelector('.settings .volrow input').disabled, vibra: !!document.querySelector('.settings .set-vibra') }));
+  check(st0.snd && st0.range && st0.fs && !st0.vibra, 'Nastavitve: sound on with its volume, and a fullscreen switch (no vibration) on a computer', JSON.stringify(st0));
   await page.click('.settings .snd-on'); await sleep(100);
   const st1 = await page.evaluate(() => ({ on: window.__ZG.SOUND_ON, saved: localStorage.getItem('zg-sound'), range: document.querySelector('.settings .volrow input').disabled }));
   check(!st1.on && st1.saved === '0' && st1.range, 'switching sound off is remembered and greys out the volume', JSON.stringify(st1));
@@ -238,7 +238,7 @@ run(async () => {
     check(f.wide <= f.vw, `${id}: fits a 360 px phone`, JSON.stringify(f));
   }
   await page.evaluate(() => window.__ZG.go('settings')); await sleep(200);
-  check(await page.evaluate(() => !document.querySelector('.settings .set-fs') && !!document.querySelector('.settings .snd-on')), 'on a phone Nastavitve has sound only (the app is always full screen)');
+  check(await page.evaluate(() => !document.querySelector('.settings .set-fs') && !!document.querySelector('.settings .snd-on') && !!document.querySelector('.settings .set-vibra')), 'on a phone Nastavitve has sound and vibration, no fullscreen (the app is always full screen)');
   await page.evaluate(() => window.__ZG.go('newrun')); await sleep(200);
   const cta = await page.evaluate(() => { const r = document.querySelector('.cta-row .cta').getBoundingClientRect(); return { bottom: Math.round(r.bottom), h: Math.round(r.height), vh: innerHeight }; });
   check(cta.bottom <= cta.vh && cta.h >= 48, 'Izberi junaka stays in reach at the bottom of the phone screen', JSON.stringify(cta));
