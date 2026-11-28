@@ -61,7 +61,8 @@ binary DAWG; a full form list would be too big for low-end phones.
 
 **Achievements (Game Director, 28 Nov 2026):** each platform's **native** achievements — Google Play Games Services,
 Apple Game Center, Steam — with our own images; the platform shows its own unlock pop-up where it always does, and the
-game's own toast is dropped. The game still decides when an achievement is earned (`data/achievements.json`, the rules in
+game's own toast only appears when the player isn't signed in to the platform. *Dosežki* in the menu shows the game's
+own achievements. The game still decides when an achievement is earned (`data/achievements.json`, the rules in
 `src/achievements.js`) and reports it. Details: `docs/achievements-platforms.md`.
 
 ## 6a. Android testing now (12 Nov 2026)

@@ -49,7 +49,8 @@ Branch `feat/achievement-toasts-cards`, stacked on PR #47 (0.23.0). Game Directo
   končala** after a journey's last lost battle (only when something was unlocked; otherwise the menu, as before).
   Each tile opens its card; the list is kept in the journey's save (`run.got`).
 - **Native achievements everywhere, with our images; the platforms' own pop-ups replace ours** (Game Director): the
-  toast above stays as the browser prototype's stand-in; the catalogue and its rules carry over to Godot. Recorded in
+  toast above stays for players not signed in to Google Play Games or Game Center and in the browser prototype;
+  *Dosežki* keeps showing the game's own achievements; the catalogue and its rules carry over to Godot. Recorded in
   `docs/achievements-platforms.md` and `docs/platform-roadmap.md`; icon sizes for Apple, Google and Steam in
   `docs/achievement-art-spec.md` and the Codex backlog.
 - **A skill's card is won when the skill is learned at a well or on a signpost** (Game Director: skills are hardly

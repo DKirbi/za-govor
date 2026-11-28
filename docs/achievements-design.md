@@ -13,8 +13,9 @@
 - A word achievement counts each accepted battle word once when it is sent. Track unique words by base form, and count Slovene letters so Č, Š and Ž each count as one letter.
 - Unlock achievements immediately, then show a small toast and an entry in *Dosežki in junaki*. Keep a compact progress bar for long goals. Avoid interrupting a puzzle with a full-screen award dialog.
 - **Native pop-ups in the shipping builds (Game Director, 28 Nov 2026):** on Android, iOS and Steam the platform's own
-  achievement pop-up is used, where the platform shows it; the game's toast below is the **browser prototype's
-  stand-in** (`docs/achievements-platforms.md`).
+  achievement pop-up is used, where the platform shows it. The game's toast below shows instead when the player isn't
+  signed in to Google Play Games or Game Center, and in the browser prototype. *Dosežki in junaki* always shows the
+  game's own achievements (`docs/achievements-platforms.md`).
 - **Where the prototype's toasts stand (Game Director, 28 Nov 2026; built v0.24.0):** **one toast at a time, three seconds at
   most**; the next one then takes **the same place**, so no letters are covered. On a **phone at the top, in the
   middle**; on a computer at the middle of the right side. A **thick border all round** in the tier's colour. They let
