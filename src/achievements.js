@@ -28,6 +28,8 @@ const ACH_LEN = w => [...w].length;   // Č, Š and Ž are one letter each (one 
 const ACH_TIERS = { bronasta: 'bronasta', srebrna: 'srebrna', zlata: 'zlata' };
 
 // ---------------------------------------------------------------- the toasts: one at a time, in one place
+// The browser prototype's stand-in: the shipping builds use each platform's native achievement pop-up instead (Game
+// Director, 28 Nov 2026; docs/achievements-platforms.md). The unlocks themselves (achCheck) are decided here either way.
 // Game Director, 28 Nov 2026: on a phone at the top in the middle, on a computer at the middle of the right side; one
 // toast at a time, three seconds at most, then the next one takes the same place, so no letters are covered. They let
 // taps through, and the other toasts keep the bottom of the screen. The journey's end lists them all again
@@ -163,26 +165,27 @@ function achJourneyWon() {
 // the party's size through the journey (for Sam na poti)
 function achParty() { if (S.run) S.run.achMaxParty = Math.max(S.run.achMaxParty || 0, HEROES.length); }
 
-// ---------------------------------------------------------------- skill cards: a skill's painted card is collected the first time it fires
-// in a real journey battle (Game Director, 25 Nov 2026); practice battles and test mode do not count
+// ---------------------------------------------------------------- skill cards: Codex's painting of each skill, collected on
+// real journeys (practice battles and test mode do not count)
 const skillCardKey = (id, tier) => `${id}:${tier}`;
 const hasSkillCard = (id, tier) => !!ACHP.cards.skill[skillCardKey(id, tier)];
-// The card is then revealed: it flashes in over the screen once the battle is over, never during a puzzle (Game
-// Director, 28 Nov 2026); in battle a toast says it was won. S.revealOff (tests) keeps the toast only.
+// A skill's card is won when the skill is learned at a well or a signpost (spendPoint), and a hero's first skill's card
+// when the hero starts or joins a journey (newRun, joinHero): the moment flashes the card in over the screen (Game
+// Director, 28 Nov 2026, superseding "the first time it fires in a battle", 25 Nov — skills are hardly looked at in a
+// battle). Never during a puzzle: a card waits for the battle's end. S.revealOff (tests) shows a toast instead.
 const ACH_REVEALS = [];
-function achSkillFired(id, tier) {
+function achSkillLearned(id, tier) {
   const key = skillCardKey(id, tier);
   if (!achOn() || !BGX.cards[key] || ACHP.cards.skill[key]) return;
   ACHP.cards.skill[key] = Date.now(); achSave(); achGot({ c: id, t: tier });
-  const ch = CHARS.find(c => c.id === id);
-  achToast({ kind: 'Nova karta', title: ch.moves[tier - 1], sub: ch.name, card: true, icon: BGX.cards[key].src });
-  if (!S.revealOff) ACH_REVEALS.push({ id, tier });
+  if (S.revealOff) { const ch = CHARS.find(c => c.id === id); achToast({ kind: 'Nova karta', title: ch.moves[tier - 1], sub: ch.name, card: true, icon: BGX.cards[key].src }); return; }
+  ACH_REVEALS.push({ id, tier }); achRevealSoon(250);
 }
-// after a battle (go() leaving 'battle'): the cards won in it, one after another; another window open → a little later
 function achRevealSoon(wait = 700) { if (ACH_REVEALS.length) setTimeout(achRevealNext, wait); }
-function achRevealNext(tries = 0) {
+// another window open, or a battle on: try again a little later
+function achRevealNext() {
   if (!ACH_REVEALS.length) return;
-  if (S.bagEl || (S.screen === 'battle' && B && !B.over)) { if (tries < 40) setTimeout(() => achRevealNext(tries + 1), 800); return; }
+  if (S.bagEl || (S.screen === 'battle' && B && !B.over)) { setTimeout(achRevealNext, 800); return; }
   const r = ACH_REVEALS.shift();
   if (!openSkillCard(r.id, r.tier, { reveal: true, onClose: () => achRevealSoon(350) })) ACH_REVEALS.unshift(r);
 }
@@ -247,7 +250,7 @@ function skillCardsView(id) {
   // a skill without Codex's painting yet is an empty board with ??? (Game Director, 26 Nov 2026), like one still to collect
   const ch = CHARS.find(c => c.id === id), n = [1, 2, 3].filter(t => hasSkillCard(id, t)).length;
   return h('div', { class: 'skillcards', style: { '--c': ch.c } },
-    h('p', { class: 'muted sc-lead' }, heroHasPaintings(id) ? `Karte veščin: ${n} od 3. Karto dobiš, ko junak veščino prvič uporabi v bitki na poti.` : 'Karte veščin tega junaka še nastajajo.'),
+    h('p', { class: 'muted sc-lead' }, heroHasPaintings(id) ? `Karte veščin: ${n} od 3. Karto prve veščine dobiš, ko junak pride na pot, drugi dve, ko se ju nauči pri vodnjaku ali na kažipotu.` : 'Karte veščin tega junaka še nastajajo.'),
     h('ul', {}, [1, 2, 3].map(t => {
       const P = BGX.cards[skillCardKey(id, t)];
       if (!P) return h('li', { class: 'sc locked tbd' }, h('div', { class: 'sc-board', 'aria-hidden': 'true' }, '???'),

@@ -12,7 +12,10 @@
 - Count only accepted words and completed encounters in a real journey. Exclude practice battles and developer test mode so a player cannot farm a repeatable encounter.
 - A word achievement counts each accepted battle word once when it is sent. Track unique words by base form, and count Slovene letters so Č, Š and Ž each count as one letter.
 - Unlock achievements immediately, then show a small toast and an entry in *Dosežki in junaki*. Keep a compact progress bar for long goals. Avoid interrupting a puzzle with a full-screen award dialog.
-- **Where the toasts stand (Game Director, 28 Nov 2026; built v0.24.0):** **one toast at a time, three seconds at
+- **Native pop-ups in the shipping builds (Game Director, 28 Nov 2026):** on Android, iOS and Steam the platform's own
+  achievement pop-up is used, where the platform shows it; the game's toast below is the **browser prototype's
+  stand-in** (`docs/achievements-platforms.md`).
+- **Where the prototype's toasts stand (Game Director, 28 Nov 2026; built v0.24.0):** **one toast at a time, three seconds at
   most**; the next one then takes **the same place**, so no letters are covered. On a **phone at the top, in the
   middle**; on a computer at the middle of the right side. A **thick border all round** in the tier's colour. They let
   taps through. Each shows its medal (or the card), *Dosežek* / *Nova karta*, the title and the tier or the hero.
@@ -22,8 +25,11 @@
   battle lost now opens **Pot se je končala** with the same list (with nothing new, the menu as before). Each tile
   opens its card. The list is kept in the journey's save (`run.got`).
 - **Cards over the whole screen (Game Director, 28 Nov 2026; built v0.24.0):** a skill card won for the first time
-  **flashes in** (a burst of light, the card spins in, a shine runs over it) once the battle is over — over *Zmaga!* or
-  *Poraz*, never during a puzzle; several come one after another. A tap turns the card over to read more (the skill at
+  **flashes in** (a burst of light, the card spins in, a shine runs over it). **A skill's card is won when the skill is
+  learned at a well or on a signpost**, and a hero's first skill's card when the hero starts or joins a journey (Game
+  Director, 28 Nov: skills are hardly looked at in a battle). *Supersedes 25 Nov "collected the first time it fires in a
+  battle"; the first skill's card on joining is PROPOSED, as that skill is never learned.* Never during a puzzle;
+  several come one after another. A tap turns the card over to read more (the skill at
   each stopnja, when it was won); **✕ Zapri on top** closes it. In the menu every skill card and **every achievement**
   opens the same way, without the effects (an achievement's front is its medal; its back what it asks and how far you are).
 - **Native achievements on Steam, Google Play and Apple:** research in [achievements-platforms.md](achievements-platforms.md).

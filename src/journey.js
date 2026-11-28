@@ -273,6 +273,7 @@ function newRun(starterId) {
   S.run.heroAt = planHeroes(); S.run.shrines = planShrines(starterId); S.run.eventAt = planEvents(); S.run.wellAt = planWells();
   forgetNextGift();   // 24 Nov: a beaten god's gift no longer carries into the next journey (src/shrines.js)
   setParty([starterId]); S.meterBonus = 0;
+  achSkillLearned(starterId, 1);   // the first hero's first skill's card (src/achievements.js)
   enterRegion(0);
 }
 // ------------------------------------------------------------ who blocks the road (balance D, data/world.json → balance)

@@ -48,11 +48,14 @@ Branch `feat/achievement-toasts-cards`, stacked on PR #47 (0.23.0). Game Directo
 - **The end of a journey lists everything it unlocked:** the ending (the Lintvern won) and the new **Pot se je
   končala** after a journey's last lost battle (only when something was unlocked; otherwise the menu, as before).
   Each tile opens its card; the list is kept in the journey's save (`run.got`).
-- **Native achievements everywhere, with our images** (Game Director): recorded in `docs/achievements-platforms.md`;
-  the icon sizes for Apple, Google and Steam in `docs/achievement-art-spec.md` and the Codex backlog.
-- **A skill card won for the first time flashes in** once the battle is over, over *Zmaga!* / *Poraz* — a burst of
-  light, the card spins in, a shine runs over it, the level-up chorus; several come one after another. The card is
-  still collected the first time the skill fires (25 Nov rule); in battle only the toast says so.
+- **Native achievements everywhere, with our images; the platforms' own pop-ups replace ours** (Game Director): the
+  toast above stays as the browser prototype's stand-in; the catalogue and its rules carry over to Godot. Recorded in
+  `docs/achievements-platforms.md` and `docs/platform-roadmap.md`; icon sizes for Apple, Google and Steam in
+  `docs/achievement-art-spec.md` and the Codex backlog.
+- **A skill's card is won when the skill is learned at a well or on a signpost** (Game Director: skills are hardly
+  looked at in a battle), and a hero's first skill's card when the hero starts or joins a journey; it **flashes in** at
+  once — a burst of light, the card spins in, a shine runs over it, the level-up chorus; several come one after another,
+  and never during a puzzle. Supersedes 25 Nov ("the first time it fires in a battle").
 - **One card over the whole screen** (`cardViewer`): a tap (Space, Enter) turns it over to its back — the skill at each
   stopnja and when it was won; **✕ Zapri** on top or Esc closes it. The hero screen's *Karte veščin*, *Liki in karte*
   and **every achievement in *Dosežki*** open this way, without the effects (an achievement: its medal in front, what
@@ -60,8 +63,9 @@ Branch `feat/achievement-toasts-cards`, stacked on PR #47 (0.23.0). Game Directo
 - Research: native achievements on Google Play, Apple Game Center and Steam, and what makes achievements work —
   `docs/achievements-platforms.md`.
 - Tests: `achievements.test.js` (35 checks) covers one toast at a time for three seconds in the same place, the phone
-  position and border, the turned card, an achievement as a card, two cards revealed after a battle, the journey's
-  record, the ending's list and Pot se je končala. `tests/harness.js` switches the reveal off unless a test asks for it
+  position and border, the first skills' cards on starting and joining, a card flashing in as a skill is learned (none
+  for raising a known skill), the turned card, an achievement as a card, the journey's record, the ending's list and
+  Pot se je končala. `tests/harness.js` switches the reveal off unless a test asks for it
   (`openGame({ reveals: true })`, kept across reloads), as it does with the puzzle intros.
 
 ## 0.23.0 — 28 Nov 2026 · zaprta alfa · bosses and mini-bosses in health bars, with timed letter-wheel events
