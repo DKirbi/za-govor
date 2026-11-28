@@ -1,7 +1,9 @@
 # Folk-art backgrounds and parallax roadmap
 
-**In game (draft, 26 Nov 2026):** all ten folk studies are built as **variant B** of each region's background test (`data/backgrounds.json`, `live: false`:
-preview with `?ozadje=B` or *Kakovost slik → Visoka*). On Ptuj the folk pack is B and the earlier
+**In game:** all ten folk studies are built as **variant B** of each region's background test (`data/backgrounds.json`).
+**Since 0.25.0 (Game Director, 28 Nov 2026) B is everyone's default** and *Kakovost slik* is gone; the earlier pixel
+pictures (A) stay in the repository and the build, for `?ozadje=A` and as the fallback of a region without a pack.
+Ptuj's folk pack is still a summer scene until Codex's winter redraw (`../art-workflow/CODEX_ART_BACKLOG.md` §W). On Ptuj the folk pack is B and the earlier
 sunset pack moved to **E**. `tools/art_folk_parallax.py` makes the game layers from Codex's study PNGs, which stay
 unchanged: resized into one 996×560 view as Codex's composites place them, WebP q80. Nothing is drawn.
 

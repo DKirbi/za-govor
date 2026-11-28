@@ -13,8 +13,9 @@ Use this to brief and review the high-fidelity background of every remaining reg
 | *Nizka* | the picture already in the game, 384 × 120 px, one image | `BG` in `src/game.js` / `src/art-extra.js`; every region has one |
 | *Visoka* | a layered parallax pack, drawn in the travel and battle scenes | `art/manifests/<pack>.json` + `data/backgrounds.json`; only Ptuj so far |
 
-*Nastavitve → Razvoj → Kakovost slik* picks the tier. A region's *Visoka* pack is variant **B** of its test in
-`data/backgrounds.json`, so the fidelity switch works for any region without code. A seasonal pack (Ptuj's winter, D)
+A region's *Visoka* pack is variant **B** of its test in `data/backgrounds.json`. **Since 0.25.0 (Game Director, 28 Nov
+2026) B is the default wherever it exists**, and *Kakovost slik* is gone; *Nizka* (A) stays as `?ozadje=A` and as the
+fallback of a region without a pack. A seasonal pack (Ptuj's winter, D)
 is a further variant the Game Director assigns.
 
 ## 2. Canvas and placement

@@ -303,12 +303,6 @@ function renderSettings() {
           h('label', { class: 'toggle' }, h('input', { type: 'radio', name: 'set-kolo', class: 'set-kolo', value: v, checked: wheelOn() === (v === 'kolo'), onchange: () => setWheelPref(v) }),
             h('span', {}, label, h('small', {}, hint)))))),
     statsSection(),
-    h('section', {}, h('div', { class: 'devbox' }, h('span', { class: 'devtag' }, 'Razvoj'),
-      h('h2', {}, 'Kakovost slik'),
-      h('p', { class: 'muted sec-lead' }, 'Velja samo za ozadja. Visoka: slojevita ozadja (Codex). Nizka: slike, ki so v igri doslej. Zimska različica Ptuja nima nizke kakovosti in ostane visoka. Samodejno prepusti izbiro preizkusu A/B. Velja za naslednjo sliko.'),
-      ...[['auto', 'Samodejno (privzeto)'], ['high', 'Visoka kakovost'], ['low', 'Nizka kakovost']].map(([v, label]) =>
-        h('label', { class: 'toggle' }, h('input', { type: 'radio', name: 'set-fid', class: 'set-fid', value: v, checked: fidelity() === v, onchange: () => setFidelity(v) }),
-          h('span', {}, label))))),
     S.mobile ? null : h('section', {}, h('h2', {}, 'Zaslon'),
       h('label', { class: 'toggle' },
         h('input', { type: 'checkbox', class: 'set-fs', checked: isFs(), onchange: e => {

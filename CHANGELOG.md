@@ -36,6 +36,22 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.25.0 — 28 Nov 2026 · zaprta alfa · the folk backgrounds for everyone
+
+Branch `feat/folk-backgrounds-default`, stacked on PR #48 (0.24.0). Game Director, 28 Nov 2026: "remove the kakovost
+slik → visoka and keep the high fidelity as the default one; we can keep the low fidelity pics in the repo for now".
+
+- **Codex's folk parallax backgrounds are everyone's default**, in all ten regions (variant B of each region's test in
+  `data/backgrounds.json`; `bgDefault` in `src/backgrounds.js`). An old stored choice (`zg-fidelity`) is ignored.
+- ***Nastavitve → Razvoj → Kakovost slik* is gone.**
+- The earlier pixel backgrounds (A, `tools/art_extra.py`) stay in the repository and in the build: `?ozadje=A` still
+  previews them, and a region without a pack falls back to them. A/B tests (`live: true`) still work if one is run.
+- Ptuj's folk pack is still a summer scene until Codex's winter redraw (backlog §W); the snowy pixel scene shows with
+  `?ozadje=A` and the winter pack with `?ozadje=D`.
+- Tests: `backgrounds.test.js` (41 checks: the folk default, an old stored choice ignored, `?ozadje=A` and `D`, no
+  setting in Nastavitve, Krpan's pixel sprite over every background); `achievements.test.js` checks the painted cards
+  over both backgrounds.
+
 ## 0.24.0 — 28 Nov 2026 · zaprta alfa · achievement toasts on the right, skill cards revealed, cards over the whole screen
 
 Branch `feat/achievement-toasts-cards`, stacked on PR #47 (0.23.0). Game Director, 28 Nov 2026.

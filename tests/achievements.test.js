@@ -6,7 +6,7 @@
 // middle of the right side, on a phone at the top in the middle; the end of a journey lists everything it unlocked;
 // a card won for the first time flashes in over the battle's result; every card, and every achievement in the menu,
 // opens as one card on the whole screen that a tap turns over and ✕ Zapri closes.
-// Battle cards (Game Director, 26 Nov 2026): a hero's skill shows Codex's painting in every Kakovost slik setting, or an
+// Battle cards (Game Director, 26 Nov 2026): a hero's skill shows Codex's painting over any background, or an
 // empty board with ??? until it is painted; enemies keep their hand-made SVG boards.
 const { openGame, runner, sleep } = require('./harness');
 const { check, run } = runner('Achievements and folk cards');
@@ -204,15 +204,15 @@ run(async () => {
     for (const [k, name] of [['jurij', 'Zeleni Jurij'], ['krpan', 'Martin Krpan']]) { const g = sec(name); g.querySelector('.gbtns .btn').click(); await new Promise(r => setTimeout(r, 80));
       const c = g.querySelector('.card.folk'); out[k] = c ? { tbd: c.querySelector('.pic .tbd') ? c.querySelector('.pic .tbd').textContent : null, img: !!c.querySelector('.pic img'), svg: !!c.querySelector('.pic svg') } : null;
       out[k + 'Boards'] = [...g.querySelectorAll('.gboard')].map(b => b.querySelector('img') ? 'img' : b.querySelector('svg') ? 'svg' : b.textContent.slice(0, 3)); }
-    // Kakovost slik changes only the backgrounds: Nizka and Visoka play Krpan's paintings too
-    for (const f of ['low', 'high']) { localStorage.setItem('zg-fidelity', f); const g = sec('Martin Krpan'); g.querySelector('.gbtns .btn').click(); await new Promise(r => setTimeout(r, 80));
+    // the backgrounds don't change the cards: over the folk pack and over the old picture (?ozadje=A) Krpan's paintings play
+    for (const [f, v] of [['low', 'A'], ['high', null]]) { window.__ZG.setBgForce(v); const g = sec('Martin Krpan'); g.querySelector('.gbtns .btn').click(); await new Promise(r => setTimeout(r, 80));
       const c = [...g.querySelectorAll('.card.folk')].pop(); out[f] = c ? { img: !!c.querySelector('.pic.paint img'), svg: !!c.querySelector('.pic svg') } : null; }
-    localStorage.removeItem('zg-fidelity');
+    window.__ZG.setBgForce(null);
     const foe = [...document.querySelectorAll('.gchar')].find(x => x.querySelector('h3').firstChild.textContent === 'Mora');
     foe.querySelector('.gbtns .btn').click(); await new Promise(r => setTimeout(r, 80));
     const fc = foe.querySelector('.card.foecard'); out.foe = fc ? { svg: !!fc.querySelector('.pic svg'), paint: fc.classList.contains('paint') } : null;
     return out; });
-  check(gal.low && gal.low.img && !gal.low.svg && gal.high && gal.high.img && !gal.high.svg, 'Nizka and Visoka show the painted card too, never the hand-made SVG board', JSON.stringify({ low: gal.low, high: gal.high }));
+  check(gal.low && gal.low.img && !gal.low.svg && gal.high && gal.high.img && !gal.high.svg, 'over any background the painted card plays, never the hand-made SVG board', JSON.stringify({ low: gal.low, high: gal.high }));
   check(gal.foe && gal.foe.svg && !gal.foe.paint, 'an enemy\'s attack keeps its hand-made board (Mora)', JSON.stringify(gal.foe));
   check(gal.jurij && gal.jurij.tbd === '???' && !gal.jurij.svg && gal.krpan && gal.krpan.img && gal.jurijBoards.join() === '???,???,???' && gal.krpanBoards.join() === 'img,img,img',
     'Liki in karte: a hero without paintings plays ??? cards, Krpan his paintings; the boards under each hero match', JSON.stringify(gal));

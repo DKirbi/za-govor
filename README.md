@@ -205,9 +205,10 @@ codex in the menu). Tapping the hero plays the skills they know, one after anoth
 the game does not announce.
 *Dosežki in junaki* first lists the **achievements** (60 in six groups, bronze, silver and gold, with progress bars
 and two secrets; only real journeys count) and the **story cards** a hero earns by being alive when Lintvern falls.
-A skill's **painted folk card** (Codex) is collected the first time the skill fires in a journey battle; on a hero's
-screen *Karte veščin* shows them, and a tapped card opens full screen. In battle a hero's skill shows its painting in
-every *Kakovost slik* setting; a skill that has no painting yet shows an empty board with ???. Enemies keep their
+A skill's **painted folk card** (Codex) is won when the skill is learned at a well or on a signpost (a hero's first
+skill's card when the hero starts or joins a journey) and flashes in; on a hero's screen *Karte veščin* shows them, and
+a tapped card opens full screen. In battle a hero's skill shows its painting; a skill that has no painting yet shows an
+empty board with ???. Enemies keep their
 hand-made boards.
 
 *Dosežki in junaki* lists every hero: the ones you have unlocked open their card and

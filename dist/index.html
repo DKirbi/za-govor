@@ -3202,7 +3202,7 @@ const xpNeed = () => 100 * S.level;
 const letterEq = (tile, typed) => tile === typed;
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.24.0", "stage": "zaprta alfa", "commit": ""};
+const BUILD = {"version": "0.25.0", "stage": "zaprta alfa", "commit": ""};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
@@ -6319,30 +6319,19 @@ function dartsTick(dt) {
 // Which variant a player sees:
 //   ?ozadje=A or ?ozadje=B in the address: that one, for this visit (a preview; the statistics mark it)
 //   a test with "live": true: one variant per install, drawn by "share" and kept in localStorage zg-ab
-//   otherwise: A
+//   otherwise: B, Codex's folk parallax pack, wherever the build has it; A where it hasn't
+// The folk packs are the default for everyone since 0.25.0 (Game Director, 28 Nov 2026): Nastavitve → Razvoj → Kakovost
+// slik is gone. The pictures A (tools/art_extra.py) stay in the repository and the build, for ?ozadje=A and as the
+// fallback of a region without a pack.
 // The variant goes into the tester statistics (src/stats.js), so the rows of A and B can be compared.
 const BGX = (() => { try { const v = JSON.parse($('#bgdata').textContent); return { tests: v.tests || {}, packs: v.packs || {}, cards: v.cards || {} }; } catch (e) { return { tests: {}, packs: {}, cards: {} }; } })();
 const AB_KEY = 'zg-ab';
 const AB = (() => { try { const v = JSON.parse(localStorage.getItem(AB_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } })();
 let bgForce = (() => { try { const v = (new URLSearchParams(location.search).get('ozadje') || '').toUpperCase(); return /^[A-Z]$/.test(v) ? v : null; } catch (e) { return null; } })();
-// Nastavitve → Razvoj → Kakovost slik: 'auto' (the default) leaves the choice to the A/B test, as before. 'high' shows
-// variant B where the test would show A: in every region with one, Codex's folk parallax pack (25 Nov 2026; on Ptuj the
-// sunset pack moved to E). 'low' shows the picture already in the game (A) where the test would show B. Winter (D) has
-// no low picture yet, so it stays high. Kakovost slik changes only the backgrounds (Game Director, 26 Nov 2026): every
-// quality draws the heroes' and enemies' pixel sprites (SPRITES) and the painted skill cards (below), since 0.21.0.
-const FID_KEY = 'zg-fidelity';
-const fidelity = () => { try { const v = localStorage.getItem(FID_KEY); return v === 'high' || v === 'low' ? v : 'auto'; } catch (e) { return 'auto'; } };
-const setFidelity = v => { try { if (v === 'high' || v === 'low') localStorage.setItem(FID_KEY, v); else localStorage.removeItem(FID_KEY); } catch (e) { /* no storage */ } };
 const bgPack = (key, v) => { const t = BGX.tests[key], id = t && t.variants && t.variants[v]; return id ? BGX.packs[id] || null : null; };
 const bgReady = (key, v) => v === 'A' || !!bgPack(key, v);
 const bgForced = key => !!(bgForce && BGX.tests[key] && bgReady(key, bgForce));
-// The variant the fidelity choice shows in place of v (the test's or the address's). Winter (D) and the preview C stay as chosen.
-const fidVariant = (key, v) => {
-  const f = fidelity();
-  if (f === 'low' && v === 'B') return 'A';
-  if (f === 'high' && v === 'A' && bgReady(key, 'B')) return 'B';
-  return v;
-};
+const bgDefault = key => bgReady(key, 'B') ? 'B' : 'A';   // the folk pack where the build has it
 function bgDraw(share, vs) {
   const w = vs.map(v => Math.max(0, +((share || {})[v]) || 0)), sum = w.reduce((a, b) => a + b, 0);
   if (!sum) return vs[rnd(vs.length)];
@@ -6354,15 +6343,15 @@ function bgTestVariant(key) {
   const t = BGX.tests[key];
   if (!t) return 'A';
   if (bgForced(key)) return bgForce;
-  if (!t.live) return 'A';
+  if (!t.live) return bgDefault(key);
   const vs = ['A', ...Object.keys(t.variants || {})];
-  if (!vs.every(v => bgReady(key, v))) return 'A';   // a variant missing from the build: the test is not running, nobody is assigned
+  if (!vs.every(v => bgReady(key, v))) return bgDefault(key);   // a variant missing from the build: the test is not running, nobody is assigned
   if (!vs.includes(AB[key])) { AB[key] = bgDraw(t.share, vs); try { localStorage.setItem(AB_KEY, JSON.stringify(AB)); } catch (e) { /* no storage: drawn again next visit */ } }
   return AB[key];
 }
-const bgVariant = key => fidVariant(key, bgTestVariant(key));
+const bgVariant = key => bgTestVariant(key);
 // ---------------------------------------------------------------- Codex's painted skill cards (BGX.cards, "hero:tier")
-// The default for every hero's skill in every Kakovost slik setting since 0.21.0 (Game Director, 26 Nov 2026): the A/B
+// The default for every hero's skill since 0.21.0 (Game Director, 26 Nov 2026): the A/B
 // test against the hand-made SVG boards is over. A hero's skill without a painting shows an empty board with ??? (spawnCard
 // in src/game.js; the hero screen's collection in src/achievements.js). Enemies keep their hand-made boards.
 const cardPainting = (id, tier) => BGX.cards[`${id}:${tier}`] || null;
@@ -7533,12 +7522,6 @@ function renderSettings() {
           h('label', { class: 'toggle' }, h('input', { type: 'radio', name: 'set-kolo', class: 'set-kolo', value: v, checked: wheelOn() === (v === 'kolo'), onchange: () => setWheelPref(v) }),
             h('span', {}, label, h('small', {}, hint)))))),
     statsSection(),
-    h('section', {}, h('div', { class: 'devbox' }, h('span', { class: 'devtag' }, 'Razvoj'),
-      h('h2', {}, 'Kakovost slik'),
-      h('p', { class: 'muted sec-lead' }, 'Velja samo za ozadja. Visoka: slojevita ozadja (Codex). Nizka: slike, ki so v igri doslej. Zimska različica Ptuja nima nizke kakovosti in ostane visoka. Samodejno prepusti izbiro preizkusu A/B. Velja za naslednjo sliko.'),
-      ...[['auto', 'Samodejno (privzeto)'], ['high', 'Visoka kakovost'], ['low', 'Nizka kakovost']].map(([v, label]) =>
-        h('label', { class: 'toggle' }, h('input', { type: 'radio', name: 'set-fid', class: 'set-fid', value: v, checked: fidelity() === v, onchange: () => setFidelity(v) }),
-          h('span', {}, label))))),
     S.mobile ? null : h('section', {}, h('h2', {}, 'Zaslon'),
       h('label', { class: 'toggle' },
         h('input', { type: 'checkbox', class: 'set-fs', checked: isFs(), onchange: e => {

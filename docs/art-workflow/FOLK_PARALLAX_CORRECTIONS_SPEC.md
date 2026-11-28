@@ -152,7 +152,7 @@ ground textures less.
 3. **Seamless edge trees:** exported with mirroring switched off (`mirror: False`), no visible seam when walking.
 4. **Strips:** shown at 1.00 × (± 2 %) in the game; the castle, town and bridge match their proportions in the master.
 5. In every case: `npm test` passes (`tests/parallax.test.js` and `tests/parallax-phone.test.js`), and the Game
-   Director reviews the region on a phone (`?ozadje=B`, or *Kakovost slik → Visoka*).
+   Director reviews the region on a phone (the folk pack is the default; `?ozadje=B` forces it).
 
 ## Out of scope
 
