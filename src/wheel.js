@@ -15,8 +15,8 @@
 // wheel first). An accessibility choice, not a difficulty one: Znanje sets the difficulty of both, the timers, hits and
 // rewards are the same, and the choice is never part of Nova pot. Stored as zg-kolo ('kolo', 'klasika', 'oboje').
 // No enemy uses a lock crossword since the bosses' health bars (0.23.0) took Vrtinec's and Zmajeva uganka's place; the
-// lock's wheel stays ready for one. A boss's health-bar events (src/bosses.js) are always on the wheel and bring their
-// own (they have no typed version), so they neither follow Nastavitve → Križanke nor take a turn of Oboje (OPEN).
+// lock's wheel stays ready for one. A boss's health-bar events (src/bosses.js) follow the same choice (Game Director,
+// 28 Nov 2026): on the wheel by default, a typed crossword under Klasična križanka, and under Oboje they take their turn.
 const WHEEL_LV = {
   malcek: { letters: 7, count: 5, minLen: 3, maxLen: 6, pick: 'rich', given: 0.3 },
   ucenjak: { letters: 7, count: 6, minLen: 3, maxLen: 7, pick: 'mid', given: 0.12 },

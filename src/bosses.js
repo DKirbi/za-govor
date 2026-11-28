@@ -4,7 +4,10 @@
 // (gods including) multiple healthbars and minigames"):
 // - the mini-bosses (the gods as challengers, Povodni mož) have two health bars, the Lintvern three;
 // - the letter mesh takes a boss to the middle of a bar; there a timed event starts on the letter wheel (Kolo črk,
-//   about a minute) and its words take the rest of that bar. Damage outside the event stops at the middle, so one big
+//   about a minute) and its words take the rest of that bar. Like every crossword it follows Nastavitve → Križanke
+//   (Game Director, 28 Nov 2026: "If in settings the user selects the crossword, they will get the crossword. But we
+//   are putting the circle letter as a default"): Kolo črk (default) the wheel, Klasična križanka a typed crossword
+//   with clues, Oboje takes turns with the other crosswords. Damage outside the event stops at the middle, so one big
 //   word cannot skip an event (PROPOSED on 24 Nov, built);
 // - while an event lasts, the boss hits every hero about every 15 s (Mirni način: after every 3 words sent), and the
 //   other enemies wait; if time runs out, the rest of that bar is fought on the mesh and the next event still waits
@@ -46,9 +49,10 @@ function bossEventMaybe() {
 function openBossEvent(e) {
   const i = e.evDone || 0, id = e.god || e.key, keys = BOSS_KEYS[id] || [], key = keys[i] || keys[keys.length - 1];
   e.eventDue = false;
-  const L = { ...WL(), count: Math.max(4, WL().count - 1) };
-  const D = makeWheel(null, 'boss', L, { keys: key ? [key] : [], title: `${evName(e)} · ${i + 1}/${e.bars}` });
-  if (!D) { e.evDone = i + 1; return; }   // no wheel could be made: the bar is fought on the mesh
+  const L = { ...WL(), count: Math.max(4, WL().count - 1) }, title = `${evName(e)} · ${i + 1}/${e.bars}`;
+  // the wheel or the typed crossword, as Nastavitve → Križanke says (src/wheel.js); typed also when no wheel can be made
+  const D = (wheelNext() && makeWheel(null, 'boss', L, { keys: key ? [key] : [], title })) || makeCrossword('boss', id, { key, title });
+  if (!D || !D.entries.length) { e.evDone = i + 1; return; }   // no puzzle could be made: the bar is fought on the mesh
   openCrossword('boss', id, { enemy: e, D, boss: { evI: i, share: evMid(e, i) - evEnd(e, i), letters: D.entries.reduce((s, x) => s + [...x.answer].length, 0), hitT: 0, sent: 0 } });
   spawnCard(e.el, { tier: 3, foe: true, name: e.name, move: evName(e), extra: `${i + 1}. od ${e.bars}: sestavi besede, preden te premaga`, portrait: e.name[0] });
   log(`${e.name}: ${evName(e)}! ${S.mode === 'real' ? 'Minuta časa: vsakih 15 sekund udari vso družino.' : 'Na vsake tri besede udari vso družino.'} Besede s kolesa mu vzamejo preostanek ${i + 1}. vrstice zdravja.`);
@@ -70,7 +74,7 @@ function bossEventHit(e) {
     spawnCard(e.el, { tier: 3, foe: true, name: e.name, move: evName(e), value: d ? `−${d} vsem` : 'ščit ujame', portrait: e.name[0] });
     log(d ? `${e.name}: ${evName(e)} (−${d} vsem).` : `${e.name}: ${evName(e)} — ščit ujame udarec.`);
   }
-  renderEnemies(); renderPartyHp(); if (B.cw) wheelPaint();
+  renderEnemies(); renderPartyHp(); if (B.cw) cwPaint();   // the wheel or the typed crossword
 }
 function bossEventTick(dt) {   // real time (battleTick)
   const C = B.cw; if (!C || C.kind !== 'boss') return;
@@ -79,7 +83,7 @@ function bossEventTick(dt) {   // real time (battleTick)
   C.stripAcc = (C.stripAcc || 0) + dt;
   if (B.cw === C && C.stripAcc >= 0.25) { C.stripAcc = 0; bossStrip(); }   // four times a second is enough for seconds
 }
-function bossEventSent() {   // Mirni način: every third word sent (src/wheel.js)
+function bossEventSent() {   // Mirni način: every third word sent on the wheel (src/wheel.js), or solved typed (cwCheck)
   const C = B.cw; if (!C || C.kind !== 'boss' || S.mode === 'real') return;
   if (++C.sent % BOSS_EVENT.calmEvery === 0) bossEventHit(C.enemy);
 }
