@@ -1,10 +1,11 @@
-# Za govor — journey and progression design (updated 28 Nov 2026, v0.26.0)
+# Za govor — journey and progression design (updated 29 Nov 2026, v0.27.0)
 
 Prototype: https://claude.ai/artifact/NTdMnud7X8Um2p38G1fVnb
 
 This replaces the earlier "three starters and cursed-god bosses" proposal. Everything below is built in the browser prototype unless marked *not built*.
 
 ## Status at a glance
+- **29 Nov — v0.27.0, branch `feat/rebalance-party-of-three` (built, Game Director 29 Nov: "do the rebalance"):** balance for a party of three (§4e): a gentler road from Trnovski gozd to Barje, gods that follow the road (170 + 60 a region), a health factor by Znanje (Ptuj and Peca tougher on Učenjak and Knjižni molj; Učenjak above Knjižni molj); bosses unchanged. Journeys won at the design paces: Malček 54 %, Učenjak 36 %, Knjižni molj 30 % (0.26.0: 24 / 13 / 18 %).
 - **28 Nov — v0.26.0, branch `feat/crosswords-wheel-and-pause-exit` (PRs #52 and #53 combined; built, Game Director 28 Nov: "prioritise the wheels because the crosswords might be too difficult for some"):** every crossword — the zagovor and Zaseda, and a lock crossword should an enemy use one again (none has since v0.23.0) — opens on *Kolo črk* on every device; *Nastavitve → Križanke* offers **Kolo črk / Klasična križanka / Oboje** as an **accessibility choice, not a difficulty**, and the bosses' health-bar events follow it too (§11.4, §12). Also *Izhod* from the pause window leaves at once (§11.11).
 - **28 Nov — v0.23.0, branch `feat/boss-bars-events` (built, stacked on PR #46):** bosses and mini-bosses with **health bars** — two for the gods and Povodni mož, three for the Lintvern — and a **timed letter-wheel event** at the middle of each bar (§12); the bar drains from the right; the old lock crossword and Zmajeva uganka gave way to the events.
 - **25 Nov — v0.20.0 (prepared 24 Nov as v0.18.0), PR #39 `feat/party-three-gods-queue` (built, Game Director's decisions of 24 Nov):** a party of **three** at most (§2); **two shrines** per journey, never in the last region, and the gods' new rules: a fair fight with everyone healed and skill points spendable before it, a won challenge keeps the gift to the journey's end (no longer into the next journey), a lost one never ends the journey and lets the gift go out after the next region (§2a); **at most three enemies on screen**, the rest wait in line (`docs/combat-system.md` §3).
@@ -71,7 +72,7 @@ One road, walked left to right. The party stands still and the world scrolls pas
 - **Where:** Peca (Svarog or Perun), Triglav (Perun or Stribog), Bled (Dažbog or Mokoš), Trnovski gozd (Veles or Mokoš), Piranske soline (Stribog or Dažbog), Ljubljansko barje (Veles or Mokoš). A journey keeps **two** of these at random (Game Director, 24 Nov; three before), each for a different god, **never in the last region**, so a god never comes in the Lintvern's place. A god who starts the journey always finds their own shrine on it. A save from before keeps the first two of its three planned shrines.
 - **The page** is titled *Svetišče* ("posvečeno bogu Perunu"), with the shrine, the god's sign above it, what praying means and two buttons: *Pokloni se* (Game Director, 27 Nov 2026; it was *Pomoli se*) / *Pojdi naprej*. The gods answer a *poklon*, never a *molitev* (CONFIRMED, 28 Nov 2026: *pokloni pred bogovi* has the better meaning), e.g. Perun: *»Zagrmelo je. Tvoj poklon je sprejet. …«*
 - **A prayer at each shrine (24 Nov; before, one prayer per journey):** with two shrines a journey, that is two prayers and two challenges at most, and the two gifts stack. The god answers at once (Perun: *»Zagrmelo je. Tvoja molitev je uslišana. Preživi pot do konca in videl bom, ali si vreden te preizkušnje.«*) and lends a **gift for the rest of the journey**: every word that fires a third skill (three letters of one colour) also brings the god's power — Perun: lightning on every enemy (1.5× the strike's power); Svarog: shield (2.5×, cap 30); Mokoš: heals the party (3×, up to 70 %); Dažbog: the next word ×2; Stribog: hits everyone (1.2×) and clears locked letters and sleep; Veles: poisons every enemy. The battle header shows "dar: *god*" (both, when two are lent). State: `S.run.prayers` (`{ god, ri, result }`), `S.run.gifts`, `S.run.giftUntil`. *(OPEN, 24 Nov: "you may be healed when you pray" — praying does not heal; to be confirmed.)*
-- **The challenge comes at the end of the region where you prayed (Game Director, 21 Nov; supersedes "when the journey ends"):** *na koncu poti* meant the region's road, before the player goes on to the next place. **The shrines now stand near the start of their regions, right after the first battle** (the table above), so the gift helps through the region and the god comes **before the signpost**. **A fair fight (Game Director, 24 Nov; replaces "the party first rests"):** the party does not rest first, so the road between the shrine and the region's end can still hurt; the god wants a fair challenge, so **every hero is healed to full, the fallen too**, and **skill points can be spent** (*Veščine* on the arrival screen) before the battle. The health they came with is kept (`S.run.godSnap`). Then the god arrives (*»Rekel sem, da bom videl. Zdaj pokaži.«*; arrival lines no longer mention the castle, e.g. *Pred kažipotom nebo potemni in zagrmi.*). The god's answer at the shrine says so: *»Preden zapustiš to pokrajino, bom videl …«*. If the game is reloaded at the region's end with the god still waiting, the road offers *Sprejmi izziv* instead of the signpost; an older save whose prayer region is behind it meets the god at the next region's end. A later shrine of the same god says *Perun te je na tej poti že preizkusil.* The battle, in their holy light: 260 + 26 health per region (`GOD_BAL` in `src/shrines.js`), scaled by the difficulty; attack 5 + a third of the region; **only their special**:
+- **The challenge comes at the end of the region where you prayed (Game Director, 21 Nov; supersedes "when the journey ends"):** *na koncu poti* meant the region's road, before the player goes on to the next place. **The shrines now stand near the start of their regions, right after the first battle** (the table above), so the gift helps through the region and the god comes **before the signpost**. **A fair fight (Game Director, 24 Nov; replaces "the party first rests"):** the party does not rest first, so the road between the shrine and the region's end can still hurt; the god wants a fair challenge, so **every hero is healed to full, the fallen too**, and **skill points can be spent** (*Veščine* on the arrival screen) before the battle. The health they came with is kept (`S.run.godSnap`). Then the god arrives (*»Rekel sem, da bom videl. Zdaj pokaži.«*; arrival lines no longer mention the castle, e.g. *Pred kažipotom nebo potemni in zagrmi.*). The god's answer at the shrine says so: *»Preden zapustiš to pokrajino, bom videl …«*. If the game is reloaded at the region's end with the god still waiting, the road offers *Sprejmi izziv* instead of the signpost; an older save whose prayer region is behind it meets the god at the next region's end. A later shrine of the same god says *Perun te je na tej poti že preizkusil.* The battle, in their holy light: **170 + 60 health per region** (230 at Peca, 590 at Ljubljansko barje; `GOD_BAL` in `src/shrines.js`; 260 + 26 until v0.27.0, §4e), scaled by the difficulty; **attack 3 + half the region** (4 at Peca, 7 at Barje; was 5 + a third); **only their special**:
   - Perun, *Nevihta*: a chain of lightning through the whole party, 1.4× the attack on the first hero, then 0.3 less for each next (at least 0.4×).
   - Svarog, *Nebeška kovačnica*: 2× on the first hero, 0.6× on the rest, three letters red-hot (locked).
   - Mokoš, *Materina roka*: 0.8× on everyone; she takes the damage back as health.
@@ -268,7 +269,7 @@ Saves from 0.13.0–0.16.0 load: every hero keeps their level (starting it on th
   - **Lintvern** 289 / 320 / 480 by Znanje (`hpBy` 340 / 320 / 320 times the Znanje factor; D: 170 / 250 / 313). His wyverns add their own blows (one per hero beyond the first, at most two, and as many again when he enrages): strike them first.
   - Tried on the way: Povodni mož at 400 / 16 (more health than the Lintvern, dropped); at 220 / 14 with the vile at ×0.6 Ljubljanica became a walkover; the vile's heal at 5 / 8 / 12 % hardly changes the result. Once the bot struck the helpers first, every Znanje got easier (Malček 63 %), so Povodni mož went back up to 260 / 16.
 - **Knjižni molj:** enemy health ×1.5 (D: ×1.25) and steeper towards the castle: up to +35 % health and 18 % quicker attacks (D: +15 % / 10 %).
-- Unchanged from D: a third enemy from Bled with three or more heroes, strong enemies from Trnovski gozd (40 %), at most one Pesjan, Ptuj the same tutorial on every Znanje, Malček's second chance and its retry at the Lintvern, Učenjak's fallen rising at a region's end.
+- Unchanged from D: a third enemy from Bled with three or more heroes, strong enemies from Trnovski gozd (40 %), at most one Pesjan, Ptuj the same tutorial on every Znanje *(29 Nov: no longer on Učenjak and Knjižni molj, §4e)*, Malček's second chance and its retry at the Lintvern, Učenjak's fallen rising at a region's end.
 
 **The simulator (`tools/sim/`, new):** a bot plays whole journeys **inside the built game** (headless Chrome, `dist/index.html`) on the game's own clock, so every rule of the game runs as it is: kits, potions, relics, chests, traps, wells, the pedlar, gods' gifts, withdrawing and the bosses. Only the player is a model (all assumptions, to be replaced by the testers' statistics):
 - a word every *pace* seconds (each gap 0.6–1.4 × pace), chosen among the words really in the mesh, lengths 3 / 4 / 5 / 6 / 7 letters in 25 / 35 / 25 / 12 / 3 %, no base form twice in a battle; no hints;
@@ -309,6 +310,74 @@ Where Malček journeys end (of 300; 139 lost): Ptuj 0 · Peca 3 · Triglav 4 · 
 - **Icons** (`src/effects.js`, drawn in code as 16-pixel pixel art): **crossed swords = attack, a shield = defence; green with an arrow up = stronger, red with an arrow down = weaker.** The swords have gold hilts so they read as swords at 16 px. **The arrow is as tall as the swords or the shield and as wide as the shield** (an 11-pixel head and a 5-pixel shaft; Game Director, 21 Nov: the small arrow could hardly be seen). In texts and battle cards they are tokens (`{atk-} −3`).
 - **Above the heads**, for as long as the effect lasts, stacked upwards: enemies with a weaker attack (Kurent's bells until their next blow, Pregon zime's ½, Lepa Vida's song, Volčja jagoda, Oslabitev) or a stronger one (the Volkodlak fed on repeated words); heroes with a stronger next attack (Kraljeva vojska +N, Perunova medica ×1,5, Dažbog ×2, Peter Klepec's growth) or a better defence (Matjaž's shield and army +N, the party's shield, Varstvo popotnikov on the others, Skrivni rov). "šibkejši" under enemies and "ščit N na junaka" / "vojska +N" under the party's health are gone; *varstvo ×N* and *vojska ×N* stay (charges the icons do not show).
 - Not covered: delays (*napade pozneje*), burns, sleep and stone keep their words; no effect lowers a hero's attack or defence yet, but the red shield and red swords for heroes are ready for when one does.
+
+## 4e. Balance for a party of three (29 Nov, v0.27.0)
+**Why:** a bot check of v0.26.0 (Game Director, 29 Nov: "so we know if we need to rebalance it again") found journeys
+won at the design paces Malček **24 %**, Učenjak **13 %**, Knjižni molj **18 %**, against 54 / 39 / 27 % for balance E
+as built. The cause was the party of three (v0.20.0) on an enemy curve tuned for four: the same build with four heroes
+won 42 % on Malček. The road from Trnovski gozd to Ljubljansko barje ended 69 % of the lost Malček journeys, the two
+bosses 10 %. The gods were upside down: 260 + 26 health a region while the party grows several times over, so Malček
+beat the god at Peca 4 % of the time and Veles at Barje 89 %. A tester reported that on Učenjak the enemies at Ptuj and
+Peca fell to two or three three-letter words. Ptuj used Malček's health on every Znanje, Peca ×0.7.
+
+**Decided by the Game Director (29 Nov) — CONFIRMED:** do the proposed rebalance (the road for three heroes, gods that
+follow the road, Učenjak above Knjižni molj; the bosses stay as they are), check Ptuj and Peca on Učenjak, "the
+enemies' health should scale a bit in some regions". Targets taken (stated in the PR): Malček about half the journeys
+won at 10 s (the 20 Nov target, at least 4 of 10 lost, still holds), Učenjak 35–40 % at 8 s, Knjižni molj about 25 %
+at 6 s, as accepted on 20 Nov.
+
+**Built (IMPLEMENTED in v0.27.0):**
+
+| Region | Ptuj | Peca | Triglav | Bled | Trnovski gozd | Piranske soline | Predjamski grad | Ljubljansko barje | Ljubljanica | Ljubljanski grad |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Health × (E) | 1 | 0.7 | 1.0 | 1.6 | **1.25** (1.6) | **1.55** (2.05) | **1.75** (2.4) | **2.2** (3.05) | 3.65 | 3.65 |
+| Attack × (E) | 1 | **0.7** (0.8) | 0.95 | 1.15 | **1.15** (1.2) | **1.25** (1.35) | **1.4** (1.5) | **1.6** (1.75) | 2.0 | 2.0 |
+| Učenjak × (`know`, new) | **1.25** | **1.35** | **1.1** | **0.88** | **0.88** | **0.88** | **0.88** | **0.88** | 1 | 1 |
+| Knjižni molj × (`know`, new) | **1.35** | **1.15** | 1 | **1.1** | **1.2** | **1.2** | **1.2** | **1.2** | 1 | 1 |
+
+- `balance.know` (data/world.json) multiplies the health of ordinary enemies on that Znanje, on top of the shared curve
+  and the Znanje's own factor (×0.85 / 1 / 1.5). Bosses, gods and the Lintvern's wyverns ignore it, and the lists stop
+  at Barje, so Ljubljanica (with the vile beside Povodni mož) and the castle are as before.
+- **Ptuj on Učenjak and Knjižni molj is no longer Malček's** (supersedes "Ptuj is the same tutorial on every Znanje",
+  balance D, 17 Nov): ×1.25 and ×1.35 of it. A lost battle at Ptuj still never ends a journey.
+- **Gods** (`GOD_BAL`, `src/shrines.js`): health **170 + 60 a region**, attack **3 + half the region** (230 / 4 at Peca,
+  590 / 7 at Barje; was 260 + 26 and 5 + a third), then the Znanje's factor.
+- Unchanged: the bosses (Povodni mož, his vile, the Lintvern, his wyverns), the third enemy from Bled, strong enemies
+  from Trnovski gozd, chests and traps, levels and XP.
+
+**Measured on the built game** (`tools/sim`, 300 journeys at the design pace, 80–100 at the others):
+
+| Znanje | 0.26.0 | **0.27.0** | faster | slower |
+| --- | --- | --- | --- | --- |
+| Malček, 10 s | 24 % | **54 % ±5.6** | 91 % at 8 s | 14 % at 12 s |
+| Učenjak, 8 s | 13 % | **36 % ±5.4** | 83 % at 6 s | 6 % at 10 s |
+| Knjižni molj, 6 s | 18 % | **30 % ±5.2** | 73 % at 5 s | 4 % at 8 s |
+
+- **Where Malček journeys end** (137 of 300 lost): Triglav 10, Bled 8, Gozd 13, Piran 15, Predjama 14, Barje 28,
+  Ljubljanica 16 (Povodni mož 5), the castle 33. Ordinary battles are won at the first try 94–98 % in every region;
+  65 % of journeys reach the castle (30 % before). Povodni mož is beaten by 97.5 % of the parties that meet him, the
+  Lintvern by 83 % (65 % at the first try).
+- **Učenjak:** Peca and Triglav end 44 of 193 lost journeys (one loss ends a journey there); the castle 48. A Peca
+  enemy takes about 2.5 words (2.1 before), a Ptuj enemy 2.9 (2.6). **Knjižni molj** loses most from Piran to Ljubljanica
+  (Ljubljanica ends 41 of 211 lost journeys).
+- **Gods beaten:** Malček 53 % (33 % before), Učenjak 71 %, Knjižni molj 80 %. By region on Malček: Peca 32 %,
+  Triglav 65 %, Bled 29 %, Gozd 82 %, Piran 36 %, Barje 73 % (before 4 / 26 / 18 / 58 / 48 / 89). What is left is
+  between the gods: Dažbog 11 %, Svarog 34 %, Perun 35 %, Mokoš 51 %, Stribog 85 %, Veles 96 % (their specials, §2a).
+- **Starters (Malček):** Krpan 74 %, Zeleni Jurij 50 %, Kurent 40 % (before 39 / 18 / 13 %; balance E 74 / 41 / 46 %).
+
+**Findings, OPEN for the Game Director**
+1. **Učenjak above Knjižni molj holds only by a little** (36 against 30 %) and only at the assumed paces (8 s and
+   6 s). The testers' `s/besedo` should set each tier's pace; then the factors in `know` can be set again.
+2. **On the harder tiers a god's gift nearly decides the journey:** no Učenjak or Knjižni molj journey was won with
+   both gods lost (0 of 42 and 0 of 31), partly because weak parties lose both.
+3. **The gods differ more than the regions now:** Dažbog (the sun climbs each blow) is beaten 11 % of the time on
+   Malček, Veles 96 %. A review of the specials would even them better than health.
+4. **Kurent** is still the weakest starter on every tier (Malček 40 %, Učenjak 29 %, Knjižni molj 21 %).
+5. **When lasting levels come (§13)**, recruits on Učenjak and Knjižni molj no longer join at the party's lowest level,
+   and every journey depends on the earlier ones: the simulator then needs player profiles, and the harder tiers need
+   retuning on them.
+6. Unchanged caveats: the bot never uses Razkrij, hints, proposals or starter words, and plays crossword and wheel
+   entries at word pace.
 
 ## 5. Roster — all playable
 | | Hero | Health | What they do | Moves (1 → 3 tiles) |
@@ -643,6 +712,16 @@ Director kept it so (28 Nov).
 - *More mini-bosses* — the lore expansion list above.
 - *Permanent unlocks* — decided the same day: §13.
 
+**Ideas of 29 Nov (Game Director — OPEN, not built; revisits "spread the bosses" above)**
+- *Povodni mož's flood sweeps the party away:* the party reaches Ljubljanica after a few regions; at half health Povodni
+  mož floods them away to other regions, and the fight resumes later.
+- *Or choose the way at the signpost (smerokaz):* the player picks among nearby regions and explores them, and
+  Povodni mož's flood becomes a **timed attack the player can still avoid**, not a fixed step of the road.
+- Claude's note: the second keeps the journey continuous (a road that forks, not a level list) and fits the timed
+  boss events already built; being swept back costs the player progress. Either way the enemy curve (§4c, §4e) is
+  set by region in travel order, so a branching road would need it set by how far the party has come. More
+  mini-bosses (the Volkodlak, the lore list) would fill the branches.
+
 ## 13. Lasting progress by *Znanje* (Game Director, 28 Nov 2026) — *not built*
 
 **CONFIRMED**
@@ -652,6 +731,11 @@ Director kept it so (28 Nov).
   with them the skills, from one journey to the next.
 - **Skill cards won on the harder tiers look far more prominent and rare.**
 - **More achievements unlock on the harder tiers.**
+- **Recruits on the harder tiers (Game Director, 29 Nov 2026):** on Malček a hero met on the road joins at the party's
+  lowest level with that many points to spend (balance E, §4c). On Učenjak and Knjižni molj that is not so: a hero
+  comes at their own (lasting) level, so a newcomer has to be levelled, and the harder tiers are where lasting
+  levels are worth earning. *Not built: it needs the lasting levels, since without them every newcomer would come at
+  level 1 and the harder tiers would get much harder at once.* Balance v0.27.0 (§4e) is tuned for today's rules.
 
 When built, this supersedes "every journey starts at level 1" (`heroState`, §4 and §4c) on Učenjak and Knjižni molj.
 Malček keeps it.
