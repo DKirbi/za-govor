@@ -473,7 +473,8 @@ The crossword grid stays as the progress display; input moves to a **letter whee
 ### 11.5 Input rules — mesh — built (v0.10.0)
 - **Drag and tap both stay.**
 - **Drag:** lifting the finger **sends the word automatically**. A word that isn't real briefly flashes red, then clears — nothing else happens.
-- **Tap:** tapping the last letter again still sends, **and** a *Pošlji* button sits next to the assembled word (with ✕) as a second way to send. One Pošlji only.
+- ~~**Tap:** tapping the last letter again still sends, **and** a *Pošlji* button sits next to the assembled word (with ✕) as a second way to send. One Pošlji only.~~ SUPERSEDED 29 Nov 2026 (v0.27.0):
+- **CONFIRMED, 29 Nov 2026 — Tap:** a tapped word is sent with *Pošlji* (one, next to the word). Tapping the **last** picked letter again takes it off; tapping the **first** picked letter again clears the whole word; a drag that starts on either is still a drag. On phones **⌫** (not ✕: ✕ means close) next to the word takes the last letter off. *OPEN:* whether Kolo črk (still: the last letter again sends) and the chest's ✕ follow.
 - **Hints stay visible while dragging:** the proposal row stands still until the finger lifts, and *Namig* is a lasting chip (with its two letters marked) until its word is played or the mesh is shuffled.
 - **Only the shortest version of a word is proposed** (DELA, not DELATI or DELALA): a longer word that starts with a shorter proposal, or another form of the same base form, waits. The same rule picks the *Namig* word.
 - A word typed on a computer keyboard stays after a "not a word" so it can be corrected.

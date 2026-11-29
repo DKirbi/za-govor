@@ -357,8 +357,9 @@ Malček is the game as it was before the levels were added.
 ## Phone and Android
 *Mobilni prikaz* (chosen by itself on touch screens) is the phone version of the game:
 
-- **No Pošlji in the letter mesh.** Lift your finger after a drag, or tap the last letter
-  again; a string that is not a word lets go of its letters. A tap on a proposal plays it.
+- **Letter mesh:** lift your finger after a drag, or tap letters and press *Pošlji*; a string
+  that is not a word lets go of its letters. Tap the last letter again to take it off (or ⌫),
+  the first to clear the word. A tap on a proposal plays it.
   The chest, the rock slide and spikes keep *Pošlji*, because they take one deliberate word.
 - **In-game Slovene keyboard** for crosswords and the rock slide: the 25 letters in their
   QWERTZ places with Č, Š, Ž as plain keys. The phone's own keyboard stays closed, so the
@@ -426,12 +427,12 @@ Confirmed words go into `data/allow.json` (lemma → forms); then rebuild the wo
 | --- | --- | --- |
 | Start menu | `↑` `↓` and `Enter`; `Esc` goes back from any page under it | Tap; *← Nazaj na glavni meni* stays at the top of every page |
 | Make a word | Type it; the path is found for you. Č, Š, Ž must be typed as themselves (a Slovene keyboard layout), c/s/z never stand in for them | Drag across tiles, or tap them one by one |
-| Send the word | `Enter` | Lift the finger after a drag; for tapped letters *Pošlji* next to the word or the last letter again (a non-word flashes red and clears) |
-| Clear the word | `Delete` | ✕ next to the word |
+| Send the word | `Enter` | Lift the finger after a drag; for tapped letters *Pošlji* next to the word (a non-word flashes red and clears) |
+| Clear the word | `Delete` | Tap the first picked letter again |
 | Leave for the menu | — | *Izhod* in the road's header (asks first) and in the pause window (leaves at once); both say where the game last saved |
 | Pause (battle, crosswords, chest, rock slide, spikes) | `Esc` | *Premor* at the right of the puzzle's header |
 | Sound, volume, fullscreen | — | *Nastavitve* in the main menu (sound and volume also in the pause window) |
-| Remove the last letter | `Backspace` | *Briši* |
+| Remove the last letter | `Backspace` | Tap the last picked letter again, or ⌫ next to the word (phones) |
 | Speak the zagovor (meter full) | `Space` | *Izreci zagovor* |
 | Hint / reshuffle / look into the bag | `1` / `2` / `3` | *Namig* / *Premešaj* / *Torba* |
 | Walk on the road, confirm a stop | `→` or `Enter` (`Esc` = walk past, `T` = bag) | *Naprej* and the buttons of the stop |

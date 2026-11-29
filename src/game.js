@@ -1197,7 +1197,7 @@ function renderHeroMoment(arg) {
       return h('button', { class: 'btn small' + (k === arg.sel ? ' on' : ''), style: { '--c': c2.c }, onclick: () => { arg.sel = k; mountShell(); renderHeroMoment(arg); } }, h('i', { style: { 'background-image': `url(${SPRITES[hid]})` } }), c2.name); })) : null,
     h('div', { class: 'hm-body' },
       h('div', { style: { display: 'grid', gap: '10px' } }, spirit, h('div', { class: 'say' }, h('b', {}, ch.name), '»' + line + '«')),
-      heroCardBox(id, flip, flipBtn)),   // the hero's card and, with Codex's paintings, the skill cards (src/achievements.js)
+      heroCardBox(id, flip, flipBtn, sst)),   // the hero's card and, with Codex's paintings, the skill cards (src/achievements.js)
     // a page reached from a menu (arg.crumb) has one way back, the sticky link at the top; no second button at the bottom
     // the way on is a full-width footer right under the content; on a phone it stays on screen (never below the fold)
     arg.actions ? h('div', { class: 'hm-foot' }, arg.actions(arg).map(a => h('button', { class: 'btn' + (a.primary ? ' primary' : ''), onclick: a.fn }, a.label, a.primary ? h('kbd', { style: { 'margin-left': '6px' } }, 'Enter') : null)))
@@ -1352,10 +1352,11 @@ function buildBattleDom() {
       h('div', { class: 'floats', ref: el => UI.floats = el })),
     h('div', { class: 'wordbar' },
       h('div', { class: 'word', ref: el => UI.word = el }),
-      // A dragged word sends itself when the finger lifts. A tapped word is sent with a second tap on its
-      // last letter or with Pošlji, which sits right next to the word (on a phone with ✕ to clear it).
+      // A dragged word sends itself when the finger lifts; a tapped word is sent with Pošlji, right next to the word.
+      // On a phone ⌫ beside it takes the last letter off (Game Director, 29 Nov 2026: ✕ means close, so it is no longer
+      // the clear button); tapping the first letter again clears the whole word (bindMeshPointer).
       h('div', { class: 'wbtns' },
-        S.mobile ? h('button', { class: 'btn clr', ref: el => UI.clr = el, onclick: () => clearWord(), 'aria-label': 'Počisti besedo', title: 'Počisti besedo' }, '✕') : null,
+        S.mobile ? h('button', { class: 'btn clr back', ref: el => UI.clr = el, onclick: () => meshBackspace(), 'aria-label': 'Briši zadnjo črko', title: 'Briši zadnjo črko' }, '⌫') : null,
         h('button', { class: 'btn send', ref: el => UI.send = el, onclick: () => submitWord('button'), title: 'Pošlji izbrano besedo' }, 'Pošlji', S.mobile ? null : [' ', h('kbd', {}, 'Enter')])),
       h('div', { class: 'chips', ref: el => UI.chips = el }),
       h('div', { class: 'props', ref: el => UI.props = el }),
@@ -1908,8 +1909,12 @@ function meshBackspace() {
 function clearWord() { B.path = []; B.typed = ''; B.nopath = false; renderSelection(); }
 
 // ------------------------------------------------------------ mesh input: mouse / touch
+// A tap (no drag) on a letter that is already picked (Game Director, 29 Nov 2026, superseding "a second tap on the last
+// letter sends", progression-design §11.5): the last letter again takes it off, the first letter again clears the whole
+// word, a letter in between goes back to it. What a tap does is decided when the finger lifts (tapOn), so a drag that
+// starts on one of them still goes on as a drag.
 function bindMeshPointer(wrap) {
-  let down = false, moved = false, submitOnUp = false;
+  let down = false, moved = false, tapOn = null;
   const tileAt = (x, y) => {
     const el = document.elementFromPoint(x, y);
     const t = el && el.closest && el.closest('.tile');
@@ -1925,9 +1930,10 @@ function bindMeshPointer(wrap) {
     const i = tileAt(e.clientX, e.clientY); if (i < 0) return;
     if (isLocked(B.grid[i])) { fb('Črka je zaklenjena.', 'warn'); return; }
     e.preventDefault(); wrap.setPointerCapture(e.pointerId);
-    down = true; moved = false; submitOnUp = false; B.dragging = true;   // proposals and the hint stay as they are while dragging
+    down = true; moved = false; tapOn = null; B.dragging = true;   // proposals and the hint stay as they are while dragging
     const last = B.path[B.path.length - 1];
-    if (B.path.length && i === last) submitOnUp = true;
+    if (B.path.length && i === B.path[0]) { tapOn = 'clear'; B.path = [i]; }   // a drag from here starts the word again
+    else if (B.path.length && i === last) tapOn = 'pop';
     else if (B.path.length && adjacent(last, i) && !B.path.includes(i)) B.path.push(i);
     else if (B.path.includes(i)) B.path = B.path.slice(0, B.path.indexOf(i) + 1);
     else B.path = [i];
@@ -1943,16 +1949,18 @@ function bindMeshPointer(wrap) {
   });
   const up = () => {
     if (!down) return; down = false; B.dragging = false;
-    if ((moved && B.path.length >= MINW()) || submitOnUp) submitWord('pointer');
+    if (moved && B.path.length >= MINW()) submitWord('pointer');
+    else if (!moved && tapOn === 'clear') clearWord();
+    else if (!moved && tapOn === 'pop') { B.path.pop(); syncTyped(); }
     else renderProposals();   // proposals stood still during the drag; now they follow the word
   };
   wrap.addEventListener('pointerup', up);
-  wrap.addEventListener('pointercancel', () => { down = false; B.dragging = false; renderProposals(); });
+  wrap.addEventListener('pointercancel', () => { down = false; tapOn = null; B.dragging = false; renderProposals(); });
   wrap.addEventListener('contextmenu', e => { e.preventDefault(); clearWord(); });
 }
 
 // ------------------------------------------------------------ resolving a word
-// `how`: 'key' (Enter), 'button' (Pošlji), 'pointer' (released drag or a second tap on the last letter)
+// `how`: 'key' (Enter), 'button' (Pošlji), 'pointer' (a released drag)
 function submitWord(how = 'key') {
   if (!B || B.over || B.cw || B.paused) return;
   if (!B.path.length) { if (B.typed) fb(`Za »${UP(B.typed)}« ni poti v mreži.`, 'err'); return; }

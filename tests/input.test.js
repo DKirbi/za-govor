@@ -25,6 +25,15 @@ run(async () => {
   const during = await page.evaluate(() => ({ props: document.querySelector('.wordbar .props').textContent, path: window.__ZG.B.path.length }));
   check(during.path >= 3 && during.props === before, 'proposals stay as they were while the finger drags', JSON.stringify({ before, during }));
   await page.touchscreen.touchEnd(); await sleep(700);
+
+  // a drag that starts on the last picked letter goes on as a drag (only a tap there takes the letter off, 29 Nov 2026)
+  { const [w4, p4] = await page.evaluate(() => [...window.__ZG.allWords().entries()].find(([w]) => w.length === 4));
+    const q = []; for (const i of p4) q.push(await center(page, '.mesh .tile', i));
+    const w0 = await page.evaluate(p => { const Z = window.__ZG, B = Z.B; B.path = p.slice(0, 2); B.typed = ''; Z.renderWordForTest(); return B.words; }, p4);
+    await page.touchscreen.touchStart(...q[1]); for (const pt of q.slice(2)) { await sleep(40); await page.touchscreen.touchMove(...pt); } await sleep(40); await page.touchscreen.touchEnd(); await sleep(700);
+    const w1 = await page.evaluate(() => window.__ZG.B.words);
+    check(w1 === w0 + 1, 'a drag from the last picked letter extends the word and sends it when the finger lifts', JSON.stringify({ w4, w0, w1 })); }
+  await sleep(900);
   await page.evaluate(() => { const Z = window.__ZG, B = Z.B; const e = [...Z.allWords().entries()].find(([w]) => w.length >= 4); B.path = [e[1][0], e[1][1]]; B.typed = e[0].slice(0, 2); Z.renderWordForTest(); }); await sleep(100);
   const lemmas = await page.evaluate(() => { const Z = window.__ZG, ws = [...document.querySelectorAll('.wordbar .props .prop')].map(b => b.textContent.toLowerCase().replace(/[^a-zčšž]/g, ''));
     const ls = ws.map(x => Z.LEMMA.get(x) || x); return { ws, dup: ls.length !== new Set(ls).size }; });

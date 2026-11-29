@@ -36,6 +36,28 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.27.0 — 29 Nov 2026 · zaprta alfa · Veščine at every well and signpost, with the skill cards; tapping a picked letter again takes it off; ⌫ instead of ✕
+
+**Veščine to look at (Game Director, 29 Nov 2026).** The well and the signpost offer *Veščine* every time, not only
+with a point to spend: *Veščine · 2 točki* with points, plain *Veščine* without. It is the same screen (hero tabs, the
+skills with their stopnje and descriptions), now with the hero's **Karte veščin** under the skills: three cards in a
+row, painted when collected and ??? when not, each with its stopnja next to its name; a tap opens the card full screen.
+With no point to spend the skills show no *Ni točk* lines. A god's arrival still offers Veščine only with points.
+- The hero screen's *Karte veščin* also shows each collected card's stopnja next to its name on a journey.
+- Fixed: *0 točke* → *0 točk* (Slovene number forms by the last two digits, `nForm`).
+
+**Letter mesh taps (Game Director, 29 Nov 2026; supersedes "tapping the last letter again sends", progression-design
+§11.5).** A tap on the **last** picked letter takes it off; a tap on the **first** picked letter clears the whole
+word (also a single letter left after dragging back to the start, the playtest case). A drag that starts on either
+still goes on as a drag. A tapped word is sent with *Pošlji*; a dragged word still sends when the finger lifts.
+- On phones the **✕ next to the word is now ⌫** and takes the last letter off (✕ means close).
+- *Kako igrati* (controls) and the mesh's intro say so.
+- Not changed: Kolo črk still sends with a second tap on its last letter; the chest keeps its ✕ (OPEN, see the PR).
+
+Tests: `phone.test.js` (last letter off, ⌫, first letter clears, drag back then tap, Pošlji), `input.test.js` (a drag
+from the last letter still extends and sends), `journey.test.js` (plain Veščine at the well with no points: stopnje,
+three cards, nothing to buy).
+
 ## 0.26.0 — 28 Nov 2026 · zaprta alfa · every crossword on Kolo črk; Nastavitve → Križanke: Kolo črk, Klasična križanka or Oboje, for the bosses' events too; Izhod from the pause window leaves at once
 
 Branch `feat/crosswords-wheel-and-pause-exit`: PR #52 (`feat/wheel-everywhere`, written as 0.23.0) and PR #53
