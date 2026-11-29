@@ -189,8 +189,10 @@ function giftStrike(id, p) {
 // ------------------------------------------------------------ the god as the challenger
 const HOLY_TINT = 'drop-shadow(0 0 3px rgba(255, 236, 160, .95)) drop-shadow(0 0 9px rgba(255, 214, 110, .6)) brightness(1.08)';
 // gods are far tougher than any boss on the road; the difficulty scales them like other enemies (makeEnemy).
-// GOD_BAL: health hp + perRegion × region, attack atk + region / 3 (the simulator can override it, tools/sim)
-const GOD_BAL = { hp: 260, perRegion: 26, atk: 5, atkPerRegion: 1 / 3 };
+// GOD_BAL: health hp + perRegion × region, attack atk + atkPerRegion × region, rounded (the simulator can override it,
+// tools/sim). 29 Nov 2026 (v0.27.0): was 260 + 26 and 5 + region / 3, so the gods at Peca and Triglav were beaten
+// 4–26 % of the time on Malček and Veles at Barje 89 %; now they follow the road (docs/progression-design.md §4e)
+const GOD_BAL = { hp: 170, perRegion: 60, atk: 3, atkPerRegion: 0.5 };
 function godFoe(id) {
   const key = 'bog-' + id, ch = CHARS.find(c => c.id === id), ri = S.run ? S.run.ri : 3, G = GOD[id];
   ENEMIES[key] = { name: G.title, f: !!G.f, art: id, tint: HOLY_TINT, hp: GOD_BAL.hp + GOD_BAL.perRegion * ri, atk: GOD_BAL.atk + Math.round(ri * GOD_BAL.atkPerRegion), speed: 9.5, calmStep: 0.34, size: 72,
