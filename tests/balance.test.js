@@ -54,10 +54,10 @@ run(async () => {
   // ---- strong enemies from Trnovski gozd, about two battles in five
   const strong = await ev(page, () => { const Z = window.__ZG; let n = 0, early = 0;
     for (let i = 0; i < 1000; i++) { if (Z.rollStrong(4, 2) >= 0) n++; if (Z.rollStrong(3, 2) >= 0) early++; }
-    Z.S.know = 'ucenjak'; Z.S.run.ri = 4; const plain = Z.makeEnemy('volkodlak', 0, Z.regionScale(4)), st = Z.makeEnemy('volkodlak', 0, Z.regionScale(4), true);   // Učenjak: ×0,88 from Bled on
+    Z.S.know = 'ucenjak'; Z.S.run.ri = 4; const plain = Z.makeEnemy('volkodlak', 0, Z.regionScale(4)), st = Z.makeEnemy('volkodlak', 0, Z.regionScale(4), true);   // Učenjak: ×0,8 from Bled on
     return { share: n / 1000, early, plain: [plain.name, plain.maxHp, plain.atk], st: [st.name, st.maxHp, st.atk, st.strong] }; });
   check(strong.early === 0 && strong.share > 0.33 && strong.share < 0.47, 'from Trnovski gozd on about 40 % of battles have a strong enemy (none before)', JSON.stringify(strong));
-  check(strong.st[0] === 'Silni volkodlak' && strong.st[1] === Math.round(45 * 1.25 * 1 * 0.88 * 1 * 1.6) && strong.st[2] === Math.round(6 * 1.15 * 1.25) && strong.st[3] && strong.plain[1] === Math.round(45 * 1.25 * 1 * 0.88), 'a strong enemy: Silni …, ×1,6 health and ×1,25 attack', JSON.stringify(strong));
+  check(strong.st[0] === 'Silni volkodlak' && strong.st[1] === Math.round(45 * 1.25 * 1 * 0.8 * 1 * 1.6) && strong.st[2] === Math.round(6 * 1.15 * 1.25) && strong.st[3] && strong.plain[1] === Math.round(45 * 1.25 * 1 * 0.8), 'a strong enemy: Silni …, ×1,6 health and ×1,25 attack', JSON.stringify(strong));
 
   // ---- region curve; Ptuj on Malček's numbers times the Znanje's own factor (balance.know); Knjižni molj steepens; the gods follow the road
   const curve = await ev(page, () => { const Z = window.__ZG, R = Z.S.run, out = {};
@@ -66,12 +66,17 @@ run(async () => {
     out.peca = at('ucenjak', 1, 'pesjan'); out.barje = at('ucenjak', 7, 'volkodlak');
     out.moljBarje = at('molj', 7, 'volkodlak'); out.ucBarje = at('ucenjak', 7, 'volkodlak'); out.malPeca = at('malcek', 1, 'pesjan');
     out.gods = [1, 7].map(ri => { R.ri = ri; const e = Z.ENEMIES[Z.godFoe('perun')]; return [e.hp, e.atk]; });
+    out.gozdGods = ['veles', 'dazbog'].map(id => { R.ri = 4; const e = Z.ENEMIES[Z.godFoe(id)]; return [e.hp, e.atk]; });
     return out; });
   check(curve.ptuj.join() === [1, 1.25, 1.35].map(k => Math.round(22 * 1 * 0.85 * k)).join(), 'Ptuj: Malček\'s numbers, ×1,25 on Učenjak and ×1,35 on Knjižni molj (29 Nov: two or three short words were enough)', JSON.stringify(curve.ptuj));
-  check(curve.peca[0] === Math.round(52 * 0.7 * 1 * 1.35) && curve.peca[1] === Math.round(7 * 0.7) && curve.malPeca[0] === Math.round(52 * 0.7 * 0.85) && curve.barje[0] === Math.round(45 * 2.2 * 1 * 0.88) && curve.barje[1] === Math.round(6 * 1.6),
-    'enemies grow by region: Peca ×0,7 health (Učenjak ×1,35 more) and ×0,7 attack, Barje ×2,2 (Učenjak ×0,88) and ×1,6', JSON.stringify(curve));
-  check(curve.gods.join() === [[230, 4], [590, 7]].join(), 'a god at Peca has 230 health and hits 4, at Barje 590 and 7 (170 + 60 a region, 3 + half the region)', JSON.stringify(curve.gods));
-  const steepHp = Math.round(45 * 2.2 * 1.5 * 1.2 * (1 + 0.35 * 7 / 9)), steepSpd = +(11 * (1 - 0.18 * 7 / 9)).toFixed(2);
+  check(curve.peca[0] === Math.round(52 * 0.7 * 1 * 1.35) && curve.peca[1] === Math.round(7 * 0.7) && curve.malPeca[0] === Math.round(52 * 0.7 * 0.85) && curve.barje[0] === Math.round(45 * 2.2 * 1 * 0.8) && curve.barje[1] === Math.round(6 * 1.6),
+    'enemies grow by region: Peca ×0,7 health (Učenjak ×1,35 more) and ×0,7 attack, Barje ×2,2 (Učenjak ×0,8) and ×1,6', JSON.stringify(curve));
+  // 170 + 60 a region, attack 3 + half the region, then the god's own factor (30 Nov 2026: about equally strong gods)
+  const god = (ri, f) => [Math.round((170 + 60 * ri) * f.hp), Math.max(1, Math.round((3 + Math.round(ri * 0.5)) * f.atk))];
+  check(curve.gods.join() === [god(1, { hp: 0.86, atk: 0.88 }), god(7, { hp: 0.86, atk: 0.88 })].join(), 'Perun at Peca and at Barje: the gods\' curve times his own factor (×0,86 health, ×0,88 attack)', JSON.stringify(curve.gods));
+  check(curve.gozdGods.join() === [god(4, { hp: 1.3, atk: 1.5 }), god(4, { hp: 0.58, atk: 0.7 })].join() && curve.gozdGods[0][0] > curve.gozdGods[1][0] * 2,
+    'each god has their own factor: at Trnovski gozd Veles (×1,3 / ×1,5) is far tougher than Dažbog (×0,58 / ×0,7), whose sun climbs', JSON.stringify(curve.gozdGods));
+  const steepHp = Math.round(45 * 2.2 * 1.5 * 1.38 * (1 + 0.35 * 7 / 9)), steepSpd = +(11 * (1 - 0.18 * 7 / 9)).toFixed(2);
   check(curve.moljBarje[0] === steepHp && curve.moljBarje[2] === steepSpd && curve.ucBarje[2] === 11, 'Knjižni molj steepens: by Barje more health and quicker attacks; Učenjak does not', JSON.stringify({ molj: curve.moljBarje, want: [steepHp, steepSpd], ucenjak: curve.ucBarje }));
 
   // ---- the bosses: Povodni mož with two vile; the Lintvern's health by Znanje and his wyverns by party size
