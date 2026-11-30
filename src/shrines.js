@@ -62,6 +62,58 @@ const GOD = {
 };
 const godSign = (id, cls = '') => h('img', { class: 'godsign ' + cls, src: ART['znak-' + id], alt: GOD[id].sign, draggable: 'false' });
 
+// ------------------------------------------------------------ gift or pact, and the rival gods (Game Director, 30 Nov 2026)
+// A god beaten after a prayer offers a choice: keep the gift to the end of the journey (as before), or invite the god into
+// the party for the rest of the journey, without the gift. A god who joins makes a pact (zaveza): the next journey starts
+// with the chosen starter and that god, and at the end of a random region the god's rival comes for an epic battle,
+// Spopad bogov. Won: 250 XP, everyone healed, the god stays, the duel's folk card (src/achievements.js); the rival is never
+// unlocked. Lost: the god leaves the party and the journey goes on.
+// The rivals: Perun and Veles are the thunder god and his foe from the underworld in the reconstructed Slavic myth
+// (Ivanov & Toporov); Svarog–Mokoš (the sky's smith against mother earth) and Dažbog–Stribog (the sun against the storm
+// winds) are the game's own pairs (CONFIRMED, Game Director, 30 Nov 2026).
+const RIVAL = { perun: 'veles', veles: 'perun', svarog: 'mokos', mokos: 'svarog', dazbog: 'stribog', stribog: 'dazbog' };
+// what the rival says when they come, and what the god in the party answers (game fiction, not folklore)
+const RIVAL_SAY = {
+  'perun-veles': ['Gromovnik, si se le spustil s hrasta? Tu spodaj vladajo moje korenine.', 'Spet si prilezel na svetlo, kača. Danes te strela vrne pod zemljo.'],
+  'veles-perun': ['Veles, iz korenin si prišel med ljudi? Strela te bo vrnila tja, kamor spadaš.', 'Vsakič me zadeneš in vsakič se vrnem. Tudi danes bo tako, Gromovnik.'],
+  'svarog-mokos': ['Svarog, tvoj ogenj žge mojo zemljo. Kar si skoval na nebu, bo prst spet požrla.', 'Zemlja brez ognja je le blato, Mokoš. Pokazal ti bom, kaj zmore kovačnica.'],
+  'mokos-svarog': ['Mokoš, svojo nit si spredla med smrtnike? Moj ogenj jo bo pretrgal.', 'Nit se ne pretrga, Svarog. Ovije se okoli kladiva in ga ne izpusti.'],
+  'dazbog-stribog': ['Dažbog, tvoje sonce bom zagrnil v oblake. Brez mojega vetra še oblak ne pride na nebo.', 'Vsak vihar se poleže, Stribog. Sonce pa vzide vsako jutro.'],
+  'stribog-dazbog': ['Stribog, si prinesel svoj piš? Ko se dvigne moj voz, utihne vsak veter.', 'Veter je pihal, preden si prvič vzšel, Dažbog. In pihal bo, ko boš zašel.'],
+};
+// the rival's last word when beaten
+const RIVAL_GONE = { perun: 'Nebo bo še grmelo.', veles: 'Korenine so potrpežljive.', svarog: 'Ogenj ugasne le za nekaj časa.',
+  mokos: 'Nit je dolga. Še se srečava.', dazbog: 'Jutri spet vzidem.', stribog: 'Veter se vedno vrne.' };
+// the epic battle: the rival is a god with three health bars (and three events) like the Lintvern, ×1.1 health over their
+// shrine numbers, then each rival's own factor (gods): a three-bar fight is long, so Dažbog's climbing sun and Stribog's
+// gusts weigh more than at a shrine. The regions where a rival can come: Triglav to Ljubljansko barje (never Ptuj, never
+// Ljubljanica after Povodni mož, never the Lintvern's castle). Set by simulation (tools/sim, 30 Nov 2026): Malček wins
+// 54 % of the duels (each 32–64 %), and a pact's journey is won as often as any other (docs/progression-design.md §2b).
+const RIVAL_BAL = { hp: 1.1, atk: 1, bars: 3, regions: [2, 3, 4, 5, 6, 7], gods: {
+  veles: { hp: 0.8, atk: 0.85 }, stribog: { hp: 0.65, atk: 0.75 }, dazbog: { hp: 0.55, atk: 0.8 }, perun: { hp: 0.9 }, svarog: { hp: 1.1 }, mokos: { hp: 1.05 } } };
+// The pact waits for the next journey in this browser (zg-zaveza) until newRun takes it.
+const PACT_KEY = 'zg-zaveza';
+function pactNext() { try { const p = JSON.parse(localStorage.getItem(PACT_KEY) || 'null'); return p && GOD[p.god] ? { god: p.god, rival: RIVAL[p.god] } : null; } catch (e) { return null; } }
+function setPactNext(god) { try { localStorage.setItem(PACT_KEY, JSON.stringify({ god, t: Date.now() })); } catch (e) { /* no storage: the pact is lost */ } }
+function takePactNext() { const p = pactNext(); try { localStorage.removeItem(PACT_KEY); } catch (e) { /* no storage */ } return p; }
+// newRun: the god of a pact starts the journey with the starter; their rival waits at the end of a random region, where
+// that region's shrine is taken away
+function startPact(R) {
+  const p = takePactNext(); if (!p || isGod(R.starter) || HEROES.length >= PARTY_MAX) return;
+  joinHero(p.god); unlock(p.god); R.achGod = true;
+  const ri = pick(RIVAL_BAL.regions.filter(i => i < WORLD.regions.length - 1));
+  R.pact = { god: p.god, rival: p.rival, ri, result: null };
+  if (R.shrines) delete R.shrines[ri];
+}
+const pactGod = () => { const P = S.run && S.run.pact; return P && P.result == null && HEROES.some(x => x.id === P.god) ? P : null; };
+// the rival comes at the end of the pact's region (src/journey.js, travelTick), if the god is still in the party
+const rivalWaits = () => { const P = pactGod(); return !!(P && P.ri === S.run.ri); };
+function rivalArrives() {
+  const R = S.run, P = R.pact; R.walking = false; R.prompt = null;
+  fairFight();   // as at a shrine's challenge: everyone healed for a fair fight, the health they came with kept
+  go('godcome', { god: P.rival, rival: true, ally: P.god });
+}
+
 // ------------------------------------------------------------ prayers and gifts on this journey (24 Nov 2026)
 // R.prayers: { god, ri, result }, result null while the god waits at the end of region ri, then 'won' or 'lost'.
 // Two shrines a journey, so two prayers and two challenges at most. R.gifts lists the gifts that work now;
@@ -154,7 +206,7 @@ function renderShrine(arg) {
           ? h('div', { class: 'say god' }, godSign(id), h('div', {}, h('b', {}, G.name), '»' + G.answer + '«'))
           : [h('p', { class: 'lead' }, G.look),
             h('p', {}, `Tu se ne prosi za pomoč, tu se izziva. Če se pokloniš, ti ${G.name} posodi svoj dar: ko beseda nosi tri črke iste barve, ${G.gift}.`),
-            h('p', {}, `Na koncu te pokrajine, pred kažipotom, pride ${G.name} ${G.f ? 'sama' : 'sam'} in te preizkusi. Boj mora biti pošten, zato pred njim vsem junakom vrne polno zdravje. Če ${G.f ? 'jo' : 'ga'} premagaš, ${G.f ? 'jo' : 'ga'} odkleneš za naslednje poti in ${G.f ? 'njen' : 'njegov'} dar ostane s tabo do konca poti. Če izgubiš, se pot ne konča: junaki so spet tako zdravi kot pred izzivom, dar pa ugasne, ko je za tabo še naslednja pokrajina.`),
+            h('p', {}, `Na koncu te pokrajine, pred kažipotom, pride ${G.name} ${G.f ? 'sama' : 'sam'} in te preizkusi. Boj mora biti pošten, zato pred njim vsem junakom vrne polno zdravje. Če ${G.f ? 'jo' : 'ga'} premagaš, ${G.f ? 'jo' : 'ga'} odkleneš za naslednje poti in izbereš: ${G.f ? 'njen' : 'njegov'} dar ostane s tabo do konca poti ali pa ${G.f ? 'jo' : 'ga'} povabiš v družino. Če izgubiš, se pot ne konča: junaki so spet tako zdravi kot pred izzivom, dar pa ugasne, ko je za tabo še naslednja pokrajina.`),
             h('p', { class: 'muted' }, 'Na eni poti srečaš le dve svetišči.')])),
     h('div', { class: 'row', style: { 'flex-wrap': 'wrap' } }, arg.actions.map(a => h('button', { class: 'btn' + (a.primary ? ' primary' : ''), onclick: a.fn }, a.label, h('kbd', {}, a.primary ? 'Enter' : 'Esc'))))));
   focusPage();
@@ -199,19 +251,22 @@ const HOLY_TINT = 'drop-shadow(0 0 3px rgba(255, 236, 160, .95)) drop-shadow(0 0
 const GOD_BAL = { hp: 170, perRegion: 60, atk: 3, atkPerRegion: 0.5, gods: {
   veles: { hp: 1.3, atk: 1.5 }, stribog: { hp: 1.25, atk: 1.35 }, mokos: { hp: 1.2, atk: 1.1 },
   perun: { hp: 0.86, atk: 0.88 }, svarog: { hp: 0.78, atk: 0.82 }, dazbog: { hp: 0.58, atk: 0.7 } } };
-function godFoe(id) {
-  const key = 'bog-' + id, ch = CHARS.find(c => c.id === id), ri = S.run ? S.run.ri : 3, G = GOD[id], own = (GOD_BAL.gods || {})[id] || {};
-  const hp = Math.round((GOD_BAL.hp + GOD_BAL.perRegion * ri) * (own.hp || 1)), atk = Math.max(1, Math.round((GOD_BAL.atk + Math.round(ri * GOD_BAL.atkPerRegion)) * (own.atk || 1)));
-  ENEMIES[key] = { name: G.title, f: !!G.f, art: id, tint: HOLY_TINT, hp, atk, speed: 9.5, calmStep: 0.34, size: 72,
-    xp: 40, boss: true, bars: 2, god: id, moves: { attack: ch.moves[0], gust: ch.moves[0], special: ch.moves[2] },
+// epic: the rival in Spopad bogov (RIVAL_BAL): stronger, three health bars
+function godFoe(id, epic) {
+  const key = 'bog-' + id + (epic ? '-spopad' : ''), ch = CHARS.find(c => c.id === id), ri = S.run ? S.run.ri : 3, G = GOD[id], own = (GOD_BAL.gods || {})[id] || {};
+  const ER = epic ? (RIVAL_BAL.gods || {})[id] || {} : {};
+  const E = epic ? { hp: RIVAL_BAL.hp * (ER.hp || 1), atk: RIVAL_BAL.atk * (ER.atk || 1), bars: RIVAL_BAL.bars } : { hp: 1, atk: 1, bars: 2 };
+  const hp = Math.round((GOD_BAL.hp + GOD_BAL.perRegion * ri) * (own.hp || 1) * E.hp), atk = Math.max(1, Math.round((GOD_BAL.atk + Math.round(ri * GOD_BAL.atkPerRegion)) * (own.atk || 1) * E.atk));
+  ENEMIES[key] = { name: G.title, f: !!G.f, art: id, tint: HOLY_TINT, hp, atk, speed: 9.5, calmStep: 0.34, size: epic ? 80 : 72,
+    xp: 40, boss: true, bars: E.bars, god: id, moves: { attack: ch.moves[0], gust: ch.moves[0], special: ch.moves[2] },
     // Stribog mixed the letters with every blow (Game Director, 28 Nov 2026): two gusts on everyone (Sapica, no mixing)
     // between his storms; the other gods still strike only with their special
     pattern: id === 'stribog' ? ['gust', 'gust', 'special'] : ['special'] };
   return key;
 }
 function challengeBattle(id, ch) {
-  const R = S.run, reg = WORLD.regions[R.ri], key = godFoe(id);
-  go('battle', { id: reg.id, bg: reg.bg, title: 'Izziv', sub: `${GOD[id].f ? 'Boginja' : 'Bog'} · ${ENEMIES[key].name}`, challenge: { god: id, ...ch }, stop: ch.stop || null,
+  const R = S.run, reg = WORLD.regions[R.ri], key = godFoe(id, !!ch.rival);
+  go('battle', { id: reg.id, bg: reg.bg, title: ch.rival ? 'Spopad bogov' : 'Izziv', sub: ch.rival ? `${GOD[ch.ally].name} proti ${GOD[id].to}` : `${GOD[id].f ? 'Boginja' : 'Bog'} · ${ENEMIES[key].name}`, challenge: { god: id, ...ch }, stop: ch.stop || null,
     battle: { enemies: [key], scale: null, finishers: shuffle(Object.keys(FINISHER_FX)).slice(0, 2), meterStart: 0.3, tips: [] } });
 }
 // at the god's own shrine, with the god in the party: the godly version, right away
@@ -256,6 +311,7 @@ function restoreSnap() {
 function leaveEnding(to = 'title') { resetRun(); go(to); }
 function renderGodCome(arg) {
   arg = arg || S.godArg; S.godArg = arg;
+  if (arg.rival) return renderRivalCome(arg);
   const id = arg.god, G = GOD[id], ch = CHARS.find(c => c.id === id);
   arg.go = () => { S.godArg = null; challengeBattle(id, { prayer: true }); };
   const train = trainAction(() => go('godcome', arg));   // skill points can be spent before the fight (24 Nov)
@@ -270,6 +326,24 @@ function renderGodCome(arg) {
   chorus(); focusPage();
 }
 
+// Spopad bogov: the rival comes; the two gods face each other, the rival speaks and the god in the party answers
+function renderRivalCome(arg) {
+  const id = arg.god, ally = arg.ally, G = GOD[id], A = GOD[ally], say = RIVAL_SAY[ally + '-' + id] || ['', ''];
+  arg.go = () => { S.godArg = null; challengeBattle(id, { rival: true, ally }); };
+  const train = trainAction(() => go('godcome', arg));
+  SCR.append(h('div', { class: 'hm godcome rivalcome', style: { '--c': CHARS.find(c => c.id === id).c } },
+    h('div', {}, h('div', { class: 'kind' }, 'Spopad bogov'), h('h2', {}, `${A.name} proti ${G.to}`)),
+    h('div', { class: 'rival-duo' }, godSpirit(ally, true), h('span', { class: 'rival-vs', 'aria-hidden': 'true' }, 'proti'), godSpirit(id, true)),
+    h('p', { class: 'lead' }, G.come.replace('je prišel po svoje', `je prišel po ${A.acc}`).replace('je prišla po svoje', `je prišla po ${A.acc}`)),
+    h('div', { class: 'say god' }, godSign(id), h('div', {}, h('b', {}, G.name), '»' + say[0] + '«')),
+    h('div', { class: 'say god ally' }, godSign(ally), h('div', {}, h('b', {}, A.name), '»' + say[1] + '«')),
+    h('p', { class: 'note' }, `Boj mora biti pošten: vsi junaki dobijo polno zdravje.` + (train ? ' Točke veščin lahko porabiš še pred bojem.' : '')
+      + ` Če zmagaš, ${A.name} ostane s tabo. Če izgubiš, ${A.name} zapusti družino, pot pa se nadaljuje.`),
+    h('div', { class: 'row', style: { 'flex-wrap': 'wrap' } }, h('button', { class: 'btn primary', onclick: arg.go }, 'V spopad ', h('kbd', {}, 'Enter')),
+      train ? h('button', { class: 'btn', onclick: train.fn }, train.label) : null)));
+  chorus(); focusPage();
+}
+
 // the god in person, at the end of a region: their sign above them, in a holy light (dimmer when they leave)
 const godSpirit = (id, lit) => h('div', { class: 'spirit grand godspirit' + (lit ? ' lit' : ''), style: { '--c': CHARS.find(c => c.id === id).c } },
   godSign(id, 'big'), [18, 34, 52, 68, 82].map((x, i) => h('span', { class: 'mote', style: { left: x + '%', 'animation-delay': (-i * .8) + 's' } })), spriteEl(id, CHARS.find(c => c.id === id).c, 'holy'));
@@ -277,13 +351,16 @@ const godSpirit = (id, lit) => h('div', { class: 'spirit grand godspirit' + (lit
 // after the challenge: the god's last word (won), or the god leaves (lost)
 function renderGodWord(arg) {
   arg = arg || S.godArg; S.godArg = arg;
+  if (arg.rival) return renderRivalWord(arg);
   const id = arg.god, G = GOD[id], ch = CHARS.find(c => c.id === id);
+  // after a prayer's challenge, with no god in the party yet: the gift, or the god joins (30 Nov 2026)
+  const choice = !!(arg.won && arg.prayer && arg.recruit && partyGod() < 0);
   const notes = arg.won ? [
     arg.own ? `Družina dobi točko veščine (${HEROES[partyGod()] ? HEROES[partyGod()].name : G.name} ti jo podari).` : null,
     `Vsak junak: +${GOD_XP} XP.`,
     `Pred odhodom ${G.name} vsem junakom spet vrne polno zdravje.` + (arg.raised && arg.raised.length ? ` Padli so vstali: ${arg.raised.join(', ')}.` : ''),
     arg.fresh ? `${G.name} je ${G.f ? 'odklenjena' : 'odklenjen'}: na naslednji poti ${G.f ? 'jo' : 'ga'} lahko izbereš.` : null,
-    arg.prayer ? `${G.f ? 'Njen' : 'Njegov'} dar ostane s tabo do konca poti: ko beseda nosi tri črke iste barve, ${G.gift}.` : null].filter(Boolean)
+    arg.prayer && !choice ? `${G.f ? 'Njen' : 'Njegov'} dar ostane s tabo do konca poti: ko beseda nosi tri črke iste barve, ${G.gift}.` : null].filter(Boolean)
     : [`${G.name} odide brez besede.`, 'Pot se nadaljuje: junaki so spet tako zdravi kot pred izzivom.',
       arg.prayer ? `${G.f ? 'Njen' : 'Njegov'} dar ostane s tabo, dokler ni za tabo še naslednja pokrajina; potem ugasne.` : null].filter(Boolean);
   SCR.append(h('div', { class: 'hm godword', style: { '--c': ch.c } },
@@ -291,9 +368,48 @@ function renderGodWord(arg) {
     godSpirit(id, arg.won),
     arg.won ? h('div', { class: 'say god' }, godSign(id), h('div', {}, h('b', {}, G.name), '»' + G.won + '«')) : null,
     notes.map(n => h('p', { class: 'note' }, n)),
+    choice ? h('div', { class: 'godchoice' },
+      h('h3', {}, 'Dar ali zaveza?'),
+      h('p', {}, `${G.f ? 'Njen' : 'Njegov'} dar lahko obdržiš do konca poti: ko beseda nosi tri črke iste barve, ${G.gift}.`),
+      h('p', {}, `Lahko pa ${G.f ? 'jo' : 'ga'} povabiš v družino, brez darú. ${G.name} gre s teboj do konca te poti in tudi na naslednjo. `
+        + `Tam ${G.f ? 'bo izzvala' : 'bo izzval'} ${GOD[RIVAL[id]].f ? 'svojo tekmico' : 'svojega tekmeca'} ${GOD[RIVAL[id]].acc} na spopad bogov. Če spopad izgubiš, te zapusti.`)) : null,
+    h('div', { class: 'row', style: { 'flex-wrap': 'wrap' } },
+      h('button', { class: 'btn primary', onclick: () => arg.next() }, choice ? 'Obdrži dar ' : arg.nextLabel, h('kbd', {}, 'Enter')),
+      choice ? h('button', { class: 'btn', onclick: () => arg.recruit() }, `Povabi ${G.f ? 'jo' : 'ga'} v družino`) : null)));
+  if (arg.won) chorus();
+  focusPage();
+}
+// after Spopad bogov: the rival's last word (won), or the god in the party leaves (lost)
+function renderRivalWord(arg) {
+  const id = arg.god, G = GOD[id], A = GOD[arg.ally];
+  const notes = arg.won ? [`${A.name} ostane s tabo do konca poti.`, `Vsak junak: +${GOD_XP} XP.`, 'Vsi junaki so spet polno zdravi.' + (arg.raised && arg.raised.length ? ` Padli so vstali: ${arg.raised.join(', ')}.` : ''),
+    `${G.name} se ne pridruži: tekmeci se ne odklenejo.`]
+    : [arg.left ? `${A.name} zapusti družino: svoj spor ${A.f ? 'bo končala' : 'bo končal'} ${A.f ? 'sama' : 'sam'}.` : `${A.name} ostane, ker je v družini ${A.f ? 'ostala sama' : 'ostal sam'}.`,
+      'Pot se nadaljuje: junaki so spet tako zdravi kot pred spopadom.'];
+  SCR.append(h('div', { class: 'hm godword rivalword', style: { '--c': CHARS.find(c => c.id === id).c } },
+    h('div', {}, h('div', { class: 'kind' }, arg.won ? 'Spopad bogov je dobljen' : 'Spopad bogov je izgubljen'), h('h2', {}, `${A.name} proti ${G.to}`)),
+    h('div', { class: 'rival-duo' }, godSpirit(arg.ally, arg.won || !arg.left), h('span', { class: 'rival-vs', 'aria-hidden': 'true' }, 'proti'), godSpirit(id, !arg.won)),
+    arg.won ? h('div', { class: 'say god' }, godSign(id), h('div', {}, h('b', {}, G.name), '»' + RIVAL_GONE[id] + '«')) : null,
+    notes.map(n => h('p', { class: 'note' }, n)),
     h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => arg.next() }, arg.nextLabel, h('kbd', {}, 'Enter')))));
   if (arg.won) chorus();
   focusPage();
+}
+// "Povabi ga v družino": the gift goes out, the god joins (a full party chooses whom to leave, or keeps the gift after
+// all) and the pact waits for the next journey. at: the place to take (tools/sim), else the meeting screen asks.
+function recruitGod(id, done, at) {
+  const R = S.run; if (!R) return done();
+  const take = k => {
+    R.gifts = (R.gifts || []).filter(g => g !== id); if (R.giftUntil) delete R.giftUntil[id];
+    joinHero(id, k); achRecruit(id); setPactNext(id); sfx('win', { vol: .6 });
+    toast(`${GOD[id].name} gre s teboj. Na naslednji poti ${GOD[id].f ? 'bo izzvala' : 'bo izzval'} ${GOD[RIVAL[id]].acc}.`);
+    done();
+  };
+  if (at != null || HEROES.length < PARTY_MAX) return take(at != null && at >= 0 ? at : undefined);
+  go('hero', { kind: 'meet', ids: [id], sel: 0,
+    info: () => `Družina je polna (trije). Če ${GOD[id].f ? 'jo' : 'ga'} vzameš s seboj, se mora eden od tvojih posloviti.`,
+    actions: () => HEROES.map((x, k) => ({ label: `${S.heroes[k].down ? 'Zapusti' : 'Namesto'}: ${x.name}${S.heroes[k].down ? ' (obležal)' : ''}`, fn: () => take(k) }))
+      .concat([{ label: 'Raje obdrži dar', fn: done }]) });
 }
 
 // after a challenge battle (src/game.js, showResult): rewards on a win, then what comes next
@@ -305,6 +421,8 @@ function challengeWon(node) {
   if (R) delete R.godSnap;
   gainXp(GOD_XP, null, true);
   if (C.own) { const pg = partyGod(); if (pg >= 0 && S.run) { S.heroes[pg].pts = heroPts(S.heroes[pg]) + 1; chorus(); } }   // a point for the party god (balance E: their own)
+  // Spopad bogov: the rival is never unlocked; the duel's card (src/achievements.js)
+  if (C.rival) { if (R && R.pact) R.pact.result = 'won'; achRival(C.ally, C.god, true); return { raised, fresh: false }; }
   const fresh = unlock(C.god);
   achGodBeaten(C.god);   // src/achievements.js
   if (C.prayer && R) { const p = (R.prayers || []).find(x => x.god === C.god && !x.result); if (p) p.result = 'won'; }
@@ -315,6 +433,15 @@ function challengeWon(node) {
 function challengeLost(node) {
   const C = node.challenge, R = S.run; if (!R) return;
   restoreSnap();
+  // Spopad bogov lost: the god of the pact leaves the party (Game Director, 30 Nov 2026), unless they are the last one
+  if (C.rival) {
+    if (R.pact) R.pact.result = 'lost';
+    achRival(C.ally, C.god, false);
+    const k = HEROES.findIndex(x => x.id === C.ally);
+    if (k < 0 || HEROES.length < 2) return { left: false };
+    HEROES.splice(k, 1); S.heroes.splice(k, 1); S.lastHero = 0; if (typeof fitGroups === 'function') fitGroups();
+    return { left: true };
+  }
   if (C.prayer) {
     const p = (R.prayers || []).find(x => x.god === C.god && !x.result); if (p) p.result = 'lost';
     if (R.gifts.includes(C.god)) { R.giftUntil = R.giftUntil || {}; R.giftUntil[C.god] = R.ri + 1; }
