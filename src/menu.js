@@ -156,7 +156,7 @@ const CONTROLS_DESK = [
   ['Mreža črk', [[['a–ž'], 'tipkaj besedo; pot po sosednjih črkah se poišče sama'], ['miška', 'vleci čez sosednje črke ali klikaj eno za drugo; ponoven klik na zadnjo črko jo odstrani, na prvo pa počisti besedo'],
     [['Enter'], 'pošlji besedo'], [['Backspace', 'Del'], 'briši črko · počisti besedo'], [['presledek'], 'izreci zagovor, ko je poln'],
     [['←', '→'], 'izberi nasprotnika, ki ga napadeš'], [['1', '2', '3'], 'namig · premešaj mrežo · torba']]],
-  ['Kolo črk', [[['a–ž'], 'izberi črko na kolesu'], ['miška', 'vleci čez črke in spusti ali klikaj eno za drugo in zadnjo še enkrat'], [['Enter'], 'pošlji besedo'],
+  ['Kolo črk', [[['a–ž'], 'izberi črko na kolesu'], ['miška', 'vleci čez črke in spusti ali klikaj eno za drugo in pošlji s Pošlji; ponoven klik na zadnjo črko jo odstrani, na prvo pa počisti besedo'], [['Enter'], 'pošlji besedo'],
     [['Backspace'], 'briši zadnjo črko'], [['presledek'], 'premešaj kolo'], [['?'], 'razkrij črko (število je omejeno)']]],
   ['Klasična križanka', [[['a–ž'], 'vpiši odgovor'], [['Tab', 'Enter'], 'naslednja beseda (Shift + Tab: prejšnja)'], [['←', '↑', '↓', '→'], 'premik po mreži'],
     [['Backspace'], 'briši črko'], [['?'], 'razkrij črko (število je omejeno)']]],
@@ -168,10 +168,10 @@ const CONTROLS_PHONE = [
   ['Mreža črk', [['Vleci', 'po sosednjih črkah, tudi poševno, in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko, nato Pošlji ob besedi; ponoven pritisk na zadnjo črko jo odstrani, na prvo pa počisti besedo'],
     ['⌫', 'ob besedi briše zadnjo črko'],
     ['Predlog', 'pritisk na predlog ga pošlje'], ['Gumbi', 'Zagovor, Namig, Premešaj in Torba so pod mrežo']]],
-  ['Kolo črk', [['Vleci', 'po črkah na kolesu in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko in zadnjo še enkrat'], ['⟳', 'v sredini kolesa premeša črke'],
+  ['Kolo črk', [['Vleci', 'po črkah na kolesu in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko, nato Pošlji ob besedi; ponoven pritisk na zadnjo črko jo odstrani, na prvo pa počisti besedo'], ['⌫', 'ob besedi briše zadnjo črko'], ['⟳', 'v sredini kolesa premeša črke'],
     ['Razkrij', 'pokaže eno črko (ne na stopnji Knjižni molj)']]],
   ['Klasična križanka in plaz', [['Tipkovnica', 'slovenska tipkovnica v igri, s Č, Š in Ž'], ['Naprej', 'skoči na naslednjo besedo; izbereš jo lahko tudi s pritiskom na mrežo'], ['Razkrij črko', 'pokaže eno črko (ne na stopnji Knjižni molj)']]],
-  ['Skrinja in konice', [['Pritiskaj', 'črke v pravem vrstnem redu'], ['✕ in Pošlji', 'ob besedi: počisti jo ali jo oddaj']]],
+  ['Skrinja in konice', [['Pritiskaj', 'črke v pravem vrstnem redu; v skrinji pritisk na že izbrano črko jo odstrani skupaj s črkami za njo'], ['⌫ in Pošlji', 'ob besedi: briši zadnjo črko ali oddaj besedo']]],
 ];
 // what each kind of device is, and why a bigger screen is nicer
 const PLATFORMS = [
