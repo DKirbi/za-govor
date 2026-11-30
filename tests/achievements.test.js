@@ -30,8 +30,8 @@ run(async () => {
   const cat = await ev(() => { const A = window.__ZG.ACH.achievements;
     return { n: A.length, groups: [...new Set(A.map(a => a.group))], story: A.filter(a => a.group === 'Zgodbe').length, hidden: A.filter(a => a.hidden).map(a => a.id),
       typed: A.every(a => a.rule && (a.rule.count || a.rule.set || a.rule.event)), tiers: [...new Set(A.map(a => a.tier))], party: A.find(a => a.id === 'druzina-ostane-skupaj').text }; });
-  check(cat.n === 60 && cat.story === 15 && cat.hidden.join() === 'zlatorogova-zapuscina,zadnja-beseda' && cat.typed && cat.tiers.join() === 'bronasta,srebrna,zlata',
-    'data/achievements.json: 60 achievements with typed rules (15 story cards, two hidden), bronasta, srebrna, zlata', JSON.stringify(cat));
+  check(cat.n === 67 && cat.story === 15 && cat.hidden.join() === 'zlatorogova-zapuscina,zadnja-beseda' && cat.typed && cat.tiers.join() === 'bronasta,srebrna,zlata',
+    'data/achievements.json: 67 achievements with typed rules (15 story cards, 6 duel cards since 30 Nov, two hidden), bronasta, srebrna, zlata', JSON.stringify(cat));
   check(/trije/.test(cat.party), 'Družina ostane skupaj asks for the party of three', cat.party);
 
   // ---------------------------------------------------------------- test mode and practice battles do not count
@@ -109,7 +109,7 @@ run(async () => {
     return { groups: q('.achs .achgroup h3').map(h => h.firstChild.textContent), got: q('.ach.got').length, bars: q('.ach .ach-bar').length,
       secret: q('.ach.secret b').slice(0, 1).map(b => b.firstChild.textContent), tier: (document.querySelector('.ach.got .ach-tier') || {}).textContent,
       lockedStory: q('.storycards .ach.secret').length, count: document.querySelector('.achs h2 .tag').textContent }; });
-  check(pg.groups.join() === 'Besede,Pošasti,Pot,Druščina,Skrivnost,Karte zgodb' && pg.got >= 2 && pg.bars > 10 && pg.secret[0] === '???' && pg.tier === 'bronasta' && pg.lockedStory >= 10 && /^\d+ od 60$/.test(pg.count),
+  check(pg.groups.join() === 'Besede,Pošasti,Pot,Druščina,Spopadi,Skrivnost,Karte zgodb,Karte spopadov bogov' && pg.got >= 2 && pg.bars > 10 && pg.secret[0] === '???' && pg.tier === 'bronasta' && pg.lockedStory >= 10 && /^\d+ od 67$/.test(pg.count),
     'Dosežki in junaki: groups, tier tags, progress bars, ??? for secrets and for the cards of heroes not met', JSON.stringify(pg));
 
   // ---------------------------------------------------------------- the hero screen: bio ↔ skill cards, a card full screen
