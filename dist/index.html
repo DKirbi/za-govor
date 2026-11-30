@@ -1548,6 +1548,12 @@ body.mobile .skillcards.compact ul { gap: 8px; }
 .wrow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; width: min(100%, 360px); min-height: 32px; }
 .wrow > :first-child { justify-self: start; } .wrow > :last-child { justify-self: end; font-size: 13px; }
 .wrow .wrev { min-height: 30px; padding: 3px 10px; font-size: 13px; white-space: nowrap; }
+/* a tapped word: ⌫ and Pošlji in the count's place (30 Nov 2026), sized to keep the row one row */
+.wend { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 0; }
+.wtap { display: inline-flex; align-items: center; gap: 6px; }
+.wtap[hidden], .wextra[hidden] { display: none; }
+.wtap .btn.clr.back { width: 38px; height: 38px; font-size: 19px; }
+.wtap .btn.send, body.mobile .wtap .btn.send { min-height: 38px; padding: 6px 12px; font-size: 14px; }
 .wword { min-height: 30px; font-size: 22px; font-weight: 800; letter-spacing: .08em; color: var(--gold); text-align: center; white-space: nowrap; }
 .wword.said { font-size: 16px; letter-spacing: 0; }
 .wword .ph { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: 0; line-height: 1.25; color: var(--dim); white-space: normal; }
@@ -5372,7 +5378,9 @@ function renderChest() {
       h('div', { class: 'sendrow' },
         h('div', { class: 'guess' }, [...E.item.w].map((_, k) => h('span', { class: 'lt' }, E.sel[k] != null ? E.letters[E.sel[k]].ch : ''))),
         E.done ? null : h('div', { class: 'wbtns' },
-          h('button', { class: 'btn clr', onclick: chestClear, disabled: !guess.length, 'aria-label': 'Počisti besedo', title: 'Počisti besedo (Del)' }, '✕'),
+          // ⌫ takes the last letter off (Game Director, 30 Nov 2026: ✕ means close); a tap on a picked letter takes it off with
+          // the letters after it, so the first one clears the word (chestPick); Del still clears on a computer
+          h('button', { class: 'btn clr back', onclick: chestBack, disabled: !guess.length, 'aria-label': 'Briši zadnjo črko', title: 'Briši zadnjo črko (Backspace)' }, '⌫'),
           h('button', { class: 'btn primary send' + (guess.length >= MINW() ? ' ready' : ''), disabled: guess.length < MINW(), onclick: chestSubmit }, 'Pošlji', S.mobile ? null : [' ', h('kbd', {}, 'Enter')]))),
       h('div', { class: 'letters' }, E.letters.map((l, i) => h('div', { class: 'tile' + (l.used ? ' used' : ''), onclick: () => chestPick(i) }, l.ch))),
       E.msg ? h('p', { class: 'fb ' + E.msgKind }, E.msg) : null,
@@ -5380,7 +5388,6 @@ function renderChest() {
       E.loot ? h('p', { class: 'lootline' }, itemIcon(E.loot.id), h('b', {}, E.loot.name), ' — ', E.loot.text) : null,
       E.done ? h('div', {}, h('button', { class: 'btn primary', onclick: () => finishEvent() }, 'Na pot ', h('kbd', {}, 'Enter')))
       : h('div', { class: 'row', style: { 'justify-content': 'flex-start', 'flex-wrap': 'wrap' } },
-        h('button', { class: 'btn small', onclick: chestBack }, '⌫ Zadnja črka'),
         h('button', { class: 'btn small', onclick: () => { E.letters = shuffle(E.letters.map((l, i) => ({ ...l, i }))); chestRemap(); } }, 'Premešaj')),
       null)));
 }
@@ -6707,7 +6714,7 @@ function tutWheel(kind) {
     : `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, te opazijo in bitka se nadaljuje v mreži črk.`;
   return { title: { finisher: 'Zagovor: kolo črk', lock: 'Zaklepanje: kolo črk', ambush: 'Zaseda: kolo črk' }[kind], lead, fig: figWheel(), calm: kind === 'finisher' || !secs, time,
     steps: [
-      S.mobile ? ['Vleci s prstom po črkah na kolesu in ga dvigni, ko je beseda cela. Črke lahko tudi pritiskaš eno za drugo in zadnjo pritisneš še enkrat.'] : ['Vleci z miško po črkah na kolesu ali tipkaj črke; ', K('Enter'), ' pošlje besedo.'],
+      S.mobile ? ['Vleci s prstom po črkah na kolesu in ga dvigni, ko je beseda cela. Črke lahko tudi pritiskaš eno za drugo in besedo pošlješ s Pošlji; ponoven pritisk na zadnjo črko jo odstrani, na prvo pa počisti besedo.'] : ['Vleci z miško po črkah na kolesu, klikaj jih ali tipkaj; ', K('Enter'), ' ali Pošlji pošlje besedo. Ponoven klik na zadnjo črko jo odstrani, na prvo pa počisti besedo.'],
       ['Opisov ni: dolžino besede kaže križanka, nekaj črk je že vpisanih. Beseda iz križanke pozeleni in takoj sproži napad.'],
       kind === 'lock' && key ? ['Zlato obrobljena beseda je geslo: ko jo najdeš, se rešiš takoj. Čim manj njenih črk je bilo vidnih, tem močnejši je protinapad.'] : null,
       ['Prava beseda, ki je ni v križanki, je dodatna beseda: šibek udarec. ⟳ v sredini kolesa premeša črke.' + (LV().reveals ? ' Gumb »Razkrij črko« pokaže eno črko.' : '')]] };
@@ -6728,7 +6735,7 @@ const TUT = {
   chest: () => ({ title: 'Zaklenjena skrinja', lead: 'Iz premešanih črk sestavi skrito besedo. Namig pove, kaj iščeš.', fig: figChest(),
     time: `Rdeča črta je čas${evSecs('timeMax')}. Ko poteče, skrinja ostane zaklenjena.`,
     steps: [
-      S.mobile ? ['Pritiskaj črke v pravem vrstnem redu. Če se zmotiš, besedo počisti z ✕.'] : ['Tipkaj črke ali klikaj nanje. Če se zmotiš, besedo počisti z ✕ ali tipko Del.'],
+      S.mobile ? ['Pritiskaj črke v pravem vrstnem redu. Če se zmotiš, ⌫ ob besedi briše zadnjo črko; pritisk na že izbrano črko jo odstrani skupaj s črkami za njo, prva počisti besedo.'] : ['Tipkaj črke ali klikaj nanje. Če se zmotiš, ⌫ ali Backspace briše zadnjo črko, Del počisti besedo; klik na že izbrano črko jo odstrani skupaj s črkami za njo.'],
       S.mobile ? ['Pritisni Pošlji. Prva prava beseda zaključi dogodek.'] : [K('Enter'), ' odda besedo. Prva prava beseda zaključi dogodek.'],
       ['Beseda iz vseh črk odpre skrinjo in prinese celo nagrado. Krajša prava beseda prinese le del.']] }),
   darts: () => ({ title: 'Past s konicami', lead: 'Zid z režami. Iz vsake reže vzemi eno črko, od leve proti desni.', fig: figDarts(),
@@ -7440,7 +7447,7 @@ const CONTROLS_DESK = [
   ['Mreža črk', [[['a–ž'], 'tipkaj besedo; pot po sosednjih črkah se poišče sama'], ['miška', 'vleci čez sosednje črke ali klikaj eno za drugo; ponoven klik na zadnjo črko jo odstrani, na prvo pa počisti besedo'],
     [['Enter'], 'pošlji besedo'], [['Backspace', 'Del'], 'briši črko · počisti besedo'], [['presledek'], 'izreci zagovor, ko je poln'],
     [['←', '→'], 'izberi nasprotnika, ki ga napadeš'], [['1', '2', '3'], 'namig · premešaj mrežo · torba']]],
-  ['Kolo črk', [[['a–ž'], 'izberi črko na kolesu'], ['miška', 'vleci čez črke in spusti ali klikaj eno za drugo in zadnjo še enkrat'], [['Enter'], 'pošlji besedo'],
+  ['Kolo črk', [[['a–ž'], 'izberi črko na kolesu'], ['miška', 'vleci čez črke in spusti ali klikaj eno za drugo in pošlji s Pošlji; ponoven klik na zadnjo črko jo odstrani, na prvo pa počisti besedo'], [['Enter'], 'pošlji besedo'],
     [['Backspace'], 'briši zadnjo črko'], [['presledek'], 'premešaj kolo'], [['?'], 'razkrij črko (število je omejeno)']]],
   ['Klasična križanka', [[['a–ž'], 'vpiši odgovor'], [['Tab', 'Enter'], 'naslednja beseda (Shift + Tab: prejšnja)'], [['←', '↑', '↓', '→'], 'premik po mreži'],
     [['Backspace'], 'briši črko'], [['?'], 'razkrij črko (število je omejeno)']]],
@@ -7452,10 +7459,10 @@ const CONTROLS_PHONE = [
   ['Mreža črk', [['Vleci', 'po sosednjih črkah, tudi poševno, in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko, nato Pošlji ob besedi; ponoven pritisk na zadnjo črko jo odstrani, na prvo pa počisti besedo'],
     ['⌫', 'ob besedi briše zadnjo črko'],
     ['Predlog', 'pritisk na predlog ga pošlje'], ['Gumbi', 'Zagovor, Namig, Premešaj in Torba so pod mrežo']]],
-  ['Kolo črk', [['Vleci', 'po črkah na kolesu in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko in zadnjo še enkrat'], ['⟳', 'v sredini kolesa premeša črke'],
+  ['Kolo črk', [['Vleci', 'po črkah na kolesu in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko, nato Pošlji ob besedi; ponoven pritisk na zadnjo črko jo odstrani, na prvo pa počisti besedo'], ['⌫', 'ob besedi briše zadnjo črko'], ['⟳', 'v sredini kolesa premeša črke'],
     ['Razkrij', 'pokaže eno črko (ne na stopnji Knjižni molj)']]],
   ['Klasična križanka in plaz', [['Tipkovnica', 'slovenska tipkovnica v igri, s Č, Š in Ž'], ['Naprej', 'skoči na naslednjo besedo; izbereš jo lahko tudi s pritiskom na mrežo'], ['Razkrij črko', 'pokaže eno črko (ne na stopnji Knjižni molj)']]],
-  ['Skrinja in konice', [['Pritiskaj', 'črke v pravem vrstnem redu'], ['✕ in Pošlji', 'ob besedi: počisti jo ali jo oddaj']]],
+  ['Skrinja in konice', [['Pritiskaj', 'črke v pravem vrstnem redu; v skrinji pritisk na že izbrano črko jo odstrani skupaj s črkami za njo'], ['⌫ in Pošlji', 'ob besedi: briši zadnjo črko ali oddaj besedo']]],
 ];
 // what each kind of device is, and why a bigger screen is nicer
 const PLATFORMS = [
@@ -9324,8 +9331,13 @@ function renderWheel() {
   C.wordEl = h('div', { class: 'wword', 'aria-live': 'polite' });
   C.revBtn = C.reveals > 0 ? h('button', { class: 'btn small wrev', title: 'Razkrij črko: pokaže eno črko v križanki; beseda z njo udari s pol moči', onclick: wheelReveal }, '') : null;
   C.extraEl = h('span', { class: 'wextra muted' });
-  // the word being made sits between Razkrij črko and the count, in one row over the wheel
-  UI.puzzle.append(h('div', { class: 'wbody' }, h('div', { class: 'wgridwrap' }, grid), h('div', { class: 'wrow' }, C.revBtn || h('span'), C.wordEl, C.extraEl), C.wheel));
+  // a tapped word goes out with Pošlji, and ⌫ takes its last letter off (Game Director, 30 Nov 2026, as in the mesh);
+  // they take the count's place while letters are tapped, so the row stays one row and a drag never shows them
+  C.backBtn = h('button', { class: 'btn clr back', type: 'button', 'aria-label': 'Briši zadnjo črko', title: 'Briši zadnjo črko (Backspace)', onclick: wheelBack }, '⌫');
+  C.sendBtn = h('button', { class: 'btn primary small send', type: 'button', title: 'Pošlji besedo (Enter)', onclick: () => wheelSubmit() }, 'Pošlji');
+  C.tapEl = h('span', { class: 'wtap' }, C.backBtn, C.sendBtn);
+  // the word being made sits between Razkrij črko and the count (or ⌫ and Pošlji), in one row over the wheel
+  UI.puzzle.append(h('div', { class: 'wbody' }, h('div', { class: 'wgridwrap' }, grid), h('div', { class: 'wrow' }, C.revBtn || h('span'), C.wordEl, h('span', { class: 'wend' }, C.extraEl, C.tapEl)), C.wheel));
   if (B.paused) UI.puzzle.append(h('div', { class: 'pausebanner' }, h('div', {}, 'Premor — ', h('button', { class: 'btn', onclick: togglePause }, 'Nadaljuj'))));
   wheelPaint();
 }
@@ -9348,13 +9360,19 @@ function wheelPaint() {
   }
   if (C.revBtn) { C.revBtn.textContent = `Razkrij · ${C.reveals}`; C.revBtn.disabled = C.reveals <= 0; }
   if (C.kind === 'boss') bossStrip();
+  if (!C.sel.length) C.tapped = false;
+  const tapping = C.sel.length > 0 && C.tapped && !(C.drag && C.moved);
+  C.tapEl.hidden = !tapping; C.extraEl.hidden = tapping; C.sendBtn.disabled = C.sel.length < 2;
   C.extraEl.textContent = `še ${C.D.entries.length - C.solved.size}` + (C.extra.size ? ` · +${C.extra.size}` : '');
   C.extraEl.title = `Besed v križanki še: ${C.D.entries.length - C.solved.size}` + (C.extra.size ? `; dodatnih besed: ${C.extra.size}` : '');
   const q = UI.puzzle.querySelector('.wq'); if (q) q.classList.toggle('new', !TUT_SEEN.has(wheelTutKind(C.kind)));
 }
-// drag over the letters (the line follows the finger) and let go to send; or tap them one by one and tap the last
-// one again to send. Going back to the letter before the last takes the last one off.
+// drag over the letters (the line follows the finger) and let go to send; going back to the letter before the last takes
+// the last one off. Or tap them one by one and send with Pošlji (Game Director, 30 Nov 2026, as in the mesh; supersedes
+// "tap the last one again to send"): the last letter again takes it off, the first again clears the word, one in between
+// goes back to it. What a tap does is decided when the finger lifts (tapOn), so a drag from there is still a drag.
 function wheelPointer(C) {
+  let tapOn = null;
   const W = C.wheel;
   const at = e => { const r = W.getBoundingClientRect(); return [100 * (e.clientX - r.left) / r.width, 100 * (e.clientY - r.top) / r.height]; };
   const hit = p => C.pos.findIndex(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 11);
@@ -9362,10 +9380,12 @@ function wheelPointer(C) {
     if (B.cw !== C || B.paused) return;
     const p = at(e), i = hit(p); if (i < 0) return;
     e.preventDefault(); try { W.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
-    if (C.sel.length && !C.drag) {   // tapping: the last letter again sends, an earlier one goes back to it
-      if (i === C.sel[C.sel.length - 1]) { wheelSubmit(); return; }
+    tapOn = null;
+    if (C.sel.length && !C.drag) {   // tapping on: the first letter again clears, the last again takes it off (on lift)
       const j = C.sel.indexOf(i);
-      if (j >= 0) C.sel = C.sel.slice(0, j + 1); else C.sel.push(i);
+      if (j === 0) { tapOn = 'clear'; C.sel = [i]; }   // a drag from here starts the word again
+      else if (j === C.sel.length - 1) tapOn = 'pop';
+      else if (j > 0) C.sel = C.sel.slice(0, j + 1); else C.sel.push(i);
     } else C.sel = [i];
     C.drag = true; C.moved = false; C.pt = p; sfx('sel', { rate: 1.2, vol: .4 }); wheelPaint();
   });
@@ -9378,7 +9398,12 @@ function wheelPointer(C) {
     }
     wheelPaint();
   });
-  const up = () => { if (!C.drag || B.cw !== C) return; C.drag = false; C.pt = null; if (C.moved) wheelSubmit(); else wheelPaint(); };
+  const up = () => {
+    if (!C.drag || B.cw !== C) return; C.drag = false; C.pt = null;
+    if (C.moved) { wheelSubmit(); return; }
+    if (tapOn === 'clear') C.sel = []; else if (tapOn === 'pop') C.sel.pop();
+    C.tapped = C.sel.length > 0; tapOn = null; wheelPaint();
+  };
   W.addEventListener('pointerup', up); W.addEventListener('pointercancel', up);
 }
 function wheelSay(text, kind) {
@@ -9438,14 +9463,15 @@ function wheelShuffle() {
 function wheelKey(e) {
   const C = B.cw, k = e.key;
   if (k === 'Enter') { e.preventDefault(); wheelSubmit(); return; }
-  if (k === 'Backspace') { e.preventDefault(); C.sel.pop(); wheelPaint(); return; }
+  if (k === 'Backspace') { e.preventDefault(); wheelBack(); return; }
   if (k === ' ') { e.preventDefault(); wheelShuffle(); return; }
   if (k === '?') { e.preventDefault(); wheelReveal(); return; }
   const ch = letterKey(e); if (!ch) return;
   e.preventDefault();
   const i = C.D.letters.findIndex((x, j) => letterEq(x, ch) && !C.sel.includes(j));
-  if (i >= 0) { C.sel.push(i); C.drag = false; sfx('sel', { rate: 1.2, vol: .4 }); wheelPaint(); } else wheelSay(`${UP(ch)} ni na kolesu`, 'bad');
+  if (i >= 0) { C.sel.push(i); C.drag = false; C.tapped = true; sfx('sel', { rate: 1.2, vol: .4 }); wheelPaint(); } else wheelSay(`${UP(ch)} ni na kolesu`, 'bad');
 }
+function wheelBack() { const C = B && B.cw; if (!C || C.D.style !== 'wheel') return; C.sel.pop(); wheelPaint(); }
 
 // ============================================================ bosses: health bars and timed letter-wheel events
 // Game Director, 24 Nov 2026 (docs/progression-design.md §12), built on 28 Nov 2026 ("implement bosses and minibosses
