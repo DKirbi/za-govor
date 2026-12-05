@@ -1,5 +1,5 @@
 // Pošlji besede: rejected words (manjka) and words found for the first time (pomen) are chips; the
-// player picks words and sends them to the Google Form (captured here, nothing leaves the machine).
+// player taps one and that word is sent to the Google Form at once (captured here, nothing leaves the machine).
 // No text fields. Kaj pomeni? on the battle result asks in one tap. Unsent reports wait in a queue.
 const { openGame, runner, sleep } = require('./harness');
 const { check, run } = runner('Pošlji besede (missing words and Kaj pomeni?)');
@@ -46,30 +46,34 @@ run(async () => {
   check(btn && /Pošlji besede\s*2/.test(btn), 'the pause screen has Pošlji besede with the number of words waiting', btn);
   await page.click('.overlay.pause .rp-open'); await sleep(150);
   const panel = await page.evaluate(() => ({ inputs: document.querySelectorAll('.report input').length, groups: [...document.querySelectorAll('.report .rl-h')].map(e => e.textContent),
-    chips: [...document.querySelectorAll('.report .rejlist .prop')].map(c => c.textContent), send: document.querySelector('.report .rp-send .btn').disabled }));
-  check(panel.inputs === 0 && panel.groups.length === 2 && panel.chips.length === 2 && panel.send, 'the panel has two groups of chips (zavrnjene, nove), no text fields, and Pošlji izbrane is off until a word is picked', JSON.stringify(panel));
+    chips: [...document.querySelectorAll('.report .rejlist button.prop')].map(c => c.textContent), send: !!document.querySelector('.report .rp-send') }));
+  check(panel.inputs === 0 && panel.groups.length === 2 && panel.chips.length === 2 && !panel.send, 'the panel has two groups of chips (zavrnjene, nove), no text fields and no send button', JSON.stringify(panel));
   await shot('report-01-pause-panel');
 
-  // 4. a tap picks a word, a second tap drops it; picking both and sending posts one row per word
-  const chipOf = w => page.evaluate(w => [...document.querySelectorAll('.report .rejlist .prop')].findIndex(c => c.textContent.replace('✓ ', '').startsWith(w.toUpperCase())), w);
-  const tapChip = async w => { const i = await chipOf(w); await page.evaluate(i => document.querySelectorAll('.report .rejlist .prop')[i].click(), i); await sleep(80); };
-  await tapChip(bad); await tapChip(bad);
-  check(await page.evaluate(() => document.querySelectorAll('.report .prop.on').length) === 0, 'a second tap drops a picked word');
+  // 4. a tap on a chip sends that word at once: one row per word, the chip turns to ✓ and stays in place
+  const tapChip = w => page.evaluate(w => [...document.querySelectorAll('.report .rejlist button.prop')].find(c => c.textContent.startsWith(w.toUpperCase())).click(), w);
   const t0 = await page.evaluate(() => window.__ZG.B.time);
-  await tapChip(bad); await tapChip(found.w);
-  check(await page.evaluate(() => /Pošlji izbrane \(2\)/.test(document.querySelector('.report .rp-send .btn').textContent)), 'Pošlji izbrane counts the picked words');
-  await page.click('.report .rp-send .btn'); await sleep(500);
+  await tapChip(bad); await sleep(300);
+  const one = await page.evaluate(() => ({ sent: [...document.querySelectorAll('.report .prop.sent')].map(c => c.textContent), left: document.querySelectorAll('.report .rejlist button.prop').length,
+    focus: !!document.activeElement && document.activeElement.matches('.report .rejlist button.prop'), status: (document.querySelector('.report .fb') || {}).textContent }));
+  check(posts.length === 1 && posts[0].body['entry.11'] === bad && one.sent.join() === '✓ ' + bad.toUpperCase() && one.left === 1 && one.focus && /poslana v pregled/.test(one.status),
+    'one tap sends the word: one row goes out, the chip turns to ✓ in place and the keyboard moves on to the next chip', JSON.stringify({ posts: posts.map(p => p.body), ...one }));
+  await tapChip(found.w); await sleep(300);
   const byWord = Object.fromEntries(posts.map(p => [p.body['entry.11'], p.body]));
   check(posts.length === 2 && posts.every(p => p.url.endsWith(`/forms/d/e/${FORM}/formResponse`)) && byWord[bad] && byWord[bad]['entry.33'] === 'manjka' && byWord[bad]['entry.22'] === 'mreža črk'
-    && byWord[found.w] && byWord[found.w]['entry.33'] === 'pomen' && /Malček/.test(byWord[bad]['entry.44'] || ''),
+    && byWord[found.w] && byWord[found.w]['entry.33'] === 'pomen' && /Malček/.test(byWord[bad]['entry.44'] || '') && !/ponovno/.test(byWord[bad]['entry.44'] || ''),
     'one row per word goes to the form: the word, where, the kind (manjka / pomen) and the level', JSON.stringify(posts.map(p => p.body)));
-  const after = await page.evaluate(() => ({ status: (document.querySelector('.report .fb') || {}).textContent, chips: document.querySelectorAll('.report .rejlist .prop').length, paused: window.__ZG.G.paused, t: window.__ZG.B.time }));
-  check(/poslani v pregled/.test(after.status) && after.chips === 0 && after.paused && Math.abs(after.t - t0) < 0.05, 'sent words leave the lists, and the clock still stands', JSON.stringify(after));
+  const after = await page.evaluate(() => ({ status: (document.querySelector('.report .fb') || {}).textContent, chips: document.querySelectorAll('.report .rejlist button.prop').length,
+    sent: document.querySelectorAll('.report .prop.sent').length, paused: window.__ZG.G.paused, t: window.__ZG.B.time }));
+  check(/poslana v pregled/.test(after.status) && after.chips === 0 && after.sent === 2 && after.paused && Math.abs(after.t - t0) < 0.05, 'both chips show ✓, nothing is left to tap, and the clock still stands', JSON.stringify(after));
   await shot('report-02-sent');
 
   // 5. back to the pause menu, Esc resumes
   await page.evaluate(() => [...document.querySelectorAll('.report .btn')].find(b => /Nazaj na premor/.test(b.textContent)).click()); await sleep(100);
   check(await page.evaluate(() => !!document.querySelector('.overlay.pause .pause-actions')), 'Nazaj na premor brings the pause menu back');
+  await page.click('.overlay.pause .rp-open'); await sleep(150);
+  check(await page.evaluate(() => document.querySelectorAll('.report .prop').length === 0), 'opened again, the panel no longer lists the words already sent');
+  await page.evaluate(() => [...document.querySelectorAll('.report .btn')].find(b => /Nazaj na premor/.test(b.textContent)).click()); await sleep(100);
   await page.keyboard.press('Escape'); await sleep(150);
   check(await page.evaluate(() => !window.__ZG.G.paused), 'Esc resumes the game');
 
@@ -114,8 +118,7 @@ run(async () => {
   const tbtn = await page.evaluate(() => { const b = document.querySelector('.about .rp-open'); return b ? b.textContent : null; });
   check(tbtn && /Pošlji besede/.test(tbtn), 'O igri has Pošlji besede', tbtn);
   await page.click('.about .rp-open'); await sleep(150);
-  const ci = await chipOf(cbad); await page.evaluate(i => document.querySelectorAll('.report .rejlist .prop')[i].click(), ci); await sleep(80);
-  await page.click('.report .rp-send .btn'); await sleep(300);
+  await tapChip(cbad); await sleep(300);
   const n1 = posts.length;
   const queued = await page.evaluate(() => ({ status: document.querySelector('.report .fb').textContent, copy: [...document.querySelectorAll('.report .btn')].some(b => /Kopiraj seznam/.test(b.textContent)),
     unsent: window.__ZG.REPORTS.filter(r => !r.sent).length }));
@@ -133,14 +136,24 @@ run(async () => {
   const kept = await page.evaluate(() => ({ rej: window.__ZG.REJECTED.length, rep: window.__ZG.REPORTS.length, seen: window.__ZG.SEEN.size }));
   check(kept.rej >= 2 && kept.rep === 4 && kept.seen >= 2, 'rejected, sent and seen words survive a reload', JSON.stringify(kept));
 
+  // 10b. reports counted as sent while the form still asked for a sign-in (before 5 Dec 2026) go out once more,
+  // marked "ponovno", and only once (with the real form's ids; the request is still caught here)
+  const resend = async () => { const n = posts.length; await page.reload(); await page.waitForFunction(() => !!window.__ZG); await sleep(3600); return posts.slice(n); };
+  await page.evaluate(() => { localStorage.setItem('zg-reports', JSON.stringify([{ w: 'zgponovno', where: 'mreza', region: '', kind: 'manjka', t: 1, sent: true }])); localStorage.removeItem('zg-reports-resend-1'); });
+  const again = await resend(), RF = await page.evaluate(() => window.__ZG.REPORT_FORM.entry);
+  const again2 = await resend();
+  check(again.length === 1 && again[0].body['entry.' + RF.word] === 'zgponovno' && / · ponovno$/.test(again[0].body['entry.' + RF.meta] || '') && again2.length === 0
+    && await page.evaluate(() => window.__ZG.REPORTS.every(r => r.sent)), 'a report counted as sent before the form was opened goes out once more, marked ponovno, and only once',
+    JSON.stringify({ again: again.map(p => p.body), again2: again2.length }));
+
   // 11. on a phone the panel fits and chips are thumb-size
   await page.setViewport({ width: 360, height: 780, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   await page.reload(); await page.waitForFunction(() => !!window.__ZG); await page.evaluate(() => window.__ZG.setLayout(true)); await sleep(250);
   await page.evaluate(() => { const Z = window.__ZG; Z.noteRejected('jasja', 'mreza'); Z.go('about'); }); await sleep(150);
   await page.evaluate(() => document.querySelector('.about .rp-open').click()); await sleep(200);
-  const ph = await page.evaluate(() => { const d = document.querySelector('.reportdlg').getBoundingClientRect(), c = document.querySelector('.report .rejlist .prop').getBoundingClientRect(), s = document.querySelector('.report .rp-send .btn').getBoundingClientRect();
-    return { right: Math.round(d.right), vw: innerWidth, wide: document.documentElement.scrollWidth, chipH: Math.round(c.height), sendH: Math.round(s.height) }; });
-  check(ph.right <= ph.vw && ph.wide <= ph.vw && ph.chipH >= 40 && ph.sendH >= 40, 'on a 360 px phone the panel fits, chips and Pošlji izbrane are at least 40 px tall', JSON.stringify(ph));
+  const ph = await page.evaluate(() => { const d = document.querySelector('.reportdlg').getBoundingClientRect(), c = document.querySelector('.report .rejlist .prop').getBoundingClientRect(), s = document.querySelector('.report .rp-close').getBoundingClientRect();
+    return { right: Math.round(d.right), vw: innerWidth, wide: document.documentElement.scrollWidth, chipH: Math.round(c.height), closeH: Math.round(s.height), tap: /^Tapni besedo/.test(document.querySelector('.report .muted').textContent) }; });
+  check(ph.right <= ph.vw && ph.wide <= ph.vw && ph.chipH >= 40 && ph.closeH >= 40 && ph.tap, 'on a 360 px phone the panel fits, says Tapni besedo, and chips and Zapri are at least 40 px tall', JSON.stringify(ph));
   await shot('report-04-phone');
 
   check(errors.length === 0, 'no page or console errors', errors.join(' | '));
