@@ -3,7 +3,7 @@
 // Two kinds of report go to one Google Form, one row per word, and nothing typed by hand:
 //   manjka — a word the game turned down that the player thinks is real (the last 40 rejections are remembered)
 //   pomen  — a word the player found for the first time that the game has no meaning for yet ("Kaj pomeni?")
-// The player picks words from chips and sends them. The form's four fields are reused, so the form itself
+// The player taps a word's chip and it is sent; nothing is typed or asked. The form's four fields are reused, so the form itself
 // does not change: Beseda = the word, Kje = where it was played and the region (never shown in the game),
 // Opomba = the kind (manjka / pomen), Podatki = level, pace, device and version. Nothing personal is sent.
 // Until a report leaves the device it waits in a queue (offline, or no form set up).
@@ -21,6 +21,19 @@ const REJECTED = loadList(RJ_KEY);   // [{ w, where, n, t, s }] newest first; s 
 const REPORTS = loadList(RP_KEY).map(r => ({ kind: 'manjka', ...r }));   // [{ w, where, region, kind, t, sent }]
 const FOUND = loadList(FD_KEY);      // [{ w, where, region, t }] words found for the first time with no meaning yet, newest first
 const SEEN = new Set(loadList(SN_KEY));   // base forms of every word this player has played
+// Until 5 Dec 2026 the form asked for a Google sign-in, so Google turned the game's anonymous rows away
+// while the game (which cannot read the answer, see postReport) counted them as sent. Every report this
+// device counted as sent before then goes out once more, marked "ponovno" in Podatki.
+const RESEND_KEY = 'zg-reports-resend-1';
+(() => {
+  try {
+    if (localStorage.getItem(RESEND_KEY)) return;
+    let n = 0;
+    for (const r of REPORTS) if (r.sent) { r.sent = false; r.again = true; n++; }
+    if (n) saveList(RP_KEY, REPORTS);
+    localStorage.setItem(RESEND_KEY, '1');
+  } catch (e) { /* no storage: nothing was kept to send again */ }
+})();
 const cleanWord = s => [...String(s || '').trim()].map(normLetter).filter(Boolean).join('');
 const WHERE = { mreza: 'mreža črk', skrinja: 'skrinja', plaz: 'plaz kamenja', puscice: 'konice', vpisana: 'vpisana' };
 const MEANINGS = (() => { try { return JSON.parse($('#meaningsdata').textContent).words || {}; } catch (e) { return {}; } })();
@@ -75,7 +88,8 @@ function reportWord(raw, where, kind = 'manjka', region = hereRegion()) {
 function reportMeta(r) {
   const rej = REJECTED.find(x => x.w === r.w);
   return [LV().name, S.mode === 'real' ? 'realni čas' : 'mirni način', window.Capacitor ? 'Android' : S.mobile ? 'telefon' : 'namizje',
-    r.kind === 'manjka' ? (rej ? `zavrnjena ${rej.n}×` : 'zavrnjena') : 'nova beseda', 'v' + BUILD.version + (BUILD.commit ? '+' + BUILD.commit : '')].join(' · ');
+    r.kind === 'manjka' ? (rej ? `zavrnjena ${rej.n}×` : 'zavrnjena') : 'nova beseda', 'v' + BUILD.version + (BUILD.commit ? '+' + BUILD.commit : ''),
+    r.again ? 'ponovno' : ''].filter(Boolean).join(' · ');
 }
 const reportWhere = r => [WHERE[r.where] || r.where || '', r.region ? (WORLD.regions.find(x => x.id === r.region) || {}).name || r.region : ''].filter(Boolean).join(' · ');
 // Google Forms takes a plain form POST. no-cors gives no answer to read, so "sent" means the request
@@ -127,48 +141,54 @@ function newWordsRow(words, where) {
   return h('div', { class: 'newwords' }, h('div', { class: 'nw-h' }, 'Nove besede'), h('div', { class: 'nw-chips' }, list.map(w => meaningChip(w, where))));
 }
 
-// ------------------------------------------------------------ the panel: pick words from chips and send them
+// ------------------------------------------------------------ the panel: one tap on a chip sends the word
 // Used in the pause window and in its own window on O igri. Rejected words (manjka) and new words (pomen)
-// are chips; a tap picks or drops a word, Pošlji izbrane sends them all.
+// are chips; a tap sends that word at once and the chip turns to ✓. Nothing else is asked of the player.
+// The lists are taken when the panel opens, so a sent chip stays in its place (as ✓) until the panel closes.
 function reportPanel(close, closeLabel) {
   const wrap = h('div', { class: 'report' });
-  const pick = new Map();   // word → 'manjka' | 'pomen'
-  let msg = '', kind = 'ok';
+  const rejected = REJECTED.filter(r => !WORDS.has(r.w) && !isReported(r.w)).slice(0, 20).map(r => ({ w: r.w, n: r.n }));
+  const found = FOUND.filter(f => !isAsked(f.w) && !meaningOf(f.w)).slice(0, 20).map(f => ({ w: f.w }));
+  const sentHere = new Set();   // words sent from this panel: shown as ✓
+  let msg = '', kind = 'ok', last = '';
+  let keep = null;   // data-k of the chip (or #close / #copy) that keeps the keyboard focus across repaints
   const say = (text, k = 'ok') => { msg = text; kind = k; paint(); };
-  const send = () => {
-    if (!pick.size) return say('Najprej izberi besede.', 'warn');
-    const done = [];
-    for (const [w, k] of pick) {
-      const src = k === 'manjka' ? REJECTED.find(r => r.w === w) : FOUND.find(f => f.w === w);
-      const res = reportWord(w, src ? src.where : 'vpisana', k, src && src.region != null ? src.region : hereRegion());
-      if (res.ok) done.push(w);
-    }
-    pick.clear();
-    if (!done.length) return say('Ni česa poslati.', 'warn');
+  // after the queue is flushed, say whether the word left the device; a word tapped while an earlier
+  // flush was running gets one more flush of its own
+  const settle = (w, k, retry) => flushReports().then(() => {
+    const r = REPORTS.find(x => x.w === w && x.kind === k);
+    if (r && !r.sent && retry) return settle(w, k, false);
+    if (w !== last) return;   // a later tap has the message now
+    if (r && r.sent) say(`Hvala! ${UP(w)} je poslana v pregled.`);
+    else if (REPORT_FORM.id) say(`${UP(w)} je shranjena v tej napravi in bo poslana, ko bo povezava.`, 'warn');
+    else say(`${UP(w)} je shranjena v tej napravi. Pošiljanje še ni nastavljeno, zato seznam lahko kopiraš.`, 'warn');
+  });
+  const send = (w, k) => {
+    const src = k === 'manjka' ? REJECTED.find(r => r.w === w) : FOUND.find(f => f.w === w);
+    const res = reportWord(w, src ? src.where : 'vpisana', k, src && src.region != null ? src.region : hereRegion());
+    if (!res.ok) return say(res.msg || 'Te besede ni mogoče poslati.', 'warn');
+    // the keyboard moves on to the next word still waiting (else the one before it, else the close button)
+    const btns = [...wrap.querySelectorAll('.rejlist button.prop')], i = btns.findIndex(b => b.dataset.k === w), nb = btns[i + 1] || btns[i - 1];
+    keep = nb ? nb.dataset.k : '#close';
+    sentHere.add(w); last = w;
     sfx('ok', { vol: .6 });
-    const names = done.map(UP).join(', ');
-    say(`Hvala! ${names} ${done.length === 1 ? 'je prijavljena' : done.length === 2 ? 'sta prijavljeni' : 'so prijavljene'}.`);
-    flushReports().then(() => {
-      const left = done.filter(w => { const r = REPORTS.find(x => x.w === w); return r && !r.sent; });
-      if (!left.length) say(`Hvala! ${names} ${done.length === 1 ? 'je poslana' : done.length === 2 ? 'sta poslani' : 'so poslane'} v pregled.`);
-      else if (REPORT_FORM.id) say('Besede so shranjene v tej napravi in bodo poslane, ko bo povezava.', 'warn');
-      else say('Besede so shranjene v tej napravi. Pošiljanje še ni nastavljeno, zato seznam lahko kopiraš.', 'warn');
-    });
+    say(`Hvala! ${UP(w)} je prijavljena.`);
+    settle(w, k, true);
   };
-  const chip = (w, k, extra) => {
-    const on = pick.get(w) === k;
-    return h('button', { class: 'prop' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', title: on ? `Ne pošlji besede ${UP(w)}` : `Izberi besedo ${UP(w)}`,
-      onclick: () => { if (on) pick.delete(w); else pick.set(w, k); paint(); } }, on ? '✓ ' : '', UP(w), extra || null);
-  };
+  const chip = (w, k, extra) => sentHere.has(w)
+    ? h('span', { class: 'prop sent', title: `${UP(w)} je poslana` }, '✓ ', UP(w))
+    : h('button', { class: 'prop', 'data-k': w, title: `Pošlji besedo ${UP(w)}`, 'aria-label': `Pošlji besedo ${UP(w)}`, onclick: () => send(w, k) }, UP(w), extra || null);
   const paint = () => {
+    // a repaint replaces every button: put the focus back where it was (a chip just sent hands it on, see send)
+    const a = document.activeElement, ak = a && wrap.contains(a) ? a.dataset.k : undefined;
+    if (ak && !sentHere.has(ak)) keep = ak;
+    const restore = keep && (ak !== undefined || !a || a === document.body);
     wrap.innerHTML = '';
-    const rejected = REJECTED.filter(r => !WORDS.has(r.w) && !isReported(r.w)).slice(0, 20);
-    const found = FOUND.filter(f => !isAsked(f.w) && !meaningOf(f.w)).slice(0, 20);
     const unsent = REPORTS.filter(r => !r.sent);
     const list = REPORTS.map(r => [r.w, r.kind, reportWhere(r)].filter(Boolean).join('\t')).join('\n');
     wrap.append(...[   // DOM append would print empty slots as "null"
       h('h2', {}, 'Pošlji besede'),
-      h('p', { class: 'muted' }, 'Izberi besede in jih pošlji. Manjkajoče besede preverimo in dodamo v slovar, novim besedam dopišemo pomen.'),
+      h('p', { class: 'muted' }, (S.mobile ? 'Tapni' : 'Klikni') + ' besedo in že je poslana. Manjkajoče besede preverimo in dodamo v slovar, novim besedam dopišemo pomen.'),
       h('div', { class: 'rejlist' },
         h('div', { class: 'rl-h' }, 'Zavrnjene besede', h('small', {}, ' — so prave, a jih igra ne pozna')),
         rejected.length ? h('div', { class: 'rjchips' }, rejected.map(r => chip(r.w, 'manjka', r.n > 1 ? h('small', {}, ` ${r.n}×`) : null)))
@@ -177,16 +197,15 @@ function reportPanel(close, closeLabel) {
         h('div', { class: 'rl-h' }, 'Nove besede', h('small', {}, ' — kaj pomenijo?')),
         found.length ? h('div', { class: 'rjchips' }, found.map(f => chip(f.w, 'pomen')))
           : h('p', { class: 'muted rl-empty' }, 'Ko najdeš besedo prvič, se pokaže tukaj.')),
-      h('div', { class: 'row rp-send', style: { 'justify-content': 'flex-start' } },
-        h('button', { class: 'btn primary', disabled: !pick.size, onclick: send }, `Pošlji izbrane${pick.size ? ` (${pick.size})` : ''}`)),
       msg ? h('p', { class: 'fb ' + kind, role: 'status' }, msg) : null,
       REPORTS.length ? h('p', { class: 'muted rp-count' }, `Poslanih besed: ${REPORTS.length}` + (unsent.length ? `, od tega še neposlanih ${unsent.length}` : '') + '.',
-        unsent.length && !REPORT_FORM.id ? h('button', { class: 'btn small', onclick: e => {
+        unsent.length && !REPORT_FORM.id ? h('button', { class: 'btn small', 'data-k': '#copy', onclick: e => {
           const b = e.currentTarget;
           try { navigator.clipboard.writeText(list).then(() => { b.textContent = 'Kopirano ✓'; }, () => { b.textContent = 'Kopiranje ni uspelo'; }); } catch (err) { b.textContent = 'Kopiranje ni uspelo'; }
         } }, 'Kopiraj seznam') : null) : null,
       h('div', { class: 'row', style: { 'justify-content': 'flex-start' } },
-        h('button', { class: 'btn rp-close', onclick: close }, closeLabel, G.paused ? null : h('kbd', {}, 'Esc')))].filter(Boolean));
+        h('button', { class: 'btn rp-close', 'data-k': '#close', onclick: close }, closeLabel, G.paused ? null : h('kbd', {}, 'Esc')))].filter(Boolean));
+    if (restore) { const el = [...wrap.querySelectorAll('[data-k]')].find(e => e.dataset.k === keep) || wrap.querySelector('.rejlist button.prop, .rp-close'); if (el) el.focus({ preventScroll: true }); }
   };
   paint();
   return wrap;
