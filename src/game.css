@@ -1428,8 +1428,8 @@ body.mobile .muted { font-size: max(13px, 1em); }
 .report .rejlist { margin: 10px 0; }
 .report .rl-h { font-weight: 800; margin-bottom: 6px; } .report .rl-h small { font-weight: 500; color: var(--dim); }
 .report .rl-empty { margin: 0; }
-.report .prop.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 22%, var(--panel)); color: var(--ink); }
-.report .rp-send { margin-top: 12px; }
+.report button.prop { cursor: pointer; }
+.report .prop.sent { cursor: default; border-color: var(--good); color: var(--good); }
 .newwords { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0; }
 .newwords .nw-h { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); width: 100%; }
 .newwords .nw-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1441,7 +1441,7 @@ body.mobile .muted { font-size: max(13px, 1em); }
 .mchip.asked { color: var(--dim); }
 .mchip.has { border-radius: 10px; }
 body.mobile .mchip { min-height: 40px; }
-body.mobile .report .rp-send .btn, body.mobile .report .rp-close { min-height: 44px; }
+body.mobile .report .rp-close { min-height: 44px; }
 
 /* ---------- Balance D (0.13.0): strong enemies, the Lintvern's breath, scorched letters ---------- */
 /* a strong enemy (Silni …): a gold rim of light; it is drawn a little larger (renderEnemies) */
