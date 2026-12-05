@@ -4,6 +4,7 @@
     python3 tools/check_reports.py jasa jase kozolček             # or words straight on the command line
     python3 tools/check_reports.py responses.csv --lexicon hunspell-forms.txt   # extra word lists to look in
 
+Rows whose Opomba is "statistika" (battle statistics share the form) or "test" are left out.
 For every reported word (counted once per report, case-insensitive) it prints how often it was
 reported, where it was turned down, any notes, and its status:
 
@@ -52,7 +53,9 @@ def main(argv):
     game = game_words()
     seen = collections.OrderedDict()
     skipped = []
+    other = collections.Counter()
     for w, where, note, meta in read_reports(args):
+        if note.strip().lower() in ('statistika', 'test'): other[note.strip().lower()] += 1; continue   # battle statistics and test rows share the form
         cw = clean(w)
         if not cw: skipped.append(w); continue
         e = seen.setdefault(cw, {'n': 0, 'where': collections.Counter(), 'notes': []})
@@ -63,7 +66,8 @@ def main(argv):
     for w, _ in order:
         if w in game: status[w] = 'v igri' + ('' if game.lemma(w) == w else f' ({game.lemma(w)})')
         else: status[w] = next((f'v {name}' for name, words in lexicons if w in words), 'manjka')
-    print(f'{len(order)} reported words ({sum(e["n"] for _, e in order)} reports)\n')
+    print(f'{len(order)} reported words ({sum(e["n"] for _, e in order)} reports)'
+          + (f'; left out: {", ".join(f"{n} {k}" for k, n in other.items())}' if other else '') + '\n')
     for w, e in order:
         where = ', '.join(f'{k} {v}×' if v > 1 else k for k, v in e['where'].most_common())
         print(f'{w:<16} {e["n"]:>3}×  {status[w]:<22} {where}')
