@@ -499,8 +499,8 @@ function promptFor(stop) {
       actions: [{ label: 'V spopad', primary: true, fn: rivalArrives }] };
   }
   if (!stop) {
-    const next = WORLD.regions[R.ri + 1], sign = trainAction(() => go('travel'));
-    // balance E: the signpost is, with the well, the place to spend skill points
+    const next = WORLD.regions[R.ri + 1], sign = trainAction(() => go('travel'), true);
+    // balance E: the signpost is, with the well, the place to spend skill points (and, since 29 Nov, to look at the skills)
     return { text: `Kažipot kaže naprej: ${next.name}. Ob koncu pokrajine si junaki opomorejo do polnega zdravja.`, trainStop: true, keep: true,
       actions: [{ label: `Naprej: ${next.name}`, primary: true, fn: () => { enterRegion(R.ri + 1); S.run.walking = true; sfx('ok'); go('travel'); } }, ...(sign ? [sign] : [])] };
   }
@@ -514,8 +514,8 @@ function promptFor(stop) {
   if (stop.kind === 'chest') return { text: 'Ob poti leži zaklenjena skrinja. Odpre jo prava beseda.', tag: 'skrinja: beseda iz premešanih črk', actions: [{ label: 'Odpri skrinjo', primary: true, fn: () => go('chest', { id: 'skrinja', stop }) }, { label: 'Pusti jo', fn: () => pass() }] };
   if (stop.kind === 'darts') return { text: 'Iz starega zidu molijo konice. Mimo ne gre brez prask, a prava beseda zapre večino rež.', tag: 'konice: črka iz vsake reže', actions: [{ label: 'Stopi pred zid', primary: true, fn: () => go('darts', { id: 'puscice', stop }) }, ...skip] };
   if (stop.kind === 'trap') return { text: 'S pobočja se usuje plaz kamenja!', tag: 'plaz: ena beseda za vse skale', actions: [{ label: 'Brani se z besedami', primary: true, fn: () => go('trap', { id: 'plaz', stop }) }, ...skip] };
-  const train = trainAction(() => go('travel'));
   if (stop.kind === 'well') {
+    const train = trainAction(() => go('travel'), true);
     // the well heals the living; it does not raise the fallen any more
     const hurt = S.heroes.some(st => !st.down && st.hp < st.maxHp), fallen = S.heroes.filter(st => st.down).length;
     const lie = fallen ? ` Kdor je obležal, ga voda ne obudi.` : '';
@@ -524,7 +524,7 @@ function promptFor(stop) {
         let got = 0;
         S.heroes.forEach(st => { if (st.down) return; got += st.maxHp - st.hp; st.hp = st.maxHp; });
         stop.done = stop.passed = true; sfx('heal');
-        const t2 = trainAction(() => go('travel'));
+        const t2 = trainAction(() => go('travel'), true);
         R.prompt = { text: got ? `Voda zaceli rane: +${got} zdravja.` : 'Voda je dobra. Naprej!', trainStop: true,
           actions: [{ label: 'Naprej ▶', primary: true, fn: () => { R.prompt = null; R.walking = true; renderTravelPanel(); } }, ...(t2 ? [t2] : [])], keep: true };
         go('travel');

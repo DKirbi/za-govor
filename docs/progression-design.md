@@ -1,11 +1,12 @@
-# Za govor — journey and progression design (updated 30 Nov 2026, v0.28.0)
+# Za govor — journey and progression design (updated 30 Nov 2026, v0.29.0)
 
 Prototype: https://claude.ai/artifact/NTdMnud7X8Um2p38G1fVnb
 
 This replaces the earlier "three starters and cursed-god bosses" proposal. Everything below is built in the browser prototype unless marked *not built*.
 
 ## Status at a glance
-- **30 Nov — v0.28.0, branch `feat/god-pact-rivals` (built, Game Director 30 Nov):** after a won challenge the player keeps the god's gift or invites the god into the party; a god who joins comes along on the next journey, where their rival comes for Spopad bogov (three health bars); won: the god stays and a duel card; lost: the god leaves (§2b). Stacked on v0.27.0.
+- **30 Nov — v0.29.0, branch `feat/god-pact-rivals` (built, Game Director 30 Nov):** after a won challenge the player keeps the god's gift or invites the god into the party; a god who joins comes along on the next journey, where their rival comes for Spopad bogov (three health bars); won: the god stays and a duel card; lost: the god leaves (§2b). Stacked on v0.27.0; the Veščine build v0.28.0 (PR #56) is on main and merged in too.
+- **29–30 Nov — v0.28.0, branch `feat/vescine-view-and-letter-taps` (PR #56, built):** Veščine at every well and signpost, with the skill cards; tapping the last picked letter takes it off and the first clears the word; ⌫ instead of ✕ in the mesh, Kolo črk and the chest (§11.5).
 - **29 Nov — v0.27.0, branch `feat/rebalance-party-of-three` (built, Game Director 29 Nov: "do the rebalance"):** balance for a party of three (§4e): a gentler road from Trnovski gozd to Barje, gods that follow the road (170 + 60 a region), a health factor by Znanje (Ptuj and Peca tougher on Učenjak and Knjižni molj; Učenjak above Knjižni molj); bosses unchanged. Gods about equally strong with a factor each (30 Nov; Veles was too weak). Journeys won at the design paces: Malček 48 %, Učenjak 34 %, Knjižni molj 29 % (0.26.0: 24 / 13 / 18 %).
 - **28 Nov — v0.26.0, branch `feat/crosswords-wheel-and-pause-exit` (PRs #52 and #53 combined; built, Game Director 28 Nov: "prioritise the wheels because the crosswords might be too difficult for some"):** every crossword — the zagovor and Zaseda, and a lock crossword should an enemy use one again (none has since v0.23.0) — opens on *Kolo črk* on every device; *Nastavitve → Križanke* offers **Kolo črk / Klasična križanka / Oboje** as an **accessibility choice, not a difficulty**, and the bosses' health-bar events follow it too (§11.4, §12). Also *Izhod* from the pause window leaves at once (§11.11).
 - **28 Nov — v0.23.0, branch `feat/boss-bars-events` (built, stacked on PR #46):** bosses and mini-bosses with **health bars** — two for the gods and Povodni mož, three for the Lintvern — and a **timed letter-wheel event** at the middle of each bar (§12); the bar drains from the right; the old lock crossword and Zmajeva uganka gave way to the events.
@@ -84,7 +85,7 @@ One road, walked left to right. The party stands still and the world scrolls pas
 - **Winning:** the god speaks a cryptic line (Perun: *»Hm … tebe si bom zapomnil. Ko bo naslednjič zagrmelo, se ozri v nebo.«*), **heals every hero again, the fallen too** (24 Nov; before, the fallen rose with half), gives every hero **250 XP**, is **unlocked** (never joins by themselves), and the **gift stays to the end of this journey** — "until the death of the party". It no longer carries into the next journey (24 Nov; 16–23 Nov it did, stored as `zg-gift`, which a new journey now forgets). The road then goes on to the signpost.
 - **A god in the party:** at that god's own shrine the party meets the **godly version** at once — no prayer and no gift. The party god does not strike their other self (their letters only count for the party's common blow; the chip says "ne udari"). Winning gives the party god **a skill point at once** and every hero 250 XP. The fair fight and the loss work as for a prayer's challenge (24 Nov): everyone healed before it, and a loss gives back the health the party came with and the road goes on. Other gods' shrines are closed to a party that travels with a god.
 
-## 2b. Gift or pact, and Spopad bogov (Game Director, 30 Nov 2026; v0.28.0, `src/shrines.js`)
+## 2b. Gift or pact, and Spopad bogov (Game Director, 30 Nov 2026; v0.29.0, `src/shrines.js`)
 **CONFIRMED (Game Director, 30 Nov):** "A player may decide between the passive effect bonus and the recruitment of the
 god, without the passive bonus. The god however will have an opposite effect: at the next journey they will challenge
 their rival god, which should be featured as an epic battle. We will construct the folk card arts as achievements for
@@ -600,7 +601,8 @@ The crossword grid stays as the progress display; input moves to a **letter whee
 ### 11.5 Input rules — mesh — built (v0.10.0)
 - **Drag and tap both stay.**
 - **Drag:** lifting the finger **sends the word automatically**. A word that isn't real briefly flashes red, then clears — nothing else happens.
-- **Tap:** tapping the last letter again still sends, **and** a *Pošlji* button sits next to the assembled word (with ✕) as a second way to send. One Pošlji only.
+- ~~**Tap:** tapping the last letter again still sends, **and** a *Pošlji* button sits next to the assembled word (with ✕) as a second way to send. One Pošlji only.~~ SUPERSEDED 29 Nov 2026 (v0.28.0):
+- **CONFIRMED, 29 Nov 2026 — Tap:** a tapped word is sent with *Pošlji* (one, next to the word). Tapping the **last** picked letter again takes it off; tapping the **first** picked letter again clears the whole word; a drag that starts on either is still a drag. On phones **⌫** (not ✕: ✕ means close) next to the word takes the last letter off. **CONFIRMED, 30 Nov 2026:** Kolo črk and the chest follow. On the wheel, ⌫ and *Pošlji* take the count's place in the row over the wheel once letters are tapped (never while dragging). The chest's ✕ is ⌫, its *⌫ Zadnja črka* is gone, and a tap on a picked letter takes it off with the letters after it.
 - **Hints stay visible while dragging:** the proposal row stands still until the finger lifts, and *Namig* is a lasting chip (with its two letters marked) until its word is played or the mesh is shuffled.
 - **Only the shortest version of a word is proposed** (DELA, not DELATI or DELALA): a longer word that starts with a shorter proposal, or another form of the same base form, waits. The same rule picks the *Namig* word.
 - A word typed on a computer keyboard stays after a "not a word" so it can be corrected.

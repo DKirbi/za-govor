@@ -250,9 +250,9 @@ function achResetButton() {
 // what it does; one still to collect is a dark board with ???. A tapped card opens full screen; a tap or Esc closes it.
 const heroHasPaintings = id => [1, 2, 3].some(t => BGX.cards[skillCardKey(id, t)]);
 const skillCardText = (id, t) => fxText(isReviewed(id) ? rankText(id, t, 1) : SKILL_TEXT[id][t - 1]);
-function heroCardBox(id, flip, flipBtn) {
+function heroCardBox(id, flip, flipBtn, st = null) {
   const box = h('div', { class: 'hm-card' }, flip);
-  const grid = skillCardsView(id);
+  const grid = skillCardsView(id, st);
   grid.hidden = true;
   const toggle = h('button', { class: 'btn', 'aria-pressed': 'false', onclick: () => {
     const on = grid.hidden; grid.hidden = !on; flip.hidden = on; flipBtn.hidden = on;
@@ -262,20 +262,28 @@ function heroCardBox(id, flip, flipBtn) {
   box.append(grid, h('div', { class: 'hm-actions' }, flipBtn, toggle));
   return box;
 }
-function skillCardsView(id) {
+// st: the hero's state on this journey: a collected card then shows the skill's stopnja next to its name (Game Director,
+// 29 Nov 2026), as Veščine does. compact: Veščine's row of three under the skills (their texts are already above it).
+function skillCardsView(id, st = null, { compact = false } = {}) {
   // a skill without Codex's painting yet is an empty board with ??? (Game Director, 26 Nov 2026), like one still to collect
-  const ch = CHARS.find(c => c.id === id), n = [1, 2, 3].filter(t => hasSkillCard(id, t)).length;
-  return h('div', { class: 'skillcards', style: { '--c': ch.c } },
-    h('p', { class: 'muted sc-lead' }, heroHasPaintings(id) ? `Karte veščin: ${n} od 3. Karto prve veščine dobiš, ko junak pride na pot, drugi dve, ko se ju nauči pri vodnjaku ali na kažipotu.` : 'Karte veščin tega junaka še nastajajo.'),
+  const ch = CHARS.find(c => c.id === id), n = [1, 2, 3].filter(t => hasSkillCard(id, t)).length, inRun = !!(S.run && st && st.sk);
+  const rank = t => { const l = inRun ? st.sk[t - 1] : 0;
+    return inRun ? h('span', { class: 'sc-rank' }, l ? [`stopnja ${l}`, rankPips(l)] : 'še ni znana') : null; };
+  const paints = heroHasPaintings(id);
+  const lead = compact ? (paints ? 'Karto prve veščine dobiš, ko junak pride na pot, drugi dve, ko se ju nauči. Pritisni karto, da jo odpreš čez ves zaslon.' : 'Karte veščin tega junaka še nastajajo.')
+    : paints ? `Karte veščin: ${n} od 3. Karto prve veščine dobiš, ko junak pride na pot, drugi dve, ko se ju nauči pri vodnjaku ali na kažipotu.` : 'Karte veščin tega junaka še nastajajo.';
+  return h('div', { class: 'skillcards' + (compact ? ' compact' : ''), style: { '--c': ch.c } },
+    compact ? h('h3', { class: 'sc-head' }, 'Karte veščin', h('span', { class: 'tag' }, `${n} od 3`)) : null,
+    h('p', { class: 'muted sc-lead' }, lead),
     h('ul', {}, [1, 2, 3].map(t => {
       const P = BGX.cards[skillCardKey(id, t)];
       if (!P) return h('li', { class: 'sc locked tbd' }, h('div', { class: 'sc-board', 'aria-hidden': 'true' }, '???'),
-        h('div', { class: 'sc-cap' }, h('b', {}, '???'), h('span', {}, `Veščina ${t} · karta še nastaja`)));
+        h('div', { class: 'sc-cap' }, h('b', {}, '???'), h('span', {}, compact ? 'karta še nastaja' : `Veščina ${t} · karta še nastaja`)));
       if (!hasSkillCard(id, t)) return h('li', { class: 'sc locked' }, h('div', { class: 'sc-board', 'aria-hidden': 'true' }, '???'),
-        h('div', { class: 'sc-cap' }, h('b', {}, '???'), h('span', {}, `Veščina ${t} · še ni zbrana`)));
+        h('div', { class: 'sc-cap' }, h('b', {}, '???'), h('span', {}, compact ? 'še ni zbrana' : `Veščina ${t} · še ni zbrana`)));
       return h('li', { class: 'sc' }, h('button', { class: 'sc-open', 'aria-label': `${ch.moves[t - 1]}: odpri karto čez ves zaslon`, onclick: () => openSkillCard(id, t) },
         h('img', { src: P.src, alt: '', draggable: 'false' })),
-        h('div', { class: 'sc-cap' }, h('b', {}, ch.moves[t - 1]), h('span', {}, skillCardText(id, t))));
+        h('div', { class: 'sc-cap' }, h('b', {}, ch.moves[t - 1]), rank(t), compact ? null : h('span', {}, skillCardText(id, t))));
     })));
 }
 // ---------------------------------------------------------------- what a journey unlocked, all of it again at its end
