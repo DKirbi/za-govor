@@ -1841,8 +1841,8 @@ body.mobile .title-stage + .mainmenu { margin-top: -40px; }
   "chanceNote": "Every region has one event slot (`event` in its stops): a chest or a trap, never both (Game Director, 20 Nov 2026). When a journey starts, each slot becomes a chest with the chance `chest` by Znanje, else a trap: a rock slide or a wall of spikes, half and half (`traps`). Ptuj's is always a chest (`firstChest`). Wells are there by chance (`well`): a journey always keeps at least one well in each half of the road.",
   "chance": { "chest": { "malcek": 0.6, "ucenjak": 0.45, "molj": 0.3 }, "traps": [ "trap", "darts" ], "firstChest": true, "well": { "malcek": 0.75, "ucenjak": 0.55, "molj": 0.4 } },
   "checkpoints": { "malcek": [ "peca", "gozd", "predjama" ], "ucenjak": [ "triglav", "piran" ], "molj": [ "gozd" ] },
-  "balanceNote": "Balance E (20 Nov 2026), from the road simulations of the real game (tools/sim, docs/progression-design.md §4c): softer first regions, a steeper second half, and tougher bosses, so that a Malček player at a word every 10 s loses about half of the journeys. hp / atk: enemy health and attack by region, in travel order (bosses keep their own numbers, and so do the Lintvern's wyverns; the vile beside Povodni mož grow with the region). thirdFrom: from this region on a battle has a third enemy once the party has three or more heroes. single: at most one of these in one battle. strong: from this region on, in this share of battles one enemy is strong (Silni …, Silna …), with more health and harder hits. steep: by Znanje, how much more health and how much faster attacks ordinary enemies have by the last region, growing region by region. A region's `sizes` fixes how many enemies its battles have, in order. Ptuj is the same on every Znanje (Malček's enemy health) and a lost battle there never ends the journey. escort (Ljubljanica, Game Director 20 Nov 2026): in the boss battle the vile beside Povodni mož hit weaker (atk ×) and every third move (pattern) heal him for `heal` of his health while they and he stand.",
-  "balance": { "hp": [ 1, 0.7, 1.0, 1.6, 1.6, 2.05, 2.4, 3.05, 3.65, 3.65 ], "atk": [ 1, 0.8, 0.95, 1.15, 1.2, 1.35, 1.5, 1.75, 2.0, 2.0 ], "thirdFrom": "bled", "single": [ "pesjan" ],
+  "balanceNote": "Balance E (20 Nov 2026), retuned for a party of three on 29 Nov 2026 (v0.27.0), from the road simulations of the real game (tools/sim, docs/progression-design.md §4c and §4e): soft first regions, a road that rises gently from Trnovski gozd to Ljubljansko barje, and the bosses untouched, so that a Malček player at a word every 10 s wins about half of the journeys. hp / atk: enemy health and attack by region, in travel order (bosses keep their own numbers, and so do the Lintvern's wyverns; the vile beside Povodni mož grow with the region). thirdFrom: from this region on a battle has a third enemy once the party has three or more heroes. single: at most one of these in one battle. strong: from this region on, in this share of battles one enemy is strong (Silni …, Silna …), with more health and harder hits. steep: by Znanje, how much more health and how much faster attacks ordinary enemies have by the last region, growing region by region. A region's `sizes` fixes how many enemies its battles have, in order. know (29 Nov 2026): by Znanje, a further health factor for ordinary enemies region by region (missing regions: 1); Učenjak and Knjižni molj met Ptuj and Peca with Malček's numbers, and the second half is set so that Učenjak is won more often than Knjižni molj. Bosses, gods and the Lintvern's wyverns ignore it, and the lists stop at Ljubljansko barje, so Ljubljanica (the vile beside Povodni mož too) and the castle are as before. Ptuj's health is otherwise Malček's on every Znanje, and a lost battle there never ends the journey. escort (Ljubljanica, Game Director 20 Nov 2026): in the boss battle the vile beside Povodni mož hit weaker (atk ×) and every third move (pattern) heal him for `heal` of his health while they and he stand.",
+  "balance": { "hp": [ 1, 0.7, 1.0, 1.6, 1.25, 1.55, 1.75, 2.2, 3.65, 3.65 ], "atk": [ 1, 0.7, 0.95, 1.15, 1.15, 1.25, 1.4, 1.6, 2.0, 2.0 ], "know": { "ucenjak": [ 1.25, 1.35, 1.1, 0.8, 0.8, 0.8, 0.8, 0.8 ], "molj": [ 1.35, 1.15, 1.0, 1.25, 1.38, 1.38, 1.38, 1.38 ] }, "thirdFrom": "bled", "single": [ "pesjan" ],
     "strong": { "from": "gozd", "chance": 0.4, "hp": 1.6, "atk": 1.25 }, "steep": { "malcek": [ 0, 0 ], "ucenjak": [ 0, 0 ], "molj": [ 0.35, 0.18 ] } },
   "regions": [
     { "id": "ptuj", "name": "Ptuj", "bg": "ptuj", "intro": "Pustni čas na Ptuju. Kurenti z zvonci preganjajo zimo, a letos se noče umakniti.", "stops": [ "battle", "hero", "battle", "event", "battle", "well", "battle" ], "sizes": [ 1, 1, 2, 2 ], "pool": [ "skrat", "vesca" ] },
@@ -3227,7 +3227,7 @@ const xpNeed = () => 100 * S.level;
 const letterEq = (tile, typed) => tile === typed;
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.27.0", "stage": "zaprta alfa", "commit": ""};
+const BUILD = {"version": "0.28.0", "stage": "zaprta alfa", "commit": ""};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
@@ -3438,7 +3438,10 @@ function makeEnemy(key, i, sc, strong) {
   const steep = run && !t.boss ? (((WORLD.balance || {}).steep || {})[S.know] || [0, 0]) : [0, 0], last = WORLD.regions.length - 1;
   const tier = !run ? 1 : ri === 0 ? DIFFS.lahka.foeHp : DIFF().foeHp, slow = 1 - steep[1] * ri / last;
   const base = run && t.hpBy ? t.hpBy[LV().diff] || t.hp : t.hp;
-  const hp = Math.round(base * (s ? s.hp : 1) * tier * (1 + steep[0] * ri / last) * (el ? el.hp : 1));
+  // a Znanje's own health by region on top of the shared curve (29 Nov 2026, balance.know): Učenjak and Knjižni molj met
+  // Ptuj's and Peca's enemies with Malček's numbers, and they fell to two or three short words
+  const kn = s && run ? (((WORLD.balance || {}).know || {})[S.know] || [])[ri] || 1 : 1;
+  const hp = Math.round(base * (s ? s.hp : 1) * tier * kn * (1 + steep[0] * ri / last) * (el ? el.hp : 1));
   const name = el ? (t.f ? 'Silna ' : 'Silni ') + t.name[0].toLowerCase() + t.name.slice(1) : t.name;
   const atk = Math.round(t.atk * (s ? s.atk : 1) * (el ? el.atk : 1));
   return { key, i, ...t, name, strong: !!el, lvl: run ? run.ri + 1 : 1, atk, atkBase: atk, speed: t.speed * slow, calmStep: t.calmStep / slow,
@@ -8599,11 +8602,20 @@ function giftStrike(id, p) {
 // ------------------------------------------------------------ the god as the challenger
 const HOLY_TINT = 'drop-shadow(0 0 3px rgba(255, 236, 160, .95)) drop-shadow(0 0 9px rgba(255, 214, 110, .6)) brightness(1.08)';
 // gods are far tougher than any boss on the road; the difficulty scales them like other enemies (makeEnemy).
-// GOD_BAL: health hp + perRegion × region, attack atk + region / 3 (the simulator can override it, tools/sim)
-const GOD_BAL = { hp: 260, perRegion: 26, atk: 5, atkPerRegion: 1 / 3 };
+// GOD_BAL: health hp + perRegion × region, attack atk + atkPerRegion × region, rounded (the simulator can override it,
+// tools/sim). 29 Nov 2026 (v0.27.0): was 260 + 26 and 5 + region / 3, so the gods at Peca and Triglav were beaten
+// 4–26 % of the time on Malček and Veles at Barje 89 %; now they follow the road (docs/progression-design.md §4e)
+// gods: each god's own factor on that health and attack (Game Director, 30 Nov 2026: the gods should be about equally
+// strong, Veles was too weak). Their specials differ (godSpecial): with one curve Malček beat Dažbog 11 % of the time,
+// Svarog 34 %, Perun 35 %, Mokoš 51 %, Stribog 85 % and Veles 96 %. The factors are set by simulation (tools/sim) so
+// that each god is beaten about half the time on Malček (docs/progression-design.md §4e).
+const GOD_BAL = { hp: 170, perRegion: 60, atk: 3, atkPerRegion: 0.5, gods: {
+  veles: { hp: 1.3, atk: 1.5 }, stribog: { hp: 1.25, atk: 1.35 }, mokos: { hp: 1.2, atk: 1.1 },
+  perun: { hp: 0.86, atk: 0.88 }, svarog: { hp: 0.78, atk: 0.82 }, dazbog: { hp: 0.58, atk: 0.7 } } };
 function godFoe(id) {
-  const key = 'bog-' + id, ch = CHARS.find(c => c.id === id), ri = S.run ? S.run.ri : 3, G = GOD[id];
-  ENEMIES[key] = { name: G.title, f: !!G.f, art: id, tint: HOLY_TINT, hp: GOD_BAL.hp + GOD_BAL.perRegion * ri, atk: GOD_BAL.atk + Math.round(ri * GOD_BAL.atkPerRegion), speed: 9.5, calmStep: 0.34, size: 72,
+  const key = 'bog-' + id, ch = CHARS.find(c => c.id === id), ri = S.run ? S.run.ri : 3, G = GOD[id], own = (GOD_BAL.gods || {})[id] || {};
+  const hp = Math.round((GOD_BAL.hp + GOD_BAL.perRegion * ri) * (own.hp || 1)), atk = Math.max(1, Math.round((GOD_BAL.atk + Math.round(ri * GOD_BAL.atkPerRegion)) * (own.atk || 1)));
+  ENEMIES[key] = { name: G.title, f: !!G.f, art: id, tint: HOLY_TINT, hp, atk, speed: 9.5, calmStep: 0.34, size: 72,
     xp: 40, boss: true, bars: 2, god: id, moves: { attack: ch.moves[0], gust: ch.moves[0], special: ch.moves[2] },
     // Stribog mixed the letters with every blow (Game Director, 28 Nov 2026): two gusts on everyone (Sapica, no mixing)
     // between his storms; the other gods still strike only with their special

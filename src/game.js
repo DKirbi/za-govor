@@ -1279,7 +1279,10 @@ function makeEnemy(key, i, sc, strong) {
   const steep = run && !t.boss ? (((WORLD.balance || {}).steep || {})[S.know] || [0, 0]) : [0, 0], last = WORLD.regions.length - 1;
   const tier = !run ? 1 : ri === 0 ? DIFFS.lahka.foeHp : DIFF().foeHp, slow = 1 - steep[1] * ri / last;
   const base = run && t.hpBy ? t.hpBy[LV().diff] || t.hp : t.hp;
-  const hp = Math.round(base * (s ? s.hp : 1) * tier * (1 + steep[0] * ri / last) * (el ? el.hp : 1));
+  // a Znanje's own health by region on top of the shared curve (29 Nov 2026, balance.know): Učenjak and Knjižni molj met
+  // Ptuj's and Peca's enemies with Malček's numbers, and they fell to two or three short words
+  const kn = s && run ? (((WORLD.balance || {}).know || {})[S.know] || [])[ri] || 1 : 1;
+  const hp = Math.round(base * (s ? s.hp : 1) * tier * kn * (1 + steep[0] * ri / last) * (el ? el.hp : 1));
   const name = el ? (t.f ? 'Silna ' : 'Silni ') + t.name[0].toLowerCase() + t.name.slice(1) : t.name;
   const atk = Math.round(t.atk * (s ? s.atk : 1) * (el ? el.atk : 1));
   return { key, i, ...t, name, strong: !!el, lvl: run ? run.ri + 1 : 1, atk, atkBase: atk, speed: t.speed * slow, calmStep: t.calmStep / slow,

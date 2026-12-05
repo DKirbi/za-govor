@@ -36,7 +36,7 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
-## 0.27.0 — 29 Nov 2026 · zaprta alfa · Veščine at every well and signpost, with the skill cards; tapping a picked letter again takes it off; ⌫ instead of ✕ — in the mesh, Kolo črk and the chest
+## 0.28.0 — 29–30 Nov 2026 · zaprta alfa · Veščine at every well and signpost, with the skill cards; tapping a picked letter again takes it off; ⌫ instead of ✕ — in the mesh, Kolo črk and the chest
 
 **Veščine to look at (Game Director, 29 Nov 2026).** The well and the signpost offer *Veščine* every time, not only
 with a point to spend: *Veščine · 2 točki* with points, plain *Veščine* without. It is the same screen (hero tabs, the
@@ -68,6 +68,46 @@ from the last letter still extends and sends), `journey.test.js` (plain Veščin
 three cards, nothing to buy).
 `wheel.test.js` (a drag shows no buttons; tapped letters show ⌫ and Pošlji in one row; last letter, ⌫, first letter;
 Pošlji sends), `screens.test.js` (the chest's ⌫, no *Zadnja črka*, a picked letter and the first letter tapped again).
+
+## 0.27.0 — 29–30 Nov 2026 · zaprta alfa · balance for a party of three: a gentler road from Trnovski gozd to Barje, gods that follow the road and are about equally strong, tougher Ptuj and Peca on Učenjak and Knjižni molj
+
+Branch `feat/rebalance-party-of-three`. The Game Director asked for a bot check of 0.26.0 and then for the rebalance
+it proposed (29 Nov 2026), plus a tester's report that on Učenjak the enemies at Ptuj and Peca fell to two or three
+three-letter words. Measured on the built game (`tools/sim`, 300 journeys each at the design pace): journeys won on
+Malček **24 % → 48 %**, Učenjak **13 % → 34 %**, Knjižni molj **18 % → 29 %** (balance E as built on 20 Nov:
+54 / 39 / 27 %). Full numbers: `docs/progression-design.md` §4e.
+
+**Why:** 0.20.0 cut the party to three heroes, but the enemy curve had been tuned on 20 Nov for four. With four
+heroes the same 0.26.0 build won 42 % on Malček instead of 24 %. The road from Trnovski gozd to Ljubljansko barje
+ended 69 % of the lost Malček journeys, the two bosses 10 %.
+
+**The road (all Znanje)** — `data/world.json → balance`
+- Enemy health by region: Trnovski gozd ×1.6 → **1.25**, Piranske soline 2.05 → **1.55**, Predjamski grad 2.4 →
+  **1.75**, Ljubljansko barje 3.05 → **2.2**. Attack: Peca 0.8 → **0.7**, Gozd 1.2 → **1.15**, Piran 1.35 → **1.25**,
+  Predjama 1.5 → **1.4**, Barje 1.75 → **1.6**. Ptuj, Triglav, Bled, Ljubljanica and the castle are unchanged.
+- **The bosses are untouched** (Game Director, 28 Nov: they stay this hard): Povodni mož, his vile, the Lintvern and
+  his wyverns have the same numbers. The difficulty now rises towards the river and the castle (Game Director,
+  17 Nov: easier at the start, harder towards the end).
+
+**A health factor by Znanje (`balance.know`, new)** — on top of the shared curve, ordinary enemies only
+- **Učenjak:** Ptuj ×1.25, Peca ×1.35, Triglav ×1.1 (the tester's report), then **×0.8** from Bled to Barje.
+- **Knjižni molj:** Ptuj ×1.35, Peca ×1.15, then **×1.25–1.38** from Bled to Barje, so Učenjak is won more often than
+  Knjižni molj again (at the bot's paces it was not, in the runs of 28 and 29 Nov).
+- Supersedes, on Učenjak and Knjižni molj, "Ptuj is the same tutorial on every Znanje" (balance D, 17 Nov). A lost
+  battle at Ptuj still never ends a journey. A Peca enemy on Učenjak now takes about 2.5 words (2.1 before), a Ptuj
+  enemy 2.9 (2.6).
+
+**Gods** — `GOD_BAL` in `src/shrines.js`
+- Health **170 + 60 a region** (was 260 + 26), attack **3 + half the region** (was 5 + a third): 230 / 4 at Peca,
+  590 / 7 at Ljubljansko barje. Before, the gods at Peca and Triglav were beaten 4–26 % of the time on Malček and
+  Veles at Barje 89 %; a beaten god's gift lasts the journey, so the shrines' luck decided too much.
+- **Each god's own factor (`GOD_BAL.gods`, Game Director 30 Nov: the gods should be about equally strong, Veles was
+  too weak):** health / attack Veles ×1.3 / 1.5, Stribog ×1.25 / 1.35, Mokoš ×1.2 / 1.1, Perun ×0.86 / 0.88,
+  Svarog ×0.78 / 0.82, Dažbog ×0.58 / 0.7. Their specials are unchanged. On Malček every god is now beaten 41–60 %
+  of the time (with one curve: Dažbog 11 %, Veles 96 %), 49 % in all (33 % in 0.26.0).
+
+**Tests:** `tests/balance.test.js` checks the new curve, the factors by Znanje on Ptuj, Peca and Barje, the strong
+enemy, the gods' health and attack at Peca and Barje, and the gods' own factors (Veles and Dažbog at Trnovski gozd).
 
 ## 0.26.0 — 28 Nov 2026 · zaprta alfa · every crossword on Kolo črk; Nastavitve → Križanke: Kolo črk, Klasična križanka or Oboje, for the bosses' events too; Izhod from the pause window leaves at once
 
