@@ -59,6 +59,18 @@ run(async () => {
   check(ch.lead === 'Pred teboj se pojavi zakladna skrinja. Jo znaš odpreti?' && !ch.rules, 'the chest says one line; the rules are in its Kako se igra', ch.lead);
   check(ch.w === ch.h && ch.w >= 48, 'the chest keeps its square shape beside the text', `${ch.w}×${ch.h}`);
   check(ch.clue, 'Malček still gets the clue under it');
+  // Game Director, 30 Nov 2026: ⌫ next to the word (✕ means close) takes the last letter off, so no »⌫ Zadnja črka«
+  // under the letters; a tap on a picked letter takes it off with the letters after it, the first one clears the word
+  const tapTile = i => ev(i => { document.querySelectorAll('.event .letters .tile')[i].click(); }, i);
+  for (const i of [0, 1, 2]) await tapTile(i);
+  const cb = await ev(() => { const b = document.querySelector('.event .wbtns .btn.clr'); return { text: b.textContent, label: b.getAttribute('aria-label'), sel: window.__ZG.S.ev.sel.length,
+    old: [...document.querySelectorAll('.event button')].some(x => /Zadnja črka/.test(x.textContent)) }; });
+  await ev(() => document.querySelector('.event .wbtns .btn.clr').click());
+  const cb1 = await ev(() => window.__ZG.S.ev.sel.length);
+  await tapTile(1); const cb2 = await ev(() => window.__ZG.S.ev.sel.length);
+  await tapTile(0); const cb3 = await ev(() => ({ n: window.__ZG.S.ev.sel.length, back: document.querySelector('.event .wbtns .btn.clr').disabled }));
+  check(cb.text === '⌫' && /zadnjo črko/.test(cb.label) && !cb.old && cb.sel === 3 && cb1 === 2 && cb2 === 1 && cb3.n === 0 && cb3.back,
+    'the chest: ⌫ (not ✕) takes the last letter off, a picked letter tapped again goes, the first clears the word', JSON.stringify({ cb, cb1, cb2, cb3 }));
   await shot('screens-chest');
 
   // a boss wears a floating crown on the road and in battle; no caption Šef (27 Nov 2026)

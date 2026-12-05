@@ -36,6 +36,39 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.28.0 — 29–30 Nov 2026 · zaprta alfa · Veščine at every well and signpost, with the skill cards; tapping a picked letter again takes it off; ⌫ instead of ✕ — in the mesh, Kolo črk and the chest
+
+**Veščine to look at (Game Director, 29 Nov 2026).** The well and the signpost offer *Veščine* every time, not only
+with a point to spend: *Veščine · 2 točki* with points, plain *Veščine* without. It is the same screen (hero tabs, the
+skills with their stopnje and descriptions), now with the hero's **Karte veščin** under the skills: three cards in a
+row, painted when collected and ??? when not, each with its stopnja next to its name; a tap opens the card full screen.
+With no point to spend the skills show no *Ni točk* lines. A god's arrival still offers Veščine only with points.
+- The hero screen's *Karte veščin* also shows each collected card's stopnja next to its name on a journey.
+- Fixed: *0 točke* → *0 točk* (Slovene number forms by the last two digits, `nForm`).
+
+**Letter mesh taps (Game Director, 29 Nov 2026; supersedes "tapping the last letter again sends", progression-design
+§11.5).** A tap on the **last** picked letter takes it off; a tap on the **first** picked letter clears the whole
+word (also a single letter left after dragging back to the start, the playtest case). A drag that starts on either
+still goes on as a drag. A tapped word is sent with *Pošlji*; a dragged word still sends when the finger lifts.
+- On phones the **✕ next to the word is now ⌫** and takes the last letter off (✕ means close).
+- *Kako igrati* (controls) and the mesh's intro say so.
+
+**Kolo črk and the chest follow (Game Director, 30 Nov 2026).**
+- **Kolo črk:** a tap on the last picked letter takes it off, on the first clears the word, on one in between goes back
+  to it; a drag from either is still a drag. Tapped letters go out with **Pošlji**: once letters are tapped, **⌫** and
+  *Pošlji* take the count's place at the right of the row over the wheel (the row stays one row, so the wheel does not
+  move), and the count comes back when the word is sent or cleared. A drag never shows them and still sends when the
+  finger lifts. On a computer Enter and Backspace work as before; letters clicked or typed show the two buttons too.
+- **Chest:** its ✕ next to the word is now **⌫** (takes the last letter off), so the separate *⌫ Zadnja črka* under the
+  letters is gone; *Premešaj* stays. A tap on a picked letter already took it off with the letters after it, so the
+  last letter again takes it off and the first clears the word, as in the mesh. Del still clears on a computer.
+
+Tests: `phone.test.js` (last letter off, ⌫, first letter clears, drag back then tap, Pošlji), `input.test.js` (a drag
+from the last letter still extends and sends), `journey.test.js` (plain Veščine at the well with no points: stopnje,
+three cards, nothing to buy).
+`wheel.test.js` (a drag shows no buttons; tapped letters show ⌫ and Pošlji in one row; last letter, ⌫, first letter;
+Pošlji sends), `screens.test.js` (the chest's ⌫, no *Zadnja črka*, a picked letter and the first letter tapped again).
+
 ## 0.27.0 — 29–30 Nov 2026 · zaprta alfa · balance for a party of three: a gentler road from Trnovski gozd to Barje, gods that follow the road and are about equally strong, tougher Ptuj and Peca on Učenjak and Knjižni molj
 
 Branch `feat/rebalance-party-of-three`. The Game Director asked for a bot check of 0.26.0 and then for the rebalance

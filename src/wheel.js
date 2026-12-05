@@ -140,8 +140,13 @@ function renderWheel() {
   C.wordEl = h('div', { class: 'wword', 'aria-live': 'polite' });
   C.revBtn = C.reveals > 0 ? h('button', { class: 'btn small wrev', title: 'Razkrij črko: pokaže eno črko v križanki; beseda z njo udari s pol moči', onclick: wheelReveal }, '') : null;
   C.extraEl = h('span', { class: 'wextra muted' });
-  // the word being made sits between Razkrij črko and the count, in one row over the wheel
-  UI.puzzle.append(h('div', { class: 'wbody' }, h('div', { class: 'wgridwrap' }, grid), h('div', { class: 'wrow' }, C.revBtn || h('span'), C.wordEl, C.extraEl), C.wheel));
+  // a tapped word goes out with Pošlji, and ⌫ takes its last letter off (Game Director, 30 Nov 2026, as in the mesh);
+  // they take the count's place while letters are tapped, so the row stays one row and a drag never shows them
+  C.backBtn = h('button', { class: 'btn clr back', type: 'button', 'aria-label': 'Briši zadnjo črko', title: 'Briši zadnjo črko (Backspace)', onclick: wheelBack }, '⌫');
+  C.sendBtn = h('button', { class: 'btn primary small send', type: 'button', title: 'Pošlji besedo (Enter)', onclick: () => wheelSubmit() }, 'Pošlji');
+  C.tapEl = h('span', { class: 'wtap' }, C.backBtn, C.sendBtn);
+  // the word being made sits between Razkrij črko and the count (or ⌫ and Pošlji), in one row over the wheel
+  UI.puzzle.append(h('div', { class: 'wbody' }, h('div', { class: 'wgridwrap' }, grid), h('div', { class: 'wrow' }, C.revBtn || h('span'), C.wordEl, h('span', { class: 'wend' }, C.extraEl, C.tapEl)), C.wheel));
   if (B.paused) UI.puzzle.append(h('div', { class: 'pausebanner' }, h('div', {}, 'Premor — ', h('button', { class: 'btn', onclick: togglePause }, 'Nadaljuj'))));
   wheelPaint();
 }
@@ -164,13 +169,19 @@ function wheelPaint() {
   }
   if (C.revBtn) { C.revBtn.textContent = `Razkrij · ${C.reveals}`; C.revBtn.disabled = C.reveals <= 0; }
   if (C.kind === 'boss') bossStrip();
+  if (!C.sel.length) C.tapped = false;
+  const tapping = C.sel.length > 0 && C.tapped && !(C.drag && C.moved);
+  C.tapEl.hidden = !tapping; C.extraEl.hidden = tapping; C.sendBtn.disabled = C.sel.length < 2;
   C.extraEl.textContent = `še ${C.D.entries.length - C.solved.size}` + (C.extra.size ? ` · +${C.extra.size}` : '');
   C.extraEl.title = `Besed v križanki še: ${C.D.entries.length - C.solved.size}` + (C.extra.size ? `; dodatnih besed: ${C.extra.size}` : '');
   const q = UI.puzzle.querySelector('.wq'); if (q) q.classList.toggle('new', !TUT_SEEN.has(wheelTutKind(C.kind)));
 }
-// drag over the letters (the line follows the finger) and let go to send; or tap them one by one and tap the last
-// one again to send. Going back to the letter before the last takes the last one off.
+// drag over the letters (the line follows the finger) and let go to send; going back to the letter before the last takes
+// the last one off. Or tap them one by one and send with Pošlji (Game Director, 30 Nov 2026, as in the mesh; supersedes
+// "tap the last one again to send"): the last letter again takes it off, the first again clears the word, one in between
+// goes back to it. What a tap does is decided when the finger lifts (tapOn), so a drag from there is still a drag.
 function wheelPointer(C) {
+  let tapOn = null;
   const W = C.wheel;
   const at = e => { const r = W.getBoundingClientRect(); return [100 * (e.clientX - r.left) / r.width, 100 * (e.clientY - r.top) / r.height]; };
   const hit = p => C.pos.findIndex(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 11);
@@ -178,10 +189,12 @@ function wheelPointer(C) {
     if (B.cw !== C || B.paused) return;
     const p = at(e), i = hit(p); if (i < 0) return;
     e.preventDefault(); try { W.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
-    if (C.sel.length && !C.drag) {   // tapping: the last letter again sends, an earlier one goes back to it
-      if (i === C.sel[C.sel.length - 1]) { wheelSubmit(); return; }
+    tapOn = null;
+    if (C.sel.length && !C.drag) {   // tapping on: the first letter again clears, the last again takes it off (on lift)
       const j = C.sel.indexOf(i);
-      if (j >= 0) C.sel = C.sel.slice(0, j + 1); else C.sel.push(i);
+      if (j === 0) { tapOn = 'clear'; C.sel = [i]; }   // a drag from here starts the word again
+      else if (j === C.sel.length - 1) tapOn = 'pop';
+      else if (j > 0) C.sel = C.sel.slice(0, j + 1); else C.sel.push(i);
     } else C.sel = [i];
     C.drag = true; C.moved = false; C.pt = p; sfx('sel', { rate: 1.2, vol: .4 }); wheelPaint();
   });
@@ -194,7 +207,12 @@ function wheelPointer(C) {
     }
     wheelPaint();
   });
-  const up = () => { if (!C.drag || B.cw !== C) return; C.drag = false; C.pt = null; if (C.moved) wheelSubmit(); else wheelPaint(); };
+  const up = () => {
+    if (!C.drag || B.cw !== C) return; C.drag = false; C.pt = null;
+    if (C.moved) { wheelSubmit(); return; }
+    if (tapOn === 'clear') C.sel = []; else if (tapOn === 'pop') C.sel.pop();
+    C.tapped = C.sel.length > 0; tapOn = null; wheelPaint();
+  };
   W.addEventListener('pointerup', up); W.addEventListener('pointercancel', up);
 }
 function wheelSay(text, kind) {
@@ -254,11 +272,12 @@ function wheelShuffle() {
 function wheelKey(e) {
   const C = B.cw, k = e.key;
   if (k === 'Enter') { e.preventDefault(); wheelSubmit(); return; }
-  if (k === 'Backspace') { e.preventDefault(); C.sel.pop(); wheelPaint(); return; }
+  if (k === 'Backspace') { e.preventDefault(); wheelBack(); return; }
   if (k === ' ') { e.preventDefault(); wheelShuffle(); return; }
   if (k === '?') { e.preventDefault(); wheelReveal(); return; }
   const ch = letterKey(e); if (!ch) return;
   e.preventDefault();
   const i = C.D.letters.findIndex((x, j) => letterEq(x, ch) && !C.sel.includes(j));
-  if (i >= 0) { C.sel.push(i); C.drag = false; sfx('sel', { rate: 1.2, vol: .4 }); wheelPaint(); } else wheelSay(`${UP(ch)} ni na kolesu`, 'bad');
+  if (i >= 0) { C.sel.push(i); C.drag = false; C.tapped = true; sfx('sel', { rate: 1.2, vol: .4 }); wheelPaint(); } else wheelSay(`${UP(ch)} ni na kolesu`, 'bad');
 }
+function wheelBack() { const C = B && B.cw; if (!C || C.D.style !== 'wheel') return; C.sel.pop(); wheelPaint(); }

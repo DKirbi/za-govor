@@ -348,6 +348,7 @@ body.mobile .letters .tile { --tile-size: 46px; }
 .actionbar2 .btn { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 8px 4px; font-size: 14px; position: relative; overflow: hidden; }
 .actionbar2 .zgbtn { flex-grow: 1.7; }
 .btn.clr { width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 16px; align-self: center; color: var(--dim); }
+.btn.clr.back { font-size: 21px; line-height: 1; }   /* ⌫: the mesh's backspace (✕ means close) */
 .zgbtn .fill { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--gold) 28%, transparent); }
 .zgbtn span { position: relative; }
 
@@ -1504,6 +1505,17 @@ body.mobile .report .rp-send .btn, body.mobile .report .rp-close { min-height: 4
 .sc-cap b { font-size: 14px; color: var(--ink, #f0e6d2); }
 .sc.locked .sc-cap b { color: var(--dim); }
 @media (max-width: 760px) { .sc { grid-template-columns: 120px 1fr; } }
+/* a collected card's stopnja next to its name (29 Nov 2026), as in the skill list */
+.sc-rank { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--dim); }
+/* Veščine: the three cards in one row under the skills (their texts are in the list above) */
+.train-main { display: grid; gap: 16px; min-width: 0; }
+.skillcards.compact .sc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+.skillcards.compact ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.skillcards.compact .sc { grid-template-columns: 1fr; align-items: start; gap: 6px; }
+.skillcards.compact .sc-cap { gap: 2px; }
+.skillcards.compact .sc-cap b { font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
+.skillcards.compact .sc-board { font-size: 16px; }
+body.mobile .skillcards.compact ul { gap: 8px; }
 .cardview { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 16px; background: rgba(8,8,12,.95); cursor: zoom-out; outline: none; }
 .cardview figure { margin: 0; display: grid; gap: 10px; justify-items: center; max-width: min(96vw, 1100px); }
 .cardview figure > img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 150px); aspect-ratio: 3 / 2; border-radius: 8px; box-shadow: 0 18px 50px rgba(0,0,0,.7); }
@@ -1536,6 +1548,12 @@ body.mobile .report .rp-send .btn, body.mobile .report .rp-close { min-height: 4
 .wrow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; width: min(100%, 360px); min-height: 32px; }
 .wrow > :first-child { justify-self: start; } .wrow > :last-child { justify-self: end; font-size: 13px; }
 .wrow .wrev { min-height: 30px; padding: 3px 10px; font-size: 13px; white-space: nowrap; }
+/* a tapped word: ⌫ and Pošlji in the count's place (30 Nov 2026), sized to keep the row one row */
+.wend { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 0; }
+.wtap { display: inline-flex; align-items: center; gap: 6px; }
+.wtap[hidden], .wextra[hidden] { display: none; }
+.wtap .btn.clr.back { width: 38px; height: 38px; font-size: 19px; }
+.wtap .btn.send, body.mobile .wtap .btn.send { min-height: 38px; padding: 6px 12px; font-size: 14px; }
 .wword { min-height: 30px; font-size: 22px; font-weight: 800; letter-spacing: .08em; color: var(--gold); text-align: center; white-space: nowrap; }
 .wword.said { font-size: 16px; letter-spacing: 0; }
 .wword .ph { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: 0; line-height: 1.25; color: var(--dim); white-space: normal; }
@@ -3209,7 +3227,7 @@ const xpNeed = () => 100 * S.level;
 const letterEq = (tile, typed) => tile === typed;
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.27.0", "stage": "zaprta alfa", "commit": "d7c759b"};
+const BUILD = {"version": "0.28.0", "stage": "zaprta alfa", "commit": "81137a7"};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
@@ -3338,7 +3356,7 @@ function renderHeroMoment(arg) {
       return h('button', { class: 'btn small' + (k === arg.sel ? ' on' : ''), style: { '--c': c2.c }, onclick: () => { arg.sel = k; mountShell(); renderHeroMoment(arg); } }, h('i', { style: { 'background-image': `url(${SPRITES[hid]})` } }), c2.name); })) : null,
     h('div', { class: 'hm-body' },
       h('div', { style: { display: 'grid', gap: '10px' } }, spirit, h('div', { class: 'say' }, h('b', {}, ch.name), '»' + line + '«')),
-      heroCardBox(id, flip, flipBtn)),   // the hero's card and, with Codex's paintings, the skill cards (src/achievements.js)
+      heroCardBox(id, flip, flipBtn, sst)),   // the hero's card and, with Codex's paintings, the skill cards (src/achievements.js)
     // a page reached from a menu (arg.crumb) has one way back, the sticky link at the top; no second button at the bottom
     // the way on is a full-width footer right under the content; on a phone it stays on screen (never below the fold)
     arg.actions ? h('div', { class: 'hm-foot' }, arg.actions(arg).map(a => h('button', { class: 'btn' + (a.primary ? ' primary' : ''), onclick: a.fn }, a.label, a.primary ? h('kbd', { style: { 'margin-left': '6px' } }, 'Enter') : null)))
@@ -3496,10 +3514,11 @@ function buildBattleDom() {
       h('div', { class: 'floats', ref: el => UI.floats = el })),
     h('div', { class: 'wordbar' },
       h('div', { class: 'word', ref: el => UI.word = el }),
-      // A dragged word sends itself when the finger lifts. A tapped word is sent with a second tap on its
-      // last letter or with Pošlji, which sits right next to the word (on a phone with ✕ to clear it).
+      // A dragged word sends itself when the finger lifts; a tapped word is sent with Pošlji, right next to the word.
+      // On a phone ⌫ beside it takes the last letter off (Game Director, 29 Nov 2026: ✕ means close, so it is no longer
+      // the clear button); tapping the first letter again clears the whole word (bindMeshPointer).
       h('div', { class: 'wbtns' },
-        S.mobile ? h('button', { class: 'btn clr', ref: el => UI.clr = el, onclick: () => clearWord(), 'aria-label': 'Počisti besedo', title: 'Počisti besedo' }, '✕') : null,
+        S.mobile ? h('button', { class: 'btn clr back', ref: el => UI.clr = el, onclick: () => meshBackspace(), 'aria-label': 'Briši zadnjo črko', title: 'Briši zadnjo črko' }, '⌫') : null,
         h('button', { class: 'btn send', ref: el => UI.send = el, onclick: () => submitWord('button'), title: 'Pošlji izbrano besedo' }, 'Pošlji', S.mobile ? null : [' ', h('kbd', {}, 'Enter')])),
       h('div', { class: 'chips', ref: el => UI.chips = el }),
       h('div', { class: 'props', ref: el => UI.props = el }),
@@ -4052,8 +4071,12 @@ function meshBackspace() {
 function clearWord() { B.path = []; B.typed = ''; B.nopath = false; renderSelection(); }
 
 // ------------------------------------------------------------ mesh input: mouse / touch
+// A tap (no drag) on a letter that is already picked (Game Director, 29 Nov 2026, superseding "a second tap on the last
+// letter sends", progression-design §11.5): the last letter again takes it off, the first letter again clears the whole
+// word, a letter in between goes back to it. What a tap does is decided when the finger lifts (tapOn), so a drag that
+// starts on one of them still goes on as a drag.
 function bindMeshPointer(wrap) {
-  let down = false, moved = false, submitOnUp = false;
+  let down = false, moved = false, tapOn = null;
   const tileAt = (x, y) => {
     const el = document.elementFromPoint(x, y);
     const t = el && el.closest && el.closest('.tile');
@@ -4069,9 +4092,10 @@ function bindMeshPointer(wrap) {
     const i = tileAt(e.clientX, e.clientY); if (i < 0) return;
     if (isLocked(B.grid[i])) { fb('Črka je zaklenjena.', 'warn'); return; }
     e.preventDefault(); wrap.setPointerCapture(e.pointerId);
-    down = true; moved = false; submitOnUp = false; B.dragging = true;   // proposals and the hint stay as they are while dragging
+    down = true; moved = false; tapOn = null; B.dragging = true;   // proposals and the hint stay as they are while dragging
     const last = B.path[B.path.length - 1];
-    if (B.path.length && i === last) submitOnUp = true;
+    if (B.path.length && i === B.path[0]) { tapOn = 'clear'; B.path = [i]; }   // a drag from here starts the word again
+    else if (B.path.length && i === last) tapOn = 'pop';
     else if (B.path.length && adjacent(last, i) && !B.path.includes(i)) B.path.push(i);
     else if (B.path.includes(i)) B.path = B.path.slice(0, B.path.indexOf(i) + 1);
     else B.path = [i];
@@ -4087,16 +4111,18 @@ function bindMeshPointer(wrap) {
   });
   const up = () => {
     if (!down) return; down = false; B.dragging = false;
-    if ((moved && B.path.length >= MINW()) || submitOnUp) submitWord('pointer');
+    if (moved && B.path.length >= MINW()) submitWord('pointer');
+    else if (!moved && tapOn === 'clear') clearWord();
+    else if (!moved && tapOn === 'pop') { B.path.pop(); syncTyped(); }
     else renderProposals();   // proposals stood still during the drag; now they follow the word
   };
   wrap.addEventListener('pointerup', up);
-  wrap.addEventListener('pointercancel', () => { down = false; B.dragging = false; renderProposals(); });
+  wrap.addEventListener('pointercancel', () => { down = false; tapOn = null; B.dragging = false; renderProposals(); });
   wrap.addEventListener('contextmenu', e => { e.preventDefault(); clearWord(); });
 }
 
 // ------------------------------------------------------------ resolving a word
-// `how`: 'key' (Enter), 'button' (Pošlji), 'pointer' (released drag or a second tap on the last letter)
+// `how`: 'key' (Enter), 'button' (Pošlji), 'pointer' (a released drag)
 function submitWord(how = 'key') {
   if (!B || B.over || B.cw || B.paused) return;
   if (!B.path.length) { if (B.typed) fb(`Za »${UP(B.typed)}« ni poti v mreži.`, 'err'); return; }
@@ -5355,7 +5381,9 @@ function renderChest() {
       h('div', { class: 'sendrow' },
         h('div', { class: 'guess' }, [...E.item.w].map((_, k) => h('span', { class: 'lt' }, E.sel[k] != null ? E.letters[E.sel[k]].ch : ''))),
         E.done ? null : h('div', { class: 'wbtns' },
-          h('button', { class: 'btn clr', onclick: chestClear, disabled: !guess.length, 'aria-label': 'Počisti besedo', title: 'Počisti besedo (Del)' }, '✕'),
+          // ⌫ takes the last letter off (Game Director, 30 Nov 2026: ✕ means close); a tap on a picked letter takes it off with
+          // the letters after it, so the first one clears the word (chestPick); Del still clears on a computer
+          h('button', { class: 'btn clr back', onclick: chestBack, disabled: !guess.length, 'aria-label': 'Briši zadnjo črko', title: 'Briši zadnjo črko (Backspace)' }, '⌫'),
           h('button', { class: 'btn primary send' + (guess.length >= MINW() ? ' ready' : ''), disabled: guess.length < MINW(), onclick: chestSubmit }, 'Pošlji', S.mobile ? null : [' ', h('kbd', {}, 'Enter')]))),
       h('div', { class: 'letters' }, E.letters.map((l, i) => h('div', { class: 'tile' + (l.used ? ' used' : ''), onclick: () => chestPick(i) }, l.ch))),
       E.msg ? h('p', { class: 'fb ' + E.msgKind }, E.msg) : null,
@@ -5363,7 +5391,6 @@ function renderChest() {
       E.loot ? h('p', { class: 'lootline' }, itemIcon(E.loot.id), h('b', {}, E.loot.name), ' — ', E.loot.text) : null,
       E.done ? h('div', {}, h('button', { class: 'btn primary', onclick: () => finishEvent() }, 'Na pot ', h('kbd', {}, 'Enter')))
       : h('div', { class: 'row', style: { 'justify-content': 'flex-start', 'flex-wrap': 'wrap' } },
-        h('button', { class: 'btn small', onclick: chestBack }, '⌫ Zadnja črka'),
         h('button', { class: 'btn small', onclick: () => { E.letters = shuffle(E.letters.map((l, i) => ({ ...l, i }))); chestRemap(); } }, 'Premešaj')),
       null)));
 }
@@ -6040,8 +6067,8 @@ function promptFor(stop) {
     return { text: `Pred kažipotom te čaka ${G.name}.`, keep: true, actions: [{ label: 'Sprejmi izziv', primary: true, fn: godArrives }] };
   }
   if (!stop) {
-    const next = WORLD.regions[R.ri + 1], sign = trainAction(() => go('travel'));
-    // balance E: the signpost is, with the well, the place to spend skill points
+    const next = WORLD.regions[R.ri + 1], sign = trainAction(() => go('travel'), true);
+    // balance E: the signpost is, with the well, the place to spend skill points (and, since 29 Nov, to look at the skills)
     return { text: `Kažipot kaže naprej: ${next.name}. Ob koncu pokrajine si junaki opomorejo do polnega zdravja.`, trainStop: true, keep: true,
       actions: [{ label: `Naprej: ${next.name}`, primary: true, fn: () => { enterRegion(R.ri + 1); S.run.walking = true; sfx('ok'); go('travel'); } }, ...(sign ? [sign] : [])] };
   }
@@ -6055,8 +6082,8 @@ function promptFor(stop) {
   if (stop.kind === 'chest') return { text: 'Ob poti leži zaklenjena skrinja. Odpre jo prava beseda.', tag: 'skrinja: beseda iz premešanih črk', actions: [{ label: 'Odpri skrinjo', primary: true, fn: () => go('chest', { id: 'skrinja', stop }) }, { label: 'Pusti jo', fn: () => pass() }] };
   if (stop.kind === 'darts') return { text: 'Iz starega zidu molijo konice. Mimo ne gre brez prask, a prava beseda zapre večino rež.', tag: 'konice: črka iz vsake reže', actions: [{ label: 'Stopi pred zid', primary: true, fn: () => go('darts', { id: 'puscice', stop }) }, ...skip] };
   if (stop.kind === 'trap') return { text: 'S pobočja se usuje plaz kamenja!', tag: 'plaz: ena beseda za vse skale', actions: [{ label: 'Brani se z besedami', primary: true, fn: () => go('trap', { id: 'plaz', stop }) }, ...skip] };
-  const train = trainAction(() => go('travel'));
   if (stop.kind === 'well') {
+    const train = trainAction(() => go('travel'), true);
     // the well heals the living; it does not raise the fallen any more
     const hurt = S.heroes.some(st => !st.down && st.hp < st.maxHp), fallen = S.heroes.filter(st => st.down).length;
     const lie = fallen ? ` Kdor je obležal, ga voda ne obudi.` : '';
@@ -6065,7 +6092,7 @@ function promptFor(stop) {
         let got = 0;
         S.heroes.forEach(st => { if (st.down) return; got += st.maxHp - st.hp; st.hp = st.maxHp; });
         stop.done = stop.passed = true; sfx('heal');
-        const t2 = trainAction(() => go('travel'));
+        const t2 = trainAction(() => go('travel'), true);
         R.prompt = { text: got ? `Voda zaceli rane: +${got} zdravja.` : 'Voda je dobra. Naprej!', trainStop: true,
           actions: [{ label: 'Naprej ▶', primary: true, fn: () => { R.prompt = null; R.walking = true; renderTravelPanel(); } }, ...(t2 ? [t2] : [])], keep: true };
         go('travel');
@@ -6690,7 +6717,7 @@ function tutWheel(kind) {
     : `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, te opazijo in bitka se nadaljuje v mreži črk.`;
   return { title: { finisher: 'Zagovor: kolo črk', lock: 'Zaklepanje: kolo črk', ambush: 'Zaseda: kolo črk' }[kind], lead, fig: figWheel(), calm: kind === 'finisher' || !secs, time,
     steps: [
-      S.mobile ? ['Vleci s prstom po črkah na kolesu in ga dvigni, ko je beseda cela. Črke lahko tudi pritiskaš eno za drugo in zadnjo pritisneš še enkrat.'] : ['Vleci z miško po črkah na kolesu ali tipkaj črke; ', K('Enter'), ' pošlje besedo.'],
+      S.mobile ? ['Vleci s prstom po črkah na kolesu in ga dvigni, ko je beseda cela. Črke lahko tudi pritiskaš eno za drugo in besedo pošlješ s Pošlji; ponoven pritisk na zadnjo črko jo odstrani, na prvo pa počisti besedo.'] : ['Vleci z miško po črkah na kolesu, klikaj jih ali tipkaj; ', K('Enter'), ' ali Pošlji pošlje besedo. Ponoven klik na zadnjo črko jo odstrani, na prvo pa počisti besedo.'],
       ['Opisov ni: dolžino besede kaže križanka, nekaj črk je že vpisanih. Beseda iz križanke pozeleni in takoj sproži napad.'],
       kind === 'lock' && key ? ['Zlato obrobljena beseda je geslo: ko jo najdeš, se rešiš takoj. Čim manj njenih črk je bilo vidnih, tem močnejši je protinapad.'] : null,
       ['Prava beseda, ki je ni v križanki, je dodatna beseda: šibek udarec. ⟳ v sredini kolesa premeša črke.' + (LV().reveals ? ' Gumb »Razkrij črko« pokaže eno črko.' : '')]] };
@@ -6701,8 +6728,8 @@ const TUT = {
   mesh: () => ({ title: 'Mreža črk', lead: 'Iz sosednjih črk sestavi slovensko besedo. Vsaka beseda je napad na nasprotnika.', fig: figMesh(), calm: S.mode !== 'real',
     time: S.mode === 'real' ? 'Nasprotniki napadajo sproti. Ko nasprotnik zažari, sledi udarec, zato so hitre besede vredne več kot popolne.' : 'V mirnem načinu nasprotniki počakajo na tvojo besedo.',
     steps: [
-      S.mobile ? ['Vleci s prstom po sosednjih črkah, tudi poševno, ali pa jih pritiskaj eno za drugo.'] : ['Tipkaj besedo; pot po sosednjih črkah se poišče sama. Lahko tudi vlečeš z miško ali klikaš črke eno za drugo.'],
-      S.mobile ? [`Ko spustiš prst, se beseda pošlje sama. Če črke pritiskaš, pritisni Pošlji ob besedi ali še enkrat zadnjo črko. Beseda ima vsaj ${MINW()} črke; daljša udari močneje.`] : [K('Enter'), ` ali Pošlji odda besedo. Imeti mora vsaj ${MINW()} črke; daljša udari močneje.`],
+      S.mobile ? ['Vleci s prstom po sosednjih črkah, tudi poševno, ali pa jih pritiskaj eno za drugo.'] : ['Tipkaj besedo; pot po sosednjih črkah se poišče sama. Lahko tudi vlečeš z miško ali klikaš črke eno za drugo; ponoven klik na zadnjo črko jo odstrani, na prvo pa počisti besedo.'],
+      S.mobile ? [`Ko spustiš prst, se beseda pošlje sama. Če črke pritiskaš, pritisni Pošlji ob besedi. Ponoven pritisk na zadnjo črko jo odstrani, na prvo pa počisti besedo. Beseda ima vsaj ${MINW()} črke; daljša udari močneje.`] : [K('Enter'), ` ali Pošlji odda besedo. Imeti mora vsaj ${MINW()} črke; daljša udari močneje.`],
       B && B.starters && B.starters.length ? ['Na začetku poti v vrsticah mreže ležijo cele besede, z leve ali z desne. Poišči jih za prve udarce.'] : null,
       [h('span', { class: 'tile own mini', style: { '--c': ownC(0) } }, h('span', { class: 'ini' }, ROSTER.krpan.ini), 'd'), ' Barvne črke pripadajo junakom: ko jih uporabiš, napade junak te barve. Več črk iste barve sproži močnejšo veščino.'],
       S.mobile ? ['Vsaka črka polni zagovor. Ko je poln, gumb Izreci zagovor odpre križanko za mogočen udarec.'] : ['Vsaka črka polni zagovor. Ko je poln, ', K('presledek'), ' odpre križanko za mogočen udarec.']].filter(Boolean) }),
@@ -6711,7 +6738,7 @@ const TUT = {
   chest: () => ({ title: 'Zaklenjena skrinja', lead: 'Iz premešanih črk sestavi skrito besedo. Namig pove, kaj iščeš.', fig: figChest(),
     time: `Rdeča črta je čas${evSecs('timeMax')}. Ko poteče, skrinja ostane zaklenjena.`,
     steps: [
-      S.mobile ? ['Pritiskaj črke v pravem vrstnem redu. Če se zmotiš, besedo počisti z ✕.'] : ['Tipkaj črke ali klikaj nanje. Če se zmotiš, besedo počisti z ✕ ali tipko Del.'],
+      S.mobile ? ['Pritiskaj črke v pravem vrstnem redu. Če se zmotiš, ⌫ ob besedi briše zadnjo črko; pritisk na že izbrano črko jo odstrani skupaj s črkami za njo, prva počisti besedo.'] : ['Tipkaj črke ali klikaj nanje. Če se zmotiš, ⌫ ali Backspace briše zadnjo črko, Del počisti besedo; klik na že izbrano črko jo odstrani skupaj s črkami za njo.'],
       S.mobile ? ['Pritisni Pošlji. Prva prava beseda zaključi dogodek.'] : [K('Enter'), ' odda besedo. Prva prava beseda zaključi dogodek.'],
       ['Beseda iz vseh črk odpre skrinjo in prinese celo nagrado. Krajša prava beseda prinese le del.']] }),
   darts: () => ({ title: 'Past s konicami', lead: 'Zid z režami. Iz vsake reže vzemi eno črko, od leve proti desni.', fig: figDarts(),
@@ -7420,10 +7447,10 @@ function setChoice(group, id) {
 const CONTROLS_DESK = [
   ['Povsod', [[['Esc'], 'premor: čas se ustavi, uganka se zakrije'], [['Enter'], 'potrdi ali nadaljuj']]],
   ['Na poti', [[['→', 'Enter'], 'hodi naprej ali sprejmi, kar ponuja postaja'], [['Esc'], 'druga izbira na postaji'], [['T'], 'torba']]],
-  ['Mreža črk', [[['a–ž'], 'tipkaj besedo; pot po sosednjih črkah se poišče sama'], ['miška', 'vleci čez sosednje črke ali klikaj eno za drugo; klik na zadnjo jo pošlje'],
+  ['Mreža črk', [[['a–ž'], 'tipkaj besedo; pot po sosednjih črkah se poišče sama'], ['miška', 'vleci čez sosednje črke ali klikaj eno za drugo; ponoven klik na zadnjo črko jo odstrani, na prvo pa počisti besedo'],
     [['Enter'], 'pošlji besedo'], [['Backspace', 'Del'], 'briši črko · počisti besedo'], [['presledek'], 'izreci zagovor, ko je poln'],
     [['←', '→'], 'izberi nasprotnika, ki ga napadeš'], [['1', '2', '3'], 'namig · premešaj mrežo · torba']]],
-  ['Kolo črk', [[['a–ž'], 'izberi črko na kolesu'], ['miška', 'vleci čez črke in spusti ali klikaj eno za drugo in zadnjo še enkrat'], [['Enter'], 'pošlji besedo'],
+  ['Kolo črk', [[['a–ž'], 'izberi črko na kolesu'], ['miška', 'vleci čez črke in spusti ali klikaj eno za drugo in pošlji s Pošlji; ponoven klik na zadnjo črko jo odstrani, na prvo pa počisti besedo'], [['Enter'], 'pošlji besedo'],
     [['Backspace'], 'briši zadnjo črko'], [['presledek'], 'premešaj kolo'], [['?'], 'razkrij črko (število je omejeno)']]],
   ['Klasična križanka', [[['a–ž'], 'vpiši odgovor'], [['Tab', 'Enter'], 'naslednja beseda (Shift + Tab: prejšnja)'], [['←', '↑', '↓', '→'], 'premik po mreži'],
     [['Backspace'], 'briši črko'], [['?'], 'razkrij črko (število je omejeno)']]],
@@ -7432,12 +7459,13 @@ const CONTROLS_DESK = [
 const CONTROLS_PHONE = [
   ['Povsod', [['Premor', 'gumb zgoraj ustavi čas in zakrije uganko; igra se ustavi tudi, ko jo zapustiš'], ['Izhod', 'na poti in v premoru: pove, kje je igra nazadnje shranila pot'], ['Nazaj', 'tipka nazaj na Androidu ustavi uganko, zapre okno ali te vrne v meni']]],
   ['Na poti', [['Gumbi', 'pod sliko: hodi naprej ali izberi, kaj narediš na postaji'], ['Torba', 'napoji, strupi in predmeti']]],
-  ['Mreža črk', [['Vleci', 'po sosednjih črkah, tudi poševno, in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko, nato Pošlji ob besedi ali še enkrat zadnjo črko'],
+  ['Mreža črk', [['Vleci', 'po sosednjih črkah, tudi poševno, in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko, nato Pošlji ob besedi; ponoven pritisk na zadnjo črko jo odstrani, na prvo pa počisti besedo'],
+    ['⌫', 'ob besedi briše zadnjo črko'],
     ['Predlog', 'pritisk na predlog ga pošlje'], ['Gumbi', 'Zagovor, Namig, Premešaj in Torba so pod mrežo']]],
-  ['Kolo črk', [['Vleci', 'po črkah na kolesu in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko in zadnjo še enkrat'], ['⟳', 'v sredini kolesa premeša črke'],
+  ['Kolo črk', [['Vleci', 'po črkah na kolesu in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko, nato Pošlji ob besedi; ponoven pritisk na zadnjo črko jo odstrani, na prvo pa počisti besedo'], ['⌫', 'ob besedi briše zadnjo črko'], ['⟳', 'v sredini kolesa premeša črke'],
     ['Razkrij', 'pokaže eno črko (ne na stopnji Knjižni molj)']]],
   ['Klasična križanka in plaz', [['Tipkovnica', 'slovenska tipkovnica v igri, s Č, Š in Ž'], ['Naprej', 'skoči na naslednjo besedo; izbereš jo lahko tudi s pritiskom na mrežo'], ['Razkrij črko', 'pokaže eno črko (ne na stopnji Knjižni molj)']]],
-  ['Skrinja in konice', [['Pritiskaj', 'črke v pravem vrstnem redu'], ['✕ in Pošlji', 'ob besedi: počisti jo ali jo oddaj']]],
+  ['Skrinja in konice', [['Pritiskaj', 'črke v pravem vrstnem redu; v skrinji pritisk na že izbrano črko jo odstrani skupaj s črkami za njo'], ['⌫ in Pošlji', 'ob besedi: briši zadnjo črko ali oddaj besedo']]],
 ];
 // what each kind of device is, and why a bigger screen is nicer
 const PLATFORMS = [
@@ -7932,7 +7960,8 @@ function xpRows() {
 
 // ------------------------------------------------------------ helpers
 // Slovene number forms: 1 nasprotnik, 2 nasprotnika, 3–4 nasprotniki, 5+ nasprotnikov (and the verb with them)
-const nForm = (n, f) => n === 1 ? f[0] : n === 2 ? f[1] : n < 5 ? f[2] : f[3];
+// Slovene number forms by the last two digits: 1 točka, 2 točki, 3 and 4 točke, 0 and 5 or more točk (101 točka, 102 točki)
+const nForm = (n, f) => { const d = Math.abs(n) % 100; return d === 1 ? f[0] : d === 2 ? f[1] : d === 3 || d === 4 ? f[2] : f[3]; };
 const FOES_N = ['nasprotnik', 'nasprotnika', 'nasprotniki', 'nasprotnikov'], FOES_ACC = ['nasprotnika', 'nasprotnika', 'nasprotnike', 'nasprotnikov'], ATTACKS_ACC = ['napad', 'napada', 'napade', 'napadov'];
 const v3 = (arr, r) => Array.isArray(arr) ? arr[clamp(r, 1, 3) - 1] : arr;
 const hasTag = (e, tags) => !!(e.tags && e.tags.some(t => tags.includes(t)));
@@ -8294,6 +8323,7 @@ function spendPoint(k, t) {
   return true;
 }
 const partyPoints = () => poolPts();
+const TOCKE = ['točka', 'točki', 'točke', 'točk'];   // nForm (src/progression.js): 1 točka, 2 točki, 3 točke, 0 or 5 točk
 // XP still needed for the next level (and its skill point); null at the top level
 const xpToNext = st => st && st.lvl < MAX_LV ? LV_XP[st.lvl] - st.xp : null;
 
@@ -8315,7 +8345,8 @@ function skillPanel(id, st, { train = null } = {}) {
     [1, 2, 3].map(t => {
       const l = lv(t), known = l > 0, tags = rev ? [] : ups[t - 1].split(' ');
       const act = train && inRun ? (canLearn(st, t) ? ['Nauči se', () => train(t)] : canUpgrade(st, t) ? [`Na stopnjo ${l + 1}`, () => train(t)] : null) : null;
-      const why = train && inRun && !act ? (l >= MAX_RANK ? 'Najvišja stopnja' : !known && t > 1 && !lv(t - 1) ? `Najprej veščina ${t - 1}` : 'Ni točk') : null;
+      // with no point to spend Veščine is only a place to look (29 Nov 2026): no »Ni točk« under every skill
+      const why = train && inRun && !act && heroPts(st) > 0 ? (l >= MAX_RANK ? 'Najvišja stopnja' : !known && t > 1 && !lv(t - 1) ? `Najprej veščina ${t - 1}` : 'Ni točk') : null;
       return h('section', { class: 'sk' + (known ? ' on' : ' off'), style: { '--c': ch.c } },
         h('div', { class: 'sk-head' },
           h('span', { class: 'sk-dots', title: `beseda ${LEN_INS(t)} te barve`, 'aria-label': `veščina ${t}`, style: { '--c': dotC } }, Array.from({ length: t }, () => h('i'))),
@@ -8324,7 +8355,7 @@ function skillPanel(id, st, { train = null } = {}) {
         h('p', { class: 'sk-text' }, fxText(rev ? rankText(id, t, 1) : SKILL_TEXT[id][t - 1])),
         h('ol', { class: 'sk-ups' }, (rev ? [2, 3] : tags).map((tg, i) => h('li', { class: l >= i + 2 ? 'on' : '' },
           h('i', { 'aria-hidden': 'true' }), h('b', {}, `Stopnja ${i + 2}`), ' ', fxText(rev ? rankText(id, t, i + 2) : rankLine(i + 2, tg))))),
-        train && inRun ? h('div', { class: 'sk-act' },
+        train && inRun && (act || why) ? h('div', { class: 'sk-act' },
           act ? h('button', { class: 'btn small primary', onclick: act[1] }, act[0], h('span', { class: 'cost' }, '1 točka')) : h('span', { class: 'muted' }, why)) : null);
     }));
 }
@@ -8346,15 +8377,20 @@ function openSkillInfo(id, st) {
 }
 
 // ------------------------------------------------------------ Veščine: spending points (wells and signposts, balance E)
-function trainAction(back) {
+// always: the well and the signpost offer Veščine even with no point to spend, so the skills, their stopnje and the
+// skill cards can be looked at again there (Game Director, 29 Nov 2026); elsewhere (a god's arrival) only with points.
+function trainAction(back, always = false) {
   const n = partyPoints();
-  return n ? { train: true, label: `Veščine · ${n} ${n === 1 ? 'točka' : n === 2 ? 'točki' : n < 5 ? 'točke' : 'točk'}`, fn: () => go('train', { back: () => { refreshTrain(back); back(); } }) } : null;
+  if (!n && !always) return null;
+  return { train: true, always, label: n ? `Veščine · ${n} ${nForm(n, TOCKE)}` : 'Veščine',
+    fn: () => go('train', { back: () => { refreshTrain(back); back(); } }) };
 }
 // back on the road the stop's prompt shows the points that are left (a prompt that stays after the stop is used keeps its text)
 function refreshTrain(back) {
   const R = S.run; if (!R || !R.prompt) return;
   if (!R.prompt.keep) { R.prompt = null; return; }
-  const t = trainAction(back); R.prompt.actions = R.prompt.actions.filter(a => !a.train).concat(t ? [t] : []);
+  const old = R.prompt.actions.find(a => a.train), t = trainAction(back, !!(old && old.always));
+  R.prompt.actions = R.prompt.actions.filter(a => !a.train).concat(t ? [t] : []);
 }
 function renderTrain(arg) {
   arg = arg || S.trainArg; S.trainArg = arg;
@@ -8365,13 +8401,14 @@ function renderTrain(arg) {
     crumb('Nazaj na pot', () => arg.back()),
     pageH1('Veščine'),
     h('p', { class: 'lead' }, `Vsaka nova raven junaku prinese točko veščine. Z njo odklene veščino za daljše besede (dve ali tri črke njegove barve) ali dvigne znano veščino na višjo stopnjo, do 3. Kaj prinese vsaka stopnja, piše pri veščini. Točke porabiš pri vodnjaku ali na kažipotu na koncu pokrajine.`),
-    h('p', { class: 'train-pool' }, h('b', {}, `${hr.name}: ${heroPts(st)} ${heroPts(st) === 1 ? 'točka' : heroPts(st) === 2 ? 'točki' : heroPts(st) < 5 ? 'točke' : 'točk'}`)),
+    h('p', { class: 'train-pool' }, h('b', {}, `${hr.name}: ${heroPts(st)} ${nForm(heroPts(st), TOCKE)}`)),
     HEROES.length > 1 ? h('div', { class: 'hm-tabs' }, HEROES.map((x, i) => h('button', { class: 'btn small' + (i === k ? ' on' : ''), style: { '--c': x.c }, 'aria-pressed': i === k ? 'true' : 'false',
       onclick: () => { arg.sel = i; mountShell(); renderTrain(arg); } },
       h('i', { style: { 'background-image': `url(${SPRITES[x.id]})` } }), x.name, canGrow(S.heroes[i]) ? h('span', { class: 'ptsbadge', 'aria-label': 'lahko napreduje' }, '+') : null))) : null,
     h('div', { class: 'train-hero', style: { '--c': hr.c } },
       h('div', { class: 'spirit small' }, spriteEl(hr.id, hr.c)),
-      skillPanel(hr.id, st, { train }))));
+      // the skills with their stopnje, then the hero's skill cards: painted when collected, ??? when not (src/achievements.js)
+      h('div', { class: 'train-main' }, skillPanel(hr.id, st, { train }), skillCardsView(hr.id, st, { compact: true })))));
   focusPage();
 }
 
@@ -9053,9 +9090,9 @@ function achResetButton() {
 // what it does; one still to collect is a dark board with ???. A tapped card opens full screen; a tap or Esc closes it.
 const heroHasPaintings = id => [1, 2, 3].some(t => BGX.cards[skillCardKey(id, t)]);
 const skillCardText = (id, t) => fxText(isReviewed(id) ? rankText(id, t, 1) : SKILL_TEXT[id][t - 1]);
-function heroCardBox(id, flip, flipBtn) {
+function heroCardBox(id, flip, flipBtn, st = null) {
   const box = h('div', { class: 'hm-card' }, flip);
-  const grid = skillCardsView(id);
+  const grid = skillCardsView(id, st);
   grid.hidden = true;
   const toggle = h('button', { class: 'btn', 'aria-pressed': 'false', onclick: () => {
     const on = grid.hidden; grid.hidden = !on; flip.hidden = on; flipBtn.hidden = on;
@@ -9065,20 +9102,28 @@ function heroCardBox(id, flip, flipBtn) {
   box.append(grid, h('div', { class: 'hm-actions' }, flipBtn, toggle));
   return box;
 }
-function skillCardsView(id) {
+// st: the hero's state on this journey: a collected card then shows the skill's stopnja next to its name (Game Director,
+// 29 Nov 2026), as Veščine does. compact: Veščine's row of three under the skills (their texts are already above it).
+function skillCardsView(id, st = null, { compact = false } = {}) {
   // a skill without Codex's painting yet is an empty board with ??? (Game Director, 26 Nov 2026), like one still to collect
-  const ch = CHARS.find(c => c.id === id), n = [1, 2, 3].filter(t => hasSkillCard(id, t)).length;
-  return h('div', { class: 'skillcards', style: { '--c': ch.c } },
-    h('p', { class: 'muted sc-lead' }, heroHasPaintings(id) ? `Karte veščin: ${n} od 3. Karto prve veščine dobiš, ko junak pride na pot, drugi dve, ko se ju nauči pri vodnjaku ali na kažipotu.` : 'Karte veščin tega junaka še nastajajo.'),
+  const ch = CHARS.find(c => c.id === id), n = [1, 2, 3].filter(t => hasSkillCard(id, t)).length, inRun = !!(S.run && st && st.sk);
+  const rank = t => { const l = inRun ? st.sk[t - 1] : 0;
+    return inRun ? h('span', { class: 'sc-rank' }, l ? [`stopnja ${l}`, rankPips(l)] : 'še ni znana') : null; };
+  const paints = heroHasPaintings(id);
+  const lead = compact ? (paints ? 'Karto prve veščine dobiš, ko junak pride na pot, drugi dve, ko se ju nauči. Pritisni karto, da jo odpreš čez ves zaslon.' : 'Karte veščin tega junaka še nastajajo.')
+    : paints ? `Karte veščin: ${n} od 3. Karto prve veščine dobiš, ko junak pride na pot, drugi dve, ko se ju nauči pri vodnjaku ali na kažipotu.` : 'Karte veščin tega junaka še nastajajo.';
+  return h('div', { class: 'skillcards' + (compact ? ' compact' : ''), style: { '--c': ch.c } },
+    compact ? h('h3', { class: 'sc-head' }, 'Karte veščin', h('span', { class: 'tag' }, `${n} od 3`)) : null,
+    h('p', { class: 'muted sc-lead' }, lead),
     h('ul', {}, [1, 2, 3].map(t => {
       const P = BGX.cards[skillCardKey(id, t)];
       if (!P) return h('li', { class: 'sc locked tbd' }, h('div', { class: 'sc-board', 'aria-hidden': 'true' }, '???'),
-        h('div', { class: 'sc-cap' }, h('b', {}, '???'), h('span', {}, `Veščina ${t} · karta še nastaja`)));
+        h('div', { class: 'sc-cap' }, h('b', {}, '???'), h('span', {}, compact ? 'karta še nastaja' : `Veščina ${t} · karta še nastaja`)));
       if (!hasSkillCard(id, t)) return h('li', { class: 'sc locked' }, h('div', { class: 'sc-board', 'aria-hidden': 'true' }, '???'),
-        h('div', { class: 'sc-cap' }, h('b', {}, '???'), h('span', {}, `Veščina ${t} · še ni zbrana`)));
+        h('div', { class: 'sc-cap' }, h('b', {}, '???'), h('span', {}, compact ? 'še ni zbrana' : `Veščina ${t} · še ni zbrana`)));
       return h('li', { class: 'sc' }, h('button', { class: 'sc-open', 'aria-label': `${ch.moves[t - 1]}: odpri karto čez ves zaslon`, onclick: () => openSkillCard(id, t) },
         h('img', { src: P.src, alt: '', draggable: 'false' })),
-        h('div', { class: 'sc-cap' }, h('b', {}, ch.moves[t - 1]), h('span', {}, skillCardText(id, t))));
+        h('div', { class: 'sc-cap' }, h('b', {}, ch.moves[t - 1]), rank(t), compact ? null : h('span', {}, skillCardText(id, t))));
     })));
 }
 // ---------------------------------------------------------------- what a journey unlocked, all of it again at its end
@@ -9298,8 +9343,13 @@ function renderWheel() {
   C.wordEl = h('div', { class: 'wword', 'aria-live': 'polite' });
   C.revBtn = C.reveals > 0 ? h('button', { class: 'btn small wrev', title: 'Razkrij črko: pokaže eno črko v križanki; beseda z njo udari s pol moči', onclick: wheelReveal }, '') : null;
   C.extraEl = h('span', { class: 'wextra muted' });
-  // the word being made sits between Razkrij črko and the count, in one row over the wheel
-  UI.puzzle.append(h('div', { class: 'wbody' }, h('div', { class: 'wgridwrap' }, grid), h('div', { class: 'wrow' }, C.revBtn || h('span'), C.wordEl, C.extraEl), C.wheel));
+  // a tapped word goes out with Pošlji, and ⌫ takes its last letter off (Game Director, 30 Nov 2026, as in the mesh);
+  // they take the count's place while letters are tapped, so the row stays one row and a drag never shows them
+  C.backBtn = h('button', { class: 'btn clr back', type: 'button', 'aria-label': 'Briši zadnjo črko', title: 'Briši zadnjo črko (Backspace)', onclick: wheelBack }, '⌫');
+  C.sendBtn = h('button', { class: 'btn primary small send', type: 'button', title: 'Pošlji besedo (Enter)', onclick: () => wheelSubmit() }, 'Pošlji');
+  C.tapEl = h('span', { class: 'wtap' }, C.backBtn, C.sendBtn);
+  // the word being made sits between Razkrij črko and the count (or ⌫ and Pošlji), in one row over the wheel
+  UI.puzzle.append(h('div', { class: 'wbody' }, h('div', { class: 'wgridwrap' }, grid), h('div', { class: 'wrow' }, C.revBtn || h('span'), C.wordEl, h('span', { class: 'wend' }, C.extraEl, C.tapEl)), C.wheel));
   if (B.paused) UI.puzzle.append(h('div', { class: 'pausebanner' }, h('div', {}, 'Premor — ', h('button', { class: 'btn', onclick: togglePause }, 'Nadaljuj'))));
   wheelPaint();
 }
@@ -9322,13 +9372,19 @@ function wheelPaint() {
   }
   if (C.revBtn) { C.revBtn.textContent = `Razkrij · ${C.reveals}`; C.revBtn.disabled = C.reveals <= 0; }
   if (C.kind === 'boss') bossStrip();
+  if (!C.sel.length) C.tapped = false;
+  const tapping = C.sel.length > 0 && C.tapped && !(C.drag && C.moved);
+  C.tapEl.hidden = !tapping; C.extraEl.hidden = tapping; C.sendBtn.disabled = C.sel.length < 2;
   C.extraEl.textContent = `še ${C.D.entries.length - C.solved.size}` + (C.extra.size ? ` · +${C.extra.size}` : '');
   C.extraEl.title = `Besed v križanki še: ${C.D.entries.length - C.solved.size}` + (C.extra.size ? `; dodatnih besed: ${C.extra.size}` : '');
   const q = UI.puzzle.querySelector('.wq'); if (q) q.classList.toggle('new', !TUT_SEEN.has(wheelTutKind(C.kind)));
 }
-// drag over the letters (the line follows the finger) and let go to send; or tap them one by one and tap the last
-// one again to send. Going back to the letter before the last takes the last one off.
+// drag over the letters (the line follows the finger) and let go to send; going back to the letter before the last takes
+// the last one off. Or tap them one by one and send with Pošlji (Game Director, 30 Nov 2026, as in the mesh; supersedes
+// "tap the last one again to send"): the last letter again takes it off, the first again clears the word, one in between
+// goes back to it. What a tap does is decided when the finger lifts (tapOn), so a drag from there is still a drag.
 function wheelPointer(C) {
+  let tapOn = null;
   const W = C.wheel;
   const at = e => { const r = W.getBoundingClientRect(); return [100 * (e.clientX - r.left) / r.width, 100 * (e.clientY - r.top) / r.height]; };
   const hit = p => C.pos.findIndex(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 11);
@@ -9336,10 +9392,12 @@ function wheelPointer(C) {
     if (B.cw !== C || B.paused) return;
     const p = at(e), i = hit(p); if (i < 0) return;
     e.preventDefault(); try { W.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
-    if (C.sel.length && !C.drag) {   // tapping: the last letter again sends, an earlier one goes back to it
-      if (i === C.sel[C.sel.length - 1]) { wheelSubmit(); return; }
+    tapOn = null;
+    if (C.sel.length && !C.drag) {   // tapping on: the first letter again clears, the last again takes it off (on lift)
       const j = C.sel.indexOf(i);
-      if (j >= 0) C.sel = C.sel.slice(0, j + 1); else C.sel.push(i);
+      if (j === 0) { tapOn = 'clear'; C.sel = [i]; }   // a drag from here starts the word again
+      else if (j === C.sel.length - 1) tapOn = 'pop';
+      else if (j > 0) C.sel = C.sel.slice(0, j + 1); else C.sel.push(i);
     } else C.sel = [i];
     C.drag = true; C.moved = false; C.pt = p; sfx('sel', { rate: 1.2, vol: .4 }); wheelPaint();
   });
@@ -9352,7 +9410,12 @@ function wheelPointer(C) {
     }
     wheelPaint();
   });
-  const up = () => { if (!C.drag || B.cw !== C) return; C.drag = false; C.pt = null; if (C.moved) wheelSubmit(); else wheelPaint(); };
+  const up = () => {
+    if (!C.drag || B.cw !== C) return; C.drag = false; C.pt = null;
+    if (C.moved) { wheelSubmit(); return; }
+    if (tapOn === 'clear') C.sel = []; else if (tapOn === 'pop') C.sel.pop();
+    C.tapped = C.sel.length > 0; tapOn = null; wheelPaint();
+  };
   W.addEventListener('pointerup', up); W.addEventListener('pointercancel', up);
 }
 function wheelSay(text, kind) {
@@ -9412,14 +9475,15 @@ function wheelShuffle() {
 function wheelKey(e) {
   const C = B.cw, k = e.key;
   if (k === 'Enter') { e.preventDefault(); wheelSubmit(); return; }
-  if (k === 'Backspace') { e.preventDefault(); C.sel.pop(); wheelPaint(); return; }
+  if (k === 'Backspace') { e.preventDefault(); wheelBack(); return; }
   if (k === ' ') { e.preventDefault(); wheelShuffle(); return; }
   if (k === '?') { e.preventDefault(); wheelReveal(); return; }
   const ch = letterKey(e); if (!ch) return;
   e.preventDefault();
   const i = C.D.letters.findIndex((x, j) => letterEq(x, ch) && !C.sel.includes(j));
-  if (i >= 0) { C.sel.push(i); C.drag = false; sfx('sel', { rate: 1.2, vol: .4 }); wheelPaint(); } else wheelSay(`${UP(ch)} ni na kolesu`, 'bad');
+  if (i >= 0) { C.sel.push(i); C.drag = false; C.tapped = true; sfx('sel', { rate: 1.2, vol: .4 }); wheelPaint(); } else wheelSay(`${UP(ch)} ni na kolesu`, 'bad');
 }
+function wheelBack() { const C = B && B.cw; if (!C || C.D.style !== 'wheel') return; C.sel.pop(); wheelPaint(); }
 
 // ============================================================ bosses: health bars and timed letter-wheel events
 // Game Director, 24 Nov 2026 (docs/progression-design.md §12), built on 28 Nov 2026 ("implement bosses and minibosses
