@@ -36,6 +36,27 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.28.0 — 5 Dec 2026 · zaprta alfa · words are sent with one tap, and reports reach the form again
+
+Branch `feat/tap-to-send-words`. The Game Director asked that sending a word take nothing but choosing it (4–5 Dec 2026).
+
+**Reports did not arrive.** The Google Form *Za govor! Manjkajoče besede* asked for a Google sign-in, so Google turned
+away every anonymous row the game sent, from the Android app too, and the game (which cannot read Google's answer) counted
+them as sent. The form is now open to anyone with the link and only *Beseda* is required; a test row arrived on 5 Dec.
+- **One-time re-send:** every report a device had counted as sent goes out once more on the next start, marked
+  `ponovno` in *Podatki* (`src/report.js`, key `zg-reports-resend-1`). Battle statistics already sent cannot be
+  recovered (sent rows are not kept).
+
+**Pošlji besede** (pause window and *O igri*)
+- **One tap on a chip sends that word** and the chip turns to ✓ in place; *Pošlji izbrane* is gone. The line under
+  the title says *Tapni besedo in že je poslana* (*Klikni …* on a computer). The keyboard moves on to the next chip.
+- Same as *Kaj pomeni?* on the battle result, which already sent in one tap.
+
+**Tools:** `tools/check_reports.py` leaves out rows whose *Opomba* is `statistika` or `test`.
+
+**Tests:** `tests/report.test.js` (24 checks): one tap sends one row and the chip turns to ✓, the keyboard moves on,
+words already sent are not listed again, the one-time re-send (once, marked `ponovno`).
+
 ## 0.27.0 — 29–30 Nov 2026 · zaprta alfa · balance for a party of three: a gentler road from Trnovski gozd to Barje, gods that follow the road and are about equally strong, tougher Ptuj and Peca on Učenjak and Knjižni molj
 
 Branch `feat/rebalance-party-of-three`. The Game Director asked for a bot check of 0.26.0 and then for the rebalance

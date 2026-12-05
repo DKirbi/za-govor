@@ -600,13 +600,14 @@ Replaces the 12 Nov "dictionary slip" data plan (`zagovor-next-dictionary-build.
 **Claude's proposals, built as defaults (§10 item 7):**
 - **One meanings file for the whole game,** keyed by base form, not one per region; the region JSON (`data/words.json`) holds word lists only. Region tallies in the reports are a priority signal for curation.
 - **No extra button in the live word bar of a battle** — a stray tap under time pressure costs a word. New words appear as chips on the **battle result**; at the chest, rock slide and spikes the chip sits next to the word on the result.
-- **Two chip groups** on *Pošlji besede*: *Zavrnjene besede* (`manjka`) and *Nove besede* (`pomen`); tap picks, tap again drops; *Pošlji izbrane* sends them.
+- **Two chip groups** on *Pošlji besede*: *Zavrnjene besede* (`manjka`) and *Nove besede* (`pomen`). **One tap on a chip sends that word** and the chip turns to ✓; there is no send button (CONFIRMED, Game Director, 5 Dec 2026; v0.28.0 — until then a tap picked, a second tap dropped and *Pošlji izbrane* sent).
 
 **Constraints:**
 - **Glosses are written fresh** — one line, Slovene, reviewed by a native speaker. Sources may be consulted, but definitions are not copied: eSSKJ is CC BY-NC-ND (not for a commercial game); thesaurus synonyms are CC BY-SA (fine with attribution); Pleteršnik is CC BY and suits mythic and archaic words.
 - **Ships bundled, offline** — no lookup at play time (Apple 4.2 review runs offline).
 - **Store declarations:** sending words and regions is still data collection — declare it in Google Play's Data safety form and Apple's privacy label and in the privacy policy. Since v0.13.0 so are the opt-in battle statistics (§4b): game activity and device type, not linked to a person, sent only with consent.
-- **Why reports seemed not to arrive:** the code counts a request that leaves the device as sent; the prototype runs as a claude.ai artifact, which may not reach other sites, so reports queue on the device. The Android app and a page opened from its own file or site send them.
+- **Why reports did not arrive (found 4 Dec 2026, fixed 5 Dec):** the form asked for a Google sign-in, so Google turned away every anonymous row, from the Android app too. The game cannot read Google's answer (`no-cors`), counts a request that leaves the device as sent, and so never noticed. On 5 Dec the form opened without a sign-in (only *Beseda* is required) and a test row arrived. v0.28.0 sends once more every report a device had counted as sent, marked `ponovno` in *Podatki*. Lost battle statistics cannot be sent again (sent rows are not kept). The claude.ai artifact preview still cannot reach other sites, so there reports wait on the device.
+- **Keep the form open to anonymous answers:** *Responders* = anyone with the link, no e-mail collection, no one-response limit, only *Beseda* required. Any of these asking for a sign-in silently drops every report again.
 
 ### 11.10 Road encounters stay in the scene — *not built* (needs sprites)
 - The **spikes trap** (*Past s konicami*), **chests** and **rock slides** are seen on the terrain of the journey road and played there — **no separate screen**, the way wells already work.
