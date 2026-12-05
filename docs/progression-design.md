@@ -1,10 +1,11 @@
-# Za govor — journey and progression design (updated 30 Nov 2026, v0.28.0)
+# Za govor — journey and progression design (updated 30 Nov 2026, v0.29.0)
 
 Prototype: https://claude.ai/artifact/NTdMnud7X8Um2p38G1fVnb
 
 This replaces the earlier "three starters and cursed-god bosses" proposal. Everything below is built in the browser prototype unless marked *not built*.
 
 ## Status at a glance
+- **30 Nov — v0.29.0, branch `feat/god-pact-rivals` (built, Game Director 30 Nov):** after a won challenge the player keeps the god's gift or invites the god into the party; a god who joins comes along on the next journey, where their rival comes for Spopad bogov (three health bars); won: the god stays and a duel card; lost: the god leaves (§2b). Stacked on v0.27.0; the Veščine build v0.28.0 (PR #56) is on main and merged in too.
 - **29–30 Nov — v0.28.0, branch `feat/vescine-view-and-letter-taps` (PR #56, built):** Veščine at every well and signpost, with the skill cards; tapping the last picked letter takes it off and the first clears the word; ⌫ instead of ✕ in the mesh, Kolo črk and the chest (§11.5).
 - **29 Nov — v0.27.0, branch `feat/rebalance-party-of-three` (built, Game Director 29 Nov: "do the rebalance"):** balance for a party of three (§4e): a gentler road from Trnovski gozd to Barje, gods that follow the road (170 + 60 a region), a health factor by Znanje (Ptuj and Peca tougher on Učenjak and Knjižni molj; Učenjak above Knjižni molj); bosses unchanged. Gods about equally strong with a factor each (30 Nov; Veles was too weak). Journeys won at the design paces: Malček 48 %, Učenjak 34 %, Knjižni molj 29 % (0.26.0: 24 / 13 / 18 %).
 - **28 Nov — v0.26.0, branch `feat/crosswords-wheel-and-pause-exit` (PRs #52 and #53 combined; built, Game Director 28 Nov: "prioritise the wheels because the crosswords might be too difficult for some"):** every crossword — the zagovor and Zaseda, and a lock crossword should an enemy use one again (none has since v0.23.0) — opens on *Kolo črk* on every device; *Nastavitve → Križanke* offers **Kolo črk / Klasična križanka / Oboje** as an **accessibility choice, not a difficulty**, and the bosses' health-bar events follow it too (§11.4, §12). Also *Izhod* from the pause window leaves at once (§11.11).
@@ -63,7 +64,7 @@ One road, walked left to right. The party stands still and the world scrolls pas
 - **Start screen:** all fifteen characters are shown. On a fresh game only **Martin Krpan, Zeleni Jurij and Kurent** are known and can start; the other twelve are nameless silhouettes. You pick one.
 - **Joining unlocks (13 Nov):** a hero is unlocked for later journeys only when they join the party; greeting them and walking on leaves them unknown, so a full party has to choose whom to leave. A god is unlocked by beating them in the challenge after praying at their shrine. (Test mode shows everyone.)
 - **At most three** travel together (Game Director, 24 Nov 2026: "3 is a fun number"; four before, from 11 Nov). A fourth can only take somebody's place; a hero who has fallen can be left behind this way ("Zapusti"). `PARTY_MAX` in `src/journey.js`; a save with four heroes from before still loads and keeps them until one leaves. A journey still meets three heroes (one at Ptuj, two elsewhere), so the third meeting asks whom to leave.
-- **One god per journey.** A god never joins on the road: a god beaten in a challenge is unlocked and can **start** a later journey.
+- **One god per journey.** A god beaten in a challenge is unlocked and can **start** a later journey. Since 30 Nov a god beaten after a prayer can also **join on the road** instead of leaving a gift, and then comes along on the next journey (§2b).
 - **A hero who joins** arrives at the level of the party's lowest hero (the one they replace does not count), knowing only skill 1, with the skill points of those levels to spend at the next well or signpost (v0.17.0; v0.13.0–0.16.0: the party's level; before: half the party's average experience).
 - **Gods are stronger:** attack ×1.35 (Veles ×1.5) and about a quarter more health than folk heroes.
 - **Letter mesh:** the share of coloured tiles grows with the party (30 % with one hero, 46 %, 56 % with three; 62 % with four in the practice battles).
@@ -83,6 +84,55 @@ One road, walked left to right. The party stands still and the world scrolls pas
 - **Losing never ends the journey (Game Director, 24 Nov; replaces "losing is losing a battle"), on every Znanje:** the god leaves without a word and is not unlocked; every hero is **as healthy as they came** (the health from before the fair-fight healing, the fallen down again); no withdrawal is used up. The gift stays **until the next region is behind the party**, then goes out (*»Dar, ki ti ga je posodil Perun, je ugasnil.«*). The road goes on to the signpost, where the region's end heals as always.
 - **Winning:** the god speaks a cryptic line (Perun: *»Hm … tebe si bom zapomnil. Ko bo naslednjič zagrmelo, se ozri v nebo.«*), **heals every hero again, the fallen too** (24 Nov; before, the fallen rose with half), gives every hero **250 XP**, is **unlocked** (never joins by themselves), and the **gift stays to the end of this journey** — "until the death of the party". It no longer carries into the next journey (24 Nov; 16–23 Nov it did, stored as `zg-gift`, which a new journey now forgets). The road then goes on to the signpost.
 - **A god in the party:** at that god's own shrine the party meets the **godly version** at once — no prayer and no gift. The party god does not strike their other self (their letters only count for the party's common blow; the chip says "ne udari"). Winning gives the party god **a skill point at once** and every hero 250 XP. The fair fight and the loss work as for a prayer's challenge (24 Nov): everyone healed before it, and a loss gives back the health the party came with and the road goes on. Other gods' shrines are closed to a party that travels with a god.
+
+## 2b. Gift or pact, and Spopad bogov (Game Director, 30 Nov 2026; v0.29.0, `src/shrines.js`)
+**CONFIRMED (Game Director, 30 Nov):** "A player may decide between the passive effect bonus and the recruitment of the
+god, without the passive bonus. The god however will have an opposite effect: at the next journey they will challenge
+their rival god, which should be featured as an epic battle. We will construct the folk card arts as achievements for
+battling and winning against those gods. The rivals will not count as unlockables." Answers to Claude's questions, the
+same day: the god joins at once; the rivals are three pairs; the duel comes at the end of a random region; a lost duel
+sends the god away; the god starts the next journey with the party; a won duel gives the god, 250 XP and full health.
+
+- **The choice (after a prayer's challenge is won, with no god in the party):** *Dar ali zaveza?* — **Obdrži dar** (as
+  before: the gift to the end of the journey) or **Povabi ga v družino**: the gift goes out at once and the god joins for
+  the rest of the journey (a full party picks whom to leave, or keeps the gift after all, *Raje obdrži dar*). The god is
+  unlocked either way. Not offered after the godly version at a party god's own shrine or after a duel.
+- **The pact (zaveza):** a god who joins is remembered in this browser (`zg-zaveza`) for **the next journey**, which
+  starts with the chosen starter **and that god** (a party of two at Ptuj; both at level 1). While a pact waits, **no
+  god can start** a journey (one god per party); the start screen says so and greys the gods. The next journey takes
+  the pact, whatever became of the one before.
+- **The rivals:** **Perun ↔ Veles** (the thunder god and his foe from below in the reconstructed Slavic myth, Ivanov and
+  Toporov), **Svarog ↔ Mokoš** (the sky's smith against mother earth) and **Dažbog ↔ Stribog** (the sun against the
+  storm winds); the last two pairs are the game's own (CONFIRMED, 30 Nov). The lines they say are game fiction.
+- **Spopad bogov:** the rival comes at **the end of a random region from Triglav to Ljubljansko barje** (never Ptuj,
+  never Ljubljanica after Povodni mož, never the Lintvern's castle; that region's shrine is taken away), if the god of
+  the pact is still in the party. The two gods face each other, the rival speaks and the party's god answers; as at a
+  shrine's challenge, everyone is healed for a fair fight and skill points can be spent. The rival is **a god with three
+  health bars and three events, ×1.1 health over their shrine numbers** (§2a, §4e), then **each rival's own factor**
+  (`RIVAL_BAL`): health / attack Veles 0.8 / 0.85, Stribog 0.65 / 0.75, Dažbog 0.55 / 0.8, Perun 0.9 / 1, Svarog 1.1 / 1,
+  Mokoš 1.05 / 1. A three-bar fight is long, so Dažbog's climbing sun and Stribog's gusts weigh more than at a shrine. The
+  party's god fights normally.
+- **Won:** the rival's last word, **250 XP** for every hero, **full health** (the fallen rise), the god **stays** to the
+  end of the journey, and the duel's **card** (*Spopadi*, below). **The rival is not unlocked** (rivals are not
+  unlockables).
+- **Lost:** the journey goes on with the health the party came with; **the god of the pact leaves the party** (unless
+  they are the only one left, then they stay). With no god in the party, the shrines open again.
+- **Achievements (data/achievements.json, group Spopadi):** *Spopad bogov* (bronze: the first duel fought) and one gold
+  card per duel won, six in all, the side counts: Strela v korenine (Perun beats Veles), Kača pod hrastom (Veles beats
+  Perun), Ogenj nad zemljo (Svarog beats Mokoš), Nit okoli kladiva (Mokoš beats Svarog), Sonce nad viharjem (Dažbog beats
+  Stribog), Veter zagrne sonce (Stribog beats Dažbog). They show as empty cards until the paintings come
+  (`docs/art-workflow/RIVAL_DUEL_CARDS_SPEC.md`); the story cards' secret (Zlatorogova zapuščina) does not count them.
+- **Balance (bot, `tools/sim` with `pact` and `recruit`, 30 Nov):**
+  - First try (×1.5 / ×1.15, no rival factors): Malček won 22 % of the duels (Perun against Veles 8 %), Učenjak 35 %,
+    Knjižni molj 67 %; a pact's journey won 41 % on Malček.
+  - **As built (300 Malček pact journeys):** duels won **54 %**, each duel 32–64 % (Mokoš against Svarog 60, Perun
+    against Veles 55, Veles against Perun 61, Svarog against Mokoš 64, Dažbog against Stribog 49, Stribog against Dažbog
+    32 % — the fewest fights, 41). A pact's journey is won **48 %**, as often as any other (48 %); after a duel won 77 %,
+    after a duel lost 23 %. On Učenjak (rival factors of round D1) the duels were won 62 %.
+  - **The choice is balanced:** a Malček bot that always invites the god won 53 % of its journeys, one that keeps the
+    gift 48 % (200 and 300 journeys).
+  - **OPEN for the Game Director:** a pact's journey meets almost no shrine challenges (0.15 a journey), because a party
+    with a god finds the other gods' shrines closed (§2a). The god in the party makes up for the missing gifts today.
 
 ## 3. Health, falling and healing
 - Every hero has their own health bar. **Health does not come back after a battle.**

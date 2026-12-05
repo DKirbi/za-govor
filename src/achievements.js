@@ -5,11 +5,14 @@
 // The profile (localStorage zg-dosezki) survives new journeys; only Ponastavi in Nastavitve clears it.
 //   counters  lifetime numbers (words, len6, foe:volkodlak, chests …)   sets  ids seen (foeTypes, godsBeaten, knowsWon …)
 //   words     the base forms already used (LEMMA), for the unique-word goals
-//   unlocked  {achievement id: time}   cards.skill {"krpan:1": time}   cards.story {krpan: time}
+//   unlocked  {achievement id: time}   cards.skill {"krpan:1": time}   cards.story {krpan: time}   cards.rival {"perun-veles": time}
 // Nothing counts in test mode or outside a journey (practice battles): achOn().
 const ACH = (() => { try { return JSON.parse($('#achdata').textContent); } catch (e) { return { achievements: [], groups: [] }; } })();
 const ACH_KEY = 'zg-dosezki', ACH_WORDS_MAX = 5000;   // enough for Tisoč obrazov with room; the list stays a few tens of KB
-const achBlank = () => ({ v: 1, counters: {}, sets: {}, words: [], unlocked: {}, cards: { skill: {}, story: {} } });
+const achBlank = () => ({ v: 1, counters: {}, sets: {}, words: [], unlocked: {}, cards: { skill: {}, story: {}, rival: {} } });
+// a card achievement: a story card (Zgodbe, a hero's) or a duel card (Spopadi, ally-rival: Spopad bogov, 30 Nov 2026)
+const achCardKind = a => a.card ? (a.group === 'Zgodbe' ? 'story' : a.group === 'Spopadi' ? 'rival' : null) : null;
+const achDuelLine = a => `${GOD[a.rule.ally].name} proti ${GOD[a.rule.rival].to}`;
 let ACHP = (() => {
   try {
     const v = JSON.parse(localStorage.getItem(ACH_KEY) || 'null');
@@ -71,6 +74,8 @@ function achEventMet(r, ev, x) {
     case 'battleWon': return (!r.boss || x.boss) && (!r.noneFell || !x.fell) && (!r.noDamage || !x.hurt) && (!r.revived || x.revived);
     case 'regionLeft': case 'regionEntered': return x.region === r.region;
     case 'skillTop': return true;
+    case 'rivalFought': return true;
+    case 'rivalWon': return x.ally === r.ally && x.rival === r.rival;
     case 'journeyWon': {
       const full = x.alive.length >= (ACH.fullParty || 3) && x.alive.length === x.party.length;
       return (!r.noWithdraw || !x.withdrew) && (!r.partyAlive || full) && (!r.solo || x.solo) && (!r.noGod || x.noGod)
@@ -91,8 +96,10 @@ function achCheck(ev, x) {
   });
   got.forEach(a => {
     ACHP.unlocked[a.id] = Date.now(); achGot({ a: a.id });
-    if (a.card && a.group === 'Zgodbe') ACHP.cards.story[a.card] = ACHP.unlocked[a.id];
-    achToast(a.card && a.group === 'Zgodbe' ? { kind: 'Nova karta zgodbe', title: a.title, sub: CHARS.find(c => c.id === a.card).name, card: true }
+    const kind = achCardKind(a);
+    if (kind) (ACHP.cards[kind] = ACHP.cards[kind] || {})[a.card] = ACHP.unlocked[a.id];
+    achToast(kind === 'story' ? { kind: 'Nova karta zgodbe', title: a.title, sub: CHARS.find(c => c.id === a.card).name, card: true }
+      : kind === 'rival' ? { kind: 'Nova karta spopada', title: a.title, sub: achDuelLine(a), card: true }
       : { kind: 'Dosežek', title: a.title, sub: ACH_TIERS[a.tier], tier: a.tier, icon: a.icon });
   });
   achSave();
@@ -138,6 +145,12 @@ function achBattleWon(node) {
 }
 // a god beaten in a shrine's challenge
 function achGodBeaten(id) { if (!achOn()) return; achSetAdd('godsBeaten', id); achCheck(); }
+// Spopad bogov fought (src/shrines.js): ally = the god of the pact, rival = the god who came; won or lost
+function achRival(ally, rival, won) {
+  if (!achOn()) return;
+  achCount('rivalDuels'); achCheck('rivalFought', {});
+  if (won) { achSetAdd('rivalsWon', ally + '-' + rival); achCheck('rivalWon', { ally, rival }); }
+}
 // a chest opened with the right word; a rock slide survived without a wound
 function achChest() { if (!achOn()) return; achCount('chests'); achCheck(); }
 function achSlide() { if (!achOn()) return; achCount('slides'); achCheck(); }
@@ -209,15 +222,18 @@ function achSection() {
         p && !got && !secret ? h('div', { class: 'ach-bar', title: `${p[0]} od ${p[1]}` }, h('i', { style: { width: (100 * p[0] / p[1]) + '%' } }), h('span', {}, `${p[0]}/${p[1]}`)) : null,
         got ? h('span', { class: 'ach-when' }, 'Doseženo ' + new Date(ACHP.unlocked[a.id]).toLocaleDateString('sl-SI')) : null));
   };
-  const cards = all.filter(a => a.group === 'Zgodbe');
+  const cards = all.filter(a => a.group === 'Zgodbe'), duels = all.filter(a => achCardKind(a) === 'rival');
   return h('section', { class: 'achs' },
     h('h2', {}, 'Dosežki', h('span', { class: 'tag' }, `${done} od ${all.length}`)),
     h('p', { class: 'muted sec-lead' }, 'Štejejo le bitke na poti, ne vadba in ne preizkusni način. Napredek ostane tudi, ko začneš novo pot.'),
     ACH.groups.filter(g => g !== 'Zgodbe').map(g => h('div', { class: 'achgroup' }, h('h3', {}, g),
-      h('ul', { class: 'achlist' }, all.filter(a => a.group === g).map(item)))),
+      h('ul', { class: 'achlist' }, all.filter(a => a.group === g && !achCardKind(a)).map(item)))),
     h('div', { class: 'achgroup' }, h('h3', {}, 'Karte zgodb', h('span', { class: 'tag' }, `${cards.filter(a => ACHP.cards.story[a.card]).length} od ${cards.length}`)),
       h('p', { class: 'muted sec-lead' }, 'Karto zgodbe dobi junak, ki je živ v družini, ko pade Lintvern. Slike kart še nastajajo.'),
       h('ul', { class: 'achlist storycards' }, cards.map(item))),
+    h('div', { class: 'achgroup' }, h('h3', {}, 'Karte spopadov bogov', h('span', { class: 'tag' }, `${duels.filter(a => (ACHP.cards.rival || {})[a.card]).length} od ${duels.length}`)),
+      h('p', { class: 'muted sec-lead' }, 'Karto spopada dobiš, ko bog iz zaveze premaga svojega tekmeca. Bog se ti pridruži, če ga po izzivu v svetišču povabiš v družino namesto darú. Slike kart še nastajajo.'),
+      h('ul', { class: 'achlist storycards duelcards' }, duels.map(item))),
     h('div', { class: 'achreset' }, achResetButton()));
 }
 // Ponastavi: two presses, so the profile is never cleared by one stray tap
@@ -279,10 +295,11 @@ function achJourneyGot(got) {
   if (!list.length) return null;
   const tile = x => {
     if (x.a) {
-      const a = ACH.achievements.find(b => b.id === x.a), story = a.card && a.group === 'Zgodbe';
+      const a = ACH.achievements.find(b => b.id === x.a), kind = achCardKind(a), story = !!kind;
       return h('button', { class: 'gottile t-' + a.tier + (story ? ' is-card' : ''), onclick: () => openAchCard(a), 'aria-label': `${a.title}: odpri kot karto` },
         h('span', { class: 'gt-icon', 'aria-hidden': 'true' }, a.icon ? h('img', { src: a.icon, alt: '' }) : (story ? '❖' : '★')),
-        h('span', { class: 'gt-body' }, h('small', {}, story ? 'Karta zgodbe' : 'Dosežek'), h('b', {}, a.title), h('span', {}, story ? CHARS.find(c => c.id === a.card).name : ACH_TIERS[a.tier])));
+        h('span', { class: 'gt-body' }, h('small', {}, kind === 'story' ? 'Karta zgodbe' : kind === 'rival' ? 'Karta spopada' : 'Dosežek'), h('b', {}, a.title),
+          h('span', {}, kind === 'story' ? CHARS.find(c => c.id === a.card).name : kind === 'rival' ? achDuelLine(a) : ACH_TIERS[a.tier])));
     }
     const ch = CHARS.find(c => c.id === x.c), name = ch.moves[x.t - 1];
     return h('button', { class: 'gottile is-card skill', onclick: () => openSkillCard(x.c, x.t), 'aria-label': `${name} (${ch.name}): odpri karto` },
@@ -326,7 +343,7 @@ function openSkillCard(id, t, opt = {}) {
 function openAchCard(a) {
   const got = ACHP.unlocked[a.id], p = achProgress(a), secret = a.hidden && !got, lockedHero = a.card && a.group === 'Zgodbe' && !UNLOCKED.has(a.card);
   const title = secret || lockedHero ? '???' : a.title, text = secret ? 'Skrivni dosežek: kaj zahteva, izveš, ko ga dosežeš.' : lockedHero ? 'Karta junaka, ki ga še ne poznaš.' : a.text;
-  return cardViewer({ label: title, kicker: a.group === 'Zgodbe' ? 'Karta zgodbe' : `Dosežek · ${a.group}`, tone: 'ach-cv t-' + a.tier + (got ? ' got' : ' locked'),
+  return cardViewer({ label: title, kicker: a.group === 'Zgodbe' ? 'Karta zgodbe' : a.group === 'Spopadi' && a.card ? `Karta spopada · ${achDuelLine(a)}` : `Dosežek · ${a.group}`, tone: 'ach-cv t-' + a.tier + (got ? ' got' : ' locked'),
     front: h('span', { class: 'cv-medal' }, h('span', { class: 'cv-icon', 'aria-hidden': 'true' }, a.icon && !secret ? h('img', { src: a.icon, alt: '' }) : (secret || lockedHero ? '?' : a.group[0])),
       h('b', {}, title), h('small', {}, ACH_TIERS[a.tier] + (got ? '' : ' · še ni doseženo'))),
     back: h('span', { class: 'cv-sheet' }, h('small', {}, a.group), h('b', { class: 'cv-name' }, title), h('span', { class: 'cv-text' }, text),

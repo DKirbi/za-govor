@@ -9,6 +9,8 @@
 //     (Game Director, 20 Nov 2026); in other battles the game's own target (the first enemy standing);
 //   - the zagovor is spoken as soon as it is full; a crossword entry takes `cw` × pace seconds;
 //   - chests, rock slides and spikes end by chance (`chest`, `rocks`, `spikes`); the pedlar sells by a fixed list;
+//   - recruit (30 Nov 2026): after a won challenge, invite the god into the party instead of keeping the gift (a full
+//     party leaves its lowest-level hero); pact: the journey starts with a pact's god, whose rival comes (Spopad bogov)
 //   - every shrine is prayed at (two a journey, 24 Nov) and the god fought at that region's end; a lost challenge does not
 //     end the journey; every hero who waits on the road joins while there is room (a party of three);
 //   - skill points are spent wherever the game lets them be spent (canGrow), one point at a time round the party:
@@ -30,7 +32,7 @@
   }
   const rndIn = (a, b) => a + Math.random() * (b - a);
   const draw = w => { const keys = Object.keys(w), tot = keys.reduce((s, k) => s + w[k], 0); let r = Math.random() * tot; for (const k of keys) { r -= w[k]; if (r <= 0) return +k; } return +keys[keys.length - 1]; };
-  const ROOTS = () => ({ WORLD, LV_XP, DIFFS, ENEMIES, LEVELS, ITEMS, GOD_BAL, BOSS_EVENT: typeof BOSS_EVENT !== 'undefined' ? BOSS_EVENT : null });   // BOSS_EVENT: src/bosses.js
+  const ROOTS = () => ({ WORLD, LV_XP, DIFFS, ENEMIES, LEVELS, ITEMS, GOD_BAL, RIVAL_BAL: typeof RIVAL_BAL !== 'undefined' ? RIVAL_BAL : null, BOSS_EVENT: typeof BOSS_EVENT !== 'undefined' ? BOSS_EVENT : null });   // BOSS_EVENT: src/bosses.js
   // overrides: { 'WORLD.balance.hp': [...], 'LV_XP': [...], 'DIFFS.lahka.foeHp': 0.9, ... } (objects are changed in place)
   SIM.set = ov => {
     const R = ROOTS();
@@ -51,7 +53,7 @@
     rocks: { 4: 40, 3: 30, 2: 15, 1: 5, 0: 10 },     // rocks a rock-slide word breaks (0: no word in time)
     spikes: { 6: 25, 5: 25, 4: 25, 3: 15, 0: 10 },   // slots a word closes (0: no real word)
     buy: ['ziva-voda', 'alatir', 'perunova-sekira', 'svarogovo-kladivo', 'mrtva-voda', 'ziva-voda', 'vesnin-venec', 'perunova-medica', 'triglavov-napoj', 'kresna-zerjavica'],
-    pray: true, join: true, maxT: 1500,
+    pray: true, join: true, maxT: 1500, recruit: false, pact: null,
   };
 
   // ---------------------------------------------------------------- skill points: learn the next skill, then the lowest rank
@@ -129,7 +131,13 @@
       drain: max0 ? +((hp0 - (win ? S.partyHp : 0)) / max0).toFixed(3) : 0, hpStart: max0 ? +(hp0 / max0).toFixed(3) : 0 });
     J.snap = { lv: S.heroes.map(st => st.lvl), party: HEROES.map(x => x.id), sk: S.heroes.map(st => st.sk.join('')), gold: R.gold, relics: R.relics.slice() };
     afterResult(win);
-    if (S.screen === 'godword' && S.godArg) S.godArg.next();   // the god's last word (won) or departure (lost)
+    if (S.screen === 'godword' && S.godArg) {   // the god's last word (won) or departure (lost); after a prayer: gift or pact
+      const A = S.godArg;
+      if (o.recruit && A.won && A.prayer && A.recruit && partyGod() < 0) {
+        const low = HEROES.length < PARTY_MAX ? -1 : S.heroes.map((st, k) => k).sort((a, c) => S.heroes[a].lvl - S.heroes[c].lvl)[0];
+        recruitGod(A.god, A.next, low); J.recruited = A.god;
+      } else A.next();
+    }
     // the hero screen after a win: walk on
     if (S.screen === 'hero' && S.heroArg) { spendIfAllowed(o, 'after'); S.heroArg.next(); }
     return win;
@@ -185,6 +193,8 @@
     LATER.length = 0; G.paused = false; G.tut = null;
     S.know = o.know; S.mode = 'real'; S.tutOn = false; S.testMode = false;
     const starter = o.starter || pick(STARTERS);
+    try { localStorage.removeItem('zg-zaveza'); } catch (e) { /* no storage */ }
+    if (o.pact) setPactNext(o.pact === 'random' ? pick(GODS) : o.pact);   // this journey brings a pact's god and their rival (src/shrines.js)
     newRun(starter); go('travel');
     const J = { know: o.know, pace: o.pace, starter, won: false, lostAt: null, stalls: 0, battles: [], regions: [] };
     DMG.hero = DMG.burn = DMG.other = 0;
@@ -192,6 +202,15 @@
     for (let guard = 0; guard < 400; guard++) {
       const R = S.run; if (!R) break;
       const stop = R.stops.find(s => !s.passed);
+      if (!stop && rivalWaits()) {
+        // a pact's journey: the rival god at the end of the region, Spopad bogov (src/shrines.js)
+        const P = R.pact; rivalArrives(); const key = godFoe(P.rival, true);
+        const win = fight({ kind: 'rival', enemies: [key] }, o, J, () => S.godArg.go());
+        J.rivals = (J.rivals || []).concat({ ri: R.ri, god: P.god, rival: P.rival, win });
+        if (!S.run) { J.lostAt = { ri: R.ri, kind: 'rival', enemies: key }; break; }
+        if (S.run.prompt) S.run.prompt = null;
+        go('travel'); continue;
+      }
       if (!stop && godWaits()) {
         // after a prayer: the god before the signpost (src/shrines.js); a fair fight, everyone healed first
         const god = waitingPrayer().god; godArrives(); const key = godFoe(god);

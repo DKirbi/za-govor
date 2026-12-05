@@ -1,11 +1,12 @@
 {
- "note": "Achievements (src/achievements.js), from docs/achievements-design.md (Codex, updated 25 Nov 2026 for the party of three). Data only, for the browser prototype and the Godot game later. rule: count = a lifetime counter reaches min; set = every id in all has been seen; event = one moment in a journey that meets every condition. Only real journeys count, never practice battles or test mode. hidden = shown as ??? until earned; card = a story card for that hero (a collection row on the hero screen); icon = a slot for Codex's icon pack (docs/achievement-art-spec.md), empty until it exists.",
+ "note": "Achievements (src/achievements.js), from docs/achievements-design.md (Codex, updated 25 Nov 2026 for the party of three). Data only, for the browser prototype and the Godot game later. rule: count = a lifetime counter reaches min; set = every id in all has been seen; event = one moment in a journey that meets every condition. Only real journeys count, never practice battles or test mode. hidden = shown as ??? until earned; card = a story card for that hero (a collection row on the hero screen); icon = a slot for Codex's icon pack (docs/achievement-art-spec.md), empty until it exists. Spopadi (Game Director, 30 Nov 2026): Spopad bogov, the rival battle that a pact's god brings to the next journey (src/shrines.js); card = the duel's folk card, ally-rival (docs/art-workflow/RIVAL_DUEL_CARDS_SPEC.md), empty until the art exists; the rivals are never unlocked.",
  "groups": [
   "Besede",
   "Pošasti",
   "Pot",
   "Druščina",
   "Zgodbe",
+  "Spopadi",
   "Skrivnost"
  ],
  "tiers": {
@@ -796,6 +797,101 @@
     "alive": "veles"
    },
    "card": "veles",
+   "icon": null
+  },
+  {
+   "id": "spopad-bogov",
+   "title": "Spopad bogov",
+   "text": "Stopi v spopad bogov: bog iz zaveze izzove svojega tekmeca.",
+   "group": "Spopadi",
+   "tier": "bronasta",
+   "rule": {
+    "event": "rivalFought"
+   },
+   "icon": null
+  },
+  {
+   "id": "spopad-perun-veles",
+   "title": "Strela v korenine",
+   "text": "S Perunom v družini premagaj Velesa v spopadu bogov.",
+   "group": "Spopadi",
+   "tier": "zlata",
+   "rule": {
+    "event": "rivalWon",
+    "ally": "perun",
+    "rival": "veles"
+   },
+   "card": "perun-veles",
+   "icon": null
+  },
+  {
+   "id": "spopad-veles-perun",
+   "title": "Kača pod hrastom",
+   "text": "Z Velesom v družini premagaj Peruna v spopadu bogov.",
+   "group": "Spopadi",
+   "tier": "zlata",
+   "rule": {
+    "event": "rivalWon",
+    "ally": "veles",
+    "rival": "perun"
+   },
+   "card": "veles-perun",
+   "icon": null
+  },
+  {
+   "id": "spopad-svarog-mokos",
+   "title": "Ogenj nad zemljo",
+   "text": "S Svarogom v družini premagaj Mokoš v spopadu bogov.",
+   "group": "Spopadi",
+   "tier": "zlata",
+   "rule": {
+    "event": "rivalWon",
+    "ally": "svarog",
+    "rival": "mokos"
+   },
+   "card": "svarog-mokos",
+   "icon": null
+  },
+  {
+   "id": "spopad-mokos-svarog",
+   "title": "Nit okoli kladiva",
+   "text": "Z Mokošjo v družini premagaj Svaroga v spopadu bogov.",
+   "group": "Spopadi",
+   "tier": "zlata",
+   "rule": {
+    "event": "rivalWon",
+    "ally": "mokos",
+    "rival": "svarog"
+   },
+   "card": "mokos-svarog",
+   "icon": null
+  },
+  {
+   "id": "spopad-dazbog-stribog",
+   "title": "Sonce nad viharjem",
+   "text": "Z Dažbogom v družini premagaj Striboga v spopadu bogov.",
+   "group": "Spopadi",
+   "tier": "zlata",
+   "rule": {
+    "event": "rivalWon",
+    "ally": "dazbog",
+    "rival": "stribog"
+   },
+   "card": "dazbog-stribog",
+   "icon": null
+  },
+  {
+   "id": "spopad-stribog-dazbog",
+   "title": "Veter zagrne sonce",
+   "text": "S Stribogom v družini premagaj Dažboga v spopadu bogov.",
+   "group": "Spopadi",
+   "tier": "zlata",
+   "rule": {
+    "event": "rivalWon",
+    "ally": "stribog",
+    "rival": "dazbog"
+   },
+   "card": "stribog-dazbog",
    "icon": null
   },
   {
