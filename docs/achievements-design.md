@@ -134,6 +134,22 @@ These are the headline achievements. A card is added to the character collection
 
 Some titles above are working titles, not finalized claims about folklore. In particular, proposed cards should be checked against the character briefs before art production. A character's card should stay hidden while that character is still locked.
 
+## Duels of the gods: Spopadi (Game Director, 30 Nov 2026)
+
+A god beaten at a shrine can be invited into the party instead of leaving a gift. On the next journey that god challenges their rival in *Spopad bogov*, an epic battle (`docs/progression-design.md` §2b). Each duel won adds that duel's folk-art card; the side counts, so there are six cards. The rivals are never unlocked by a duel. The cards are a collection of their own: *Zlatorogova zapuščina* still counts only the 15 story cards.
+
+| Achievement / card | Condition | Art status |
+| --- | --- | --- |
+| **Spopad bogov** (bronze, no card) | Fight a duel of the gods. | Badge only. |
+| **Strela v korenine** — *Perun beats Veles* | With Perun in the party, beat Veles in Spopad bogov. | Slot in place; painting requested (`docs/art-workflow/RIVAL_DUEL_CARDS_SPEC.md`). |
+| **Kača pod hrastom** — *Veles beats Perun* | With Veles in the party, beat Perun. | Same. |
+| **Ogenj nad zemljo** — *Svarog beats Mokoš* | With Svarog in the party, beat Mokoš. | Same. |
+| **Nit okoli kladiva** — *Mokoš beats Svarog* | With Mokoš in the party, beat Svarog. | Same. |
+| **Sonce nad viharjem** — *Dažbog beats Stribog* | With Dažbog in the party, beat Stribog. | Same. |
+| **Veter zagrne sonce** — *Stribog beats Dažbog* | With Stribog in the party, beat Dažbog. | Same. |
+
+Perun–Veles follows the reconstructed Slavic myth; Svarog–Mokoš and Dažbog–Stribog are the game's own pairings. The titles are working titles.
+
 ## The final secret
 
 **Zlatorogova zapuščina** — after collecting all 15 character cards, defeat Lintvern once more on *Knjižni molj* with a full party, all three heroes alive. Award a unique golden Zlatorog card showing the whole company around the mountain chamois. This gives the long collection a final, visible prize and asks players to master the toughest version of the last battle after they have completed the ordinary roster. The card is a game reward, not a claim that the folklore describes this company or ending.

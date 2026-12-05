@@ -29,13 +29,16 @@ run(async () => {
     return out; });
   check(clue.malcek === 6 && clue.molj === 0 && clue.ucenjak > 5 && clue.ucenjak < 35, 'the chest clue: always on Malček, on some chests on Učenjak, never on Knjižni molj', JSON.stringify(clue));
 
-  // the chest: ✕ and Pošlji right next to the word; ✕ clears it
+  // the chest: ⌫ and Pošlji right next to the word; ⌫ takes the last letter off, Del clears (Game Director, 30 Nov 2026: ✕ means close)
   await page.evaluate(() => { const Z = window.__ZG; Z.S.know = 'malcek'; Z.go('chest', { id: 'skrinja', stop: null }); });
   await page.click('.event .letters .tile'); await page.click('.event .letters .tile:nth-child(2)'); await sleep(100);
   const row = await page.evaluate(() => { const r = document.querySelector('.event .sendrow'); return { clr: !!r.querySelector('.btn.clr:not([disabled])'), send: !!r.querySelector('.btn.send'), sel: window.__ZG.S.ev.sel.length }; });
+  const glyph = await page.evaluate(() => document.querySelector('.event .sendrow .btn.clr').textContent);
   await page.click('.event .sendrow .btn.clr'); await sleep(100);
+  const backed = await page.evaluate(() => window.__ZG.S.ev.sel.length);
+  await page.keyboard.press('Delete'); await sleep(100);
   const cleared = await page.evaluate(() => window.__ZG.S.ev.sel.length);
-  check(row.clr && row.send && row.sel === 2 && cleared === 0, 'the chest has ✕ and Pošlji next to the word; ✕ clears it', JSON.stringify({ ...row, cleared }));
+  check(row.clr && row.send && row.sel === 2 && glyph === '⌫' && backed === 1 && cleared === 0, 'the chest has ⌫ and Pošlji next to the word; ⌫ takes the last letter off, Del clears it', JSON.stringify({ ...row, glyph, backed, cleared }));
   await shot('words-01-chest');
 
   // the rock slide at Peca builds its rocks from a Peca word and says the letters may stand anywhere

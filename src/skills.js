@@ -57,6 +57,7 @@ function spendPoint(k, t) {
   return true;
 }
 const partyPoints = () => poolPts();
+const TOCKE = ['točka', 'točki', 'točke', 'točk'];   // nForm (src/progression.js): 1 točka, 2 točki, 3 točke, 0 or 5 točk
 // XP still needed for the next level (and its skill point); null at the top level
 const xpToNext = st => st && st.lvl < MAX_LV ? LV_XP[st.lvl] - st.xp : null;
 
@@ -78,7 +79,8 @@ function skillPanel(id, st, { train = null } = {}) {
     [1, 2, 3].map(t => {
       const l = lv(t), known = l > 0, tags = rev ? [] : ups[t - 1].split(' ');
       const act = train && inRun ? (canLearn(st, t) ? ['Nauči se', () => train(t)] : canUpgrade(st, t) ? [`Na stopnjo ${l + 1}`, () => train(t)] : null) : null;
-      const why = train && inRun && !act ? (l >= MAX_RANK ? 'Najvišja stopnja' : !known && t > 1 && !lv(t - 1) ? `Najprej veščina ${t - 1}` : 'Ni točk') : null;
+      // with no point to spend Veščine is only a place to look (29 Nov 2026): no »Ni točk« under every skill
+      const why = train && inRun && !act && heroPts(st) > 0 ? (l >= MAX_RANK ? 'Najvišja stopnja' : !known && t > 1 && !lv(t - 1) ? `Najprej veščina ${t - 1}` : 'Ni točk') : null;
       return h('section', { class: 'sk' + (known ? ' on' : ' off'), style: { '--c': ch.c } },
         h('div', { class: 'sk-head' },
           h('span', { class: 'sk-dots', title: `beseda ${LEN_INS(t)} te barve`, 'aria-label': `veščina ${t}`, style: { '--c': dotC } }, Array.from({ length: t }, () => h('i'))),
@@ -87,7 +89,7 @@ function skillPanel(id, st, { train = null } = {}) {
         h('p', { class: 'sk-text' }, fxText(rev ? rankText(id, t, 1) : SKILL_TEXT[id][t - 1])),
         h('ol', { class: 'sk-ups' }, (rev ? [2, 3] : tags).map((tg, i) => h('li', { class: l >= i + 2 ? 'on' : '' },
           h('i', { 'aria-hidden': 'true' }), h('b', {}, `Stopnja ${i + 2}`), ' ', fxText(rev ? rankText(id, t, i + 2) : rankLine(i + 2, tg))))),
-        train && inRun ? h('div', { class: 'sk-act' },
+        train && inRun && (act || why) ? h('div', { class: 'sk-act' },
           act ? h('button', { class: 'btn small primary', onclick: act[1] }, act[0], h('span', { class: 'cost' }, '1 točka')) : h('span', { class: 'muted' }, why)) : null);
     }));
 }
@@ -109,15 +111,20 @@ function openSkillInfo(id, st) {
 }
 
 // ------------------------------------------------------------ Veščine: spending points (wells and signposts, balance E)
-function trainAction(back) {
+// always: the well and the signpost offer Veščine even with no point to spend, so the skills, their stopnje and the
+// skill cards can be looked at again there (Game Director, 29 Nov 2026); elsewhere (a god's arrival) only with points.
+function trainAction(back, always = false) {
   const n = partyPoints();
-  return n ? { train: true, label: `Veščine · ${n} ${n === 1 ? 'točka' : n === 2 ? 'točki' : n < 5 ? 'točke' : 'točk'}`, fn: () => go('train', { back: () => { refreshTrain(back); back(); } }) } : null;
+  if (!n && !always) return null;
+  return { train: true, always, label: n ? `Veščine · ${n} ${nForm(n, TOCKE)}` : 'Veščine',
+    fn: () => go('train', { back: () => { refreshTrain(back); back(); } }) };
 }
 // back on the road the stop's prompt shows the points that are left (a prompt that stays after the stop is used keeps its text)
 function refreshTrain(back) {
   const R = S.run; if (!R || !R.prompt) return;
   if (!R.prompt.keep) { R.prompt = null; return; }
-  const t = trainAction(back); R.prompt.actions = R.prompt.actions.filter(a => !a.train).concat(t ? [t] : []);
+  const old = R.prompt.actions.find(a => a.train), t = trainAction(back, !!(old && old.always));
+  R.prompt.actions = R.prompt.actions.filter(a => !a.train).concat(t ? [t] : []);
 }
 function renderTrain(arg) {
   arg = arg || S.trainArg; S.trainArg = arg;
@@ -128,12 +135,13 @@ function renderTrain(arg) {
     crumb('Nazaj na pot', () => arg.back()),
     pageH1('Veščine'),
     h('p', { class: 'lead' }, `Vsaka nova raven junaku prinese točko veščine. Z njo odklene veščino za daljše besede (dve ali tri črke njegove barve) ali dvigne znano veščino na višjo stopnjo, do 3. Kaj prinese vsaka stopnja, piše pri veščini. Točke porabiš pri vodnjaku ali na kažipotu na koncu pokrajine.`),
-    h('p', { class: 'train-pool' }, h('b', {}, `${hr.name}: ${heroPts(st)} ${heroPts(st) === 1 ? 'točka' : heroPts(st) === 2 ? 'točki' : heroPts(st) < 5 ? 'točke' : 'točk'}`)),
+    h('p', { class: 'train-pool' }, h('b', {}, `${hr.name}: ${heroPts(st)} ${nForm(heroPts(st), TOCKE)}`)),
     HEROES.length > 1 ? h('div', { class: 'hm-tabs' }, HEROES.map((x, i) => h('button', { class: 'btn small' + (i === k ? ' on' : ''), style: { '--c': x.c }, 'aria-pressed': i === k ? 'true' : 'false',
       onclick: () => { arg.sel = i; mountShell(); renderTrain(arg); } },
       h('i', { style: { 'background-image': `url(${SPRITES[x.id]})` } }), x.name, canGrow(S.heroes[i]) ? h('span', { class: 'ptsbadge', 'aria-label': 'lahko napreduje' }, '+') : null))) : null,
     h('div', { class: 'train-hero', style: { '--c': hr.c } },
       h('div', { class: 'spirit small' }, spriteEl(hr.id, hr.c)),
-      skillPanel(hr.id, st, { train }))));
+      // the skills with their stopnje, then the hero's skill cards: painted when collected, ??? when not (src/achievements.js)
+      h('div', { class: 'train-main' }, skillPanel(hr.id, st, { train }), skillCardsView(hr.id, st, { compact: true })))));
   focusPage();
 }

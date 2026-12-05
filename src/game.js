@@ -1197,7 +1197,7 @@ function renderHeroMoment(arg) {
       return h('button', { class: 'btn small' + (k === arg.sel ? ' on' : ''), style: { '--c': c2.c }, onclick: () => { arg.sel = k; mountShell(); renderHeroMoment(arg); } }, h('i', { style: { 'background-image': `url(${SPRITES[hid]})` } }), c2.name); })) : null,
     h('div', { class: 'hm-body' },
       h('div', { style: { display: 'grid', gap: '10px' } }, spirit, h('div', { class: 'say' }, h('b', {}, ch.name), '»' + line + '«')),
-      heroCardBox(id, flip, flipBtn)),   // the hero's card and, with Codex's paintings, the skill cards (src/achievements.js)
+      heroCardBox(id, flip, flipBtn, sst)),   // the hero's card and, with Codex's paintings, the skill cards (src/achievements.js)
     // a page reached from a menu (arg.crumb) has one way back, the sticky link at the top; no second button at the bottom
     // the way on is a full-width footer right under the content; on a phone it stays on screen (never below the fold)
     arg.actions ? h('div', { class: 'hm-foot' }, arg.actions(arg).map(a => h('button', { class: 'btn' + (a.primary ? ' primary' : ''), onclick: a.fn }, a.label, a.primary ? h('kbd', { style: { 'margin-left': '6px' } }, 'Enter') : null)))
@@ -1355,10 +1355,11 @@ function buildBattleDom() {
       h('div', { class: 'floats', ref: el => UI.floats = el })),
     h('div', { class: 'wordbar' },
       h('div', { class: 'word', ref: el => UI.word = el }),
-      // A dragged word sends itself when the finger lifts. A tapped word is sent with a second tap on its
-      // last letter or with Pošlji, which sits right next to the word (on a phone with ✕ to clear it).
+      // A dragged word sends itself when the finger lifts; a tapped word is sent with Pošlji, right next to the word.
+      // On a phone ⌫ beside it takes the last letter off (Game Director, 29 Nov 2026: ✕ means close, so it is no longer
+      // the clear button); tapping the first letter again clears the whole word (bindMeshPointer).
       h('div', { class: 'wbtns' },
-        S.mobile ? h('button', { class: 'btn clr', ref: el => UI.clr = el, onclick: () => clearWord(), 'aria-label': 'Počisti besedo', title: 'Počisti besedo' }, '✕') : null,
+        S.mobile ? h('button', { class: 'btn clr back', ref: el => UI.clr = el, onclick: () => meshBackspace(), 'aria-label': 'Briši zadnjo črko', title: 'Briši zadnjo črko' }, '⌫') : null,
         h('button', { class: 'btn send', ref: el => UI.send = el, onclick: () => submitWord('button'), title: 'Pošlji izbrano besedo' }, 'Pošlji', S.mobile ? null : [' ', h('kbd', {}, 'Enter')])),
       h('div', { class: 'chips', ref: el => UI.chips = el }),
       h('div', { class: 'props', ref: el => UI.props = el }),
@@ -1911,8 +1912,12 @@ function meshBackspace() {
 function clearWord() { B.path = []; B.typed = ''; B.nopath = false; renderSelection(); }
 
 // ------------------------------------------------------------ mesh input: mouse / touch
+// A tap (no drag) on a letter that is already picked (Game Director, 29 Nov 2026, superseding "a second tap on the last
+// letter sends", progression-design §11.5): the last letter again takes it off, the first letter again clears the whole
+// word, a letter in between goes back to it. What a tap does is decided when the finger lifts (tapOn), so a drag that
+// starts on one of them still goes on as a drag.
 function bindMeshPointer(wrap) {
-  let down = false, moved = false, submitOnUp = false;
+  let down = false, moved = false, tapOn = null;
   const tileAt = (x, y) => {
     const el = document.elementFromPoint(x, y);
     const t = el && el.closest && el.closest('.tile');
@@ -1928,9 +1933,10 @@ function bindMeshPointer(wrap) {
     const i = tileAt(e.clientX, e.clientY); if (i < 0) return;
     if (isLocked(B.grid[i])) { fb('Črka je zaklenjena.', 'warn'); return; }
     e.preventDefault(); wrap.setPointerCapture(e.pointerId);
-    down = true; moved = false; submitOnUp = false; B.dragging = true;   // proposals and the hint stay as they are while dragging
+    down = true; moved = false; tapOn = null; B.dragging = true;   // proposals and the hint stay as they are while dragging
     const last = B.path[B.path.length - 1];
-    if (B.path.length && i === last) submitOnUp = true;
+    if (B.path.length && i === B.path[0]) { tapOn = 'clear'; B.path = [i]; }   // a drag from here starts the word again
+    else if (B.path.length && i === last) tapOn = 'pop';
     else if (B.path.length && adjacent(last, i) && !B.path.includes(i)) B.path.push(i);
     else if (B.path.includes(i)) B.path = B.path.slice(0, B.path.indexOf(i) + 1);
     else B.path = [i];
@@ -1946,16 +1952,18 @@ function bindMeshPointer(wrap) {
   });
   const up = () => {
     if (!down) return; down = false; B.dragging = false;
-    if ((moved && B.path.length >= MINW()) || submitOnUp) submitWord('pointer');
+    if (moved && B.path.length >= MINW()) submitWord('pointer');
+    else if (!moved && tapOn === 'clear') clearWord();
+    else if (!moved && tapOn === 'pop') { B.path.pop(); syncTyped(); }
     else renderProposals();   // proposals stood still during the drag; now they follow the word
   };
   wrap.addEventListener('pointerup', up);
-  wrap.addEventListener('pointercancel', () => { down = false; B.dragging = false; renderProposals(); });
+  wrap.addEventListener('pointercancel', () => { down = false; tapOn = null; B.dragging = false; renderProposals(); });
   wrap.addEventListener('contextmenu', e => { e.preventDefault(); clearWord(); });
 }
 
 // ------------------------------------------------------------ resolving a word
-// `how`: 'key' (Enter), 'button' (Pošlji), 'pointer' (released drag or a second tap on the last letter)
+// `how`: 'key' (Enter), 'button' (Pošlji), 'pointer' (a released drag)
 function submitWord(how = 'key') {
   if (!B || B.over || B.cw || B.paused) return;
   if (!B.path.length) { if (B.typed) fb(`Za »${UP(B.typed)}« ni poti v mreži.`, 'err'); return; }
@@ -3050,6 +3058,7 @@ function showResult(win) {
   B.result = { god, left, saved };
   const hurt = S.heroes.some(x => !x.down && x.hp < x.maxHp), down = S.heroes.some(x => x.down);
   const lost = !R ? 'Vsi junaki so obležali. Poskusi znova.'
+    : C && C.rival ? `Vsi junaki so obležali. ${GOD[C.god].name} je ${GOD[C.god].f ? 'močnejša' : 'močnejši'}. Pot se ne konča` + (HEROES.length > 1 ? `, a ${GOD[C.ally].name} zapusti družino.` : '.')
     : C ? `Vsi junaki so obležali. ${GOD[C.god].name} je ${GOD[C.god].f ? 'močnejša' : 'močnejši'}. Pot se ne konča: junaki bodo spet tako zdravi kot pred izzivom.`
     : freeRetry(node) === 'ptuj' ? 'Vsi junaki so obležali. Na Ptuju se šele učiš: družina si opomore do polnega zdravja in poskusi znova.'
     : freeRetry(node) === 'final' ? 'Vsi junaki so obležali. Pred zadnjim bojem dobiš še eno priložnost: družina si opomore do polnega zdravja.'
@@ -3096,9 +3105,9 @@ function afterResult(win) {
     // a god's challenge (24 Nov): the god leaves and the journey goes on on every Znanje, with the health the
     // party came with (src/shrines.js, challengeLost); no withdrawing is used up
     if (C) {
-      challengeLost(node);
+      const out = challengeLost(node) || {};   // Spopad bogov: the god of the pact may leave (src/shrines.js)
       const stop = node.stop;
-      return go('godword', { god: C.god, won: false, prayer: !!C.prayer,
+      return go('godword', { god: C.god, won: false, prayer: !!C.prayer, rival: !!C.rival, ally: C.ally, left: !!out.left,
         next: () => { if (stop) stop.done = stop.passed = true; R.prompt = null; R.walking = false; go('travel'); }, nextLabel: 'Naprej ' });
     }
     if (canWithdraw(node)) return withdraw(node);
@@ -3115,8 +3124,9 @@ function afterResult(win) {
   if (R && C) {
     // the god speaks first; after a prayer's challenge the road goes on to the signpost
     const g = res.god || {};
-    return go('godword', { god: C.god, won: true, prayer: !!C.prayer, own: !!C.own, raised: g.raised, fresh: g.fresh,
-      next: after, nextLabel: 'Naprej ' });   // back on the road the party stands at the signpost (renderTravel)
+    // after a prayer's challenge the god offers a choice: the gift, or the god joins (src/shrines.js, recruitGod)
+    return go('godword', { god: C.god, won: true, prayer: !!C.prayer, own: !!C.own, raised: g.raised, fresh: g.fresh, rival: !!C.rival, ally: C.ally,
+      recruit: C.prayer ? () => recruitGod(C.god, after) : null, next: after, nextLabel: 'Naprej ' });   // back on the road the party stands at the signpost (renderTravel)
   }
   after();
 }
@@ -3214,7 +3224,9 @@ function renderChest() {
       h('div', { class: 'sendrow' },
         h('div', { class: 'guess' }, [...E.item.w].map((_, k) => h('span', { class: 'lt' }, E.sel[k] != null ? E.letters[E.sel[k]].ch : ''))),
         E.done ? null : h('div', { class: 'wbtns' },
-          h('button', { class: 'btn clr', onclick: chestClear, disabled: !guess.length, 'aria-label': 'Počisti besedo', title: 'Počisti besedo (Del)' }, '✕'),
+          // ⌫ takes the last letter off (Game Director, 30 Nov 2026: ✕ means close); a tap on a picked letter takes it off with
+          // the letters after it, so the first one clears the word (chestPick); Del still clears on a computer
+          h('button', { class: 'btn clr back', onclick: chestBack, disabled: !guess.length, 'aria-label': 'Briši zadnjo črko', title: 'Briši zadnjo črko (Backspace)' }, '⌫'),
           h('button', { class: 'btn primary send' + (guess.length >= MINW() ? ' ready' : ''), disabled: guess.length < MINW(), onclick: chestSubmit }, 'Pošlji', S.mobile ? null : [' ', h('kbd', {}, 'Enter')]))),
       h('div', { class: 'letters' }, E.letters.map((l, i) => h('div', { class: 'tile' + (l.used ? ' used' : ''), onclick: () => chestPick(i) }, l.ch))),
       E.msg ? h('p', { class: 'fb ' + E.msgKind }, E.msg) : null,
@@ -3222,7 +3234,6 @@ function renderChest() {
       E.loot ? h('p', { class: 'lootline' }, itemIcon(E.loot.id), h('b', {}, E.loot.name), ' — ', E.loot.text) : null,
       E.done ? h('div', {}, h('button', { class: 'btn primary', onclick: () => finishEvent() }, 'Na pot ', h('kbd', {}, 'Enter')))
       : h('div', { class: 'row', style: { 'justify-content': 'flex-start', 'flex-wrap': 'wrap' } },
-        h('button', { class: 'btn small', onclick: chestBack }, '⌫ Zadnja črka'),
         h('button', { class: 'btn small', onclick: () => { E.letters = shuffle(E.letters.map((l, i) => ({ ...l, i }))); chestRemap(); } }, 'Premešaj')),
       null)));
 }
@@ -3459,6 +3470,6 @@ function frame(t) {
 requestAnimationFrame(frame);
 
 // test hook for automated checks (harmless in play)
-window.__ZG = { ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, cardPainting, hasSkillCard, openSkillCard, openAchCard, achToast, ACH_REVEALS, achRevealNext, achSkillLearned, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
+window.__ZG = { ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, cardPainting, hasSkillCard, openSkillCard, openAchCard, achToast, ACH_REVEALS, achRevealNext, achSkillLearned, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
 go('title');
 

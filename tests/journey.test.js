@@ -183,7 +183,20 @@ run(async () => {
   check(spent.pts === 0 && spent.sk === '1,1,1', 'two points learn skills 2 and 3', JSON.stringify(spent));
   await page.keyboard.press('Escape'); await sleep(300);
   s = await state(page);
-  check(s.screen === 'travel' && /Vodnjak/.test(s.prompt || '') && !(await page.evaluate(() => window.__ZG.S.run.prompt.actions.some(a => /^Veščine/.test(a.label)))), 'back at the well, Veščine is gone once the points are spent', s.prompt);
+  // Game Director, 29 Nov 2026 (supersedes "Veščine is gone once the points are spent"): the well keeps a plain Veščine,
+  // so the skills, their stopnje and the cards can be looked at again
+  const wellAfter = await page.evaluate(() => window.__ZG.S.run.prompt.actions.filter(a => /^Veščine/.test(a.label)).map(a => a.label));
+  check(s.screen === 'travel' && /Vodnjak/.test(s.prompt || '') && wellAfter.length === 1 && wellAfter[0] === 'Veščine', 'back at the well with no points left, Veščine is still there, without a count', JSON.stringify({ prompt: s.prompt, wellAfter }));
+  await page.evaluate(() => window.__ZG.S.run.prompt.actions.find(a => a.label === 'Veščine').fn()); await sleep(300);
+  const look = await page.evaluate(() => ({ screen: window.__ZG.S.screen, acts: document.querySelectorAll('.train .sk-act .btn').length, why: [...document.querySelectorAll('.train .sk-act .muted')].map(e => e.textContent),
+    states: [...document.querySelectorAll('.train .sk .sk-state')].map(e => e.textContent), cards: document.querySelectorAll('.train .skillcards.compact li').length,
+    head: (document.querySelector('.train .skillcards .sc-head') || {}).textContent || '' }));
+  check(look.screen === 'train' && look.acts === 0 && look.why.length === 0 && look.states.length === 3 && look.states.every(t => /^stopnja \d/.test(t)) && look.cards === 3 && /^Karte veščin/.test(look.head),
+    'with no points Veščine shows the skills with their stopnje and the three skill cards, nothing to buy', JSON.stringify(look));
+  await shot('journey-03b-skills-look');
+  await page.keyboard.press('Escape'); await sleep(300);
+  s = await state(page);
+  check(s.screen === 'travel' && /Vodnjak/.test(s.prompt || ''), 'and back to the well again', s.prompt);
   await shot('journey-04-well');
   await page.keyboard.press('Enter'); await sleep(300);
   s = await state(page);
@@ -330,12 +343,12 @@ run(async () => {
   await page.evaluate(() => { const st = window.__ZG.S.heroes[1]; st.hp = 0; st.down = true; });
   await winBattle(page);
   await page.keyboard.press('Enter'); await sleep(500);
-  const word = await page.evaluate(() => ({ screen: window.__ZG.S.screen, say: (document.querySelector('.godword .say') || {}).textContent || '', notes: [...document.querySelectorAll('.godword .note')].map(n => n.textContent).join(' | '),
+  const word = await page.evaluate(() => ({ screen: window.__ZG.S.screen, say: (document.querySelector('.godword .say') || {}).textContent || '', notes: [...document.querySelectorAll('.godword .note, .godword .godchoice p')].map(n => n.textContent).join(' | '),
     unlocked: window.__ZG.UNLOCKED.has('perun'), next: localStorage.getItem('zg-gift'), healed: window.__ZG.S.heroes.every(h => !h.down && h.hp === h.maxHp),
     gifts: window.__ZG.S.run.gifts.slice(), result: (window.__ZG.S.run.prayers[0] || {}).result }));
   check(word.screen === 'godword' && /zapomnil/.test(word.say) && word.unlocked && word.next === null && word.healed && /\+250 XP/.test(word.notes) && /do konca poti/.test(word.notes) &&
     !/naslednjo pot/.test(word.notes) && word.gifts.includes('perun') && word.result === 'won',
-    'beaten, Perun speaks, heals everyone again, gives XP, is unlocked; his gift stays to the end of this journey only', JSON.stringify(word));
+    'beaten, Perun speaks, heals everyone again, gives XP, is unlocked; his gift can stay to the end of this journey only (or he joins: tests/rivals.test.js)', JSON.stringify(word));
   await shot('journey-09-godword');
   // after his word the road goes on: the signpost of Bled, and a later shrine of Perun only lets you bow
   for (let i = 0; i < 4 && !(await state(page)).prompt; i++) { await page.keyboard.press('Enter'); await sleep(500); }

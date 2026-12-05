@@ -118,7 +118,8 @@ function xpRows() {
 
 // ------------------------------------------------------------ helpers
 // Slovene number forms: 1 nasprotnik, 2 nasprotnika, 3–4 nasprotniki, 5+ nasprotnikov (and the verb with them)
-const nForm = (n, f) => n === 1 ? f[0] : n === 2 ? f[1] : n < 5 ? f[2] : f[3];
+// Slovene number forms by the last two digits: 1 točka, 2 točki, 3 and 4 točke, 0 and 5 or more točk (101 točka, 102 točki)
+const nForm = (n, f) => { const d = Math.abs(n) % 100; return d === 1 ? f[0] : d === 2 ? f[1] : d === 3 || d === 4 ? f[2] : f[3]; };
 const FOES_N = ['nasprotnik', 'nasprotnika', 'nasprotniki', 'nasprotnikov'], FOES_ACC = ['nasprotnika', 'nasprotnika', 'nasprotnike', 'nasprotnikov'], ATTACKS_ACC = ['napad', 'napada', 'napade', 'napadov'];
 const v3 = (arr, r) => Array.isArray(arr) ? arr[clamp(r, 1, 3) - 1] : arr;
 const hasTag = (e, tags) => !!(e.tags && e.tags.some(t => tags.includes(t)));
