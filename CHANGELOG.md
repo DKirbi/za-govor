@@ -36,6 +36,45 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.28.0 — 30 Nov 2026 · zaprta alfa · gift or pact: a beaten god can join the party, and on the next journey their rival comes for Spopad bogov
+
+Branch `feat/god-pact-rivals`, stacked on 0.27.0 (`feat/rebalance-party-of-three`, PR #55). Game Director, 30 Nov 2026:
+the player chooses between a god's passive gift and recruiting the god; a recruited god challenges their rival on the
+next journey in an epic battle; folk card art for winning those duels; rivals are not unlockables. Full description:
+`docs/progression-design.md` §2b.
+
+**Gift or pact** — `src/shrines.js`, `src/game.js` (afterResult)
+- After a prayer's challenge is won (and no god travels with the party), the god's word ends with *Dar ali zaveza?*:
+  **Obdrži dar** (Enter, as before) or **Povabi ga v družino**. Invited, the god joins at once (a full party picks whom
+  to leave on the meeting screen, or *Raje obdrži dar*), the gift goes out, and a pact waits for the next journey
+  (`zg-zaveza`). The shrine page explains the choice.
+- **The next journey** starts with the chosen starter and the god of the pact. While a pact waits, no god can start
+  (one god per party): the start screen says *Zaveza: … gre s teboj in na poti izzove …* and greys the gods.
+
+**Spopad bogov**
+- Rivals: Perun–Veles (the reconstructed myth), Svarog–Mokoš and Dažbog–Stribog (the game's own pairs).
+- The rival waits at the end of a random region from Triglav to Ljubljansko barje (that region's shrine is taken away)
+  and comes if the god of the pact is still in the party: a new duel screen with both gods facing each other, the
+  rival's taunt and the party god's answer; everyone healed for a fair fight, Veščine before it. The rival is a god with
+  three health bars and three wheel events, ×1.1 health over their shrine numbers and each rival's own factor
+  (`RIVAL_BAL`: Veles 0.8 / 0.85, Stribog 0.65 / 0.75, Dažbog 0.55 / 0.8, Perun 0.9, Svarog 1.1, Mokoš 1.05).
+- Measured (bot, 300 Malček pact journeys): duels won 54 %, each 32–64 %; a pact's journey is won 48 %, as often as any
+  other. Always inviting the god instead of keeping the gift: 53 % of journeys won (keeping the gift: 48 %).
+- **Won:** 250 XP, full health, the god stays; the rival is never unlocked. **Lost:** the god of the pact leaves the
+  party; the journey goes on with the health the party came with.
+
+**Achievements and cards** — `data/achievements.json`, `src/achievements.js`
+- New group **Spopadi**: *Spopad bogov* (bronze, a duel fought) and six gold duel cards, one per side of each pair. The
+  Dosežki page shows them under *Karte spopadov bogov* (empty cards until the paintings come); toasts and the journey's
+  end list them as *Karta spopada*. *Zlatorogova zapuščina* still counts the 15 story cards only.
+- Art request: `docs/art-workflow/RIVAL_DUEL_CARDS_SPEC.md` (six subjects; folklore boundaries).
+
+**Simulator** — `tools/sim/bot.js`: `recruit` (invite the god instead of keeping the gift) and `pact` (a god, or
+`random`, for the journey); duels are recorded as `rivals`.
+
+**Tests:** new `tests/rivals.test.js` (the choice, a full party, the pact, the start screen, the duel won and lost, the
+cards); `tests/journey.test.js` reads the gift line from the choice.
+
 ## 0.27.0 — 29–30 Nov 2026 · zaprta alfa · balance for a party of three: a gentler road from Trnovski gozd to Barje, gods that follow the road and are about equally strong, tougher Ptuj and Peca on Učenjak and Knjižni molj
 
 Branch `feat/rebalance-party-of-three`. The Game Director asked for a bot check of 0.26.0 and then for the rebalance

@@ -330,12 +330,12 @@ run(async () => {
   await page.evaluate(() => { const st = window.__ZG.S.heroes[1]; st.hp = 0; st.down = true; });
   await winBattle(page);
   await page.keyboard.press('Enter'); await sleep(500);
-  const word = await page.evaluate(() => ({ screen: window.__ZG.S.screen, say: (document.querySelector('.godword .say') || {}).textContent || '', notes: [...document.querySelectorAll('.godword .note')].map(n => n.textContent).join(' | '),
+  const word = await page.evaluate(() => ({ screen: window.__ZG.S.screen, say: (document.querySelector('.godword .say') || {}).textContent || '', notes: [...document.querySelectorAll('.godword .note, .godword .godchoice p')].map(n => n.textContent).join(' | '),
     unlocked: window.__ZG.UNLOCKED.has('perun'), next: localStorage.getItem('zg-gift'), healed: window.__ZG.S.heroes.every(h => !h.down && h.hp === h.maxHp),
     gifts: window.__ZG.S.run.gifts.slice(), result: (window.__ZG.S.run.prayers[0] || {}).result }));
   check(word.screen === 'godword' && /zapomnil/.test(word.say) && word.unlocked && word.next === null && word.healed && /\+250 XP/.test(word.notes) && /do konca poti/.test(word.notes) &&
     !/naslednjo pot/.test(word.notes) && word.gifts.includes('perun') && word.result === 'won',
-    'beaten, Perun speaks, heals everyone again, gives XP, is unlocked; his gift stays to the end of this journey only', JSON.stringify(word));
+    'beaten, Perun speaks, heals everyone again, gives XP, is unlocked; his gift can stay to the end of this journey only (or he joins: tests/rivals.test.js)', JSON.stringify(word));
   await shot('journey-09-godword');
   // after his word the road goes on: the signpost of Bled, and a later shrine of Perun only lets you bow
   for (let i = 0; i < 4 && !(await state(page)).prompt; i++) { await page.keyboard.press('Enter'); await sleep(500); }

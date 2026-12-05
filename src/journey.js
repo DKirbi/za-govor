@@ -26,7 +26,9 @@ function unlock(id) {
 // heroines and the goddess: the lines about them need feminine forms
 const FEMALE = new Set(['vida', 'ajda', 'mokos']), heroF = id => FEMALE.has(id);
 const canStart = id => setupVal('testMode') || UNLOCKED.has(id);   // the test mode chosen on Nova pot counts already
-const starterChoices = () => CHARS.filter(c => canStart(c.id)).map(c => c.id);
+// while a pact waits (src/shrines.js), no god can start: the god of the pact comes along, and a party has one god
+const pactBars = id => !!(isGod(id) && pactNext());
+const starterChoices = () => CHARS.filter(c => canStart(c.id) && !pactBars(c.id)).map(c => c.id);
 
 // backstories of the four heroes added with the journey
 Object.assign(LORE, {
@@ -184,6 +186,7 @@ function renderPick() {
   const sec = (label, body) => h('div', { class: 'psec' }, h('h3', {}, label), body);
   SCR.append(h('div', { class: 'pick' },
     h('h1', { class: 'logo pick-h' }, 'Kdo gre na pot?'),
+    pactNext() ? h('p', { class: 'pactnote' }, godSign(pactNext().god), h('span', {}, (P => `Zaveza: ${GOD[P.god].name} gre s teboj in na poti izzove ${GOD[P.rival].acc} na spopad bogov. Drugi bogovi na to pot ne morejo.`)(pactNext()))) : null,
     h('div', { class: 'pickinfo', style: { '--c': ch.c } },
       h('div', { class: 'spirit' }, spriteEl(ch.id, ch.c)),
       h('div', { class: 'pdet' },
@@ -199,6 +202,8 @@ function renderPick() {
         h('button', { class: 'btn primary', onclick: startJourney }, 'Na pot ', h('kbd', {}, 'Enter')),
         h('button', { class: 'btn', onclick: () => go('newrun') }, 'Nazaj'))),
     h('div', { class: 'pickgrid' }, CHARS.map(c => { const i = ids.indexOf(c.id);
+      if (i < 0 && canStart(c.id) && pactBars(c.id)) return h('div', { class: 'pickcard off god', style: { '--c': c.c }, title: pactNext().god === c.id ? 'Gre s teboj po zavezi' : 'Na tej poti je bog že v družini' },
+        h('i', { style: { 'background-image': `url(${SPRITES[c.id]})` } }), h('b', {}, c.name), h('span', {}, pactNext().god === c.id ? 'gre s teboj' : 'ne tokrat'));
       return i < 0 ? h('div', { class: 'pickcard locked', title: 'Še neznan: srečaš ga na poti' }, h('i', { class: 'shade', style: { 'background-image': `url(${SPRITES[c.id]})` } }), h('b', {}, '???'), h('span', {}, 'še neznan'))
         : h('button', { class: 'pickcard' + (i === S.pickSel ? ' on' : '') + (isGod(c.id) ? ' god' : ''), style: { '--c': c.c }, 'aria-pressed': i === S.pickSel ? 'true' : 'false',
           onclick: () => { if (S.pickSel === i) return startJourney(); S.pickSel = i; sfx('sel'); mountShell(); renderPick(); pickShow(); } },
@@ -274,6 +279,7 @@ function newRun(starterId) {
   forgetNextGift();   // 24 Nov: a beaten god's gift no longer carries into the next journey (src/shrines.js)
   setParty([starterId]); S.meterBonus = 0;
   achSkillLearned(starterId, 1);   // the first hero's first skill's card (src/achievements.js)
+  startPact(S.run);   // a god invited on the last journey comes along, and their rival waits on this one (src/shrines.js)
   enterRegion(0);
 }
 // ------------------------------------------------------------ who blocks the road (balance D, data/world.json → balance)
@@ -472,6 +478,7 @@ function travelTick(dt) {
     const n = nextStop(), target = n ? n.x : R.endX;
     R.x = Math.min(target, R.x + TV_SPEED * dt);
     if (R.x >= target && !n && godWaits()) { godArrives(); return; }   // after a prayer: the god, before the signpost (src/shrines.js)
+    if (R.x >= target && !n && rivalWaits()) { rivalArrives(); return; }   // a pact's journey: the rival god, Spopad bogov
     if (R.x >= target) { R.walking = false; R.prompt = promptFor(n); sfx('sel', { rate: .7 }); renderTravelPanel(); }
   }
   layoutTravel();
@@ -485,6 +492,11 @@ function promptFor(stop) {
   if (!stop && godWaits()) {   // back at the region's end with the god still waiting (a reload, an older save): no way past
     const G = GOD[waitingPrayer().god];
     return { text: `Pred kažipotom te čaka ${G.name}.`, keep: true, actions: [{ label: 'Sprejmi izziv', primary: true, fn: godArrives }] };
+  }
+  if (!stop && rivalWaits()) {   // the same for the rival god of a pact (a reload)
+    const P = R.pact;
+    return { text: `Pred kažipotom te čaka ${GOD[P.rival].name}: prišel je po ${GOD[P.god].acc}.`.replace('prišel je', GOD[P.rival].f ? 'prišla je' : 'prišel je'), keep: true,
+      actions: [{ label: 'V spopad', primary: true, fn: rivalArrives }] };
   }
   if (!stop) {
     const next = WORLD.regions[R.ri + 1], sign = trainAction(() => go('travel'));

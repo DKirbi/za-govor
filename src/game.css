@@ -1336,6 +1336,20 @@ body.mobile .godspirit { height: 250px; } body.mobile .godspirit .hero.spr { --p
 .godspirit:not(.lit) .godsign.big { opacity: .6; animation: none; }
 .godcome .lead, .godword .note { margin: 0; }
 .card .pt .godsign { width: 28px; height: 28px; }
+/* gift or pact, and Spopad bogov (30 Nov 2026): two gods face each other; the one in the party on the left */
+.rival-duo { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px; }
+.rival-duo .godspirit { height: 250px; } .rival-duo .godspirit .hero.spr { --px: 3px; }
+.rival-duo > .godspirit:last-child .hero.spr { transform: scaleX(-1); }
+.rival-vs { font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: 12px; color: var(--gold); text-shadow: 0 0 8px rgba(255, 214, 110, .5); }
+.rivalcome h2, .rivalword h2 { color: var(--gold); }
+.say.god.ally { border-left: 3px solid color-mix(in srgb, var(--gold) 70%, transparent); padding-left: 8px; }
+.godchoice { border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); border-radius: 8px; padding: 10px 12px; background: color-mix(in srgb, var(--c) 8%, var(--bg2)); }
+.godchoice h3 { margin: 0 0 6px; font-size: 15px; } .godchoice p { margin: 0 0 6px; line-height: 1.45; } .godchoice p:last-child { margin: 0; }
+.pactnote { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 0 auto 10px; max-width: 640px; color: var(--gold); }
+.pactnote .godsign { width: 24px; height: 24px; flex: none; }
+.pickcard.off { cursor: default; opacity: .6; border-style: dashed; } .pickcard.off span { color: var(--faint); }
+@media (max-width: 520px) { .rival-duo .godspirit { height: 200px; } .rival-duo .godspirit .hero.spr { --px: 2px; } }
+body.mobile .rival-duo .godspirit { height: 200px; } body.mobile .rival-duo .godspirit .hero.spr { --px: 2px; }
 @media (max-width: 760px) { .shrine-body { grid-template-columns: 1fr; } .shrine-art { height: 250px; } }
 body.mobile .shrine-body { grid-template-columns: 1fr; padding: 12px; } body.mobile .shrine-art { height: 250px; } body.mobile .shrine-obj .obj.spr { --px: 3px; }
 @media (prefers-reduced-motion: reduce) { .godsign, .shrine-art .mote { animation: none !important; } }
