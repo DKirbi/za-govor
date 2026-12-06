@@ -40,8 +40,10 @@ run(async () => {
     let top = 0; for (; top < img.height; top++) { let n = 0; for (let x = 0; x < img.width; x += 4) if (a[(top * img.width + x) * 4 + 3] > 128) n++; if (n > img.width / 4 * .5) break; }
     const [, y] = el.style.backgroundPosition.split(' ').map(parseFloat), [, h] = el.style.backgroundSize.split(' ').map(parseFloat);
     const ground = y + top * h / img.height;
-    const feet = [...sc.querySelectorAll('.party .sp, .enemies .sp, .tv-obj .sp')].filter(e => e.getBoundingClientRect().width).map(e => Math.round(e.getBoundingClientRect().bottom - r.top));
-    return { ground: Math.round(ground), feet, H: Math.round(r.height) }; });
+    // the feet in the scene's own pixels, as the layer's position: a computer's battle may be scaled to fit (ZOOM)
+    const z = window.__ZG.ZOOM || 1;
+    const feet = [...sc.querySelectorAll('.party .sp, .enemies .sp, .tv-obj .sp')].filter(e => e.getBoundingClientRect().width).map(e => Math.round((e.getBoundingClientRect().bottom - r.top) / z));
+    return { ground: Math.round(ground), feet, H: Math.round(r.height / z) }; });
 
   // ---------------------------------------------------------------- both packs in the build
   const built = await ev(() => { const Z = window.__ZG, B = Z.BGX.packs.ptuj, C = Z.BGX.packs['ptuj-vecer']; localStorage.removeItem('zg-ab');

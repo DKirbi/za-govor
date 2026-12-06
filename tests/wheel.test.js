@@ -218,6 +218,68 @@ run(async () => {
   const k1 = await desk.page.evaluate(() => window.__ZG.B.cw && window.__ZG.B.cw.solved.size);
   check(kd.style === 'wheel' && k1 === 1, 'Kolo črk on a computer: letters typed on the keyboard and Enter send a word', JSON.stringify({ ...kd, k1 }));
 
+  // ---------------------------------------------------------------- Kolo črk on a computer (Game Director, 6 Dec 2026)
+  // The keyboard comes first and the wheel is there for the mouse: the crossword large on the left, the word being typed,
+  // a smaller wheel and the help on the right; typed letters, Backspace, Delete and Enter; a mouse clicks or drags too.
+  const pc = await openGame({ width: 1440, height: 800 });
+  const pev = (fn, ...a) => pc.page.evaluate(fn, ...a);
+  await pev(() => { const Z = window.__ZG; Z.S.tutOn = false; Z.S.mode = 'calm'; Z.S.know = 'malcek'; Z.newRun('krpan'); Z.joinHero('kurent'); Z.joinHero('matjaz');
+    Z.stopBattle(Z.S.run.stops.find(s => s.kind === 'battle' && !s.done)); Z.B.enemies.forEach(e => { e.charge = -99; e.hp = e.maxHp = 900; }); Z.B.meter = 30;
+    Z.B.def = { ...Z.B.def, finishers: ['perun'] }; });
+  await sleep(300); await pc.page.keyboard.press(' '); await sleep(500);
+  const pbox = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; };
+  const play = await pev(pbox => { pbox = new Function('return ' + pbox)(); const C = window.__ZG.B.cw, cell = document.querySelector('.wgrid .cell:not(.void)');
+    return { style: C.D.style, grid: pbox('.wgrid'), wheel: pbox('.wheel'), field: pbox('.wfield'), foot: pbox('.wfoot'), puzzle: pbox('.puzzle'), scene: pbox('.battle > .scene'),
+      zoom: window.__ZG.ZOOM, cell: cell.offsetWidth, rows: C.D.rows, wheelCss: document.querySelector('.wheel').offsetWidth,
+      pph: getComputedStyle(C.wordEl, '::before').content, keys: (document.querySelector('.side .box.keys') || {}).textContent || '' }; }, pbox.toString());
+  check(play.style === 'wheel' && play.grid.r < play.wheel.l && play.grid.t < play.wheel.b && play.wheel.t < play.grid.b,
+    'on a computer the crossword stands on the left and the wheel on its right, side by side', JSON.stringify({ grid: play.grid, wheel: play.wheel }));
+  check(play.wheelCss <= 200 && play.cell >= 44 && play.field.b <= play.wheel.t && play.foot.t >= play.wheel.b,
+    'the wheel is smaller (196 px, the phone\'s is 240) and the crossword bigger (cells of 44 px or more, 38 before); the word field over the wheel, Razkrij and the count under it',
+    JSON.stringify({ wheel: play.wheelCss, cell: play.cell, rows: play.rows }));
+  check(/Tipkaj besedo in pritisni Enter/.test(play.pph) && /sestavi besedo/.test(play.keys) && /pošlji/.test(play.keys) && /premešaj/.test(play.keys),
+    'the empty field asks for the keyboard, and the key legend lists the wheel\'s keys while it is open', JSON.stringify({ ph: play.pph, keys: play.keys }));
+  check(play.zoom >= 0.85 && play.scene.h >= 250 && play.puzzle.h <= 470 * play.zoom,
+    'side by side the wheel needs less height: at 1440 × 800 the scene keeps more of its 430 px', JSON.stringify({ zoom: play.zoom, scene: Math.round(play.scene.h), puzzle: Math.round(play.puzzle.h) }));
+  // the keyboard: letters show in the field with ⌫ and Pošlji, the count stays; Backspace and Delete take letters off; Enter sends
+  const pword = () => pev(() => { const C = window.__ZG.B.cw, e = C.D.entries.find((e, k) => !C.solved.has(k) && !e.main); return e ? e.answer.toLowerCase() : null; });
+  const pstate = () => pev(() => { const C = window.__ZG.B.cw; return { sel: C.sel.length, word: C.wordEl.textContent, tap: !C.tapEl.hidden, count: !C.extraEl.hidden, solved: C.solved.size }; });
+  const pw1 = await pword();
+  for (const ch of pw1) await pc.page.keyboard.type(ch);
+  const pt1 = await pstate();
+  await pc.page.keyboard.press('Backspace'); const pt2 = await pstate();
+  await pc.page.keyboard.press('Delete'); const pt3 = await pstate();
+  check(pt1.sel === pw1.length && pt1.word === pw1.toUpperCase() && pt1.tap && pt1.count && pt2.sel === pw1.length - 1 && pt3.sel === 0 && !pt3.tap,
+    'typed letters stand in the field with ⌫ and Pošlji, the count stays; Backspace takes the last letter off, Delete the whole word', JSON.stringify({ pw1, pt1, pt2, pt3 }));
+  for (const ch of pw1) await pc.page.keyboard.type(ch);
+  await pc.page.keyboard.press('Enter'); await sleep(200);
+  check((await pstate()).solved === pt1.solved + 1, 'Enter sends the typed word into the crossword', pw1);
+  // the mouse: click the letters one by one and Pošlji; or drag across them
+  const pcentres = word => pev(word => { const C = window.__ZG.B.cw, r = C.wheel.getBoundingClientRect(), used = [];
+    return [...word].map(ch => { const i = C.D.letters.findIndex((x, j) => x === ch && !used.includes(j)); used.push(i); const p = C.pos[i]; return [r.left + r.width * p[0] / 100, r.top + r.height * p[1] / 100]; }); }, word);
+  const pw2 = await pword(), pm0 = await pstate();
+  for (const [x, y] of await pcentres(pw2)) { await pc.page.mouse.click(x, y); await sleep(40); }
+  const pm1 = await pstate();
+  await pev(() => document.querySelector('.wfield .wtap .send').click()); await sleep(200);
+  const pm2 = await pstate();
+  check(pm1.sel === pw2.length && pm1.tap && pm1.word === pw2.toUpperCase() && pm2.solved === pm0.solved + 1,
+    'a mouse clicks the letters and Pošlji: the word goes into the crossword (the letters show at once, the last word\'s message gives way)', JSON.stringify({ pw2, pm1, pm2 }));
+  const pw3 = await pword();
+  if (pw3) {
+    const ppts = await pcentres(pw3);
+    await pc.page.mouse.move(...ppts[0]); await pc.page.mouse.down();
+    for (const p of ppts.slice(1)) { await pc.page.mouse.move((p[0] + ppts[0][0]) / 2 + 2, (p[1] + ppts[0][1]) / 2 + 2, { steps: 3 }); await pc.page.mouse.move(...p, { steps: 3 }); }
+    await pc.page.mouse.up(); await sleep(200);
+    check((await pstate()).solved === pm2.solved + 1, 'or the mouse drags across the letters and lets go', pw3);
+  }
+  // a phone keeps the grid over the wheel
+  await pev(() => window.__ZG.setLayout(true)); await sleep(300);
+  const pph = await pev(() => { const g = document.querySelector('.wgrid').getBoundingClientRect(), w = document.querySelector('.wheel').getBoundingClientRect();
+    return { below: w.top >= g.bottom, row: !!document.querySelector('.wrow'), field: !!document.querySelector('.wfield') }; });
+  check(pph.below && pph.row && !pph.field, 'the phone layout is unchanged: the grid over the row and the wheel', JSON.stringify(pph));
+  check(pc.errors.length === 0, 'no page errors on the computer layout', pc.errors.join(' | '));
+  await pc.browser.close();
+
   // Nastavitve lists the choice
   await ev(() => { window.__ZG.go('settings'); }); await sleep(300);
   const set = await ev(() => ({ radios: [...document.querySelectorAll('.set-kolo')].map(i => `${i.value}:${i.checked}`).join(), h: document.getElementById('set-kolo').textContent,
