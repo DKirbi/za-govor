@@ -140,8 +140,9 @@ function renderWheel() {
   C.wordEl = h('div', { class: 'wword', 'aria-live': 'polite' });
   C.revBtn = C.reveals > 0 ? h('button', { class: 'btn small wrev', title: 'Razkrij črko: pokaže eno črko v križanki; beseda z njo udari s pol moči', onclick: wheelReveal }, '') : null;
   C.extraEl = h('span', { class: 'wextra muted' });
-  // a tapped word goes out with Pošlji, and ⌫ takes its last letter off (Game Director, 30 Nov 2026, as in the mesh);
-  // they take the count's place while letters are tapped, so the row stays one row and a drag never shows them
+  // a tapped word goes out with a second tap on its last letter (Game Director, 6 Dec 2026) or with Pošlji, and ⌫ takes
+  // its last letter off (30 Nov 2026, as in the mesh); the two buttons take the count's place while letters are tapped,
+  // so the row stays one row and a drag never shows them
   C.backBtn = h('button', { class: 'btn clr back', type: 'button', 'aria-label': 'Briši zadnjo črko', title: 'Briši zadnjo črko (Backspace)', onclick: wheelBack }, '⌫');
   C.sendBtn = h('button', { class: 'btn primary small send', type: 'button', title: 'Pošlji besedo (Enter)', onclick: () => wheelSubmit() }, 'Pošlji');
   C.tapEl = h('span', { class: 'wtap' }, C.backBtn, C.sendBtn);
@@ -177,9 +178,11 @@ function wheelPaint() {
   const q = UI.puzzle.querySelector('.wq'); if (q) q.classList.toggle('new', !TUT_SEEN.has(wheelTutKind(C.kind)));
 }
 // drag over the letters (the line follows the finger) and let go to send; going back to the letter before the last takes
-// the last one off. Or tap them one by one and send with Pošlji (Game Director, 30 Nov 2026, as in the mesh; supersedes
-// "tap the last one again to send"): the last letter again takes it off, the first again clears the word, one in between
-// goes back to it. What a tap does is decided when the finger lifts (tapOn), so a drag from there is still a drag.
+// the last one off. Or tap them one by one, as in the mesh (progression-design §11.5): the last letter again sends the
+// word (Game Director, 6 Dec 2026, back from 30 Nov when it took the letter off; ⌫ does that now), Pošlji sends too, the
+// first letter again clears the word (it wins when the word is one letter), one in between goes back to it. What a tap
+// does is decided when the finger lifts (tapOn), so a drag from there is still a drag; any change under the moving finger
+// (even sliding back a letter) means it was not a tap.
 function wheelPointer(C) {
   let tapOn = null;
   const W = C.wheel;
@@ -190,10 +193,10 @@ function wheelPointer(C) {
     const p = at(e), i = hit(p); if (i < 0) return;
     e.preventDefault(); try { W.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
     tapOn = null;
-    if (C.sel.length && !C.drag) {   // tapping on: the first letter again clears, the last again takes it off (on lift)
+    if (C.sel.length && !C.drag) {   // tapping on: the first letter again clears, the last again sends (on lift)
       const j = C.sel.indexOf(i);
       if (j === 0) { tapOn = 'clear'; C.sel = [i]; }   // a drag from here starts the word again
-      else if (j === C.sel.length - 1) tapOn = 'pop';
+      else if (j === C.sel.length - 1) tapOn = 'send';
       else if (j > 0) C.sel = C.sel.slice(0, j + 1); else C.sel.push(i);
     } else C.sel = [i];
     C.drag = true; C.moved = false; C.pt = p; sfx('sel', { rate: 1.2, vol: .4 }); wheelPaint();
@@ -202,18 +205,19 @@ function wheelPointer(C) {
     if (!C.drag || B.cw !== C) return;
     C.pt = at(e); const i = hit(C.pt);
     if (i >= 0 && i !== C.sel[C.sel.length - 1]) {
-      if (i === C.sel[C.sel.length - 2]) C.sel.pop();
-      else if (!C.sel.includes(i)) { C.sel.push(i); C.moved = true; sfx('sel', { rate: 1.2 + C.sel.length * .08, vol: .4 }); }
+      if (i === C.sel[C.sel.length - 2]) { C.sel.pop(); tapOn = null; }
+      else if (!C.sel.includes(i)) { C.sel.push(i); C.moved = true; tapOn = null; sfx('sel', { rate: 1.2 + C.sel.length * .08, vol: .4 }); }
     }
     wheelPaint();
   });
   const up = () => {
     if (!C.drag || B.cw !== C) return; C.drag = false; C.pt = null;
-    if (C.moved) { wheelSubmit(); return; }
-    if (tapOn === 'clear') C.sel = []; else if (tapOn === 'pop') C.sel.pop();
+    if (C.moved || tapOn === 'send') { tapOn = null; wheelSubmit(); return; }
+    if (tapOn === 'clear') C.sel = [];
     C.tapped = C.sel.length > 0; tapOn = null; wheelPaint();
   };
-  W.addEventListener('pointerup', up); W.addEventListener('pointercancel', up);
+  W.addEventListener('pointerup', up);
+  W.addEventListener('pointercancel', () => { if (tapOn === 'send') tapOn = null; up(); });   // a cancelled touch sends nothing it was not already sending
 }
 function wheelSay(text, kind) {
   const C = B.cw; if (!C || !C.wordEl) return;

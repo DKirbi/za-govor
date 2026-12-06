@@ -842,7 +842,7 @@ const NODES = [
     teach: 'Mreža črk, barve junakov, moč napada, izbira nasprotnika.',
     battle: { enemies: ['skrat', 'skrat'], finishers: ['perun'], meterStart: 0, tips: [
       { until: 1, text: 'Vpiši besedo na tipkovnici ali vleci z miško čez sosednje črke, nato pritisni Pošlji ali Enter.',
-        m: 'Vleci s prstom čez sosednje črke in spusti: beseda se pošlje sama. Če črke pritiskaš eno za drugo, pritisni Pošlji ob besedi.' },
+        m: 'Vleci s prstom čez sosednje črke in spusti: beseda se pošlje sama. Če črke pritiskaš eno za drugo, pritisni Pošlji ob besedi ali še enkrat zadnjo črko.' },
       { until: 3, text: 'Barvne črke sprožijo junake: ena črka junakove barve sproži prvo veščino, dve drugo, tri tretjo. Daljša beseda pomeni večji množitelj.' },
       { until: 5, text: 'Zlata pika označuje šumnik (Č, Š, Ž) — kritični udarec. Nasprotnika izbereš s klikom ali s tipkama ←/→.',
         m: 'Zlata pika označuje šumnik (Č, Š, Ž) — kritični udarec. Nasprotnika izbereš s pritiskom nanj.' },
@@ -1355,9 +1355,10 @@ function buildBattleDom() {
       h('div', { class: 'floats', ref: el => UI.floats = el })),
     h('div', { class: 'wordbar' },
       h('div', { class: 'word', ref: el => UI.word = el }),
-      // A dragged word sends itself when the finger lifts; a tapped word is sent with Pošlji, right next to the word.
-      // On a phone ⌫ beside it takes the last letter off (Game Director, 29 Nov 2026: ✕ means close, so it is no longer
-      // the clear button); tapping the first letter again clears the whole word (bindMeshPointer).
+      // A dragged word sends itself when the finger lifts; a tapped word is sent with a second tap on its last letter
+      // (Game Director, 6 Dec 2026) or with Pošlji, right next to the word. On a phone ⌫ beside it takes the last letter
+      // off (29 Nov 2026: ✕ means close, so it is no longer the clear button); tapping the first letter again clears the
+      // whole word (bindMeshPointer).
       h('div', { class: 'wbtns' },
         S.mobile ? h('button', { class: 'btn clr back', ref: el => UI.clr = el, onclick: () => meshBackspace(), 'aria-label': 'Briši zadnjo črko', title: 'Briši zadnjo črko' }, '⌫') : null,
         h('button', { class: 'btn send', ref: el => UI.send = el, onclick: () => submitWord('button'), title: 'Pošlji izbrano besedo' }, 'Pošlji', S.mobile ? null : [' ', h('kbd', {}, 'Enter')])),
@@ -1912,10 +1913,10 @@ function meshBackspace() {
 function clearWord() { B.path = []; B.typed = ''; B.nopath = false; renderSelection(); }
 
 // ------------------------------------------------------------ mesh input: mouse / touch
-// A tap (no drag) on a letter that is already picked (Game Director, 29 Nov 2026, superseding "a second tap on the last
-// letter sends", progression-design §11.5): the last letter again takes it off, the first letter again clears the whole
-// word, a letter in between goes back to it. What a tap does is decided when the finger lifts (tapOn), so a drag that
-// starts on one of them still goes on as a drag.
+// A tap (no drag) on a letter that is already picked (progression-design §11.5): the last letter again sends the word
+// (Game Director, 6 Dec 2026, back from 29 Nov when it took the letter off; ⌫ does that now), the first letter again
+// clears the whole word (29 Nov 2026; it wins when the word is one letter), a letter in between goes back to it. What a
+// tap does is decided when the finger lifts (tapOn), so a drag that starts on one of them still goes on as a drag.
 function bindMeshPointer(wrap) {
   let down = false, moved = false, tapOn = null;
   const tileAt = (x, y) => {
@@ -1936,7 +1937,7 @@ function bindMeshPointer(wrap) {
     down = true; moved = false; tapOn = null; B.dragging = true;   // proposals and the hint stay as they are while dragging
     const last = B.path[B.path.length - 1];
     if (B.path.length && i === B.path[0]) { tapOn = 'clear'; B.path = [i]; }   // a drag from here starts the word again
-    else if (B.path.length && i === last) tapOn = 'pop';
+    else if (B.path.length && i === last) tapOn = 'send';
     else if (B.path.length && adjacent(last, i) && !B.path.includes(i)) B.path.push(i);
     else if (B.path.includes(i)) B.path = B.path.slice(0, B.path.indexOf(i) + 1);
     else B.path = [i];
@@ -1954,7 +1955,7 @@ function bindMeshPointer(wrap) {
     if (!down) return; down = false; B.dragging = false;
     if (moved && B.path.length >= MINW()) submitWord('pointer');
     else if (!moved && tapOn === 'clear') clearWord();
-    else if (!moved && tapOn === 'pop') { B.path.pop(); syncTyped(); }
+    else if (!moved && tapOn === 'send') submitWord('pointer');
     else renderProposals();   // proposals stood still during the drag; now they follow the word
   };
   wrap.addEventListener('pointerup', up);
@@ -1963,7 +1964,7 @@ function bindMeshPointer(wrap) {
 }
 
 // ------------------------------------------------------------ resolving a word
-// `how`: 'key' (Enter), 'button' (Pošlji), 'pointer' (a released drag)
+// `how`: 'key' (Enter), 'button' (Pošlji), 'pointer' (a released drag or a second tap on the last letter)
 function submitWord(how = 'key') {
   if (!B || B.over || B.cw || B.paused) return;
   if (!B.path.length) { if (B.typed) fb(`Za »${UP(B.typed)}« ni poti v mreži.`, 'err'); return; }
