@@ -14,6 +14,15 @@
 //   at the middle of the next bar (PROPOSED, built); the last event lands the last blow;
 // - each event's key word is one part of the boss's theme (POVODNI + MOŽ; ZMAJ, OGENJ, GRAD; a god's two words).
 // The Volkodlak stays an ordinary enemy for now (OPEN in §12).
+// Charging (Game Director, 6 Dec 2026, supersedes "damage outside the event stops at the middle"): the gold mark in the
+// middle of a bar is where the boss starts to gather strength for its event. A gold ring over it fills for GATHER.sec
+// seconds by Znanje (Mirni način: GATHER.words words); while it gathers it does not strike, and the player's blows run on
+// to the end of that bar. Emptying the bar breaks the charge and the event is skipped ("this is the player's chance to
+// skip the minigame"); otherwise, when the ring is full, the event opens and its words take what is left of the bar.
+// The rules are told once, before the duel (Kako se igra: naboj, src/playtest.js); in the fight only the ring, the gold
+// pulse and the striped open part of the bar show it. Companions (Povodni mož's vile, the wyverns) still strike.
+const GATHER = { sec: { malcek: 30, ucenjak: 20, molj: 15 }, words: { malcek: 6, ucenjak: 4, molj: 3 } };
+const gatherMax = () => S.mode === 'real' ? (GATHER.sec[S.know] || GATHER.sec.malcek) : (GATHER.words[S.know] || GATHER.words.malcek);
 // hit: the blow of Povodni mož and the Lintvern on every hero, × their attack (PROPOSED from the simulator, 28 Nov:
 // 0.5 made the Lintvern a first-try win on Malček only a third of the time, 0.3 about half; a god strikes with their special)
 const BOSS_EVENT = { sec: 60, every: 15, calmEvery: 3, hit: 0.3 };
@@ -25,20 +34,88 @@ const barSize = e => e.maxHp / (e.bars || 1);
 const evMid = (e, i) => Math.round(e.maxHp - (i + 0.5) * barSize(e));    // where event i starts
 const evEnd = (e, i) => Math.max(0, Math.round(e.maxHp - (i + 1) * barSize(e)));   // where its bar ends
 const inBossEvent = e => !!(B && B.cw && B.cw.kind === 'boss' && B.cw.enemy === e);
-// the lowest health that damage outside an event may leave: the middle of the next event's bar
-const bossFloor = e => e.bars > 1 && (e.evDone || 0) < e.bars ? evMid(e, e.evDone || 0) : 0;
+// the lowest health that damage outside an event may leave: the mark in the middle of the next event's bar; while the
+// boss gathers strength, the end of that bar; once the ring is full and its event waits, where it stands
+const bossFloor = e => {
+  if (!(e.bars > 1) || (e.evDone || 0) >= e.bars) return 0;
+  if (e.gather) return evEnd(e, e.gather.i);
+  if (e.eventDue) return e.hp;
+  return evMid(e, e.evDone || 0);
+};
 
 // called by damageEnemy (src/game.js) for a boss with bars: how much of `a` lands
 function bossClamp(e, a, opts) {
   const C = B.cw;
   if (opts.event && inBossEvent(e)) return Math.max(0, Math.min(a, e.hp - evEnd(e, C.evI)));
   const floor = inBossEvent(e) ? e.hp : bossFloor(e);   // during its event only the event's words hurt it
-  const d = Math.max(0, Math.min(a, e.hp - floor));
-  if (!inBossEvent(e) && floor > 0 && e.hp - d <= floor && !e.eventDue) {
-    e.eventDue = true; const b = B;
-    later(() => { if (B === b) bossEventMaybe(); }, 500);
+  return Math.max(0, Math.min(a, e.hp - floor));
+}
+// called by damageEnemy after a blow on a boss with bars has landed: at the mark the charge starts; a charge whose bar
+// is emptied breaks
+function bossAfterHit(e) {
+  if (!(e.bars > 1) || inBossEvent(e)) return;
+  if (e.gather) { if (e.hp <= evEnd(e, e.gather.i)) breakGather(e); return; }
+  const i = e.evDone || 0;
+  if (e.hp > 0 && i < e.bars && !e.eventDue && e.hp <= evMid(e, i)) startGather(e, i);
+}
+function startGather(e, i) {
+  const max = gatherMax();
+  e.gather = { i, left: max, max }; e.charge = 0;   // no blow builds while it gathers
+  log(`${e.name} zbira moč za ${evName(e)} (${S.mode === 'real' ? max + ' s' : max + ' ' + wordsWord(max)}): ta čas ne napada.`);
+  sfx('bad', { rate: .55 });
+  renderEnemies();
+  showTut('naboj');   // the first time on a journey, if the duel's intro was not shown (the clock stops)
+}
+const wordsWord = n => n === 1 ? 'besedo' : n === 2 ? 'besedi' : n <= 4 ? 'besede' : 'besed';
+// real time (battleTick): the ring fills; full, the event is due
+function gatherTick(dt) {
+  for (const e of B.enemies) if (e.gather && e.hp > 0) {
+    e.gather.left -= dt;
+    if (e.gather.left <= 0) endGather(e); else gatherPaint(e);
+    if (!B || B.over) return;
   }
-  return d;
+}
+// Mirni način (calmAfterWord): every word sent fills the ring by one; true while the enemy gathers (it does not act)
+function gatherWord(e) {
+  if (!e.gather) return false;
+  if (--e.gather.left <= 0) endGather(e);
+  return true;
+}
+function endGather(e) {
+  e.gather = null; e.eventDue = true;
+  renderEnemies();
+  bossEventMaybe();   // now, unless another crossword is open: then as it closes
+}
+// the bar was emptied while the boss gathered: no event, the next bar is fought on the mesh to its mark
+function breakGather(e) {
+  const i = e.gather.i; e.gather = null; e.evDone = Math.max(e.evDone || 0, i + 1);
+  if (e.hp > 0) {
+    spawnCard(leadEl(), { tier: 3, c: 'var(--gold)', name: 'Družina', move: 'Napad prekinjen', extra: `${evName(e)} · ${i + 1}. vrstica zdravja je padla`, portrait: '✶' });
+    log(`${e.name} ne zbere moči: napad ${evName(e)} je prekinjen, ${i + 1}. vrstica zdravja je padla brez križanke.`);
+    sfx('ok', { rate: .8 });
+    if (e.phase2 && !e.phase2on && e.hp / e.maxHp <= e.phase2.at) enterPhase2(e);   // the Lintvern enrages now, as after an event
+    e.charge = Math.min(e.charge, 0.3);
+  }
+  renderEnemies();
+}
+// the gold ring over a gathering boss (in place of its crown): seconds left, or words left in Mirni način
+function gatherRing(e) {
+  const G = e.gather, C = 2 * Math.PI * 15;
+  const svg = svgEl('svg', { viewBox: '0 0 40 40', 'aria-hidden': 'true' });
+  svg.append(svgEl('circle', { class: 'bk', cx: 20, cy: 20, r: 19 }), svgEl('circle', { class: 'tr', cx: 20, cy: 20, r: 15 }),
+    e.ringArc = svgEl('circle', { class: 'pg', cx: 20, cy: 20, r: 15, 'stroke-dasharray': C.toFixed(2), 'stroke-dashoffset': C.toFixed(2) }));
+  e.ringNum = h('b', {}, '');
+  e.ringEl = h('span', { class: 'gring', role: 'img' }, svg, e.ringNum);
+  gatherPaint(e);
+  return e.ringEl;
+}
+function gatherPaint(e) {
+  const G = e.gather; if (!G || !e.ringEl) return;
+  const p = clamp(1 - G.left / G.max, 0, 1), n = Math.max(1, Math.ceil(G.left));
+  e.ringArc.setAttribute('stroke-dashoffset', (2 * Math.PI * 15 * (1 - p)).toFixed(2));
+  e.ringNum.textContent = n;
+  e.ringEl.setAttribute('aria-label', `${e.name} zbira moč: še ${n} ${S.mode === 'real' ? 's' : wordsWord(n)}`);
+  if (e.el) e.el.classList.toggle('late', p > 0.75);   // the pulse quickens near the end
 }
 // an event waits while another crossword (the zagovor, a lock) is open, and starts when it closes
 function bossEventMaybe() {
@@ -53,7 +130,8 @@ function openBossEvent(e) {
   // the wheel or the typed crossword, as Nastavitve → Križanke says (src/wheel.js); typed also when no wheel can be made
   const D = (wheelNext() && makeWheel(null, 'boss', L, { keys: key ? [key] : [], title })) || makeCrossword('boss', id, { key, title });
   if (!D || !D.entries.length) { e.evDone = i + 1; return; }   // no puzzle could be made: the bar is fought on the mesh
-  openCrossword('boss', id, { enemy: e, D, boss: { evI: i, share: evMid(e, i) - evEnd(e, i), letters: D.entries.reduce((s, x) => s + [...x.answer].length, 0), hitT: 0, sent: 0 } });
+  // the event's words share what the charge left of the bar
+  openCrossword('boss', id, { enemy: e, D, boss: { evI: i, share: Math.max(1, e.hp - evEnd(e, i)), letters: D.entries.reduce((s, x) => s + [...x.answer].length, 0), hitT: 0, sent: 0 } });
   spawnCard(e.el, { tier: 3, foe: true, name: e.name, move: evName(e), extra: `${i + 1}. od ${e.bars}: sestavi besede, preden te premaga`, portrait: e.name[0] });
   log(`${e.name}: ${evName(e)}! ${S.mode === 'real' ? 'Minuta časa: vsakih 15 sekund udari vso družino.' : 'Na vsake tri besede udari vso družino.'} Besede s kolesa mu vzamejo preostanek ${i + 1}. vrstice zdravja.`);
   sfx('bad', { rate: .7 });
@@ -106,8 +184,9 @@ function bossBar(e, width) {
   const n = e.bars, size = barSize(e);
   return h('div', { class: 'hpbar bossbar', style: { width, '--n': n } }, Array.from({ length: n }, (_, p) => {
     const j = n - 1 - p, low = e.maxHp - (j + 1) * size, fill = clamp((e.hp - low) / size, 0, 1);   // p: place from the left, j: the bar
-    return h('span', { class: 'seg' + (fill <= 0 ? ' gone' : ''), 'data-bar': j }, h('i', { style: { width: (100 * fill) + '%' } }),
-      j >= (e.evDone || 0) ? h('b', { class: 'evmark', title: 'tu se začne preizkušnja' }) : null);
+    const open = e.gather && e.gather.i === j;   // the part of the bar the charge leaves open: striped
+    return h('span', { class: 'seg' + (fill <= 0 ? ' gone' : '') + (open ? ' open' : ''), 'data-bar': j }, h('i', { style: { width: (100 * fill) + '%' } }),
+      j >= (e.evDone || 0) ? h('b', { class: 'evmark' + (open ? ' live' : ''), title: 'tu začne zbirati moč' }) : null);
   }));
 }
 // over the wheel during an event: the boss's bars, the time, the next blow and the party's health

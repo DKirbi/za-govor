@@ -203,6 +203,33 @@ function tutWheel(kind) {
       kind === 'lock' && key ? ['Zlato obrobljena beseda je geslo: ko jo najdeš, se rešiš takoj. Čim manj njenih črk je bilo vidnih, tem močnejši je protinapad.'] : null,
       ['Prava beseda, ki je ni v križanki, je dodatna beseda: šibek udarec. ⟳ v sredini kolesa premeša črke.' + (LV().reveals ? ' Gumb »Razkrij črko« pokaže eno črko.' : '')]] };
 }
+// a boss gathering strength (src/bosses.js, Game Director 6 Dec 2026): told once, before the duel; in the fight only the
+// ring and the pulse show it. Kako igrati shows it with Perun.
+function figGather(e) {
+  const art = e ? foeArt(e) : 'perun', C = 2 * Math.PI * 15;
+  const svg = svgEl('svg', { viewBox: '0 0 40 40', 'aria-hidden': 'true' });
+  svg.append(svgEl('circle', { class: 'bk', cx: 20, cy: 20, r: 19 }), svgEl('circle', { class: 'tr', cx: 20, cy: 20, r: 15 }),
+    svgEl('circle', { class: 'pg', cx: 20, cy: 20, r: 15, 'stroke-dasharray': C.toFixed(2), 'stroke-dashoffset': (C * 0.4).toFixed(2) }));
+  const bar = h('div', { class: 'hpbar bossbar', style: { '--n': 2 } },
+    h('span', { class: 'seg' }, h('i', { style: { width: '100%' } }), h('b', { class: 'evmark' })),
+    h('span', { class: 'seg open' }, h('i', { style: { width: '50%' } }), h('b', { class: 'evmark live' })));
+  return [h('div', { class: 'tut-gather' },
+    h('div', { class: 'tg-stage' }, h('span', { class: 'gring' }, svg, h('b', {}, Math.max(1, Math.round(gatherMax() * 0.6)))),
+      h('i', { class: 'tg-sp', style: { 'background-image': `url(${SPRITES[art] || SPRITES.perun})` } })),
+    bar,
+    h('div', { class: 'tut-res part' }, h('b', {}, 'zlata oznaka'), ' — tu začne zbirati moč; črtasti del vrstice mu lahko vzameš'))];
+}
+function tutGather() {
+  const e = B && B.enemies ? B.enemies.find(x => x.bars > 1) : null, real = S.mode === 'real', n = gatherMax();
+  const ev = e ? evName(e) : 'Nevihta';
+  return { title: e ? `${e.name} zbira moč` : 'Zbiranje moči', cap: 'Ko zažari zlati krog', lead: `Pred napadom ${ev} mora nasprotnik zbrati moč. Takrat ne napada.`, fig: figGather(e), calm: !real,
+    time: real ? `Krog se polni ${n} sekund (${LV().name}).` : `V mirnem načinu krog šteje besede: ${n} ${wordsWord(n)}.`,
+    steps: [
+      ['Zlata oznaka na vrstici zdravja pokaže, kje začne zbirati moč.'],
+      [real ? `Ko nad njim zažari zlati krog, ne napada. Imaš ${n} sekund, da ga raniš s čim več besedami.` : `Ko nad njim zažari zlati krog, ne napada. Do napada imaš ${n} ${wordsWord(n)}.`],
+      ['Če mu v tem času vzameš vso vrstico zdravja, napad prekineš in križanke ni.'],
+      [`Ko je krog poln, udari z napadom ${ev}: odpre se križanka. Vsaka rešena beseda mu vzame del vrstice zdravja.`]] };
+}
 // seconds of the running event, when there is one (Kako igrati shows the same intros without an event)
 const evSecs = k => S.ev && S.ev[k] ? ` (${Math.round(S.ev[k])} s)` : '';
 const TUT = {
@@ -215,6 +242,7 @@ const TUT = {
       [h('span', { class: 'tile own mini', style: { '--c': ownC(0) } }, h('span', { class: 'ini' }, ROSTER.krpan.ini), 'd'), ' Barvne črke pripadajo junakom: ko jih uporabiš, napade junak te barve. Več črk iste barve sproži močnejšo veščino.'],
       S.mobile ? ['Vsaka črka polni zagovor. Ko je poln, gumb Izreci zagovor odpre križanko za mogočen udarec.'] : ['Vsaka črka polni zagovor. Ko je poln, ', K('presledek'), ' odpre križanko za mogočen udarec.']].filter(Boolean) }),
   finisher: () => tutCross('finisher'), lock: () => tutCross('lock'), ambush: () => tutCross('ambush'), boss: () => tutCross('boss'),
+  naboj: tutGather,
   kolo: () => tutWheel('finisher'), 'kolo-lock': () => tutWheel('lock'), 'kolo-ambush': () => tutWheel('ambush'),
   chest: () => ({ title: 'Zaklenjena skrinja', lead: 'Iz premešanih črk sestavi skrito besedo. Namig pove, kaj iščeš.', fig: figChest(),
     time: `Rdeča črta je čas${evSecs('timeMax')}. Ko poteče, skrinja ostane zaklenjena.`,
@@ -247,7 +275,7 @@ function showTut(kind, force) {
     h('h2', {}, T.title),
     h('p', { class: 'tut-lead' }, T.lead),
     h('div', { class: 'tut-body' },
-      h('figure', { class: 'tut-fig' }, h('div', { class: 'tut-cap' }, 'Primer rešene uganke'), T.fig),
+      h('figure', { class: 'tut-fig' }, h('div', { class: 'tut-cap' }, T.cap || 'Primer rešene uganke'), T.fig),
       h('div', {},
         h('ol', { class: 'tut-steps' }, T.steps.filter(Boolean).map(s => h('li', {}, h('span', {}, s)))),
         h('p', { class: 'tut-time' + (T.calm ? ' calm' : '') }, T.time))),

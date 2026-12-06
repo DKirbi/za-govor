@@ -215,6 +215,8 @@ function howtoSlides() {
     { id: 'cross', short: 'Križanka', title: 'Klasična križanka', fig: cross.fig, steps: cross.steps,
       lead: 'Namesto kolesa črk lahko v Nastavitvah (Križanke) izbereš klasično križanko z opisi besed ali oboje izmenično. Odpre jo poln zagovor, zaklepanje ali zaseda; vsaka pravilno rešena beseda je napad.',
       time: 'Pri zagovoru časa ni. Pri zaklepanju in zasedi kaže rdeča črta nad križanko, koliko časa ostane; v mirnem načinu časa ni.' },
+    // a boss gathering strength before its event (src/bosses.js, Game Director 6 Dec 2026)
+    { id: 'naboj', short: 'Moč', ...T('naboj'), time: 'Krog se polni 30 s na Malčku, 20 s na Učenjaku in 15 s na Knjižnem molju; v mirnem načinu šteje besede (6, 4 in 3).' },
     { id: 'chest', short: 'Skrinja', ...T('chest'), time: 'Rdeča črta je čas. Ko poteče, skrinja ostane zaklenjena. V mirnem načinu je časa dvakrat več.' },
     { id: 'darts', short: 'Konice', ...T('darts'), time: 'Rdeča črta je čas. Ko poteče, se vse konice sprožijo nate. V mirnem načinu je časa dvakrat več.' },
     { id: 'trap', short: 'Plaz', ...T('trap'), time: 'Skale padajo nekaj sekund. Šteje prva prava beseda; če ne pošlješ nobene, udarijo s polno močjo.' },
@@ -249,7 +251,7 @@ function carousel(slides, label) {
         h('h3', {}, s.title),
         h('p', { class: 'tut-lead' }, s.lead),
         h('div', { class: 'tut-body' },
-          h('figure', { class: 'tut-fig' }, h('div', { class: 'tut-cap' }, 'Primer rešene uganke'), s.fig),
+          h('figure', { class: 'tut-fig' }, h('div', { class: 'tut-cap' }, s.cap || 'Primer rešene uganke'), s.fig),
           h('div', {},
             h('ol', { class: 'tut-steps' }, s.steps.filter(Boolean).map(st => h('li', {}, h('span', {}, st)))),
             h('p', { class: 'tut-time info' }, s.time)))))),
