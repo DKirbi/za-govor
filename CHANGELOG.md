@@ -36,6 +36,21 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.33.1 — 6 Dec 2026 · zaprta alfa · the spike trap names its hidden word
+
+Branch `fix/trap-shows-word`. **Game Director, 6 Dec 2026:** a playtester closed every slot of *Past s konicami* with
+GOMILA, took the one graze for a wrong word and asked what the right word was.
+
+- A real word that is **not** the hidden one now ends with *Skrita beseda je bila …*, whether it closed every slot (one
+  spike still only grazes) or only some. Before, only a non-word and running out of time named it.
+- The hidden word itself says so: *… To je skrita beseda: zapre vse reže, le ena konica te oplazi.* One spike still
+  grazes the party with any word from every column (unchanged since the trap was built).
+
+**Tests:** `journey.test.js` (the hidden word says so; another six-letter word and a four-letter word name the hidden word).
+
+*Version:* numbered after 0.32.0 (belts) and 0.33.0 (battle formation), which are open at the same time; renumbered if
+merged in another order.
+
 ## 0.31.0 — 6 Dec 2026 · zaprta alfa · tapping the last letter again sends the word again, in the mesh and Kolo črk
 
 Branch `feat/tap-last-letter-sends`. **Game Director, 6 Dec 2026** (supersedes the 29–30 Nov rule of 0.28.0 that the last
