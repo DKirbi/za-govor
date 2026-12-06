@@ -134,11 +134,13 @@ run(async () => {
     const mid = await ev(() => ({ n: window.__ZG.B.cw.sel.length, tap: !window.__ZG.B.cw.tapEl.hidden }));
     await page.touchscreen.touchEnd(); await sleep(250);
     check(mid.n === 2 && !mid.tap, 'while dragging, the row keeps its count (no ⌫ or Pošlji)', JSON.stringify(mid)); }
-  // tapped letters (Game Director, 30 Nov 2026, as in the mesh; supersedes "the last one again sends"): ⌫ and Pošlji take
-  // the count's place; the last letter again takes it off, ⌫ too, the first again clears; Pošlji sends
-  const tapWord = await ev(() => { const C = window.__ZG.B.cw; const e = C.D.entries.find((e, k) => !C.solved.has(k) && !e.main); return e ? e.answer.toLowerCase() : null; });
-  const taps = await ev(word => { const C = window.__ZG.B.cw, r = C.wheel.getBoundingClientRect(), used = [];
-    return [...word].map(ch => { const i = C.D.letters.findIndex((x, j) => x === ch && !used.includes(j)); used.push(i); const p = C.pos[i]; return [r.left + r.width * p[0] / 100, r.top + r.height * p[1] / 100]; }); }, tapWord);
+  // tapped letters (progression-design §11.5): ⌫ and Pošlji take the count's place; ⌫ takes the last letter off, the first
+  // letter again clears; the last letter again sends (Game Director, 6 Dec 2026, back from 30 Nov), and so does Pošlji
+  const tapWordOf = () => ev(() => { const C = window.__ZG.B.cw; const e = C.D.entries.find((e, k) => !C.solved.has(k) && !e.main); return e ? e.answer.toLowerCase() : null; });
+  const tapsOf = word => ev(word => { const C = window.__ZG.B.cw, r = C.wheel.getBoundingClientRect(), used = [];
+    return [...word].map(ch => { const i = C.D.letters.findIndex((x, j) => x === ch && !used.includes(j)); used.push(i); const p = C.pos[i]; return [r.left + r.width * p[0] / 100, r.top + r.height * p[1] / 100]; }); }, word);
+  const solvedWord = word => ev(word => window.__ZG.B.cw.D.entries.some((e, k) => window.__ZG.B.cw.solved.has(k) && e.answer.toLowerCase() === word), word);
+  const tapWord = await tapWordOf(), taps = await tapsOf(tapWord);
   const tapAt = async p => { await page.touchscreen.tap(p[0], p[1]); await sleep(60); };
   const wsel = () => ev(() => { const C = window.__ZG.B.cw, row = document.querySelector('.wrow').getBoundingClientRect();
     return { n: C.sel.length, tap: !C.tapEl.hidden, count: !C.extraEl.hidden, back: C.backBtn.textContent, rowH: Math.round(row.height),
@@ -147,15 +149,26 @@ run(async () => {
   for (const p of taps) await tapAt(p);
   const w0 = await wsel();
   check(w0.n === taps.length && w0.tap && !w0.count && w0.back === '⌫' && w0.rowH <= 44 && w0.solved === solved0, 'tapped letters wait: ⌫ and Pošlji take the count\'s place in the one row over the wheel', JSON.stringify(w0));
-  await tapAt(taps[taps.length - 1]); const w1 = await wsel();
-  await ev(() => document.querySelector('.wrow .wtap .btn.clr').click()); await sleep(60); const w2 = await wsel();
-  check(w1.n === taps.length - 1 && w2.n === taps.length - 2 && w2.solved === solved0, 'the last letter again takes it off, and so does ⌫ (nothing is sent)', JSON.stringify({ w1, w2 }));
-  await tapAt(taps[0]); const w3 = await wsel();
-  check(w3.n === 0 && !w3.tap && w3.count, 'the first letter again clears the word and the count comes back', JSON.stringify(w3));
+  await ev(() => document.querySelector('.wrow .wtap .btn.clr').click()); await sleep(60); const w1 = await wsel();
+  check(w1.n === taps.length - 1 && w1.solved === solved0, '⌫ takes the last letter off (nothing is sent)', JSON.stringify(w1));
+  await tapAt(taps[0]); const w2 = await wsel();
+  check(w2.n === 0 && !w2.tap && w2.count && w2.solved === solved0, 'the first letter again clears the word and the count comes back', JSON.stringify(w2));
+  // a finger that lands on the last letter and slides back a letter takes it off: it was no tap, so nothing is sent
   for (const p of taps) await tapAt(p);
-  await ev(() => document.querySelector('.wrow .wtap .send').click()); await sleep(200);
-  const t1 = await ev(word => window.__ZG.B.cw.D.entries.some((e, k) => window.__ZG.B.cw.solved.has(k) && e.answer.toLowerCase() === word), tapWord);
-  check(t1, 'Pošlji sends the tapped word', tapWord);
+  { const a = taps[taps.length - 1], b = taps[taps.length - 2];
+    await page.touchscreen.touchStart(a[0], a[1]); await sleep(30); await page.touchscreen.touchMove((a[0] + b[0]) / 2 + 3, (a[1] + b[1]) / 2 + 3); await page.touchscreen.touchMove(b[0], b[1]); await sleep(30);
+    await page.touchscreen.touchEnd(); await sleep(120); }
+  const w3 = await wsel();
+  check(w3.n === taps.length - 1 && w3.tap && w3.solved === solved0, 'sliding back from the last letter takes it off and sends nothing', JSON.stringify(w3));
+  await tapAt(taps[taps.length - 1]); const w4 = await wsel();
+  await tapAt(taps[taps.length - 1]); await sleep(200); const w5 = await wsel();
+  check(w4.n === taps.length && w4.solved === solved0 && w5.n === 0 && !w5.tap && await solvedWord(tapWord), 'the last letter tapped again sends the word: it fills the grid', JSON.stringify({ tapWord, w4, w5 }));
+  const sendWord = await tapWordOf();
+  if (sendWord) {
+    for (const p of await tapsOf(sendWord)) await tapAt(p);
+    await ev(() => document.querySelector('.wrow .wtap .send').click()); await sleep(200);
+    check(await solvedWord(sendWord), 'Pošlji sends the tapped word', sendWord);
+  } else check(false, 'the wheel has a third grid word to send with Pošlji');
   // shuffle keeps the letters
   const sh = await ev(() => { const C = window.__ZG.B.cw, a = [...C.D.letters].sort().join(''); document.querySelector('.wheel .wshuffle').click(); return a === [...C.D.letters].sort().join(''); });
   check(sh, '⟳ shuffles the wheel and keeps its letters');

@@ -244,8 +244,8 @@ texts and above the heads of heroes and enemies for as long as the effect lasts.
 
 ### Crosswords and the zagovor
 - **Kolo črk** (since 0.26.0, every crossword on every device): words are dragged over a
-  wheel of 7 letters, or tapped and sent with *Pošlji* (⌫ and the first or last letter tapped
-  again correct them, as in the mesh), or typed and sent with Enter on a computer; the grid shows only
+  wheel of 7 letters, or tapped and sent with the last letter tapped again or *Pošlji* (⌫ takes
+  the last letter off and the first letter tapped again clears, as in the mesh), or typed and sent with Enter on a computer; the grid shows only
   progress, with no clues, and Znanje decides how many words the letters allow and how many
   are shown. *Nastavitve → Križanke* offers **Kolo črk** (default), **Klasična križanka**
   (the clued crossword below) or **Oboje** (they take turns). It is an accessibility choice:
@@ -358,9 +358,9 @@ Malček is the game as it was before the levels were added.
 ## Phone and Android
 *Mobilni prikaz* (chosen by itself on touch screens) is the phone version of the game:
 
-- **Letter mesh:** lift your finger after a drag, or tap letters and press *Pošlji*; a string
-  that is not a word lets go of its letters. Tap the last letter again to take it off (or ⌫),
-  the first to clear the word. A tap on a proposal plays it.
+- **Letter mesh:** lift your finger after a drag, or tap letters and then the last one again
+  (or *Pošlji*); a string that is not a word lets go of its letters. ⌫ takes the last letter
+  off, the first letter tapped again clears the word. A tap on a proposal plays it.
   The chest, the rock slide and spikes keep *Pošlji*, because they take one deliberate word.
 - **In-game Slovene keyboard** for crosswords and the rock slide: the 25 letters in their
   QWERTZ places with Č, Š, Ž as plain keys. The phone's own keyboard stays closed, so the
@@ -428,12 +428,12 @@ Confirmed words go into `data/allow.json` (lemma → forms); then rebuild the wo
 | --- | --- | --- |
 | Start menu | `↑` `↓` and `Enter`; `Esc` goes back from any page under it | Tap; *← Nazaj na glavni meni* stays at the top of every page |
 | Make a word | Type it; the path is found for you. Č, Š, Ž must be typed as themselves (a Slovene keyboard layout), c/s/z never stand in for them | Drag across tiles, or tap them one by one |
-| Send the word | `Enter` | Lift the finger after a drag; for tapped letters *Pošlji* next to the word (a non-word flashes red and clears) |
+| Send the word | `Enter` | Lift the finger after a drag; for tapped letters the last letter again or *Pošlji* next to the word (a non-word flashes red and clears) |
 | Clear the word | `Delete` | Tap the first picked letter again |
 | Leave for the menu | — | *Izhod* in the road's header (asks first) and in the pause window (leaves at once); both say where the game last saved |
 | Pause (battle, crosswords, chest, rock slide, spikes) | `Esc` | *Premor* at the right of the puzzle's header |
 | Sound, volume, fullscreen | — | *Nastavitve* in the main menu (sound and volume also in the pause window) |
-| Remove the last letter | `Backspace` | Tap the last picked letter again, or ⌫ next to the word (phones) |
+| Remove the last letter | `Backspace` | ⌫ next to the word (phones) |
 | Speak the zagovor (meter full) | `Space` | *Izreci zagovor* |
 | Hint / reshuffle / look into the bag | `1` / `2` / `3` | *Namig* / *Premešaj* / *Torba* |
 | Walk on the road, confirm a stop | `→` or `Enter` (`Esc` = walk past, `T` = bag) | *Naprej* and the buttons of the stop |

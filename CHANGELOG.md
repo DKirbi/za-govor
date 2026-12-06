@@ -36,6 +36,31 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.31.0 — 6 Dec 2026 · zaprta alfa · tapping the last letter again sends the word again, in the mesh and Kolo črk
+
+Branch `feat/tap-last-letter-sends`. **Game Director, 6 Dec 2026** (supersedes the 29–30 Nov rule of 0.28.0 that the last
+letter tapped again takes it off; progression-design §11.5). One of the two playtesters expected the last tap to send.
+
+**Letter mesh and Kolo črk**
+- A tap on the **last** picked letter **sends the word**, as before 0.28.0. *Pošlji* next to the word still sends too.
+- Unchanged from 0.28.0: a tap on the **first** picked letter clears the word (it wins when the word is one letter,
+  the playtest case of dragging back to the start), a tap on one in between goes back to it, **⌫** next to the word
+  takes the last letter off, and a drag that starts on either letter is still a drag that sends when the finger lifts.
+- A word still too short when its last letter is tapped stays and says so (*Beseda mora imeti vsaj 3 črke*); a
+  non-word flashes red and clears, as after a drag.
+- Kolo črk: a finger that lands on the last letter and slides back a letter takes that letter off and sends nothing
+  (any change under the moving finger means it was no tap).
+- *Kako igrati* (controls), the mesh's and the wheel's intros and the first battle's tip say so.
+
+**Not changed: the chest.** It never sent on a tap: a tap on a picked letter takes it off with the letters after it,
+and the word goes with *Pošlji*. A real word that does not use every letter ends the chest with part of the reward, so a
+tap that sent half a word would cost the player (OPEN, for the Game Director).
+
+**Tests:** `phone.test.js` (⌫, the first letter clears, the drag-back case, the last letter again sends, Pošlji sends),
+`input.test.js` (a drag from the last letter still extends and sends; a too-short word tapped again stays),
+`wheel.test.js` (⌫, the first letter clears, sliding back from the last letter sends nothing, the last letter again
+sends, Pošlji sends).
+
 ## 0.30.0 — 5 Dec 2026 · zaprta alfa · words are sent with one tap, and reports reach the form again
 
 Branch `feat/tap-to-send-words`. The Game Director asked that sending a word take nothing but choosing it (4–5 Dec 2026).
