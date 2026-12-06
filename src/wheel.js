@@ -72,12 +72,13 @@ function wheelLetters(key, n) {
 // banks, then in any bank, then in the reviewed wheel hints (bank kolo: data/wheel-hints.tsv, rows marked potrjeno, built
 // by tools/cluebank.py; the Game Director reviews every hint before it ships). Wheels whose whole grid can be hinted come
 // first; until the reviewed hints cover enough words, a grid may keep a word without one, listed as "beseda s kolesa".
-// Each Znanje takes hints from its own crossword banks (LEVELS[…].fin and .easy) and the wheel's, so a Malček wheel never
-// borrows a Knjižni molj clue.
+// Each Znanje takes hints from its own crossword banks (LEVELS[…].fin and .easy), the wheel's, then easier banks (a
+// Knjižni molj wheel may use a Malček clue); never a harder one, so a Malček wheel never borrows a Knjižni molj clue.
 let HINTS = null;
+const EASIER = { malcek: [], ucenjak: ['malcek'], molj: ['ucenjak', 'malcek'] };
 function hintFor(w) {
   if (!HINTS) HINTS = Object.fromEntries(Object.entries(BANKS).map(([b, rows]) => [b, new Map(rows.map(o => [o.a, o.c]))]));
-  const W = UP(w), lv = LV(), order = [...new Set([...((lv.fin || {}).banks || []), ...((lv.easy || {}).banks || []), 'kolo'])];
+  const W = UP(w), lv = LV(), order = [...new Set([...((lv.fin || {}).banks || []), ...((lv.easy || {}).banks || []), 'kolo', ...(EASIER[S.know] || [])])];
   for (const b of order) { const c = HINTS[b] && HINTS[b].get(W); if (c) return c; }
   return '';
 }
