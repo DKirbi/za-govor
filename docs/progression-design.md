@@ -476,16 +476,20 @@ The six drawn enemies stay. Four regional enemies reuse their sprites with a col
 ## 7. Items
 **Gold comes from chests (CONFIRMED, Game Director, 27 Nov 2026; IMPLEMENTED v0.22.0).** A chest opened with the whole word pays 35–50 gold (*zlatniki*); one opened a little with a shorter word pays up to 40 by its share. A won battle pays little: 1 gold an enemy, 5 a boss. Rock slides pay none. *(Until v0.21.0 every enemy dropped 4 + a share of its XP, about 7–25 a fight, chests 15–25 and rock slides 3 a rock: battles brought some 500–650 gold a journey and chests about 120.)* Velesov rog's +50 % still applies to both.
 
-**The pedlar (a *krošnjar* from Ribnica) shows four things at most, each sold once (CONFIRMED, 27 Nov 2026):** one remedy, two potions or poisons and one relic the party does not have yet (fewer potions if no relic is left). A thing bought is marked *prodano*; the next pedlar has fresh stock. *(Until v0.21.0: four potions or poisons and two relics, the potions for sale again and again.)* Chests hold one random item, a remedy among them; ambushes and bosses drop one too (bosses always a relic).
+**The pedlar (a *krošnjar* from Ribnica) shows four things at most, each sold once (CONFIRMED, 27 Nov 2026):** **two remedies, one potion or poison** and one relic the party does not have yet (fewer potions if no relic is left). *(Game Director, 6 Dec 2026, v0.34.0: more remedies, fewer things that work by themselves; until then one remedy and two potions or poisons.)* A thing bought is marked *prodano*; the next pedlar has fresh stock. *(Until v0.21.0: four potions or poisons and two relics, the potions for sale again and again.)* Chests hold one random item, a remedy among them; ambushes and bosses drop one too (bosses always a relic).
 
-**Remedies — the player uses them outside a battle (CONFIRMED, 27 Nov 2026; IMPLEMENTED v0.22.0; names, prices and amounts PROPOSED)**
+**Remedies — the player uses them on the road and in battle (CONFIRMED, 27 Nov 2026, in battle too since 6 Dec 2026; IMPLEMENTED v0.22.0 and v0.34.0; names, prices and amounts PROPOSED)**
 
 | Item | Price | Effect |
 | --- | --- | --- |
 | Zeliščni čaj | 15 | The chosen hero gets back 40 % of their health |
 | Arnikino mazilo | 30 | The chosen hero gets back all their health |
 
-In *Torba* the player picks a remedy, then the hero: only heroes who are hurt and still standing can be picked (a remedy does not raise the fallen, like a well since 16 Nov: that takes a healer, Mrtva voda or a beaten god). In a battle the button says *po bitki* and the remedy waits. Potions and poisons still work by themselves in battle (below).
+**Healing by tapping (Game Director, 6 Dec 2026; IMPLEMENTED v0.34.0, `src/journey.js`):** in *Torba* the player picks a remedy and the bag closes; the remedy **hovers as its icon over the scene**, on the road or in battle, and the heroes who can be healed glow green. **One tap** on a hero picks them: the remedy hovers over their head and the main button (*Pošlji* in battle, the stop's button on the road) says **Pozdravi**. **A second tap** on the same hero heals at once, as a second tap on the last letter sends a word. ✕ (or *Pospravi*, Esc) puts the remedy back; in battle so does tapping a letter. In battle the fight goes on meanwhile. Only heroes who are hurt and still standing can be picked (a remedy does not raise the fallen, like a well since 16 Nov: that takes a healer, Mrtva voda or a beaten god). *(Until v0.34.0: in Torba, a list of the heroes; in battle the remedy waited, po bitki.)* Potions and poisons still work by themselves in battle (below).
+
+**Green arrows (Game Director, 6 Dec 2026):** whoever is healed, a hero or an enemy, on the road or in battle (a remedy, a skill, a god's gift, Živa voda, a well, a new level), gets green arrows rising from them.
+
+**New remedies (PROPOSED, Claude, 6 Dec 2026, waiting for the Game Director):** see the pull request of v0.34.0.
 
 **Relics — work all the time, one of each**
 

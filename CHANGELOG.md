@@ -36,6 +36,28 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.34.0 — 6 Dec 2026 · zaprta alfa · healing by tapping, in battle too; the pedlar sells two remedies
+
+Branch `feat/tap-to-heal`, stacked on `feat/battle-formation` (0.33.0). **Game Director, 6 Dec 2026** (progression-design §7).
+
+**Healing by tapping** (`src/journey.js`)
+- A remedy picked in *Torba* closes the bag and **hovers as its icon over the scene**, on the road and now **in battle
+  too**; the heroes who can be healed glow green, a hero at full health or fallen shakes when tapped.
+- **One tap** on a hero picks them (the remedy hovers over their head) and the main button says **Pozdravi**: *Pošlji*
+  in battle, the stop's button on the road (with *Pospravi* beside it). **A second tap** on the same hero heals at once.
+  ✕, *Pospravi* or Esc put the remedy back; in battle so does tapping a letter. In battle the fight goes on meanwhile.
+- On the road the hero cards under the scene can be tapped too.
+- The remedies' texts say so: *Tapni junaka, na poti ali v bitki: …*
+
+**Green arrows:** whoever is healed (a hero or an enemy; a remedy, a skill, a god's gift, Živa voda, a well, a new
+level) gets green arrows rising from them.
+
+**The pedlar** sells **two remedies, one potion or poison and one relic** (was one remedy and two potions or poisons). On
+a phone his picture keeps its shape (a flex row squeezed it) and is twice as big; the rows have a little more room.
+
+**Tests:** `screens.test.js` (the remedy hovers and only the hurt hero glows; a full hero cannot be picked; one tap
+picks, a second heals and spends the remedy, arrows rise; in battle Pošlji becomes Pozdravi and back; a letter puts
+the remedy back; a skill's heal shows the arrows on the healed hero only); `journey.test.js` (the pedlar's stock).
 ## 0.33.0 — 6 Dec 2026 · zaprta alfa · battle formation, and attack cards without text
 
 Branch `feat/battle-formation`. **Game Director, 6 Dec 2026**, from phone screenshots of battles (combat-system §3b, §3c).
