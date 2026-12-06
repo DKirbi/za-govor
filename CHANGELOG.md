@@ -36,6 +36,22 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.31.1 — 6 Dec 2026 · zaprta alfa · the clouds drift twice as fast
+
+Branch `feat/faster-clouds`. **Game Director, 6 Dec 2026:** the clouds should move twice as fast, so the background
+feels more alive.
+
+- Every background pack's cloud layer drifts at **twice its old rate** (`data/backgrounds.json → drift`): the ten folk
+  packs 1.2 → 2.4 canvas px/s (Ljubljanica 1.5 → 3), and the Ptuj review variants too (C 2 → 4, D 0.6 → 1.2,
+  E 0.8 → 1.6). On phones (412×915 and 844×390, measured) the folk clouds now cross about 1 CSS px a second instead of 0.5
+  (Ljubljanica 1.3 instead of 0.6).
+- **Not changed:** how far the clouds move while the party walks (`speed`, their depth against the road), the Drava's
+  flow in Ptuj C, reduced motion (the clouds still stand still), and the start screen's clouds (`src/title.css`).
+- A patch, not 0.32.0: that number is taken by the PC demo on `PC-version-prototype`, not yet on `main`.
+
+**Tests:** `backgrounds.test.js` expects Ptuj C's clouds at the new rate; `parallax-phone.test.js` reads each pack's
+rate from the data, so it checks the new rates as they are.
+
 ## 0.31.0 — 6 Dec 2026 · zaprta alfa · tapping the last letter again sends the word again, in the mesh and Kolo črk
 
 Branch `feat/tap-last-letter-sends`. **Game Director, 6 Dec 2026** (supersedes the 29–30 Nov rule of 0.28.0 that the last
