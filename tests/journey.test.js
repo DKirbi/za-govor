@@ -285,7 +285,7 @@ run(async () => {
   check(await page.evaluate(() => !!document.querySelector('.tv-obj .cap .godsign')), 'on the road the shrine carries the god\'s sign');
   await page.keyboard.press('Enter'); await sleep(500);
   const shrine = await page.evaluate(() => ({ screen: window.__ZG.S.screen, h2: document.querySelector('.shrine h2').firstChild.textContent, sign: !!document.querySelector('.shrine .godsign.big'),
-    gods: document.querySelectorAll('.shrine .hero.spr').length, btns: [...document.querySelectorAll('.shrine .row .btn')].map(b => b.textContent) }));
+    gods: document.querySelectorAll('.shrine .hero.spr').length, btns: [...document.querySelectorAll('.shrine .hm-foot .btn')].map(b => b.textContent) }));
   check(shrine.screen === 'shrine' && shrine.h2 === 'Svetišče' && shrine.sign && shrine.gods === 0 && /^Pokloni se/.test(shrine.btns[0]), 'the page is titled Svetišče and shows the god\'s sign, never the god', JSON.stringify(shrine));
   await shot('journey-07-shrine');
   await page.keyboard.press('Enter'); await sleep(400);
@@ -318,15 +318,15 @@ run(async () => {
   await page.keyboard.press('ArrowRight');
   for (let i = 0; i < 60 && (await state(page)).screen !== 'godcome'; i++) await sleep(200);
   const come = await page.evaluate(() => { const Z = window.__ZG, R = Z.S.run; return { screen: Z.S.screen, ri: R.ri, god: !!document.querySelector('.godcome .hero.spr'), lead: (document.querySelector('.godcome .lead') || {}).textContent,
-    note: (document.querySelector('.godcome .note') || {}).textContent || '', healed: Z.S.heroes.every(h => !h.down && h.hp === h.maxHp), snap: R.godSnap, prompt: R.prompt,
-    btns: [...document.querySelectorAll('.godcome .row .btn')].map(b => b.textContent) }; });
+    note: [...document.querySelectorAll('.godcome .note')].map(n => n.textContent).join(' | '), healed: Z.S.heroes.every(h => !h.down && h.hp === h.maxHp), snap: R.godSnap, prompt: R.prompt,
+    btns: [...document.querySelectorAll('.godcome .hm-foot .btn')].map(b => b.textContent) }; });
   check(come.screen === 'godcome' && come.ri === 3 && come.god && /Perun je prišel po svoje/.test(come.lead || '') && come.healed && /Boj mora biti pošten/.test(come.note) && !come.prompt &&
     come.snap && come.snap[0].hp === 1 && (!preGod.two || come.snap[1].down),
     'at the end of Bled, before the signpost, Perun comes; no rest first, he heals everyone (the fallen too) for a fair fight and remembers how they came', JSON.stringify(come));
   // skill points can be spent before the fight (Veščine on the arrival screen)
   const trainCome = await page.evaluate(() => { const Z = window.__ZG; Z.S.heroes[0].pts = (Z.S.heroes[0].pts || 0) + 1; Z.go('godcome', Z.S.godArg);
-    return [...document.querySelectorAll('.godcome .row .btn')].map(b => b.textContent); });
-  check(trainCome.some(t => /^Veščine · \d+ točk/.test(t)) && /porabiš še pred bojem/.test(await page.evaluate(() => document.querySelector('.godcome .note').textContent)),
+    return [...document.querySelectorAll('.godcome .hm-foot .btn')].map(b => b.textContent); });
+  check(trainCome.some(t => /^Veščine · \d+ točk/.test(t)) && /porabiš še pred bojem/.test(await page.evaluate(() => [...document.querySelectorAll('.godcome .note')].map(n => n.textContent).join(' | '))),
     'with a point to spend, Veščine is offered before the god\'s fight', JSON.stringify(trainCome));
   await page.evaluate(() => { const Z = window.__ZG; Z.S.heroes[0].pts -= 1; Z.go('godcome', Z.S.godArg); });
   await shot('journey-08-godcome');
