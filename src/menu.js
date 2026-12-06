@@ -64,6 +64,50 @@ function crumb(label = 'Nazaj na glavni meni', to = () => go('title')) {
 const pageH1 = text => h('h1', { class: 'page-h1', tabindex: '-1' }, text);
 // a new page takes focus on its heading, so a screen reader announces it and Tab starts at the top
 function focusPage() { const t = SCR && SCR.querySelector('.page-h1'); if (t) t.focus({ preventScroll: true }); }
+
+// ------------------------------------------------------------ belts: a fixed top, a fixed bottom, the middle scrolls
+// Game Director, 6 Dec 2026: on the hero and god screens the top belt (the way back, the heading, the party's tabs) and
+// the bottom belt (the buttons) always stay in place; only the content between them scrolls. On a phone the belts also
+// keep clear of the status bar and the system's navigation bar (--sat, --sab). The page itself never scrolls: #app is
+// one screen tall while body.belted is on (mountShell takes it off). toasts: lines shown over the bottom belt (beltToasts).
+function belts({ cls = '', style, top, mid, foot, toasts }) {
+  document.body.classList.add('belted');
+  const inner = h('div', { class: 'hm-mid-in' }, mid), midEl = h('div', { class: 'hm-mid' }, inner);
+  const el = h('div', { class: 'hm belts' + (cls ? ' ' + cls : ''), style },
+    h('div', { class: 'hm-top' }, top), midEl,
+    foot || (toasts && toasts.length) ? h('div', { class: 'hm-foot' }, toasts && toasts.length ? beltToasts(toasts) : null, foot) : null);
+  // a soft shadow under the top belt and over the bottom one only while content is hidden behind them
+  const edges = () => { const t = midEl.scrollTop, more = t + midEl.clientHeight < midEl.scrollHeight - 2;
+    el.classList.toggle('under-top', t > 2); el.classList.toggle('under-foot', more); };
+  midEl.addEventListener('scroll', edges, { passive: true });
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!el.isConnected) return ro.disconnect(); edges(); }); ro.observe(midEl); ro.observe(inner); }
+  requestAnimationFrame(edges);
+  return el;
+}
+const footBtn = (label, fn, primary = false) => h('button', { class: 'btn' + (primary ? ' primary' : ''), onclick: fn }, label, primary ? h('kbd', {}, 'Enter') : null);
+// Lines that used to stand as dashed boxes under a picture (what the god gave, who is healed, who is unlocked) come as
+// toasts over the bottom belt: one at a time for three seconds, sliding on to the next, then gone (Game Director,
+// 6 Dec 2026). A tap moves on at once. Every line stays in the page (faded out), so a screen reader still finds them all.
+const BELT_TOAST_MS = 3000;
+function beltToasts(lines) {
+  const items = lines.map(t => h('p', { class: 'note bt' }, t));
+  const dots = lines.length > 1 ? h('span', { class: 'bt-dots', 'aria-hidden': 'true' }, lines.map(() => h('i'))) : null;
+  const box = h('div', { class: 'belt-toasts' + (dots ? ' multi' : ''), role: 'status' }, h('div', { class: 'bt-track' }, items), dots);
+  let k = -1, timer = 0;
+  const next = () => {
+    clearTimeout(timer);
+    if (!box.isConnected) return;   // the screen has moved on
+    k++;
+    items.forEach((el, i) => { el.classList.toggle('on', i === k); el.classList.toggle('out', i < k); });
+    if (dots) [...dots.children].forEach((d, i) => d.classList.toggle('on', i === k));
+    const hm = box.closest('.hm'); if (hm) hm.classList.toggle('toasting', k < items.length);
+    if (k >= items.length) { box.classList.add('done'); return; }
+    timer = setTimeout(next, BELT_TOAST_MS);
+  };
+  box.addEventListener('click', () => { if (k < items.length) { sfx('sel', { rate: 1.1, vol: .4 }); next(); } });
+  setTimeout(next, 350);   // after the screen has settled
+  return box;
+}
 function pageBack() {
   if (S.screen === 'gallery') return go('heroes');
   go('title');

@@ -1746,3 +1746,76 @@ body.mobile .gotgrid { grid-template-columns: 1fr 1fr; }
 .gottile .gt-body b { font-size: 13px; overflow-wrap: anywhere; }
 .gottile .gt-body span { font-size: 11px; color: var(--dim); }
 .ending.lost .logo { color: var(--dim); }
+
+/* ============================================================ belts: a fixed top, a fixed bottom, the middle scrolls
+   (src/menu.js, belts; Game Director, 6 Dec 2026). The hero and god screens are one screen tall: the heading (and the
+   way back, and the party's tabs) on top, the buttons at the bottom, and only the content between them scrolls. On a
+   phone the belts keep clear of the status bar (--sat) and the navigation bar (--sab). */
+body.belted { overflow: hidden; }
+body.belted #app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding-top: 0; padding-bottom: 0; overflow: hidden; }   /* hidden: a toast waiting off to the side must not widen a phone's page */
+body.mobile.belted #app { padding-top: 0; padding-bottom: 0; }
+body.belted #screen { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-top: 0; }
+.hm.belts { flex: 1 1 auto; min-height: 0; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 0; }
+.hm.belts > .hm-top { flex: none; display: grid; gap: 10px; padding: 14px 0 12px; position: relative; z-index: 2; transition: box-shadow .2s; }
+.hm.belts > .hm-top .crumbs { position: static; margin: 0; padding: 0; background: none; }
+.hm.belts > .hm-top .crumbs::after { display: none; }
+.hm.belts > .hm-mid { flex: 1 1 auto; min-height: 0; position: relative; z-index: 1; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+.hm-mid-in { display: grid; gap: 14px; padding: 2px 0 16px; }
+.hm.belts > .hm-foot { flex: none; position: relative; z-index: 3; padding: 12px 0 16px; transition: box-shadow .2s; }
+/* a soft edge on a belt only while content is hidden behind it */
+.hm.under-top > .hm-top { box-shadow: 0 14px 14px -14px rgba(0, 0, 0, .9); }
+.hm.under-foot > .hm-foot { box-shadow: 0 -14px 14px -14px rgba(0, 0, 0, .9); }
+body.mobile .hm.belts > .hm-top { padding-top: max(10px, var(--sat)); padding-bottom: 10px; gap: 8px; }
+body.mobile .hm.belts > .hm-foot { position: relative; bottom: auto; margin: 0 -10px; padding: 10px 10px max(12px, var(--sab)); background: var(--bg); }
+/* the party's tabs on a phone: one row, the sprite over the name, so the top belt stays low */
+body.mobile .hm.belts .hm-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+body.mobile .hm.belts .hm-tabs .btn { flex-direction: column; justify-content: center; gap: 1px; min-height: 0; padding: 3px 4px 5px; font-size: 12px; line-height: 1.15; text-align: center; }
+body.mobile .hm.belts .hm-tabs i { width: 30px; height: 30px; }
+
+/* a line hovering over the lower part of its picture (the speaker's legs), with a tail up to the speaker */
+.stage { position: relative; }
+.stage > .say.over { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 5; display: block; padding: 8px 12px; font-size: 14px; line-height: 1.4;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .5); }
+.stage > .say.over::before, .stage > .say.over::after { content: ''; position: absolute; left: 50%; border-style: solid; border-color: transparent; border-top-width: 0; }
+.stage > .say.over::before { top: -9px; margin-left: -9px; border-width: 0 9px 9px; border-bottom-color: #2a1a12; }
+.stage > .say.over::after { top: -7px; margin-left: -7px; border-width: 0 7px 7px; border-bottom-color: var(--paper); }
+/* the picture gives the line room: the figure stands higher, so the line covers the legs, not the face */
+.stage.says > .spirit { height: 290px; padding-bottom: 46px; }
+.stage.says > .spirit::before { bottom: 54px; }
+.stage.says > .spirit .mote { bottom: 50px; }
+.stage.says > .godspirit { height: 340px; }
+.stage.says > .rival-duo .godspirit { height: 300px; padding-bottom: 50px; }
+.stage.says > .shrine-art { height: 300px; padding-bottom: 44px; }
+@media (max-width: 760px) { .stage.says > .spirit { height: 240px; } .stage.says > .godspirit { height: 290px; } }
+/* on a phone the pictures follow the screen's height, so a short phone keeps its text in view */
+body.mobile .stage.says > .spirit { height: clamp(196px, 30dvh, 236px); padding-bottom: 40px; }
+body.mobile .stage.says > .godspirit { height: clamp(230px, 37dvh, 290px); }
+body.mobile .stage.says > .rival-duo .godspirit { height: clamp(220px, 33dvh, 250px); padding-bottom: 54px; }
+body.mobile .stage.says > .shrine-art { height: clamp(230px, 36dvh, 280px); }
+/* while toasts show, the content can scroll clear of them */
+.hm.belts.toasting .hm-mid-in { padding-bottom: 72px; }
+.shrine-body.solo { grid-template-columns: minmax(0, 460px); justify-content: center; }
+
+/* toasts over the bottom belt: one line at a time for three seconds, sliding on to the next, then gone (beltToasts) */
+.belt-toasts { position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); cursor: pointer; transition: opacity .35s ease, transform .35s ease; }
+body.mobile .belt-toasts { left: 10px; right: 10px; }
+.belt-toasts.done { opacity: 0; transform: translateY(8px); pointer-events: none; }
+.bt-track { display: grid; }
+.belt-toasts .note.bt { grid-area: 1 / 1; display: flex; align-items: center; margin: 0; min-height: 44px; padding: 9px 14px; border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line));
+  border-radius: 10px; background: var(--panel2); color: var(--ink); font-size: 13.5px; line-height: 1.4; box-shadow: 0 10px 24px rgba(0, 0, 0, .6);
+  opacity: 0; transform: translateX(40px); transition: opacity .28s ease, transform .36s cubic-bezier(.2, .8, .3, 1); }
+.belt-toasts .note.bt.on { opacity: 1; transform: none; }
+.belt-toasts .note.bt.out { transform: translateX(-40px); }
+.belt-toasts.multi .note.bt { padding-right: 46px; }
+.bt-dots { position: absolute; top: 0; bottom: 0; right: 12px; display: flex; align-items: center; gap: 4px; pointer-events: none; }
+.bt-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.bt-dots i.on { background: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .belt-toasts .note.bt, .belt-toasts .note.bt.out { transform: none; } .belt-toasts.done { transform: none; } }
+
+/* a skill whose painting is still to come: its number where the painting will go (Game Director, 6 Dec 2026) */
+.sc.tbd .sc-board { place-content: center; gap: 5px; text-align: center; color: color-mix(in srgb, var(--c) 55%, #d8c9a8);
+  background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--c) 18%, #2c2620), #15120f); }
+.sc.tbd .sc-num { font: 800 26px/1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .06em; }
+.sc.tbd .sc-board small { font: 600 10.5px/1.2 system-ui, sans-serif; letter-spacing: .04em; color: #8d8270; }
+.skillcards.compact .sc.tbd .sc-num { font-size: 18px; }
+.skillcards.compact .sc.tbd .sc-board small { font-size: 9.5px; }
