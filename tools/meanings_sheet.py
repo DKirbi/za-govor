@@ -77,22 +77,36 @@ class LiveSheet:
     def __init__(self, sheet_id, key_json):
         from google.oauth2 import service_account
         from google.auth.transport.requests import AuthorizedSession
-        info = json.loads(key_json)
-        creds = service_account.Credentials.from_service_account_info(info, scopes=['https://www.googleapis.com/auth/spreadsheets'])
+        try:
+            info = json.loads(key_json)
+            creds = service_account.Credentials.from_service_account_info(info, scopes=['https://www.googleapis.com/auth/spreadsheets'])
+        except (ValueError, KeyError) as e:
+            sys.exit('The GOOGLE_SERVICE_ACCOUNT secret is not a service-account key: paste the whole .json key file, '
+                     f'from the first {{ to the last }} ({type(e).__name__}).')
         self.s, self.url, self.who = AuthorizedSession(creds), self.API + sheet_id, info.get('client_email', '?')
 
-    def _json(self, r, what):
+    def _call(self, method, url, what, **kw):
+        from google.auth.exceptions import RefreshError, TransportError
+        try: r = getattr(self.s, method)(url, **kw)
+        except RefreshError as e:
+            sys.exit(f'Google turned the key down ({str(e)[:120]}). The key may be deleted or disabled: create a new JSON key '
+                     'for the service account and paste it into the GOOGLE_SERVICE_ACCOUNT secret again.')
+        except TransportError as e: sys.exit(f'Could not reach Google to {what}: {str(e)[:200]}')
+        if r.status_code == 403 and ('SERVICE_DISABLED' in r.text or 'has not been used' in r.text):
+            sys.exit('The Google Sheets API is not enabled in the service account\'s Google Cloud project: '
+                     'APIs & Services → Library → Google Sheets API → Enable, wait a few minutes, run again.')
         if r.status_code == 403: sys.exit(f'Google Sheets refused to {what} (403). Share the Sheet with {self.who} as Editor.')
-        if r.status_code == 404: sys.exit(f'Google Sheets: no such spreadsheet (404). Check the MEANINGS_SHEET_ID variable.')
+        if r.status_code == 404: sys.exit('Google Sheets: no such spreadsheet (404). Check the MEANINGS_SHEET_ID variable.')
+        if r.status_code == 429: sys.exit('Google Sheets: too many requests (429). Run it again in a minute.')
         if r.status_code >= 400: sys.exit(f'Google Sheets could not {what}: HTTP {r.status_code} {r.text[:300]}')
         return r.json()
 
     def read(self, tab):
         rng = urllib.parse.quote(f"'{tab}'!A:Z", safe='')
-        return self._json(self.s.get(f'{self.url}/values/{rng}'), f'read {tab}').get('values', [])
+        return self._call('get', f'{self.url}/values/{rng}', f'read {tab}').get('values', [])
 
     def rows(self, tab):
-        meta = self._json(self.s.get(self.url, params={'fields': 'sheets.properties(sheetId,title,gridProperties.rowCount)'}), 'read the tabs')
+        meta = self._call('get', self.url, 'read the tabs', params={'fields': 'sheets.properties(sheetId,title,gridProperties.rowCount)'})
         p = next((x['properties'] for x in meta.get('sheets', []) if x['properties']['title'] == tab), None)
         if not p: sys.exit(f'the Sheet has no tab "{tab}"')
         return p['sheetId'], p['gridProperties']['rowCount']
@@ -100,11 +114,11 @@ class LiveSheet:
     def write(self, tab, cells, need_rows):
         sid, have = self.rows(tab)
         if need_rows > have:
-            self._json(self.s.post(f'{self.url}:batchUpdate', json={'requests': [{'appendDimension': {
-                'sheetId': sid, 'dimension': 'ROWS', 'length': need_rows - have + 50}}]}), 'add rows')
+            self._call('post', f'{self.url}:batchUpdate', 'add rows', json={'requests': [{'appendDimension': {
+                'sheetId': sid, 'dimension': 'ROWS', 'length': need_rows - have + 50}}]})
         data = [{'range': f"'{tab}'!{col_letter(c)}{r + 1}", 'values': [[v]]} for (r, c), v in sorted(cells.items())]
         for i in range(0, len(data), 500):
-            self._json(self.s.post(f'{self.url}/values:batchUpdate', json={'valueInputOption': 'RAW', 'data': data[i:i + 500]}), 'write')
+            self._call('post', f'{self.url}/values:batchUpdate', 'write', json={'valueInputOption': 'RAW', 'data': data[i:i + 500]})
 
 
 class FixtureSheet:
