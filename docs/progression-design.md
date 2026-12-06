@@ -733,6 +733,10 @@ Game Director, 24 Nov 2026; "implement bosses and minibosses (gods including) mu
   - **Text only before the duel:** *Kako se igra: [boss] zbira moč* shows once a journey, with the clock stopped,
     before the first boss with bars (or at its first charge); it is also a slide (*Moč*) in *Kako igrati*. During the
     fight there is no card, only the ring and the pulse (the battle log notes it).
+  - **Balance (Game Director, 6 Dec 2026): accepted as it is for now** — "we will rewire the difficulty later if it
+    will be needed". Simulator, 80 journeys per Znanje: journeys won 54 → 75 % on Malček, 29 → 51 % on Učenjak,
+    28 → 39 % on Knjižni molj. Malček no longer meets the 20 Nov target (at least 4 of 10 journeys lost); levers if it
+    comes back: shorter charges, more boss health, a smaller open part of the bar.
   - *PROPOSED (built):* companions still strike during the charge (Povodni mož's vile, the Lintvern's wyverns); burns
     run on past the mark; the Lintvern's second phase waits for the end of the event or for the broken charge; a
     broken charge shows a gold card *Napad prekinjen*.
