@@ -245,8 +245,8 @@ texts and above the heads of heroes and enemies for as long as the effect lasts.
 ### Crosswords and the zagovor
 - **Kolo črk** (since 0.26.0, every crossword on every device): words are dragged over a
   wheel of 7 letters, or tapped and sent with the last letter tapped again or *Pošlji* (⌫ takes
-  the last letter off and the first letter tapped again clears, as in the mesh), or typed and sent with Enter on a computer; the grid shows only
-  progress, with no clues, and Znanje decides how many words the letters allow and how many
+  the last letter off and the first letter tapped again clears, as in the mesh), or typed and sent with Enter on a computer; the grid shows
+  progress with a numbered hint for each word (since 0.35.0), and Znanje decides how many words the letters allow and how many
   are shown. *Nastavitve → Križanke* offers **Kolo črk** (default), **Klasična križanka**
   (the clued crossword below) or **Oboje** (they take turns). It is an accessibility choice:
   the difficulty, clocks and rewards stay the same.

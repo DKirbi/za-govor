@@ -36,6 +36,39 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.35.0 — 6 Dec 2026 · zaprta alfa · bosses gather strength before their crossword; numbered hints on every crossword and wheel
+
+Branch `feat/boss-charge-and-hints`, from main at 0.31.0. **Game Director, 6 Dec 2026:** "The minigames are quite hard
+with the crosswords and the wordscapes." Numbered 0.35.0 because the open PRs #64, #66, #65 and tap-to-heal hold
+0.32.0–0.34.0; whichever merges first, the CHANGELOG order and `package.json` may need a touch.
+
+**Bosses gather strength (progression-design §12, combat-system §3a)**
+- At the gold mark in the middle of a health bar the boss (a god, Povodni mož, the Lintvern) gathers strength:
+  **30 s on Malček, 20 s on Učenjak, 15 s on Knjižni molj**; in Mirni način **6, 4 and 3 words**. It does not strike
+  meanwhile, and every blow runs on past the mark to the end of the bar.
+- **Empty the bar during the charge and the attack is broken: no crossword** (a gold card, *Napad prekinjen*). The next
+  bar is fought to its mark. Otherwise, when the ring is full, the event opens and its words share what is left.
+- A **gold ring** with the seconds (words) hangs over the boss in place of its crown; the boss **pulses gold**, faster in
+  the last quarter; the mark glows and the open part of the bar is striped.
+- The rules are told **once, before the duel** (*Kako se igra: … zbira moč*, the clock stopped) and on a new *Kako
+  igrati* slide, *Moč*. In the fight only the ring and the pulse show it.
+- Companions still strike during a charge; the Lintvern still enrages only after his second event.
+
+**Numbered hints (progression-design §11.4)**
+- Every crossword shows **one numbered list of hints on the left and the grid on the far right**; no *Vodoravno* /
+  *Navpično*. Each word gets its own number, in reading order, and a small gold **tab with its number beside the word**
+  (left of an across word, above a down word), lit for the current word and green when solved. The hint over the grid
+  shows the number alone. A grid too wide to stay readable beside the list goes above it.
+- **The letter wheel has hints too** (supersedes "no clues" of 24 Nov): the same list and tabs on every wheel (zagovor,
+  Zaseda, the bosses' events). Hints come from the Znanje's own clue banks and from reviewed wheel hints
+  (`data/wheel-hints.tsv`, only rows marked *potrjeno*). The wheel prefers words with a hint: today about 91 % of grid
+  words on Malček, 90 % on Učenjak and 52 % on Knjižni molj have one; the rest read *beseda s kolesa*.
+- The crossword and wheel intros say what the numbers mean.
+
+**Tests:** `tests/bosses.test.js` (the charge, its break, Znanje and Mirni način lengths, the intro), the new
+`tests/hints.test.js` (numbering, the list, tabs, layout on phone and computer, tabs never sharing a cell), and updated
+checks in `tests/desktop.test.js`, `tests/menu.test.js` (seven Kako igrati slides) and `tests/wheel.test.js`.
+
 ## 0.31.0 — 6 Dec 2026 · zaprta alfa · tapping the last letter again sends the word again, in the mesh and Kolo črk
 
 Branch `feat/tap-last-letter-sends`. **Game Director, 6 Dec 2026** (supersedes the 29–30 Nov rule of 0.28.0 that the last

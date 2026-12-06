@@ -591,7 +591,16 @@ Hard cap: **one** recruitable hero per region. Where two or more heroes belong t
   - *PROPOSED (built):* the timed wheels explain themselves the first time (*Zaklepanje: kolo črk*, *Zaseda: kolo črk*, the clock stopped), as the typed crosswords do; the zagovor's wheel keeps its rules behind **?** (27 Nov). While nothing is being made, the word row says in a few words what a timed wheel wants (*zlata beseda te reši takoj*, *vsaka beseda je udarec*).
   - *Kako igrati* gets a *Kolo* slide before *Križanka* and the wheel's controls for computers and phones.
 
-The crossword grid stays as the progress display; input moves to a **letter wheel** — no picking a row or cell to type into. No clues: help is pre-revealed letters here and there by tier, plus the §11.3 starter words. Inspired by the Wordscapes kind of word game; like the other inspirations it is not named in the game (`zagovor-store-release.md`).
+The crossword grid stays as the progress display; input moves to a **letter wheel** — no picking a row or cell to type into. ~~No clues: help is pre-revealed letters here and there by tier, plus the §11.3 starter words.~~ **SUPERSEDED 6 Dec 2026:** numbered hints on every wheel (below).
+
+**Numbered hints on every crossword (Game Director, 6 Dec 2026; IMPLEMENTED v0.35.0):**
+- **CONFIRMED:** "the crossword should still have some hint questions marked numbered from 1 and so on. The numbers … should be also visible next to the puzzle itself. So the crossword instead of being on the middle should be on the far right and the word hints on the left part." Then: "we do not need the noise for vodoravno and navpično, just having the numbered hints is enough. The crossword already shows where the words flow."
+  - One list of hints on the left, numbered in reading order with **one number per word** (`genCross`: across first where two words share a start); no *Vodoravno* / *Navpično*. The hint over the grid shows the number alone.
+  - The grid on the far right. **Style B (CONFIRMED):** a small gold tab with the number beside each word, left of an across word and above a down word (a tiny ▸ / ▾ in it), lit for the current word, green when solved; no numbers in the cells. `genCross` keeps every tab in its own empty cell.
+  - *PROPOSED (built):* a grid whose cells would shrink under 22 px on a phone (24 on a computer) beside the list goes above it instead (`cwFit`).
+- **Hints on every wheel (CONFIRMED 6 Dec: "yes hints on the wheel should be for everything"):** the zagovor, Zaseda, the locks and the bosses' events, on the same list and tabs. A grid word's hint is its clue in the Znanje's own banks (Malček: malcek; Učenjak: ucenjak + malcek; Knjižni molj: molj + ucenjak), then the **reviewed wheel hints** (bank `kolo`). The wheel prefers letter sets whose whole grid can be hinted and puts hinted words first. Measured on 60 wheels each (6 Dec): 91 % of grid words hinted on Malček, 90 % on Učenjak, 52 % on Knjižni molj. A word still without a hint reads *beseda s kolesa* (the key word *ključna beseda*) with its length.
+  - **Hints are reviewed before they ship (CONFIRMED 6 Dec: "Common-word list, I review"):** Claude picks about 1,500 common words and drafts their hints in the clue bank's style in `data/wheel-hints.tsv` (beseda, namig, status, opomba; status *osnutek*). The Game Director marks each *potrjeno* (or edits or drops it); `tools/cluebank.py` takes only *potrjeno* rows into bank `kolo`. Not yet written: the eight boss key words without a clue (POVODNI, MOŽ, STRELA, NEVIHTA, JEKLO, VRETENO, ŽIVINA, ZARJA) come first.
+  - Consequence: wheels now draw mostly on the clue banks' everyday words, so the wheels are easier and repeat words more often until the reviewed hints widen the vocabulary. Inspired by the Wordscapes kind of word game; like the other inspirations it is not named in the game (`zagovor-store-release.md`).
 
 - **CONFIRMED, 24 Nov (replaces "PC and tablet only" and "the in-game keyboard is removed entirely"):** the wheel replaces the crossword on phones, and **a setting on every device** brings back the classic typed crossword: on a **phone with the in-game Slovene keyboard**, on a **tablet with the system keyboard**. The in-game keyboard therefore stays. Tablets currently run the phone layout with the system keyboard switched off, so tablets need their own detection.
 - ~~**PROPOSED defaults (not answered yet):** wheel on phone and tablet, classic on PC; a real word from the wheel that is not in the grid (an "extra word") deals a weak hit, like a three-letter mesh word.~~ Answered 28 Nov: see *Every crossword on the wheel* above.
@@ -709,9 +718,24 @@ Game Director, 24 Nov 2026; "implement bosses and minibosses (gods including) mu
 - **The health bar drains as one bar, from the right:** the full bars stay on the left, the first bar to fall is the
   rightmost (Game Director, 28 Nov 2026, on the phone).
 - **Theme:** each event's key word is one part of the boss's theme (`BOSS_KEYS`).
-- **A big word only pushes the health to the middle of a bar, so the event starts** (Game Director, 28 Nov 2026):
-  damage outside an event stops there; during an event only its own words hurt the boss (burns and other blows do
-  nothing).
+- **A big word only pushes the health to the middle of a bar** (Game Director, 28 Nov 2026): damage outside an event
+  stops at the mark; during an event only its own words hurt the boss (burns and other blows do nothing).
+- **Charging before the event (Game Director, 6 Dec 2026; IMPLEMENTED v0.35.0; supersedes "so the event starts" at the
+  mark):** "The minigames are quite hard … the miniboss or the boss makes a charging attack which tells the user they
+  have 30s of time to damage them as much as possible before the minigame starts." The mark in the middle of a bar is
+  where the boss starts to **gather strength**: 30 s on Malček, 20 s on Učenjak, 15 s on Knjižni molj (`GATHER` in
+  `src/bosses.js`); **Mirni način: 6 / 4 / 3 words** (CONFIRMED 6 Dec). It does not strike while it gathers and the
+  player's blows run on to the end of the bar. **Emptying the bar breaks the charge: the event is skipped**
+  (CONFIRMED 6 Dec: "this is the player's chance to skip the minigame"); the next bar is then fought to its mark. When
+  the ring is full the event opens and its words share what is left of the bar.
+  - **Look:** a gold ring with the seconds (words in Mirni način) over the boss in place of its crown, filling up; the
+    boss pulses gold, faster in the last quarter; the mark glows and the part of the bar still open is striped.
+  - **Text only before the duel:** *Kako se igra: [boss] zbira moč* shows once a journey, with the clock stopped,
+    before the first boss with bars (or at its first charge); it is also a slide (*Moč*) in *Kako igrati*. During the
+    fight there is no card, only the ring and the pulse (the battle log notes it).
+  - *PROPOSED (built):* companions still strike during the charge (Povodni mož's vile, the Lintvern's wyverns); burns
+    run on past the mark; the Lintvern's second phase waits for the end of the event or for the broken charge; a
+    broken charge shows a gold card *Napad prekinjen*.
 - **The difficulty stays as built** (28 Nov 2026, after the simulator table below: "the bosses should stay this hard"),
   the gods included.
 
