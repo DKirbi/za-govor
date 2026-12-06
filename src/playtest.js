@@ -201,7 +201,7 @@ function tutWheel(kind) {
   return { title: { finisher: 'Zagovor: kolo črk', lock: 'Zaklepanje: kolo črk', ambush: 'Zaseda: kolo črk' }[kind], lead, fig: figWheel(), calm: kind === 'finisher' || !secs, time,
     steps: [
       S.mobile ? ['Vleci s prstom po črkah na kolesu in ga dvigni, ko je beseda cela. Črke lahko tudi pritiskaš eno za drugo in besedo pošlješ s Pošlji ali še enkrat zadnjo črko; ponoven pritisk na prvo črko počisti besedo.'] : ['Vleci z miško po črkah na kolesu, klikaj jih ali tipkaj; ', K('Enter'), ', Pošlji ali ponoven klik na zadnjo črko pošlje besedo. Ponoven klik na prvo črko jo počisti.'],
-      ['Opisov ni: dolžino besede kaže križanka, nekaj črk je že vpisanih. Beseda iz križanke pozeleni in takoj sproži napad.'],
+      ['Ob vsaki besedi v križanki je številka njenega opisa na levi. Dolžino kaže križanka, nekaj črk je lahko že vpisanih. Beseda iz križanke pozeleni in takoj sproži napad.'],
       kind === 'lock' && key ? ['Zlato obrobljena beseda je geslo: ko jo najdeš, se rešiš takoj. Čim manj njenih črk je bilo vidnih, tem močnejši je protinapad.'] : null,
       ['Prava beseda, ki je ni v križanki, je dodatna beseda: šibek udarec. ⟳ v sredini kolesa premeša črke.' + (LV().reveals ? ' Gumb »Razkrij črko« pokaže eno črko.' : '')]] };
 }

@@ -203,13 +203,13 @@ function controlsSection() {
 function howtoSlides() {
   const T = k => TUT[k]();
   const cross = tutCross('finisher'), wheel = tutWheel('finisher');
-  const [drag, noClues, extra] = wheel.steps.filter(Boolean);
+  const [drag, hints, extra] = wheel.steps.filter(Boolean);
   return [
     { id: 'mesh', short: 'Mreža', ...T('mesh'),
       time: 'Realni čas: nasprotniki napadajo sproti, zato so hitre besede vredne več kot popolne. Mirni način: nasprotniki počakajo na tvojo besedo.' },
     // every crossword opens on the wheel unless Nastavitve → Križanke says otherwise (src/wheel.js), so it comes first
     { id: 'kolo', short: 'Kolo', title: 'Kolo črk', fig: wheel.fig,
-      steps: [drag, noClues, ['Pri zaklepanju je zlato obrobljena beseda geslo: ko jo najdeš, se rešiš takoj.'], extra],
+      steps: [drag, hints, ['Pri zaklepanju je zlato obrobljena beseda geslo: ko jo najdeš, se rešiš takoj.'], extra],
       lead: 'Križanke rešuješ na kolesu črk. Odpre jih poln zagovor (mogočen udarec), nasprotnikovo zaklepanje (mreža črk je zaprta, dokler je ne rešiš) ali zaseda (udariš prvi). Vsaka najdena beseda je napad.',
       time: 'Pri zagovoru časa ni. Pri zaklepanju in zasedi kaže rdeča črta nad križanko, koliko časa ostane; v mirnem načinu časa ni.' },
     { id: 'cross', short: 'Križanka', title: 'Klasična križanka', fig: cross.fig, steps: cross.steps,

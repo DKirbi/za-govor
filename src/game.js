@@ -2649,9 +2649,12 @@ function genGeslo([key, clue], pool, cfg) {
 function genCross(pool, { main, count, maxR, maxC }) {
   let best = null;
   for (let attempt = 0; attempt < 24; attempt++) {
-    const grid = new Map(), placed = [], used = new Set();
+    const grid = new Map(), placed = [], used = new Set(), tabs = new Set();
     let r0 = 0, r1 = 0, c0 = 0, c1 = 0;
+    // the empty cell before a word holds its number tab (cwTabs): no two words may share one
+    const tabAt = (r, c, dir) => dir === 'A' ? r + ',' + (c - 1) : (r - 1) + ',' + c;
     const put = (a, clue, r, c, dir, isMain) => {
+      tabs.add(tabAt(r, c, dir));
       for (let i = 0; i < a.length; i++) {
         const rr = r + (dir === 'D' ? i : 0), cc = c + (dir === 'A' ? i : 0), k = rr + ',' + cc;
         const g = grid.get(k) || { ch: a[i] }; g[dir] = true; grid.set(k, g);
@@ -2662,6 +2665,7 @@ function genCross(pool, { main, count, maxR, maxC }) {
     const fits = (a, r, c, dir) => {
       const dr = dir === 'D' ? 1 : 0, dc = dir === 'A' ? 1 : 0, L = a.length;
       if (grid.has((r - dr) + ',' + (c - dc)) || grid.has((r + L * dr) + ',' + (c + L * dc))) return 0;
+      if (tabs.has(tabAt(r, c, dir))) return 0;
       const nr0 = Math.min(r0, r), nr1 = Math.max(r1, r + (L - 1) * dr), nc0 = Math.min(c0, c), nc1 = Math.max(c1, c + (L - 1) * dc);
       if (nr1 - nr0 + 1 > maxR || nc1 - nc0 + 1 > maxC) return 0;
       let cross = 0;
@@ -2673,7 +2677,8 @@ function genCross(pool, { main, count, maxR, maxC }) {
       }
       return cross;
     };
-    const first = main ? { a: main[0], c: main[1] } : pick(pool.filter(w => w.a.length >= 5 && w.a.length <= Math.min(maxC, 7)));
+    const long = pool.filter(w => w.a.length >= 5 && w.a.length <= Math.min(maxC, 7)), hinted = long.filter(w => w.c);
+    const first = main ? { a: main[0], c: main[1] } : pick(hinted.length ? hinted : long);
     put(first.a, first.c, 0, 0, 'A', !!main);
     while (placed.length < count) {
       let bestP = null;
@@ -2687,7 +2692,7 @@ function genCross(pool, { main, count, maxR, maxC }) {
             const r = dir === 'D' ? rr - i : rr, c = dir === 'A' ? cc - i : cc;
             const s = fits(w.a, r, c, dir);
             if (!s) continue;
-            const score = s * 3 + Math.random() * 2 - Math.abs(w.a.length - 5) * 0.3;
+            const score = s * 3 + Math.random() * 2 - Math.abs(w.a.length - 5) * 0.3 + (w.c ? 1.5 : 0);   // a word with a hint first (wheels)
             if (!bestP || score > bestP.score) bestP = { w, r, c, dir, score };
           }
         }
@@ -2767,7 +2772,7 @@ function cwClueList(C, pick, ...after) {
   return h('div', { class: 'clues' }, h('div', { class: 'cluelist' }, order.map(k => {
     const e = D.entries[k], text = e.clue || '';
     const el = h(pick ? 'button' : 'div', { class: 'clue' + (e.geslo ? ' geslo' : '') + (e.main ? ' main' : '') + (text ? '' : ' bare'), ...(pick ? { type: 'button', ...keepCwFocus, onclick: () => pick(k) } : {}) },
-      h('b', {}, String(e.num)), h('span', {}, e.main ? '★ ' : '', text || 'beseda s kolesa', LV().showLen || !text ? h('span', { class: 'muted' }, ` (${[...e.answer].length})`) : null));
+      h('b', {}, String(e.num)), h('span', {}, e.main ? '★ ' : '', text || (e.main ? 'ključna beseda' : 'beseda s kolesa'), LV().showLen || !text ? h('span', { class: 'muted' }, ` (${[...e.answer].length})`) : null));
     C.clueEls.set(k, el); return el;
   })), ...after);
 }

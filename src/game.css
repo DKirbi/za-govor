@@ -239,6 +239,14 @@ h1, h2, h3 { margin: 0; }
 .cwtab.ok { color: var(--good); border-color: #3d8a5c; background: #16261d; }
 .curclue b.num { min-width: 22px; height: 20px; padding: 0 4px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; background: var(--gold); color: #1d1608; font-weight: 800; }
 .cwkeys { font-size: 12px; margin-top: 8px; }
+/* the letter wheel with its hints: on a phone the list and the grid side by side over the wheel; on a computer the list
+   down the left, the grid and the wheel on the right */
+.wbody .wtop { width: 100%; margin-bottom: 4px; }
+.cwbody.hintside > .wgridwrap { order: 2; flex: 0 0 auto; margin-left: auto; overflow: visible; }
+.wbody.wdesk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 22px; align-items: start; }
+.wbody.wdesk > .clues { padding-top: 6px; min-width: 0; }
+.wright { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wright .wgridwrap { overflow: visible; }
 .legend-cw { margin-top: 10px; }
 
 /* Overlays */

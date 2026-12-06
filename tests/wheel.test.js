@@ -1,5 +1,5 @@
 // Kolo črk (src/wheel.js; Game Director, 27 Nov 2026): the zagovor's crossword on a letter wheel, Wordscapes style.
-// The grid shows progress, there are no clues, words are dragged over the wheel's letters. Fewer words on the wheel
+// The grid shows progress (since 6 Dec 2026 with numbered hints), words are dragged over the wheel's letters. Fewer words on the wheel
 // make it harder: Malček gets the richest of several wheels, Knjižni molj the poorest that still fills the grid.
 // 28 Nov 2026: every crossword (the zagovor, Zaseda, Vrtinec, Zmajeva uganka) opens on the wheel on every device;
 // Nastavitve → Križanke offers Kolo črk, Klasična križanka or Oboje, an accessibility choice, not a difficulty.
@@ -81,9 +81,11 @@ run(async () => {
   await open();
   const st = await ev(() => { const C = window.__ZG.B.cw;
     return C && { style: C.D.style, wheel: !!document.querySelector('.wheel'), letters: document.querySelectorAll('.wheel .wl').length, kb: !!document.querySelector('.side .vkbd'),
-      clues: !!document.querySelector('.clues'), words: C.D.entries.map(e => e.answer.toLowerCase()), letterSet: C.D.letters,
+      clues: document.querySelectorAll('.cluelist .clue').length, tabs: document.querySelectorAll('.wgrid .cwtab').length, words: C.D.entries.map(e => e.answer.toLowerCase()), letterSet: C.D.letters,
       given: C.D.entries.map(e => [...e.answer].filter((_, p) => !C.given.has(window.__ZG.B && (e.row + (e.dir === 'D' ? p : 0)) + ',' + (e.col + (e.dir === 'A' ? p : 0)))).length) }; });
-  check(st && st.style === 'wheel' && st.wheel && st.letters === 7 && !st.kb && !st.clues, 'on a phone the zagovor opens on a wheel of letters: no clues, no keyboard', JSON.stringify(st && { style: st.style, letters: st.letters, kb: st.kb }));
+  // hints on every wheel (Game Director, 6 Dec 2026; supersedes "no clues" of 24 Nov): one numbered hint per grid word
+  check(st && st.style === 'wheel' && st.wheel && st.letters === 7 && !st.kb && st.clues === st.words.length && st.tabs === st.words.length,
+    'on a phone the zagovor opens on a wheel of letters: a numbered hint and a number tab for every grid word, no keyboard', JSON.stringify(st && { style: st.style, letters: st.letters, kb: st.kb, clues: st.clues, tabs: st.tabs }));
   check(st && st.given.every(n => n >= 2), 'Malček shows some letters in the grid, but every word keeps at least two to find', JSON.stringify(st && st.given));
   // compact (27 Nov 2026): no word bar under the scene, no rules in the header; ? opens the rules and stops the clock
   const cmp = await ev(() => { const bar = document.querySelector('.wordbar'), head = document.querySelector('.whead');

@@ -20,6 +20,12 @@ run(async () => {
       if (new Set(n).size !== n.length || sorted.some((e, i) => e.num !== i + 1)) bad.push(es.map(e => `${e.num}${e.dir}@${e.row},${e.col}`).join(' ')); }
     return bad; });
   check(nums.length === 0, 'every generated crossword numbers each word once, in reading order (across first at a shared start)', nums.slice(0, 2).join(' | '));
+  // every number tab has its own empty cell: no across and down word start diagonally next to each other
+  const clash = await ev(() => { const Z = window.__ZG, bad = [], tab = e => e.dir === 'A' ? e.row + ',' + (e.col - 1) : (e.row - 1) + ',' + e.col;
+    for (let t = 0; t < 120; t++) { const D = t % 2 ? Z.makeCrossword('finisher', ['perun', 'kurent', 'kresnik'][t % 3]) : Z.makeWheel(['perun', 'kurent', 'kresnik'][t % 3], 'finisher');
+      if (!D) continue; const ts = D.entries.map(tab); if (new Set(ts).size !== ts.length) bad.push(D.entries.map(e => `${e.answer}${e.dir}@${e.row},${e.col}`).join(' ')); }
+    return bad; });
+  check(clash.length === 0, 'no two number tabs share a cell, on the typed crosswords and the wheels', clash.slice(0, 2).join(' | '));
 
   // a boss's event typed, on a phone: the list on the left, the grid on the right, tabs, the number alone over the grid
   const typed = await ev(() => { const Z = window.__ZG; Z.setWheelPref('klasika'); Z.S.tutOn = false; Z.S.mode = 'real'; Z.S.know = 'malcek'; Z.newRun('krpan'); Z.setParty(['krpan', 'kresnik', 'matjaz']);
