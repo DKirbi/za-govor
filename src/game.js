@@ -1383,6 +1383,18 @@ function renderMeta() {
 }
 const asleep = hIdx => !!B.sleep[hIdx] || S.heroes[hIdx].down || busy(hIdx);   // a fallen hero's letters go grey too, and Kurent's while he dances
 const holdsBack = k => !!(B && B.node.challenge && B.node.challenge.own && HEROES[k] && HEROES[k].id === B.node.challenge.god);
+// Formation (Game Director, 6 Dec 2026): three on a side stand in two columns with depth instead of one long row, so
+// both sides fit a phone's scene without a hero standing in an enemy. '2-1': two in front (towards the other side; the
+// nearer one lower, the farther one higher) and one behind them; '1-2': one in front and two behind. The enemies mirror
+// the heroes. Who stands where follows the order (the first in front, nearest); choosing it is for later (OPEN).
+// Slots: f/b = front or back column, n/m/f = near, middle or far in depth. One or two on a side stay in a row.
+const FORMATIONS = { '2-1': ['fn', 'ff', 'bm'], '1-2': ['fm', 'bn', 'bf'] };
+const FORMATION = { party: '2-1', foes: '2-1' };
+function formSlots(box, n, form) {
+  box.classList.toggle('form3', n === 3);
+  if (n !== 3) return;
+  [...box.children].forEach((el, i) => el.classList.add('slot-' + FORMATIONS[form][i]));
+}
 function renderParty() {
   UI.party.innerHTML = ''; UI.heroBars = [];
   UI.heroEls = HEROES.map((hr, i) => {
@@ -1395,6 +1407,7 @@ function renderParty() {
       h('span', { class: 'hpnum' }, h('i', { class: 'owndia', style: { '--c': ownC(i) }, title: `${hr.name}: črke te barve` }), h('span', { class: 'lv', title: `Raven ${st.lvl}`, ref: l => bar.lv = l }), h('span', { ref: n => bar.num = n }))));
     UI.heroBars.push(bar); return el;
   });
+  formSlots(UI.party, HEROES.length, FORMATION.party);
   renderPartyHp();
 }
 // what shows above a hero: attack and defence icons (src/effects.js), then asleep, knocked out or dancing
@@ -1444,6 +1457,7 @@ function renderEnemies() {
       h('span', { class: 'hpnum' }, `${e.hp}/${e.maxHp}`),
       pips));
   });
+  formSlots(UI.enemies, B.enemies.length, FORMATION.foes);
 }
 const sz = e => S.mobile ? Math.round(e.size * 0.7) : e.size;
 function setTarget(i) {
@@ -1561,11 +1575,11 @@ function spawnCard(actorEl, o, ctx = UI) {
     if (paint) pic.append(h('img', { src: paint.src, alt: '', draggable: 'false' }));
     else if (skill) pic.append(h('div', { class: 'tbd', 'aria-hidden': 'true' }, '???'));
     else pic.innerHTML = CardArt.svg(o.art, o.tier);
-    const cap = h('div', { class: 'cap' }, h('b', {}, o.move));
-    if (o.tier > 1 && o.word) cap.append(' ', h('span', { class: 'wd' }, o.word));
-    if (o.value != null) cap.append(' ', h('span', { class: 'vl' }, fxText(o.value)));
-    if (o.tier === 3 && o.extra) cap.append(h('span', { class: 'ex' }, fxText(o.extra)));
-    card.append(pic, cap);
+    // Game Director, 6 Dec 2026: no one reads text mid-battle. The plate says only the skill's name; the numbers and
+    // their badges sit on the painting (cardFigures); the word, "vsem", "gori" and the rest are left out (the log keeps them).
+    const figs = cardFigures(o.value);
+    if (figs) pic.append(figs);
+    card.append(pic, h('div', { class: 'cap' }, h('b', {}, o.move)));
   } else if (o.tier === 1) card.append(`${o.name} · ${o.move}`, ...(o.value != null ? [' · ', ...fxText(o.value)] : []));
   else {
     if (o.tier === 3) card.append(h('div', { class: 'pt' }, o.portrait || o.name[0]));
@@ -1592,6 +1606,20 @@ function spawnCard(actorEl, o, ctx = UI) {
   const over = parseFloat(card.style.bottom) + card.offsetHeight - (H - 4);
   if (over > 0) card.style.bottom = (parseFloat(card.style.bottom) - over) + 'px';
   setTimeout(() => card.remove(), dur * 1000 + 50);
+}
+// a card's value as figures for the painting: "−8", "{atk+} +3 vsem", "+12 zdravja · ščit +4" → −8 | ⚔↑ +3 | +12 (green),
+// 🛡↑ +4. Only numbers and effect icons stay; a part with no number (strup, ščit ujame) is left out.
+function cardFigures(value) {
+  if (value == null) return null;
+  const parts = String(value).split(' · ').map(part => {
+    const t = part.replace(/ščit\s*/g, '{def+}');
+    const num = t.match(/[−+-]?\s?\d+(?:,\d+)?\s?%?|×\s?\d+(?:,\d+)?/);
+    if (!num) return null;
+    const icons = [...t.matchAll(/\{(atk|def)[+-]\}/g)].map(m => m[0]).join('');
+    const n = num[0].replace(/\s/g, ''), kind = /^[−-]/.test(n) ? 'dmg' : /zdrav/.test(part) || /^\+/.test(n) && !icons ? 'heal' : 'up';
+    return h('span', { class: 'fig ' + kind }, icons ? fxText(icons) : null, n);
+  }).filter(Boolean);
+  return parts.length ? h('span', { class: 'figs' }, parts) : null;
 }
 function floatOn(el, text, kind) {
   if (!el || !UI.floats) return;

@@ -124,6 +124,30 @@ run(async () => {
   const to = await ev(() => window.__ZG.S.screen);
   check(to === 'newrun', 'Nova pot opens the setup of a new journey', to);
 
+  // formation (Game Director, 6 Dec 2026): three on a side in two columns, two in front and one behind; the sides apart
+  await ev(() => { const Z = window.__ZG; Z.S.mode = 'calm'; Z.newRun('krpan'); Z.joinHero('kurent'); Z.joinHero('matjaz'); document.querySelectorAll('.ach-stack').forEach(e => e.remove());
+    const reg = Z.WORLD.regions[4]; Z.go('battle', { id: reg.id, bg: reg.bg, title: reg.name, sub: '', battle: { enemies: ['vila', 'mora', 'volkodlak'], scale: null, tips: [] } }); Z.B.paused = true; });
+  await sleep(600);
+  const form = await ev(() => { const box = s => [...document.querySelectorAll(s)].map(e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, b: r.bottom, cls: e.className }; });
+    const H = box('.party > .herowrap'), F = box('.enemies > .foewrap'), slot = x => (x.cls.match(/slot-(\w+)/) || [])[1];
+    return { party: document.querySelector('.party').classList.contains('form3'), foes: document.querySelector('.enemies').classList.contains('form3'), hs: H.map(slot), fs: F.map(slot),
+      apart: Math.max(...H.map(x => x.r)) < Math.min(...F.map(x => x.l)), nearLower: H[0].b > H[1].b && F[0].b > F[1].b, backBehind: H[2].r < H[0].l + 1 && F[2].l > F[0].r - 1, vw: innerWidth }; });
+  check(form.party && form.foes && form.hs.join() === 'fn,ff,bm' && form.fs.join() === 'fn,ff,bm' && form.apart && form.nearLower && form.backBehind,
+    'formation on a phone: two in front (the first nearer and lower) and one behind on each side, and the heroes never stand in the enemies', JSON.stringify(form));
+  const two = await ev(() => { const Z = window.__ZG; Z.go('battle', { id: 'ptuj', bg: Z.WORLD.regions[0].bg, title: 'Ptuj', sub: '', battle: { enemies: ['mora', 'skrat'], scale: null, tips: [] } }); Z.B.paused = true;
+    return { foes: document.querySelector('.enemies').classList.contains('form3'), party: document.querySelector('.party').classList.contains('form3') }; });
+  check(!two.foes && two.party, 'two enemies still stand in a row; three heroes stand in the formation', JSON.stringify(two));
+  // attack cards: the skill's name on the plate, the numbers and badges on the painting, no other text
+  const card = await ev(() => { spawnCard(UI.heroEls[2], { tier: 2, c: '#36c', name: 'Kralj Matjaž', move: 'Kraljeva vojska', word: 'VIJE', value: '{atk+} +3 vsem', art: 'matjaz' });
+    spawnCard(UI.heroEls[0], { tier: 3, c: '#c33', name: 'Martin Krpan', move: 'Mesarica', word: 'MESO', value: '−12 · +5 zdravja · ščit +4', extra: 'vsem nasprotnikom', art: 'krpan' });
+    const cs = [...document.querySelectorAll('.cards .card.folk')].slice(-2);
+    return cs.map(c => ({ cap: c.querySelector('.cap').textContent, figs: [...c.querySelectorAll('.pic .figs .fig')].map(f => [f.className.replace('fig ', ''), f.textContent, f.querySelectorAll('img.fxi').length]),
+      text: c.textContent })); });
+  check(card.length === 2 && card[0].cap === 'Kraljeva vojska' && JSON.stringify(card[0].figs) === JSON.stringify([['up', '+3', 1]]) && !/VIJE|vsem/.test(card[0].text)
+    && card[1].cap === 'Mesarica' && JSON.stringify(card[1].figs) === JSON.stringify([['dmg', '−12', 0], ['heal', '+5', 0], ['up', '+4', 1]]) && !/MESO|vsem|zdravja|ščit/.test(card[1].text),
+    'an attack card shows the skill\'s name on its plate and only numbers with badges on the painting (no word, no »vsem«)', JSON.stringify(card));
+  await ev(() => { window.__ZG.B.over = true; window.__ZG.go('title'); });
+
   check(errors.length === 0, 'no page or console errors', errors.join(' | '));
   return ctx;
 });

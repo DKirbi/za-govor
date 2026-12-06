@@ -1746,3 +1746,36 @@ body.mobile .gotgrid { grid-template-columns: 1fr 1fr; }
 .gottile .gt-body b { font-size: 13px; overflow-wrap: anywhere; }
 .gottile .gt-body span { font-size: 11px; color: var(--dim); }
 .ending.lost .logo { color: var(--dim); }
+
+/* ============================================================ formation: three on a side in two columns with depth
+   (renderParty, renderEnemies; Game Director, 6 Dec 2026). --w is the step between columns, --r how much higher the far
+   row stands; the box is sized so the scene keeps its place. Figures overlap by depth (the near one in front); every
+   name and health bar stays over every figure. */
+/* the far row rises less in a short scene (the phone's scene gives way to the word bar), so no head is cut off */
+.battle > .scene { container-type: size; }
+.battle .scene .form3 { --r: clamp(30px, calc(100cqh - 214px), 70px); display: block; width: calc(var(--w) * var(--fx) + var(--bw)); height: calc(var(--r) + var(--bh)); }
+.battle .scene .party.form3 { --w: 100px; --fx: 1.65; --bw: 96px; --bh: 130px; }
+.battle .scene .enemies.form3 { --w: 104px; --fx: 1.8; --bw: 100px; --bh: 150px; }
+.battle .scene .form3 > * { position: absolute; bottom: calc(var(--r) * var(--y)); }
+.battle .scene .party.form3 > * { left: calc(var(--w) * var(--x)); }
+.battle .scene .enemies.form3 > * { right: calc(var(--w) * var(--x)); }
+.form3 > .slot-fn { --x: var(--fx); --y: 0; --z: 3; } .form3 > .slot-ff { --x: 1; --y: 1; --z: 1; } .form3 > .slot-bm { --x: 0; --y: .5; --z: 2; }
+.form3 > .slot-fm { --x: 1.4; --y: .5; --z: 2; } .form3 > .slot-bn { --x: .55; --y: 0; --z: 3; } .form3 > .slot-bf { --x: 0; --y: 1; --z: 1; }
+.battle .scene .form3 > * > .spr { z-index: var(--z); }
+.battle .scene .form3 > * > :not(.spr) { position: relative; z-index: 4; }
+.battle .scene > .cards, .battle .scene > .floats { z-index: 6; }   /* attack cards and numbers over every name and bar */
+/* on a phone the scene can be 170 px tall: both rows stand lower (the line of notes under the party stays clear) */
+body.mobile .battle .scene .party, body.mobile .battle .scene .enemies { bottom: 26px; }
+body.mobile .battle .scene .partyhp { bottom: 6px; }
+body.mobile .battle .scene .form3 { --r: clamp(22px, calc(100cqh - 146px), 44px); }
+body.mobile .battle .scene .party.form3 { --w: 56px; --bw: 54px; --bh: 74px; }
+body.mobile .battle .scene .enemies.form3 { --w: 60px; --bw: 64px; --bh: 100px; }
+
+/* attack cards: the skill's name on the plate, the numbers and their badges on the painting (Game Director, 6 Dec 2026) */
+.card.folk .pic { position: relative; }
+.card.folk .figs { position: absolute; right: 4px; bottom: 4px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px; max-width: calc(100% - 8px); }
+.card.folk .fig { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 5px; background: rgba(18, 12, 9, .84); border: 1px solid rgba(0, 0, 0, .6);
+  font: 800 15px/1.25 system-ui, sans-serif; color: #f6ecd2; text-shadow: 0 1px 0 #000; white-space: nowrap; }
+.card.folk.t1 .fig { font-size: 13px; } .card.folk.t3 .fig { font-size: 18px; }
+.card.folk .fig.dmg { color: #ff8f80; } .card.folk .fig.heal { color: #9fe68f; } .card.folk .fig.up { color: #f6ecd2; }
+.card.folk .fig .fxi { height: 1.05em; width: auto; image-rendering: pixelated; }
