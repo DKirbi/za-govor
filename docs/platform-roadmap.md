@@ -18,6 +18,16 @@ and published on GitHub Pages at **https://dkirbi.github.io/za-govor/** by `.git
 it is a stand-in until Godot, not the planned Mac release. The demo's scope lives in
 `data/world.json → demo`, so the Godot PC demo can read the same definition.
 
+**What builds when** (GitHub Actions; Game Director, 6 Dec 2026: every merge to `main` updates the platforms)
+| Trigger | What happens |
+| --- | --- |
+| Every merge (push) to `main` | the PC demo is rebuilt and republished on GitHub Pages; an Android debug APK and the macOS `.dmg` are built as the run's artifacts (the `.dmg` only when the game changed) |
+| Every pull request | the Android debug APK, as a check that the app still builds |
+| *Run workflow* (by hand) | any of the three; the `.dmg` in the `full` edition too |
+| Version tag `v*` on `main` | PROPOSED: store builds (Google Play internal testing, TestFlight). Needs the Play Console and Apple Developer accounts and their signing keys as repository secrets; nothing is set up |
+
+Windows has no test build yet (the Godot `.exe` is planned); Steam stays parked.
+
 ## 2. Turn the rules into shared data
 Move heroes, enemies, scoring tables, the clue bank and the dictionary out of
 `src/game.js` into JSON files that both the prototype and the Godot project read, so

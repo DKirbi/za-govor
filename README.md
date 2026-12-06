@@ -95,8 +95,8 @@ What is different from the full build:
 A phone that opens the link gets the phone layout, as with the full prototype; the demo is built and tested for the
 keyboard and mouse first.
 
-**How it is published.** `.github/workflows/pages-demo.yml` runs `python3 build.py --demo` on every push to `main`
-and `PC-version-prototype` and force-pushes the page to the `gh-pages` branch as a single commit (the branch holds
+**How it is published.** `.github/workflows/pages-demo.yml` runs `python3 build.py --demo` on every merge (push) to
+`main` and force-pushes the page to the `gh-pages` branch as a single commit (the branch holds
 nothing else). **One-time setup:** *Settings → Pages → Build and deployment → Source: Deploy from a branch →*
 `gh-pages` */ (root)*. The demo's road is set in `data/world.json → demo` (`last`, the demo's texts and the store `link`).
 
@@ -106,7 +106,7 @@ same one-page game in an Electron window; nothing in the game changes. It is a *
 
 **Get it:** GitHub → *Actions* → **macOS test build (.dmg)** → the latest green run → *Artifacts* →
 `za-govor-mac-demo` (a zip with two files: `…-arm64.dmg` for Apple Silicon Macs (M1 and later), `…-x64.dmg` for
-Intel Macs). It is built on every push to `main` and `PC-version-prototype` that changes the game; *Run workflow*
+Intel Macs). It is built on every merge to `main` that changes the game; *Run workflow*
 builds it on demand, with `demo` (Ptuj to Bled, the default) or `full` (the whole journey).
 
 **First launch:** open the `.dmg`, drag *Za govor! Demo* to *Applications* and open it. macOS refuses the first time

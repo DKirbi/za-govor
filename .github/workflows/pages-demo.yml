@@ -7,7 +7,7 @@ name: PC demo on GitHub Pages
 
 on:
   push:
-    branches: [main, PC-version-prototype]
+    branches: [main]       # every merge to main republishes the demo; Run workflow does it by hand
     paths-ignore: ['docs/**', '**/*.md', 'android/**', 'art/source/**']
   workflow_dispatch:
 

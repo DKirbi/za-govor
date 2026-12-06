@@ -6,7 +6,7 @@ name: macOS test build (.dmg)
 
 on:
   push:
-    branches: [main, PC-version-prototype]
+    branches: [main]       # every merge to main that changes the game; Run workflow for the full edition
     paths: ['src/**', 'data/**', 'art/**', 'build.py', 'package.json', 'desktop/**', '.github/workflows/mac-dmg.yml']
   workflow_dispatch:
     inputs:

@@ -60,7 +60,7 @@ covering the journey to the Bled region and everything the game has on it, with 
 - Statistics and word reports are marked `izdaja=demo` / `demo`; the end of the demo is the row `demo-konec`.
 - The demo's road and texts are data: `data/world.json → demo` (`last`, `span`, `about`, `end`, `done`, `more`, `link`).
 
-**Publishing:** `.github/workflows/pages-demo.yml` builds the demo on every push to `main` and `PC-version-prototype`
+**Publishing:** `.github/workflows/pages-demo.yml` builds the demo on every merge (push) to `main`
 and force-pushes it to `gh-pages` as one commit. One-time setup: *Settings → Pages → Deploy from a branch → gh-pages /
 (root)*.
 
