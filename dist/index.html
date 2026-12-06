@@ -3015,7 +3015,7 @@ const NODES = [
     teach: 'Mreža črk, barve junakov, moč napada, izbira nasprotnika.',
     battle: { enemies: ['skrat', 'skrat'], finishers: ['perun'], meterStart: 0, tips: [
       { until: 1, text: 'Vpiši besedo na tipkovnici ali vleci z miško čez sosednje črke, nato pritisni Pošlji ali Enter.',
-        m: 'Vleci s prstom čez sosednje črke in spusti: beseda se pošlje sama. Če črke pritiskaš eno za drugo, pritisni Pošlji ob besedi.' },
+        m: 'Vleci s prstom čez sosednje črke in spusti: beseda se pošlje sama. Če črke pritiskaš eno za drugo, pritisni Pošlji ob besedi ali še enkrat zadnjo črko.' },
       { until: 3, text: 'Barvne črke sprožijo junake: ena črka junakove barve sproži prvo veščino, dve drugo, tri tretjo. Daljša beseda pomeni večji množitelj.' },
       { until: 5, text: 'Zlata pika označuje šumnik (Č, Š, Ž) — kritični udarec. Nasprotnika izbereš s klikom ali s tipkama ←/→.',
         m: 'Zlata pika označuje šumnik (Č, Š, Ž) — kritični udarec. Nasprotnika izbereš s pritiskom nanj.' },
@@ -3241,7 +3241,7 @@ const xpNeed = () => 100 * S.level;
 const letterEq = (tile, typed) => tile === typed;
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.30.0", "stage": "zaprta alfa", "commit": "d321cfb"};
+const BUILD = {"version": "0.31.0", "stage": "zaprta alfa", "commit": ""};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
@@ -3528,9 +3528,10 @@ function buildBattleDom() {
       h('div', { class: 'floats', ref: el => UI.floats = el })),
     h('div', { class: 'wordbar' },
       h('div', { class: 'word', ref: el => UI.word = el }),
-      // A dragged word sends itself when the finger lifts; a tapped word is sent with Pošlji, right next to the word.
-      // On a phone ⌫ beside it takes the last letter off (Game Director, 29 Nov 2026: ✕ means close, so it is no longer
-      // the clear button); tapping the first letter again clears the whole word (bindMeshPointer).
+      // A dragged word sends itself when the finger lifts; a tapped word is sent with a second tap on its last letter
+      // (Game Director, 6 Dec 2026) or with Pošlji, right next to the word. On a phone ⌫ beside it takes the last letter
+      // off (29 Nov 2026: ✕ means close, so it is no longer the clear button); tapping the first letter again clears the
+      // whole word (bindMeshPointer).
       h('div', { class: 'wbtns' },
         S.mobile ? h('button', { class: 'btn clr back', ref: el => UI.clr = el, onclick: () => meshBackspace(), 'aria-label': 'Briši zadnjo črko', title: 'Briši zadnjo črko' }, '⌫') : null,
         h('button', { class: 'btn send', ref: el => UI.send = el, onclick: () => submitWord('button'), title: 'Pošlji izbrano besedo' }, 'Pošlji', S.mobile ? null : [' ', h('kbd', {}, 'Enter')])),
@@ -4085,10 +4086,10 @@ function meshBackspace() {
 function clearWord() { B.path = []; B.typed = ''; B.nopath = false; renderSelection(); }
 
 // ------------------------------------------------------------ mesh input: mouse / touch
-// A tap (no drag) on a letter that is already picked (Game Director, 29 Nov 2026, superseding "a second tap on the last
-// letter sends", progression-design §11.5): the last letter again takes it off, the first letter again clears the whole
-// word, a letter in between goes back to it. What a tap does is decided when the finger lifts (tapOn), so a drag that
-// starts on one of them still goes on as a drag.
+// A tap (no drag) on a letter that is already picked (progression-design §11.5): the last letter again sends the word
+// (Game Director, 6 Dec 2026, back from 29 Nov when it took the letter off; ⌫ does that now), the first letter again
+// clears the whole word (29 Nov 2026; it wins when the word is one letter), a letter in between goes back to it. What a
+// tap does is decided when the finger lifts (tapOn), so a drag that starts on one of them still goes on as a drag.
 function bindMeshPointer(wrap) {
   let down = false, moved = false, tapOn = null;
   const tileAt = (x, y) => {
@@ -4109,7 +4110,7 @@ function bindMeshPointer(wrap) {
     down = true; moved = false; tapOn = null; B.dragging = true;   // proposals and the hint stay as they are while dragging
     const last = B.path[B.path.length - 1];
     if (B.path.length && i === B.path[0]) { tapOn = 'clear'; B.path = [i]; }   // a drag from here starts the word again
-    else if (B.path.length && i === last) tapOn = 'pop';
+    else if (B.path.length && i === last) tapOn = 'send';
     else if (B.path.length && adjacent(last, i) && !B.path.includes(i)) B.path.push(i);
     else if (B.path.includes(i)) B.path = B.path.slice(0, B.path.indexOf(i) + 1);
     else B.path = [i];
@@ -4127,7 +4128,7 @@ function bindMeshPointer(wrap) {
     if (!down) return; down = false; B.dragging = false;
     if (moved && B.path.length >= MINW()) submitWord('pointer');
     else if (!moved && tapOn === 'clear') clearWord();
-    else if (!moved && tapOn === 'pop') { B.path.pop(); syncTyped(); }
+    else if (!moved && tapOn === 'send') submitWord('pointer');
     else renderProposals();   // proposals stood still during the drag; now they follow the word
   };
   wrap.addEventListener('pointerup', up);
@@ -4136,7 +4137,7 @@ function bindMeshPointer(wrap) {
 }
 
 // ------------------------------------------------------------ resolving a word
-// `how`: 'key' (Enter), 'button' (Pošlji), 'pointer' (a released drag)
+// `how`: 'key' (Enter), 'button' (Pošlji), 'pointer' (a released drag or a second tap on the last letter)
 function submitWord(how = 'key') {
   if (!B || B.over || B.cw || B.paused) return;
   if (!B.path.length) { if (B.typed) fb(`Za »${UP(B.typed)}« ni poti v mreži.`, 'err'); return; }
@@ -6745,7 +6746,7 @@ function tutWheel(kind) {
     : `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, te opazijo in bitka se nadaljuje v mreži črk.`;
   return { title: { finisher: 'Zagovor: kolo črk', lock: 'Zaklepanje: kolo črk', ambush: 'Zaseda: kolo črk' }[kind], lead, fig: figWheel(), calm: kind === 'finisher' || !secs, time,
     steps: [
-      S.mobile ? ['Vleci s prstom po črkah na kolesu in ga dvigni, ko je beseda cela. Črke lahko tudi pritiskaš eno za drugo in besedo pošlješ s Pošlji; ponoven pritisk na zadnjo črko jo odstrani, na prvo pa počisti besedo.'] : ['Vleci z miško po črkah na kolesu, klikaj jih ali tipkaj; ', K('Enter'), ' ali Pošlji pošlje besedo. Ponoven klik na zadnjo črko jo odstrani, na prvo pa počisti besedo.'],
+      S.mobile ? ['Vleci s prstom po črkah na kolesu in ga dvigni, ko je beseda cela. Črke lahko tudi pritiskaš eno za drugo in besedo pošlješ s Pošlji ali še enkrat zadnjo črko; ponoven pritisk na prvo črko počisti besedo.'] : ['Vleci z miško po črkah na kolesu, klikaj jih ali tipkaj; ', K('Enter'), ', Pošlji ali ponoven klik na zadnjo črko pošlje besedo. Ponoven klik na prvo črko jo počisti.'],
       ['Opisov ni: dolžino besede kaže križanka, nekaj črk je že vpisanih. Beseda iz križanke pozeleni in takoj sproži napad.'],
       kind === 'lock' && key ? ['Zlato obrobljena beseda je geslo: ko jo najdeš, se rešiš takoj. Čim manj njenih črk je bilo vidnih, tem močnejši je protinapad.'] : null,
       ['Prava beseda, ki je ni v križanki, je dodatna beseda: šibek udarec. ⟳ v sredini kolesa premeša črke.' + (LV().reveals ? ' Gumb »Razkrij črko« pokaže eno črko.' : '')]] };
@@ -6756,8 +6757,8 @@ const TUT = {
   mesh: () => ({ title: 'Mreža črk', lead: 'Iz sosednjih črk sestavi slovensko besedo. Vsaka beseda je napad na nasprotnika.', fig: figMesh(), calm: S.mode !== 'real',
     time: S.mode === 'real' ? 'Nasprotniki napadajo sproti. Ko nasprotnik zažari, sledi udarec, zato so hitre besede vredne več kot popolne.' : 'V mirnem načinu nasprotniki počakajo na tvojo besedo.',
     steps: [
-      S.mobile ? ['Vleci s prstom po sosednjih črkah, tudi poševno, ali pa jih pritiskaj eno za drugo.'] : ['Tipkaj besedo; pot po sosednjih črkah se poišče sama. Lahko tudi vlečeš z miško ali klikaš črke eno za drugo; ponoven klik na zadnjo črko jo odstrani, na prvo pa počisti besedo.'],
-      S.mobile ? [`Ko spustiš prst, se beseda pošlje sama. Če črke pritiskaš, pritisni Pošlji ob besedi. Ponoven pritisk na zadnjo črko jo odstrani, na prvo pa počisti besedo. Beseda ima vsaj ${MINW()} črke; daljša udari močneje.`] : [K('Enter'), ` ali Pošlji odda besedo. Imeti mora vsaj ${MINW()} črke; daljša udari močneje.`],
+      S.mobile ? ['Vleci s prstom po sosednjih črkah, tudi poševno, ali pa jih pritiskaj eno za drugo.'] : ['Tipkaj besedo; pot po sosednjih črkah se poišče sama. Lahko tudi vlečeš z miško ali klikaš črke eno za drugo; ponoven klik na zadnjo črko pošlje besedo, na prvo pa jo počisti.'],
+      S.mobile ? [`Ko spustiš prst, se beseda pošlje sama. Če črke pritiskaš, pritisni Pošlji ob besedi ali še enkrat zadnjo črko; ponoven pritisk na prvo črko počisti besedo. Beseda ima vsaj ${MINW()} črke; daljša udari močneje.`] : [K('Enter'), ` ali Pošlji odda besedo. Imeti mora vsaj ${MINW()} črke; daljša udari močneje.`],
       B && B.starters && B.starters.length ? ['Na začetku poti v vrsticah mreže ležijo cele besede, z leve ali z desne. Poišči jih za prve udarce.'] : null,
       [h('span', { class: 'tile own mini', style: { '--c': ownC(0) } }, h('span', { class: 'ini' }, ROSTER.krpan.ini), 'd'), ' Barvne črke pripadajo junakom: ko jih uporabiš, napade junak te barve. Več črk iste barve sproži močnejšo veščino.'],
       S.mobile ? ['Vsaka črka polni zagovor. Ko je poln, gumb Izreci zagovor odpre križanko za mogočen udarec.'] : ['Vsaka črka polni zagovor. Ko je poln, ', K('presledek'), ' odpre križanko za mogočen udarec.']].filter(Boolean) }),
@@ -7494,10 +7495,10 @@ function setChoice(group, id) {
 const CONTROLS_DESK = [
   ['Povsod', [[['Esc'], 'premor: čas se ustavi, uganka se zakrije'], [['Enter'], 'potrdi ali nadaljuj']]],
   ['Na poti', [[['→', 'Enter'], 'hodi naprej ali sprejmi, kar ponuja postaja'], [['Esc'], 'druga izbira na postaji'], [['T'], 'torba']]],
-  ['Mreža črk', [[['a–ž'], 'tipkaj besedo; pot po sosednjih črkah se poišče sama'], ['miška', 'vleci čez sosednje črke ali klikaj eno za drugo; ponoven klik na zadnjo črko jo odstrani, na prvo pa počisti besedo'],
+  ['Mreža črk', [[['a–ž'], 'tipkaj besedo; pot po sosednjih črkah se poišče sama'], ['miška', 'vleci čez sosednje črke ali klikaj eno za drugo; ponoven klik na zadnjo črko pošlje besedo, na prvo pa jo počisti'],
     [['Enter'], 'pošlji besedo'], [['Backspace', 'Del'], 'briši črko · počisti besedo'], [['presledek'], 'izreci zagovor, ko je poln'],
     [['←', '→'], 'izberi nasprotnika, ki ga napadeš'], [['1', '2', '3'], 'namig · premešaj mrežo · torba']]],
-  ['Kolo črk', [[['a–ž'], 'izberi črko na kolesu'], ['miška', 'vleci čez črke in spusti ali klikaj eno za drugo in pošlji s Pošlji; ponoven klik na zadnjo črko jo odstrani, na prvo pa počisti besedo'], [['Enter'], 'pošlji besedo'],
+  ['Kolo črk', [[['a–ž'], 'izberi črko na kolesu'], ['miška', 'vleci čez črke in spusti ali klikaj eno za drugo; ponoven klik na zadnjo črko (ali Pošlji) pošlje besedo, na prvo pa jo počisti'], [['Enter'], 'pošlji besedo'],
     [['Backspace'], 'briši zadnjo črko'], [['presledek'], 'premešaj kolo'], [['?'], 'razkrij črko (število je omejeno)']]],
   ['Klasična križanka', [[['a–ž'], 'vpiši odgovor'], [['Tab', 'Enter'], 'naslednja beseda (Shift + Tab: prejšnja)'], [['←', '↑', '↓', '→'], 'premik po mreži'],
     [['Backspace'], 'briši črko'], [['?'], 'razkrij črko (število je omejeno)']]],
@@ -7506,10 +7507,10 @@ const CONTROLS_DESK = [
 const CONTROLS_PHONE = [
   ['Povsod', [['Premor', 'gumb zgoraj ustavi čas in zakrije uganko; igra se ustavi tudi, ko jo zapustiš'], ['Izhod', 'na poti in v premoru: pove, kje je igra nazadnje shranila pot'], ['Nazaj', 'tipka nazaj na Androidu ustavi uganko, zapre okno ali te vrne v meni']]],
   ['Na poti', [['Gumbi', 'pod sliko: hodi naprej ali izberi, kaj narediš na postaji'], ['Torba', 'napoji, strupi in predmeti']]],
-  ['Mreža črk', [['Vleci', 'po sosednjih črkah, tudi poševno, in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko, nato Pošlji ob besedi; ponoven pritisk na zadnjo črko jo odstrani, na prvo pa počisti besedo'],
+  ['Mreža črk', [['Vleci', 'po sosednjih črkah, tudi poševno, in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko, nato Pošlji ob besedi ali še enkrat zadnjo črko; ponoven pritisk na prvo črko počisti besedo'],
     ['⌫', 'ob besedi briše zadnjo črko'],
     ['Predlog', 'pritisk na predlog ga pošlje'], ['Gumbi', 'Zagovor, Namig, Premešaj in Torba so pod mrežo']]],
-  ['Kolo črk', [['Vleci', 'po črkah na kolesu in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko, nato Pošlji ob besedi; ponoven pritisk na zadnjo črko jo odstrani, na prvo pa počisti besedo'], ['⌫', 'ob besedi briše zadnjo črko'], ['⟳', 'v sredini kolesa premeša črke'],
+  ['Kolo črk', [['Vleci', 'po črkah na kolesu in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko, nato Pošlji ob besedi ali še enkrat zadnjo črko; ponoven pritisk na prvo črko počisti besedo'], ['⌫', 'ob besedi briše zadnjo črko'], ['⟳', 'v sredini kolesa premeša črke'],
     ['Razkrij', 'pokaže eno črko (ne na stopnji Knjižni molj)']]],
   ['Klasična križanka in plaz', [['Tipkovnica', 'slovenska tipkovnica v igri, s Č, Š in Ž'], ['Naprej', 'skoči na naslednjo besedo; izbereš jo lahko tudi s pritiskom na mrežo'], ['Razkrij črko', 'pokaže eno črko (ne na stopnji Knjižni molj)']]],
   ['Skrinja in konice', [['Pritiskaj', 'črke v pravem vrstnem redu; v skrinji pritisk na že izbrano črko jo odstrani skupaj s črkami za njo'], ['⌫ in Pošlji', 'ob besedi: briši zadnjo črko ali oddaj besedo']]],
@@ -9534,8 +9535,9 @@ function renderWheel() {
   C.wordEl = h('div', { class: 'wword', 'aria-live': 'polite' });
   C.revBtn = C.reveals > 0 ? h('button', { class: 'btn small wrev', title: 'Razkrij črko: pokaže eno črko v križanki; beseda z njo udari s pol moči', onclick: wheelReveal }, '') : null;
   C.extraEl = h('span', { class: 'wextra muted' });
-  // a tapped word goes out with Pošlji, and ⌫ takes its last letter off (Game Director, 30 Nov 2026, as in the mesh);
-  // they take the count's place while letters are tapped, so the row stays one row and a drag never shows them
+  // a tapped word goes out with a second tap on its last letter (Game Director, 6 Dec 2026) or with Pošlji, and ⌫ takes
+  // its last letter off (30 Nov 2026, as in the mesh); the two buttons take the count's place while letters are tapped,
+  // so the row stays one row and a drag never shows them
   C.backBtn = h('button', { class: 'btn clr back', type: 'button', 'aria-label': 'Briši zadnjo črko', title: 'Briši zadnjo črko (Backspace)', onclick: wheelBack }, '⌫');
   C.sendBtn = h('button', { class: 'btn primary small send', type: 'button', title: 'Pošlji besedo (Enter)', onclick: () => wheelSubmit() }, 'Pošlji');
   C.tapEl = h('span', { class: 'wtap' }, C.backBtn, C.sendBtn);
@@ -9571,9 +9573,11 @@ function wheelPaint() {
   const q = UI.puzzle.querySelector('.wq'); if (q) q.classList.toggle('new', !TUT_SEEN.has(wheelTutKind(C.kind)));
 }
 // drag over the letters (the line follows the finger) and let go to send; going back to the letter before the last takes
-// the last one off. Or tap them one by one and send with Pošlji (Game Director, 30 Nov 2026, as in the mesh; supersedes
-// "tap the last one again to send"): the last letter again takes it off, the first again clears the word, one in between
-// goes back to it. What a tap does is decided when the finger lifts (tapOn), so a drag from there is still a drag.
+// the last one off. Or tap them one by one, as in the mesh (progression-design §11.5): the last letter again sends the
+// word (Game Director, 6 Dec 2026, back from 30 Nov when it took the letter off; ⌫ does that now), Pošlji sends too, the
+// first letter again clears the word (it wins when the word is one letter), one in between goes back to it. What a tap
+// does is decided when the finger lifts (tapOn), so a drag from there is still a drag; any change under the moving finger
+// (even sliding back a letter) means it was not a tap.
 function wheelPointer(C) {
   let tapOn = null;
   const W = C.wheel;
@@ -9584,10 +9588,10 @@ function wheelPointer(C) {
     const p = at(e), i = hit(p); if (i < 0) return;
     e.preventDefault(); try { W.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
     tapOn = null;
-    if (C.sel.length && !C.drag) {   // tapping on: the first letter again clears, the last again takes it off (on lift)
+    if (C.sel.length && !C.drag) {   // tapping on: the first letter again clears, the last again sends (on lift)
       const j = C.sel.indexOf(i);
       if (j === 0) { tapOn = 'clear'; C.sel = [i]; }   // a drag from here starts the word again
-      else if (j === C.sel.length - 1) tapOn = 'pop';
+      else if (j === C.sel.length - 1) tapOn = 'send';
       else if (j > 0) C.sel = C.sel.slice(0, j + 1); else C.sel.push(i);
     } else C.sel = [i];
     C.drag = true; C.moved = false; C.pt = p; sfx('sel', { rate: 1.2, vol: .4 }); wheelPaint();
@@ -9596,18 +9600,19 @@ function wheelPointer(C) {
     if (!C.drag || B.cw !== C) return;
     C.pt = at(e); const i = hit(C.pt);
     if (i >= 0 && i !== C.sel[C.sel.length - 1]) {
-      if (i === C.sel[C.sel.length - 2]) C.sel.pop();
-      else if (!C.sel.includes(i)) { C.sel.push(i); C.moved = true; sfx('sel', { rate: 1.2 + C.sel.length * .08, vol: .4 }); }
+      if (i === C.sel[C.sel.length - 2]) { C.sel.pop(); tapOn = null; }
+      else if (!C.sel.includes(i)) { C.sel.push(i); C.moved = true; tapOn = null; sfx('sel', { rate: 1.2 + C.sel.length * .08, vol: .4 }); }
     }
     wheelPaint();
   });
   const up = () => {
     if (!C.drag || B.cw !== C) return; C.drag = false; C.pt = null;
-    if (C.moved) { wheelSubmit(); return; }
-    if (tapOn === 'clear') C.sel = []; else if (tapOn === 'pop') C.sel.pop();
+    if (C.moved || tapOn === 'send') { tapOn = null; wheelSubmit(); return; }
+    if (tapOn === 'clear') C.sel = [];
     C.tapped = C.sel.length > 0; tapOn = null; wheelPaint();
   };
-  W.addEventListener('pointerup', up); W.addEventListener('pointercancel', up);
+  W.addEventListener('pointerup', up);
+  W.addEventListener('pointercancel', () => { if (tapOn === 'send') tapOn = null; up(); });   // a cancelled touch sends nothing it was not already sending
 }
 function wheelSay(text, kind) {
   const C = B.cw; if (!C || !C.wordEl) return;
