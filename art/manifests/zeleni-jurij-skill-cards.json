@@ -1,0 +1,64 @@
+{
+  "pack": "zeleni-jurij-skill-cards",
+  "status": "Approved source artwork",
+  "visualApproval": "approved-game-director",
+  "assets": [
+    {
+      "hero": "jurij",
+      "tier": 1,
+      "skill": "Popek",
+      "scene": "Zeleni Jurij holds a twig as its birch bud opens.",
+      "file": "art/source/characters/zeleni-jurij/folk-art/skills/popek/skill-card-concept-v2.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "approved-game-director"
+    },
+    {
+      "hero": "jurij",
+      "tier": 2,
+      "skill": "Brstenje",
+      "scene": "Zeleni Jurij sweeps his branch through frost and reveals spring shoots.",
+      "file": "art/source/characters/zeleni-jurij/folk-art/skills/brstenje/skill-card-concept-v2.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "approved-game-director"
+    },
+    {
+      "hero": "jurij",
+      "tier": 3,
+      "skill": "Jurjevo",
+      "scene": "Zeleni Jurij lifts a flowering sapling upright at a village doorstep.",
+      "file": "art/source/characters/zeleni-jurij/folk-art/skills/jurjevo/skill-card-concept-v2.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "approved-game-director"
+    }
+  ]
+}
