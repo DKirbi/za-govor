@@ -36,6 +36,29 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.33.0 — 6 Dec 2026 · zaprta alfa · battle formation, and attack cards without text
+
+Branch `feat/battle-formation`. **Game Director, 6 Dec 2026**, from phone screenshots of battles (combat-system §3b, §3c).
+
+**Formation** (`renderParty`, `renderEnemies`)
+- Three on a side no longer stand in one long row (on a phone the third hero stood in the first enemy). They stand in
+  **two columns with depth: two in front, one behind**; the enemies mirror the heroes. The first in the party (or in the
+  battle) stands in front, nearest. One or two on a side stay in a row. The other formation (one in front, two behind)
+  is built but not used; choosing places is for later.
+- The nearer figure is drawn over the farther ones, and every name and health bar stays over every figure. The far row
+  rises less in a short scene. On a phone both sides stand a little lower, so the far row has room.
+
+**Attack cards**
+- A painted attack card shows only **the skill's name** on its plate; **the numbers and their badges sit on the
+  painting** (−8, ⚔↑ +3, 🛡↑ +4, a heal in green). The word (VIJE), *vsem*, *gori* and the rest are gone from the card; the log
+  keeps them.
+- Attack cards and the numbers that fly up stay over every name and health bar.
+
+**Tests:** `screens.test.js` (formation on a phone: the two sides do not overlap, two in front and one behind, the near
+one lower; a card's plate holds only the name and its figures sit on the painting).
+
+*Version:* numbered after 0.32.0 (belts, PR #64), which is open at the same time.
+
 ## 0.31.0 — 6 Dec 2026 · zaprta alfa · tapping the last letter again sends the word again, in the mesh and Kolo črk
 
 Branch `feat/tap-last-letter-sends`. **Game Director, 6 Dec 2026** (supersedes the 29–30 Nov rule of 0.28.0 that the last
