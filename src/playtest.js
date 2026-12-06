@@ -109,14 +109,16 @@ function figMesh() {
     h('div', { class: 'tut-res ok' }, h('b', {}, 'VODA'), ' — štiri sosednje črke, prava beseda. Črka D je obarvana, zato napade ', own.name, '.')];
 }
 function figCross() {
-  // KRUH across is solved (green); MUHA down is half typed (black)
-  const rows = ['..m..', 'kruh.', '..h..', '..?..'], cls = { '1,0': 'ok', '1,1': 'ok', '1,2': 'ok', '1,3': 'ok', '0,2': 'typed', '2,2': 'typed', '3,2': 'cur' };
+  // KRUH across is solved (green); MUHA down is half typed (black). One number per word, in reading order, on a tab
+  // beside the word (Game Director, 6 Dec 2026): MUHA 1, KRUH 2
+  const rows = ['..m..', 'kruh.', '..h..', '..?..'], cls = { '1,0': 'ok', '1,1': 'ok', '1,2': 'ok', '1,3': 'ok', '0,2': 'typed inent', '2,2': 'typed inent', '3,2': 'cur inent' };
   const cells = [];
   rows.forEach((row, r) => [...row].forEach((ch, c) => cells.push(ch === '.' ? h('div', { class: 'cell void' })
-    : h('div', { class: 'cell ' + (cls[r + ',' + c] || '') }, r === 1 && c === 0 ? h('i', {}, '1') : r === 0 ? h('i', {}, '2') : null, h('b', {}, ch === '?' ? '' : ch)))));
+    : h('div', { class: 'cell ' + (cls[r + ',' + c] || '') }, h('b', {}, ch === '?' ? '' : ch)))));
+  const tab = (n, dir, r, c, st) => h('i', { class: `cwtab ${dir === 'A' ? 'a' : 'd'} ${st}`, style: { '--r': r, '--c': c } }, String(n), h('s', {}, dir === 'A' ? '▸' : '▾'));
   return [
-    h('div', { class: 'cwgrid', style: { 'grid-template-columns': 'repeat(5, var(--cell))' } }, cells),
-    h('div', { class: 'curclue' }, h('b', {}, '1 vodoravno'), 'Vsakdanji ___, pečen iz moke'),
+    h('div', { class: 'cwgrid tabbed', style: { 'grid-template-columns': 'repeat(5, var(--cell))' } }, cells, tab(1, 'D', 0, 2, 'on'), tab(2, 'A', 1, 0, 'ok')),
+    h('div', { class: 'curclue' }, h('b', { class: 'num' }, '1'), 'Brenči in nadleguje (4)'),
     h('div', { class: 'tut-key' },
       h('i', { style: { background: 'var(--good)' } }), h('span', {}, 'prava beseda: napad se sproži'),
       h('i', { style: { background: '#16171c', border: '1px solid var(--line)' } }), h('span', {}, 'vpisano, a še ni prav: nič se ne zgodi'))];
@@ -178,7 +180,7 @@ function tutCross(kind) {
     : `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, te opazijo in bitka se nadaljuje v mreži črk.`;
   return { title: { finisher: 'Zagovor: križanka', lock: 'Zaklepanje: križanka', ambush: 'Zaseda: križanka', boss: 'Preizkušnja: križanka' }[kind], lead, fig: figCross(), calm: kind === 'finisher' || !secs, time,
     steps: [
-      S.mobile ? ['Rumeno polje kaže opis označene besede. Odgovor vpiši s tipkovnico pod križanko.'] : ['Rumeno polje kaže opis označene besede. Vpiši odgovor.'],
+      S.mobile ? ['Rumeno polje kaže opis označene besede. Odgovor vpiši s tipkovnico pod križanko. Številka ob besedi v križanki je številka njenega opisa.'] : ['Rumeno polje kaže opis označene besede. Vpiši odgovor. Številka ob besedi v križanki je številka njenega opisa.'],
       ['Prava beseda pozeleni in takoj sproži napad. Črne črke pomenijo, da beseda še ni prava.'],
       S.mobile ? ['Tipka Naprej skoči na naslednjo besedo; izbereš jo lahko tudi s pritiskom na mrežo.' + (LV().reveals ? ' Gumb »Razkrij črko« pokaže eno črko.' : '')]
         : [K('Tab'), ' skoči na naslednjo besedo', ...(LV().reveals ? [', ', K('?'), ' razkrije eno črko (število je omejeno).'] : ['.'])],

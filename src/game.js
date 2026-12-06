@@ -2699,12 +2699,12 @@ function genCross(pool, { main, count, maxR, maxC }) {
     if (!best || score > best.score) best = { score, placed, r0, r1, c0, c1 };
     if (placed.length >= count && attempt >= 6) break;
   }
-  // normalise and number in reading order (entries that start in the same cell share a number)
+  // normalise and number in reading order, one number per word (Game Director, 6 Dec 2026: one list of numbered hints,
+  // no Vodoravno and Navpično, so two words that start in the same cell get two numbers, across first)
   const { placed, r0, r1, c0, c1 } = best;
   placed.forEach(e => { e.row -= r0; e.col -= c0; });
-  const starts = [...new Set(placed.map(e => e.row * 100 + e.col))].sort((a, b) => a - b);
-  placed.forEach(e => { e.num = starts.indexOf(e.row * 100 + e.col) + 1; });
-  placed.sort((a, b) => a.num - b.num || (a.dir === 'A' ? -1 : 1));
+  placed.sort((a, b) => a.row - b.row || a.col - b.col || (a.dir === 'A' ? -1 : 1));
+  placed.forEach((e, i) => { e.num = i + 1; });
   return { rows: r1 - r0 + 1, cols: c1 - c0 + 1, entries: placed, style: 'cross' };
 }
 
@@ -2756,6 +2756,39 @@ const keepCwFocus = {
 function focusCwInput() { const C = B && B.cw; if (C && C.input) { try { C.input.focus({ preventScroll: true }); } catch (e) { C.input.focus(); } } }
 
 const CW_LABEL = { finisher: 'Zagovor', lock: 'Zaklepanje', ambush: 'Zaseda', boss: 'Preizkušnja' };   // boss: a boss's event (src/bosses.js)
+// Numbered hints (Game Director, 6 Dec 2026): "we do not need the noise for vodoravno and navpično, just having the
+// numbered hints is enough. The crossword already shows where the words flow." One list on the left, numbered in
+// reading order; the grid on the far right; beside each word in the grid a small tab with its number, left of an across
+// word and above a down word (style B). The same on the typed crosswords and on the letter wheel (src/wheel.js).
+const hintNum = e => e.num === '★' ? 1e3 : e.num;
+function cwClueList(C, pick, ...after) {
+  const D = C.D; C.clueEls = new Map();
+  const order = D.entries.map((e, k) => k).sort((a, b) => hintNum(D.entries[a]) - hintNum(D.entries[b]));
+  return h('div', { class: 'clues' }, h('div', { class: 'cluelist' }, order.map(k => {
+    const e = D.entries[k], text = e.clue || '';
+    const el = h(pick ? 'button' : 'div', { class: 'clue' + (e.geslo ? ' geslo' : '') + (e.main ? ' main' : '') + (text ? '' : ' bare'), ...(pick ? { type: 'button', ...keepCwFocus, onclick: () => pick(k) } : {}) },
+      h('b', {}, String(e.num)), h('span', {}, e.main ? '★ ' : '', text || 'beseda s kolesa', LV().showLen || !text ? h('span', { class: 'muted' }, ` (${[...e.answer].length})`) : null));
+    C.clueEls.set(k, el); return el;
+  })), ...after);
+}
+function cwTabs(C, grid) {
+  grid.classList.add('tabbed'); C.tabEls = new Map();
+  C.D.entries.forEach((e, k) => {
+    const t = h('i', { class: 'cwtab ' + (e.dir === 'A' ? 'a' : 'd') + (e.geslo || e.main ? ' gold' : ''), style: { '--r': e.row, '--c': e.col }, 'aria-hidden': 'true' },
+      String(e.num), h('s', {}, e.dir === 'A' ? '▸' : '▾'));
+    C.tabEls.set(k, t); grid.append(t);
+  });
+}
+function cwTabsPaint(C, cur) { if (C.tabEls) C.tabEls.forEach((t, k) => { t.classList.toggle('on', k === cur); t.classList.toggle('ok', C.solved.has(k)); }); }
+// the grid sits right of the hints when its cells stay readable (a phone at least 22 px, a computer 24); a wider grid
+// goes above them, as before
+function cwFit(C, body, grid) {
+  const W = (UI.puzzle && UI.puzzle.clientWidth) || (S.mobile ? 360 : 560), cols = C.D.cols;
+  const base = S.mobile ? (C.D.style === 'wheel' ? 26 : 27) : 36, min = S.mobile ? 22 : 24;
+  const cell = Math.min(base, Math.floor((W * 0.62 - 26 - 3 * (cols - 1)) / cols)), side = cell >= min;
+  body.classList.toggle('hintside', side);
+  if (side) grid.style.setProperty('--cell', cell + 'px'); else grid.style.removeProperty('--cell');
+}
 // Built once per crossword; typing only repaints (so the input keeps focus and the phone keyboard stays open)
 function renderCrossword() {
   const bt = UI.puzzle && UI.puzzle.closest('.battle'); if (bt) bt.classList.toggle('wheelon', isWheel());   // no word bar under the scene for the wheel
@@ -2784,7 +2817,7 @@ function renderCrossword() {
   for (let r = 0; r < D.rows; r++) for (let c = 0; c < D.cols; c++) {
     const key = r + ',' + c, cell = C.cells.get(key);
     if (!cell) { grid.append(h('div', { class: 'cell void' })); continue; }
-    const el = h('div', { class: 'cell', onclick: () => cwClickCell(key) }, cell.num ? h('i', {}, cell.num) : null, h('b', {}));
+    const el = h('div', { class: 'cell', onclick: () => cwClickCell(key) }, h('b', {}));   // the number sits beside the word (cwTabs)
     C.cellEls.set(key, el); grid.append(el);
   }
   C.input = h('input', { class: 'nativein', type: 'text', autocapitalize: 'none', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false',
@@ -2802,21 +2835,15 @@ function renderCrossword() {
   // tapping anywhere on the grid focuses the input (a label does this natively, which phones accept as a user gesture)
   const gridWrap = h('label', { class: 'cwgridwrap', ...keepCwFocus }, grid, C.input);
 
-  C.clueEls = new Map();
-  const clueList = dir => D.entries.map((e, k) => {
-    if (e.dir !== dir) return null;
-    const el = h('button', { class: 'clue' + (e.geslo ? ' geslo' : '') + (e.main ? ' main' : ''), ...keepCwFocus, onclick: () => { cwSelect(k); focusCwInput(); } },
-      h('b', {}, e.num), e.main ? '★ ' : '', e.clue, LV().showLen ? h('span', { class: 'muted' }, ` (${e.answer.length})`) : null);
-    C.clueEls.set(k, el); return el;
-  });
-  const clues = h('div', { class: 'clues' },
-    h('div', {}, h('h4', {}, 'Vodoravno'), clueList('A')),
-    h('div', {}, h('h4', {}, G ? 'Geslo — zlati stolpec' : 'Navpično'), clueList('D'),
-      G ? h('p', { class: 'muted gnote' }, 'Geslo se razkriva s pravilnimi besedami. Ugani ga prej in moč zagovora zraste.') : null),
+  const clues = cwClueList(C, k => { cwSelect(k); focusCwInput(); },
+    G ? h('p', { class: 'muted gnote' }, 'Geslo v zlatem stolpcu se razkriva s pravilnimi besedami. Ugani ga prej in moč zagovora zraste.') : null);
+  cwTabs(C, grid);
+  const body = h('div', { class: 'cwbody' }, gridWrap, clues);
+  UI.puzzle.append(...[C.banner, body,
     h('div', { class: 'legend-cw' }, h('span', { class: 'sw ok' }), 'pravilno — sproži napad', h('span', { class: 'sw typed' }, ''), 'vpisano, še ni pravilno',
       G ? h('span', { class: 'sw gk' }) : null, G ? 'skrito geslo' : null),
-    S.mobile ? null : h('div', { class: 'muted', style: { 'font-size': '12px' } }, 'Tipkaj črke · ', h('kbd', {}, 'Tab'), ' ali ', h('kbd', {}, 'Enter'), ' naslednja beseda · puščice za premik', LV().reveals ? h('span', {}, ' · ', h('kbd', {}, '?'), ' razkrij črko') : null));
-  UI.puzzle.append(C.banner, h('div', { class: 'cwbody' }, gridWrap, clues));
+    S.mobile ? null : h('div', { class: 'muted cwkeys' }, 'Tipkaj črke · ', h('kbd', {}, 'Tab'), ' ali ', h('kbd', {}, 'Enter'), ' naslednja beseda · puščice za premik', LV().reveals ? h('span', {}, ' · ', h('kbd', {}, '?'), ' razkrij črko') : null)].filter(Boolean));
+  cwFit(C, body, grid);
   if (B.paused) UI.puzzle.append(h('div', { class: 'pausebanner' }, h('div', {}, 'Premor — ', h('button', { class: 'btn', onclick: togglePause }, 'Nadaljuj'))));
   cwPaint();
 }
@@ -2833,8 +2860,9 @@ function cwPaint() {
     el.querySelector('b').textContent = val;
   }
   C.clueEls.forEach((el, k) => { el.classList.toggle('cur', k === C.cur.e); el.classList.toggle('ok', C.solved.has(k)); });
+  cwTabsPaint(C, C.cur.e);
   C.banner.innerHTML = '';
-  C.banner.append(h('b', {}, curE.geslo ? '★ Geslo' : `${curE.num} ${curE.dir === 'A' ? 'vodoravno' : 'navpično'}`), ` ${curE.clue}` + (LV().showLen ? ` (${curE.answer.length})` : ''));
+  C.banner.append(h('b', { class: curE.geslo ? '' : 'num' }, curE.geslo ? '★ Geslo' : String(curE.num)), ` ${curE.clue}` + (LV().showLen ? ` (${curE.answer.length})` : ''));
   if (C.reveals > 0 && !C.solved.has(C.cur.e)) C.banner.append(h('button', { class: 'kbbtn revbtn', title: 'Razkrij eno črko te besede (beseda nato udari s pol moči)',
     ...keepCwFocus, onclick: e => { e.preventDefault(); cwReveal(); } }, `Razkrij črko · ${C.reveals}`));
   if (!C.focused && !S.mobile) C.banner.append(h('button', { class: 'kbbtn', onclick: e => { e.preventDefault(); focusCwInput(); } }, S.mobile ? 'Pritisni za tipkovnico' : 'Klikni za tipkanje'));
