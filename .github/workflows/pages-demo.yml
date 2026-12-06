@@ -1,0 +1,45 @@
+# Builds the PC demo (python3 build.py --demo: the road from Ptuj to Bled) and publishes it on GitHub Pages:
+#   https://dkirbi.github.io/za-govor/
+# The built page goes to the `gh-pages` branch as one fresh commit each time (the branch holds nothing else, so its
+# history never grows with 8 MB builds). One-time setup in the repository: Settings → Pages → Build and deployment →
+# Source: "Deploy from a branch", branch `gh-pages`, folder `/ (root)`.
+name: PC demo on GitHub Pages
+
+on:
+  push:
+    branches: [main, PC-version-prototype]
+    paths-ignore: ['docs/**', '**/*.md', 'android/**', 'art/source/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write          # pushes the built demo to gh-pages
+
+concurrency:
+  group: pages-demo
+  cancel-in-progress: true
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the demo
+        run: python3 build.py --demo     # standard library only
+
+      - name: Publish to gh-pages
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir site
+          cp dist-demo/index.html site/index.html
+          touch site/.nojekyll             # a plain static page: no Jekyll run on GitHub's side
+          cd site
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "PC demo from ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+          echo "Published https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/ from ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}" >> "$GITHUB_STEP_SUMMARY"

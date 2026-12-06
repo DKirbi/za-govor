@@ -36,6 +36,44 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.32.0 — 6 Dec 2026 · zaprta alfa · the PC demo on GitHub Pages: the road from Ptuj to Bled
+
+Branch `PC-version-prototype`. **Game Director, 6 Dec 2026:** a demo version of the PC game that runs from GitHub Pages,
+covering the journey to the Bled region and everything the game has on it, with its link in the README.
+
+**The demo** (`python3 build.py --demo` → `dist-demo/index.html`, **https://dkirbi.github.io/za-govor/**)
+- The same game and rules, ending at **Bled's signpost**: *Kažipot kaže naprej: Trnovski gozd. Tu se demo različica igre
+  konča.* → *Konec demo različice* opens the ending, headed **To je konec trenutne poti, pot do Ljubljane je še dolga!**
+  (Game Director, 6 Dec 2026), with the party, the journey's hardest hits and longest words, what it unlocked, and
+  where the full game goes on. The journey is over and its save removed; it does not count as won.
+- **A link to the full game** (Steam or other platforms, later) is a slot, `data/world.json → demo.link`: empty for
+  now (Game Director: no link yet); set to `{ "url": …, "label": … }` it shows as a button on the ending.
+- A demo journey plans its **three heroes** (Ptuj, Peca, Triglav), **two shrines** (among Peca, Triglav and Bled: Bled
+  keeps its shrine, since the full game's rule only keeps shrines out of Ljubljanski grad), **wells** (one in each half
+  of the demo road) and a **pact's rival** (Triglav or Bled) within its four regions. A god prayed to at Bled still
+  comes for the challenge before the signpost.
+- The menu says *Demo · pot od Ptuja do Bleda*, the version line starts with `demo`, *O igri* explains the demo, and the
+  region dots show the whole road with the six later regions greyed out (*v polni igri*).
+- Its own browser storage (`zg-demo-…`), so a demo save, profile or pact never meets the full game's on one site.
+- *Preizkusni način* is hidden (`?razvoj` brings it back); only the four folk background packs on its road are built in
+  (8.4 MB instead of 14.7 MB).
+- Statistics and word reports are marked `izdaja=demo` / `demo`; the end of the demo is the row `demo-konec`.
+- The demo's road and texts are data: `data/world.json → demo` (`last`, `span`, `about`, `end`, `done`, `more`, `link`).
+
+**Publishing:** `.github/workflows/pages-demo.yml` builds the demo on every push to `main` and `PC-version-prototype`
+and force-pushes it to `gh-pages` as one commit. One-time setup: *Settings → Pages → Deploy from a branch → gh-pages /
+(root)*.
+
+**The full game is unchanged** for players: the edition switch (`EDITION` in `src/game.js`) is off in `dist/index.html`,
+and every demo rule is written so that it does nothing there (`inDemo`, `roadEnd()` in `src/journey.js`).
+
+**Open (Game Director):** Knjižni molj's only checkpoint is Trnovski gozd, so a Knjižni molj journey in the demo is
+never saved; a demo-only checkpoint (e.g. after Triglav) would be a new rule. The demo's Slovene texts in
+`data/world.json → demo` other than the ending's heading are proposals.
+
+**Tests:** new `tests/demo.test.js` (35 checks on the demo build, the phone layout and the full build); the harness opens
+the demo with `openGame({ demo: true })`.
+
 ## 0.31.0 — 6 Dec 2026 · zaprta alfa · tapping the last letter again sends the word again, in the mesh and Kolo črk
 
 Branch `feat/tap-last-letter-sends`. **Game Director, 6 Dec 2026** (supersedes the 29–30 Nov rule of 0.28.0 that the last

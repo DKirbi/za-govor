@@ -20,3 +20,6 @@ Thumbs.db
 
 # Sloleks forms cache from tools/build_lexicon.py (regenerated from the zip)
 build/
+
+# The PC demo (python3 build.py --demo); GitHub Actions builds and publishes it (.github/workflows/pages-demo.yml)
+dist-demo/

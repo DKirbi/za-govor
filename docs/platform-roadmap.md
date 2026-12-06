@@ -11,6 +11,11 @@ that fastest. Host it (GitHub Pages or itch.io) and make it an installable web a
 manifest + service worker) so testers can add it to phone and tablet home screens and
 play offline.
 
+**Done 6 Dec 2026 (v0.32.0):** the **PC demo** — the road from Ptuj to Bled — is built with `python3 build.py --demo`
+and published on GitHub Pages at **https://dkirbi.github.io/za-govor/** by `.github/workflows/pages-demo.yml`
+(README → *The PC demo*). The installable web app (manifest + service worker) is still open. The demo's scope lives in
+`data/world.json → demo`, so the Godot PC demo can read the same definition.
+
 ## 2. Turn the rules into shared data
 Move heroes, enemies, scoring tables, the clue bank and the dictionary out of
 `src/game.js` into JSON files that both the prototype and the Godot project read, so
