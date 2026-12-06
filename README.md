@@ -32,6 +32,9 @@ The name is a play on words: read as one word, *zagovor* is a spoken charm; read
 full game is planned in Godot 4.7 for Windows, macOS, Linux, Android and iOS — see
 [docs/platform-roadmap.md](docs/platform-roadmap.md).
 
+**▶ Play the PC demo in your browser: [dkirbi.github.io/za-govor](https://dkirbi.github.io/za-govor/)** — the first four
+regions of the road, Ptuj to Bled. See [The PC demo](#the-pc-demo).
+
 <p>
   <img src="docs/images/battle-desktop.png" alt="Battle in the dark forest: four heroes with pixel sprites, a painted folk-art attack card above Perun, the letter mesh below" width="640">
   <img src="docs/images/crossword-phone.png" alt="Crossword on a phone: rows of everyday words, a gold column hiding the keyword PERUN" width="220">
@@ -42,6 +45,7 @@ full game is planned in Godot 4.7 for Windows, macOS, Linux, Android and iOS —
 </p>
 
 ## Contents
+- [The PC demo](#the-pc-demo)
 - [Play the prototype](#play-the-prototype)
 - [Phone and Android](#phone-and-android)
 - [Missing words](#missing-words)
@@ -56,6 +60,65 @@ full game is planned in Godot 4.7 for Windows, macOS, Linux, Android and iOS —
 - [Known issues](#known-issues)
 - [Design documents](#design-documents)
 - [Licence](#licence)
+
+## The PC demo
+**[dkirbi.github.io/za-govor](https://dkirbi.github.io/za-govor/)** — opens in any desktop browser, nothing to install.
+
+The demo is the PC game's first four regions: **Ptuj, Peca, Triglav and Bled**. It is the same build as the full
+prototype, with the same rules, balance and art, and the road ends at Bled's signpost with the demo's own ending:
+*To je konec trenutne poti, pot do Ljubljane je še dolga!* A link to where the full game can be had (Steam or another
+store) is a slot in `data/world.json → demo.link`, empty for now; once it is set, the ending shows it as a button.
+
+On the way are the letter-mesh battles, the zagovor crosswords on Kolo črk, chests,
+rock slides and spikes, wells, the pedlar at Triglav, two shrines of the gods and their challenges (a pact's rival
+god too), three heroes to recruit, skills and levels, achievements and folk cards, and the saves at checkpoints.
+A demo journey plans its heroes, shrines and wells within these four regions, so it meets as much of the game as a
+full journey does. Bled keeps its shrine (in the full game the shrine rule only excludes Ljubljanski grad).
+A god's challenge is a two-bar boss fight with its timed letter-wheel event, so the demo shows the boss mechanics too.
+
+Not in the demo, because they stand after Bled: the ambush (*Zaseda*, Predjamski grad), Povodni mož and the Lintvern
+with their own puzzles (*Vrtinec*, *Zmajeva uganka*), the enemies met only later (Mora, Volkodlak, Zmajev mladič), the victory ending and the
+achievements that need a won journey (they show as locked under *Dosežki*).
+
+What is different from the full build:
+- The menu says *Demo · pot od Ptuja do Bleda*, the version line starts with `demo`, and *O igri* explains the demo.
+- The region dots show the whole road; the six regions after Bled are greyed out (*v polni igri*).
+- The demo keeps its own browser storage (`zg-demo-…` keys), so its saves, achievements and unlocked heroes never mix
+  with the full game's on the same site.
+- *Preizkusni način* (test mode) is hidden; add `?razvoj` to the address to bring it back for reviews.
+- It carries only the background packs a demo player sees (the folk packs of its four regions), so the page is
+  8.4 MB instead of 14.7 MB.
+- Opt-in statistics and word reports are marked `izdaja=demo` / `demo`, and the end of the demo is sent as
+  `demo-konec`, never as a won or lost journey.
+- Knjižni molj saves only once on the full road (at Trnovski gozd), so a Knjižni molj journey in the demo is not saved.
+
+A phone that opens the link gets the phone layout, as with the full prototype; the demo is built and tested for the
+keyboard and mouse first.
+
+**How it is published.** `.github/workflows/pages-demo.yml` runs `python3 build.py --demo` on every merge (push) to
+`main` and force-pushes the page to the `gh-pages` branch as a single commit (the branch holds
+nothing else). **One-time setup:** *Settings → Pages → Build and deployment → Source: Deploy from a branch →*
+`gh-pages` */ (root)*. The demo's road is set in `data/world.json → demo` (`last`, the demo's texts and the store `link`).
+
+### Desktop test build (macOS .dmg)
+For testing on a Mac as an app (own window, full screen, offline) until the Godot build exists. `desktop/` wraps the
+same one-page game in an Electron window; nothing in the game changes. It is a **test build, not a release**.
+
+**Get it:** GitHub → *Actions* → **macOS test build (.dmg)** → the latest green run → *Artifacts* →
+`za-govor-mac-demo` (a zip with two files: `…-arm64.dmg` for Apple Silicon Macs (M1 and later), `…-x64.dmg` for
+Intel Macs). It is built on every merge to `main` that changes the game; *Run workflow*
+builds it on demand, with `demo` (Ptuj to Bled, the default) or `full` (the whole journey).
+
+**First launch:** open the `.dmg`, drag *Za govor! Demo* to *Applications* and open it. macOS refuses the first time
+because the app is not signed by an Apple Developer ID. Go to *System Settings → Privacy & Security*, scroll to
+*Security* and press **Open Anyway** (the button stays there for about an hour after the refused launch), then
+confirm with your password. After that it opens normally. If macOS says the app is damaged, run
+`xattr -dr com.apple.quarantine "/Applications/Za govor! Demo.app"` in Terminal once.
+
+The demo and the full build are separate apps (*Za govor! Demo*, *Za govor!*) with their own saves. The CI run opens
+the packed app and checks the menu, the dictionary (č, š, ž) and the start of a journey before it uploads anything.
+Locally on a Mac: `python3 build.py --demo && cd desktop && npm ci && npm run dmg` (or `npm start` to just open it).
+A signed and notarised `.dmg` needs the Apple Developer Program (the same account TestFlight needs).
 
 ## Play the prototype
 Download or clone the repository and open **`dist/index.html`** in any modern browser
@@ -447,6 +510,7 @@ Confirmed words go into `data/allow.json` (lemma → forms); then rebuild the wo
 
 ```sh
 python3 build.py            # -> dist/index.html
+python3 build.py --demo     # -> dist-demo/index.html, the PC demo (not committed; GitHub Actions publishes it)
 ```
 
 The generated data files are committed, so this is all you need. To regenerate them:
@@ -512,6 +576,7 @@ CHROME_PATH=/path/to/chrome npm test      # if Chrome isn't found automatically
 | `tests/picker.test.js` | *Kdo gre na pot?*: no lead text, the chosen hero above the list in one row (40 % sprite, 60 % details) on a desktop and at 360 and 412 px with the sprite whole, attacks and words as chips without arrows, *Posebni učinek* in plain words with icons, every character's role and the feminine forms; the hero's card shows only the name and skills on its front, the name on the plate under the painting. |
 | `tests/screens.test.js` | On a phone: the party's letters red, green and blue by their place in the party (far apart on the colour wheel) with a diamond of that colour under each hero and on the skill screen's dots; *Premor* as a tall, centred menu in one column; skill cards with a full border (dashed while not learned); the chest's one line and its square shape; a remedy offered only for the hurt heroes, healing the chosen one and waiting in a battle. |
 | `tests/wheel.test.js` | Kolo črk: every zagovor makes a 7-letter wheel on every Znanje with base-form words from its letters and the key word in the grid; fewer words on Knjižni molj's wheels than Učenjak's and Malček's; Zaseda and the locks make 4-word wheels, the locks with URŠKA and ZMAJ (the test opens Vrtinec and Zmajeva uganka itself: no enemy uses a lock since 0.23.0); every crossword opens on the wheel by default on a computer and a phone, *Klasična križanka* types them all, *Oboje* takes turns; on a phone the wheel instead of clues and keyboard, some letters shown on Malček; a dragged grid word fills in and hits, again does nothing; an extra word hits weakly; letters that make no word do nothing; tapping works; ⟳ keeps the letters; the last word speaks the zagovor; Vrtinec's clock and first-time intro, a word hits back, URŠKA frees at once; Zaseda hits every enemy and its clock running out goes back to the mesh; Zmajeva uganka in calm mode has no clock and *Predaj se*; the keyboard on a computer; *Nastavitve → Križanke* with its three choices. |
+| `tests/demo.test.js` | The PC demo (`dist-demo/index.html`, needs `python3 build.py --demo`): the menu line and the version, only the four folk packs on its road, heroes at Ptuj, Peca and Triglav, two shrines among Peca, Triglav and Bled, a pact's rival at Triglav or Bled, wells only on its road with one in each half, the whole road's dots with the last six greyed out, `zg-demo-` storage, no checkpoint promised after Bled, no test mode (and `?razvoj`), a god prayed to at Bled coming before the end, Bled's signpost ending the demo, the ending's heading and copy, no store link until `demo.link` is set (then a button), the save removed and *Nadaljuj pot* gone, the statistic `demo-konec` with `izdaja=demo`, no won journey, *O igri*, a save from after Bled dropped, the phone layout; and the full build showing none of it |
 | `tests/bosses.test.js` | Bosses' health bars (two for Povodni mož and the gods, three for the Lintvern, the Volkodlak ordinary): the mesh stops at the middle of a bar and the bar drains from the right; the timed event on the letter wheel (title, key word, a minute, no ✕), its words' share, nothing else hurts the boss meanwhile, a blow on every hero every 15 s while the other enemies wait, the time running out, the second event, the last blow; Mirni način (a blow every third word); an event waiting for the zagovor; the Lintvern enraging after his second event, not on the blow that brings it; Perun's event; *Nastavitve → Križanke*: the wheel by default, a typed event under *Klasična križanka* (its strip, no way out, the phone keyboard; solved on a computer's keyboard; Mirni način's blow after every third word), *Oboje* taking turns |
 | `tests/backgrounds.test.js` | Background A/B tests for Ptuj: the Codex pack built in as variant B (eight layers placed through a 1672×560 view, the road enlarged 1.3×) and Claude's pack as preview-only variant C; variant A unchanged on the road and in battle while the test is off; `?ozadje=B`/`C` previews marked in the statistics; every hero and enemy standing on the ground layer (read from the image) in battle and on the road; town, river and reflections moving together; smooth shrinking for B and hard pixels for C; a short, wide scene covered without side gaps; C's tiling speeds, drift and reduced motion; the foreground in front of the actors and under the battle UI; other regions untouched; the gallery entries; a live test assigning A or B per install by its share and never C |
 
@@ -523,6 +588,7 @@ Screenshots from each run land in `test-output/` (ignored by git).
 za-govor/
 ├── build.py                  # inlines src/ + data/ into dist/index.html
 ├── dist/index.html           # the playable prototype (built, committed)
+├── dist-demo/index.html      # the PC demo, Ptuj to Bled (build.py --demo; not committed, published to gh-pages)
 ├── src/
 │   ├── index.src.html        # page template with placeholders
 │   ├── game.js               # battles, crosswords, chest, rock slide, heroes (no framework)
@@ -542,7 +608,9 @@ za-govor/
 │   └── game.css              # styles, desktop and phone layouts
 ├── android/                  # Capacitor 8 Android project (npm run android:open)
 ├── capacitor.config.json     # app id, name, webDir: dist
-├── .github/workflows/        # android-apk.yml: debug APK on every push
+├── .github/workflows/        # android-apk.yml: debug APK on every push; pages-demo.yml: the PC demo on GitHub Pages;
+│                             # mac-dmg.yml: the macOS test build (.dmg)
+├── desktop/                  # the desktop test build: Electron window around the game, electron-builder config
 ├── data/
 │   ├── lexicon.bin           # word list: 1.48 million forms, each with its base form, packed (tools/lexicon.py)
 │   ├── allow.json            # reported words checked by hand, merged into the word list
