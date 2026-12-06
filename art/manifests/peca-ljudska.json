@@ -62,7 +62,7 @@
       "width": 1986,
       "height": 84,
       "x": -990,
-      "y": 190,
+      "y": 220,
       "alpha": true,
       "tileX": true,
       "role": "background",
@@ -75,7 +75,8 @@
         59.2
       ],
       "fit": "fill",
-      "mirrored": "left side"
+      "mirrored": "left side",
+      "sink": 30
     },
     {
       "id": "mountain",
@@ -84,7 +85,7 @@
       "width": 1992,
       "height": 214,
       "x": 0,
-      "y": 98,
+      "y": 130,
       "alpha": true,
       "tileX": true,
       "role": "background",
@@ -98,7 +99,8 @@
       ],
       "fit": "fill",
       "mirrored": "right side",
-      "period": 2
+      "period": 2,
+      "sink": 32
     },
     {
       "id": "forest",
