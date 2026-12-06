@@ -35,8 +35,13 @@ binary DAWG; a full form list would be too big for low-end phones.
 - Text size: Steam Deck's rule everywhere — the smallest character at least 9 px high at
   1280×800.
 
+- **The prototype on a computer (Game Director, 6 Dec 2026, from the PC demo):** the scene is 430 px tall (330
+  before), for the width a computer has; a battle too tall for the window gives some of the scene back and is scaled
+  to fit, never below 85 % while the scene can still give way. Kolo črk puts the crossword large on the left and a
+  smaller wheel on the right (`docs/progression-design.md` §11.4).
+
 ## 5. Three kinds of input
-- **Keyboard and mouse:** typing with a Slovene keyboard layout; č, š, ž are deliberate letters, c/s/z never stand in for them (players without the layout click tiles).
+- **Keyboard and mouse:** typing with a Slovene keyboard layout; č, š, ž are deliberate letters, c/s/z never stand in for them (players without the layout click tiles). **The keyboard comes first on a computer** (Game Director, 6 Dec 2026), before the letter wheel or an on-screen keyboard, but every puzzle can still be played with the mouse alone.
 - **Touch:** drag across tiles and lift to send (no send button in the mesh); crosswords
   and the rock slide use an **in-game Slovene keyboard** (QWERTZ, Č Š Ž as plain keys), not
   the system keyboard. Decided 12 Nov 2026: the system keyboard covers half the screen,
