@@ -100,6 +100,26 @@ and `PC-version-prototype` and force-pushes the page to the `gh-pages` branch as
 nothing else). **One-time setup:** *Settings → Pages → Build and deployment → Source: Deploy from a branch →*
 `gh-pages` */ (root)*. The demo's road is set in `data/world.json → demo` (`last`, the demo's texts and the store `link`).
 
+### Desktop test build (macOS .dmg)
+For testing on a Mac as an app (own window, full screen, offline) until the Godot build exists. `desktop/` wraps the
+same one-page game in an Electron window; nothing in the game changes. It is a **test build, not a release**.
+
+**Get it:** GitHub → *Actions* → **macOS test build (.dmg)** → the latest green run → *Artifacts* →
+`za-govor-mac-demo` (a zip with two files: `…-arm64.dmg` for Apple Silicon Macs (M1 and later), `…-x64.dmg` for
+Intel Macs). It is built on every push to `main` and `PC-version-prototype` that changes the game; *Run workflow*
+builds it on demand, with `demo` (Ptuj to Bled, the default) or `full` (the whole journey).
+
+**First launch:** open the `.dmg`, drag *Za govor! Demo* to *Applications* and open it. macOS refuses the first time
+because the app is not signed by an Apple Developer ID. Go to *System Settings → Privacy & Security*, scroll to
+*Security* and press **Open Anyway** (the button stays there for about an hour after the refused launch), then
+confirm with your password. After that it opens normally. If macOS says the app is damaged, run
+`xattr -dr com.apple.quarantine "/Applications/Za govor! Demo.app"` in Terminal once.
+
+The demo and the full build are separate apps (*Za govor! Demo*, *Za govor!*) with their own saves. The CI run opens
+the packed app and checks the menu, the dictionary (č, š, ž) and the start of a journey before it uploads anything.
+Locally on a Mac: `python3 build.py --demo && cd desktop && npm ci && npm run dmg` (or `npm start` to just open it).
+A signed and notarised `.dmg` needs the Apple Developer Program (the same account TestFlight needs).
+
 ## Play the prototype
 Download or clone the repository and open **`dist/index.html`** in any modern browser
 (Chrome, Firefox, Safari, Edge — desktop, phone or tablet). Everything, including the
@@ -588,7 +608,9 @@ za-govor/
 │   └── game.css              # styles, desktop and phone layouts
 ├── android/                  # Capacitor 8 Android project (npm run android:open)
 ├── capacitor.config.json     # app id, name, webDir: dist
-├── .github/workflows/        # android-apk.yml: debug APK on every push; pages-demo.yml: the PC demo on GitHub Pages
+├── .github/workflows/        # android-apk.yml: debug APK on every push; pages-demo.yml: the PC demo on GitHub Pages;
+│                             # mac-dmg.yml: the macOS test build (.dmg)
+├── desktop/                  # the desktop test build: Electron window around the game, electron-builder config
 ├── data/
 │   ├── lexicon.bin           # word list: 1.48 million forms, each with its base form, packed (tools/lexicon.py)
 │   ├── allow.json            # reported words checked by hand, merged into the word list

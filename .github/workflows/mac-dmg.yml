@@ -1,0 +1,77 @@
+# macOS test build: the one-page game in an Electron window, packed as .dmg files for Apple Silicon and Intel Macs.
+# It is a stand-in for testing on a Mac until the Godot build exists (docs/platform-roadmap.md), not a release.
+# Download: the run's page → Artifacts → za-govor-mac-<edition> (README → "Desktop test build (macOS .dmg)").
+# Ad-hoc signed (no Apple Developer ID yet): the first launch needs System Settings → Privacy & Security → Open Anyway.
+name: macOS test build (.dmg)
+
+on:
+  push:
+    branches: [main, PC-version-prototype]
+    paths: ['src/**', 'data/**', 'art/**', 'build.py', 'package.json', 'desktop/**', '.github/workflows/mac-dmg.yml']
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: 'demo = the PC demo, Ptuj to Bled; full = the whole journey'
+        type: choice
+        options: [demo, full]
+        default: demo
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-dmg-${{ github.ref }}-${{ inputs.edition || 'demo' }}
+  cancel-in-progress: true
+
+jobs:
+  dmg:
+    runs-on: macos-15              # Apple Silicon; the Intel .dmg is packed on it too
+    timeout-minutes: 30
+    env:
+      ZG_EDITION: ${{ inputs.edition || 'demo' }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'   # no certificate: the ad-hoc signature from electron-builder.config.js
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Build the game page
+        run: |
+          if [ "$ZG_EDITION" = full ]; then python3 build.py; else python3 build.py --demo; fi
+
+      - name: Install Electron
+        working-directory: desktop
+        run: npm ci --no-audit --no-fund
+
+      - name: Pack the app and the .dmg files (arm64, x64)
+        working-directory: desktop
+        run: npm run dmg
+
+      - name: Smoke test (the packed Apple Silicon app opens the game, checks it and quits)
+        working-directory: desktop
+        run: |
+          APP=$(find dist/mac-arm64 -maxdepth 1 -name '*.app' | head -1)
+          echo "testing $APP"
+          codesign -dv "$APP" 2>&1 | grep -E 'Signature|Identifier' || true
+          ZG_SMOKE=1 "$APP/Contents/MacOS/$(basename "$APP" .app)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: za-govor-mac-${{ env.ZG_EDITION }}
+          path: desktop/dist/*.dmg
+          compression-level: 0      # a .dmg is already compressed
+          retention-days: 30
+
+      - name: Summary
+        run: |
+          {
+            echo "### Za govor! macOS test build ($ZG_EDITION)"
+            ls -lh desktop/dist/*.dmg | awk '{print "- " $NF " (" $5 ")"}'
+            echo
+            echo "Download: Artifacts → za-govor-mac-$ZG_EDITION. Apple Silicon: *-arm64.dmg, Intel: *-x64.dmg."
+            echo "First launch: open the app once, then System Settings → Privacy & Security → Open Anyway."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -64,6 +64,12 @@ covering the journey to the Bled region and everything the game has on it, with 
 and force-pushes it to `gh-pages` as one commit. One-time setup: *Settings → Pages → Deploy from a branch → gh-pages /
 (root)*.
 
+**macOS test build (.dmg)** (Game Director, 6 Dec 2026: "a .dmg so I can also test it on my mac"): `desktop/` wraps
+the built page in an Electron window (Electron 45, electron-builder 26); `.github/workflows/mac-dmg.yml` packs
+`…-arm64.dmg` and `…-x64.dmg` on a macOS runner, opens the packed app to check the menu, the dictionary and a journey's
+start, and uploads them as the run's artifact (`demo` by default, `full` on demand). Ad-hoc signed: no Apple Developer
+ID yet, so the first launch needs *Open Anyway*. A stand-in until the Godot build; the game itself is unchanged.
+
 **The full game is unchanged** for players: the edition switch (`EDITION` in `src/game.js`) is off in `dist/index.html`,
 and every demo rule is written so that it does nothing there (`inDemo`, `roadEnd()` in `src/journey.js`).
 

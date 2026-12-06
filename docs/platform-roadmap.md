@@ -13,7 +13,9 @@ play offline.
 
 **Done 6 Dec 2026 (v0.32.0):** the **PC demo** — the road from Ptuj to Bled — is built with `python3 build.py --demo`
 and published on GitHub Pages at **https://dkirbi.github.io/za-govor/** by `.github/workflows/pages-demo.yml`
-(README → *The PC demo*). The installable web app (manifest + service worker) is still open. The demo's scope lives in
+(README → *The PC demo*). The installable web app (manifest + service worker) is still open. A **macOS test build**
+(`desktop/`, Electron around the same page, `.github/workflows/mac-dmg.yml`) gives `.dmg` files for testing on a Mac;
+it is a stand-in until Godot, not the planned Mac release. The demo's scope lives in
 `data/world.json → demo`, so the Godot PC demo can read the same definition.
 
 ## 2. Turn the rules into shared data
