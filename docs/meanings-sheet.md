@@ -44,8 +44,13 @@ Nothing reaches the game until the pull request is merged. A status in the Sheet
      pull requests**. Without it the workflow pushes its branch but cannot open the pull request.
 4. **Try it:** *Actions → Pomeni (word meanings) → Run workflow*. The run's summary page shows the
    report. Delete the downloaded key file from your computer once the secret is saved.
+   The *Run workflow* button only exists once this workflow is on `main`. If steps 1–3 are done before
+   the pull request that adds it is merged, the merge itself starts the first run.
 
 Until steps 1–3 are done, every run says *Pomeni is not set up yet* and does nothing (it does not fail).
+Use a personal Google account for steps 1–2, not a work one: a company's Google Cloud organisation
+usually forbids service-account keys, and the project would belong to the company. The Sheets API is
+free and needs no billing account; don't add one.
 
 ## The review: the *Pomeni* tab
 
@@ -98,7 +103,11 @@ Until steps 1–3 are done, every run says *Pomeni is not set up yet* and does n
 | The run says | Do |
 | --- | --- |
 | *Google Sheets refused … (403). Share the Sheet with …* | share the Sheet with that e-mail as Editor |
+| *The Google Sheets API is not enabled …* | setup step 1.2, then wait a few minutes |
+| *The GOOGLE_SERVICE_ACCOUNT secret is not a service-account key* | the secret was pasted incompletely: update it with the whole `.json` file |
+| *Google turned the key down* | the key was deleted or disabled: make a new JSON key (step 1.4) and update the secret |
 | *no such spreadsheet (404)* | check the `MEANINGS_SHEET_ID` variable |
+| *Service account key creation is disabled* (in Google Cloud, at step 1.4) | the account belongs to an organisation that forbids keys: use a personal Google account |
 | *Pomeni changed while this ran* | the tab was sorted or a row added mid-run; nothing was written; run it again |
 | *missing column(s) …* | a header in *Pomeni* was renamed; rename it back |
 | *GitHub would not let this workflow open a pull request* | setup step 3, the last tick |
