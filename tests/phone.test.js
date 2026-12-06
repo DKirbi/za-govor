@@ -1,4 +1,4 @@
-// Phone viewport (390×844, touch): the mesh's taps (Pošlji sends, the last letter again or ⌫ takes one off, the first
+// Phone viewport (390×844, touch): the mesh's taps (the last letter again or Pošlji sends, ⌫ takes one off, the first
 // letter again clears), crosswords and the
 // rock slide are typed on the in-game Slovene keyboard (the system keyboard stays closed),
 // green-fires / black-does-nothing, chest partial reward, darts fit the screen, Premor pauses.
@@ -47,16 +47,13 @@ run(async () => {
     return { words: window.__ZG.B.words, valid: document.querySelector('.word').classList.contains('valid'), clr: getComputedStyle(c).visibility !== 'hidden' && r.width >= 40 && r.height >= 40 }; });
   check(sel.words === 0 && sel.valid && sel.clr, 'tapped letters wait for a confirmation and show a thumb-size ⌫ button', JSON.stringify({ word, ...sel }));
   await shot('phone-01-mesh');
-  // Game Director, 29 Nov 2026 (supersedes "a second tap on the last letter sends"): tapping the last letter again takes
-  // it off, ⌫ next to the word takes the last letter off, tapping the first letter again clears the whole word
+  // progression-design §11.5: ⌫ next to the word takes the last letter off, tapping the first letter again clears the whole
+  // word (Game Director, 29 Nov 2026), tapping the last letter again sends it (6 Dec 2026, back from 29 Nov)
   const pathNow = () => page.evaluate(() => ({ n: window.__ZG.B.path.length, typed: window.__ZG.B.typed, words: window.__ZG.B.words }));
-  await tapTile(tiles[tiles.length - 1]); await sleep(150);
-  const popped = await pathNow();
-  check(popped.n === tiles.length - 1 && popped.typed === word.slice(0, -1) && popped.words === 0, 'a second tap on the last letter takes it off (nothing is sent)', JSON.stringify(popped));
   const bs = await page.evaluate(() => { const c = document.querySelector('.wordbar .btn.clr'); return { text: c.textContent, label: c.getAttribute('aria-label') }; });
   { const [x, y] = await center(page, '.wordbar .btn.clr', 0); await page.touchscreen.tap(x, y); } await sleep(150);
   const afterBs = await pathNow();
-  check(bs.text === '⌫' && /zadnjo črko/.test(bs.label) && afterBs.n === tiles.length - 2 && afterBs.words === 0, '⌫ next to the word (not ✕) takes the last letter off', JSON.stringify({ bs, afterBs }));
+  check(bs.text === '⌫' && /zadnjo črko/.test(bs.label) && afterBs.n === tiles.length - 1 && afterBs.typed === word.slice(0, -1) && afterBs.words === 0, '⌫ next to the word (not ✕) takes the last letter off', JSON.stringify({ bs, afterBs }));
   await tapTile(tiles[0]); await sleep(150);
   const cleared = await pathNow();
   check(cleared.n === 0 && cleared.typed === '' && cleared.words === 0, 'tapping the first letter again clears the whole word', JSON.stringify(cleared));
@@ -68,11 +65,12 @@ run(async () => {
   await tapTile(tiles[0]); await sleep(150);
   const none = await pathNow();
   check(one.n === 1 && none.n === 0 && none.words === 0, 'a drag taken back to the first letter leaves that letter; tapping it again takes it off', JSON.stringify({ one, none }));
-  // a tapped word goes out with Pošlji
+  // a tapped word goes out with a second tap on its last letter
   for (const i of tiles) await tapTile(i);
   await sleep(120);
-  { const [x, y] = await center(page, '.wordbar .btn.send', 0); await page.touchscreen.tap(x, y); } await sleep(700);
-  check(await page.evaluate(() => window.__ZG.B.words === 1), 'Pošlji sends the tapped word');
+  const waiting = await pathNow();
+  await tapTile(tiles[tiles.length - 1]); await sleep(700);
+  check(waiting.n === tiles.length && waiting.words === 0 && await page.evaluate(() => window.__ZG.B.words === 1), 'a second tap on the last letter sends the tapped word', JSON.stringify(waiting));
   // or Pošlji next to the word, for a tapped word
   await page.evaluate(() => { const B = window.__ZG.B; B.enemies.forEach(e => { e.hp = e.maxHp; }); }); await sleep(900);
   const [, tiles2] = await page.evaluate(() => [...window.__ZG.allWords().entries()].find(([w]) => w.length >= 4));
