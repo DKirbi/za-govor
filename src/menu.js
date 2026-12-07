@@ -31,6 +31,7 @@ function renderTitle() {
         onfocus: () => { S.menuSel = it.id; },
         onclick: () => { S.menuSel = it.id; sfx('sel'); it.fn(); } },
         h('span', { class: 'mm-label' }, it.label), it.sub ? h('span', { class: 'mm-sub' }, `(${it.sub})`) : null))))),
+    EDITION.demo ? h('p', { class: 'mm-demo' }, h('b', {}, 'Demo'), ' · ', DEMO.span || '') : null,
     versionLine('mm-version')));
   // keyboard players land on the menu ready to move; on a phone nothing is pre-focused
   if (cur && !S.mobile) cur.focus({ preventScroll: true });
@@ -47,9 +48,11 @@ function menuKey(e) {
 }
 
 // The version of this build (semantic versioning, see CHANGELOG.md): stage, number and, for bug reports, the commit.
+// The PC demo says so first (demo · zaprta alfa · v0.32.0 · 1a2b3c4).
 const STAGE = BUILD.stage || '';
 function versionLine(cls) {
-  return h('p', { class: cls, title: `Različica ${BUILD.version}${BUILD.commit ? ', gradnja ' + BUILD.commit : ''}` },
+  return h('p', { class: cls, title: `Različica ${BUILD.version}${EDITION.demo ? ' (demo)' : ''}${BUILD.commit ? ', gradnja ' + BUILD.commit : ''}` },
+    EDITION.demo ? [h('span', { class: 'ed' }, 'demo'), ' · '] : null,
     STAGE ? h('span', {}, STAGE) : null, STAGE ? ' · ' : null, h('span', {}, 'v' + BUILD.version),
     BUILD.commit ? h('span', { class: 'commit' }, ' · ' + BUILD.commit) : null);
 }
@@ -87,6 +90,8 @@ const KNOW = [
   { id: 'ucenjak', text: 'Zahtevnejše besede, malo pomoči.' },
   { id: 'molj', text: 'Za križankarje in pametnjakoviče.' }];
 const setupVal = k => S.setup ? S.setup[k] : S[k];
+// The developer switches (Preizkusni način) are left out of the public PC demo; ?razvoj in its address brings them back.
+const DEV_OPTS = !EDITION.demo || (() => { try { return new URLSearchParams(location.search).has('razvoj'); } catch (e) { return false; } })();
 function applySetup() {
   const U = S.setup; if (!U) return;
   S.mode = U.mode; S.know = U.know; S.suggest = U.suggest; S.testMode = U.testMode;
@@ -97,7 +102,7 @@ function applySetup() {
 function setupNext() { sfx('sel'); go('pick'); }
 
 function renderNewRun() {
-  if (!S.setup) S.setup = { mode: S.mode, know: S.know, suggest: S.suggest, tutOn: S.tutOn, testMode: S.testMode };
+  if (!S.setup) S.setup = { mode: S.mode, know: S.know, suggest: S.suggest, tutOn: S.tutOn, testMode: DEV_OPTS && S.testMode };
   const U = S.setup, R = S.run && !S.run.over ? S.run : null, saved = !R && SAVED ? regionName(SAVED.region) : null;
   const tick = () => h('span', { class: 'tick', 'aria-hidden': 'true' });
   const radio = (group, id, kids, cls = '') => h('label', { class: `choice ${cls}` + (U[group] === id ? ' on' : ''), 'data-group': group, 'data-id': id },
@@ -124,8 +129,8 @@ function renderNewRun() {
             toggle('suggest', 'Predlogi besed med igro', 'Pod mrežo se pokažejo besede, ki jih lahko sestaviš.')) : null]))),
     h('div', { class: 'set-opts' },
       toggle('tutOn', 'Pokaži razlage ugank', 'Pred prvo uganko vsake vrste kratka razlaga s sliko. Čas medtem stoji.'),
-      h('div', { class: 'devbox' }, h('span', { class: 'devtag' }, 'Razvoj'),
-        toggle('testMode', 'Preizkusni način', '200 zlatnikov, vsi junaki na izbiro, postaje in pokrajine lahko preskočiš.'))),
+      DEV_OPTS ? h('div', { class: 'devbox' }, h('span', { class: 'devtag' }, 'Razvoj'),
+        toggle('testMode', 'Preizkusni način', '200 zlatnikov, vsi junaki na izbiro, postaje in pokrajine lahko preskočiš.')) : null),
     statsAsk(),
     R ? h('p', { class: 'note' }, `Začeta pot (${WORLD.regions[R.ri].name}) se konča, ko izbereš junaka za novo pot.`)
       : saved ? h('p', { class: 'note' }, `Shranjena pot (${saved}) se izbriše, ko izbereš junaka za novo pot.`) : null,
@@ -286,6 +291,7 @@ function renderAbout(at) {
     crumb(),
     pageH1('O igri'),
     h('p', { class: 'lead' }, h('i', {}, 'Za govor!'), ' je besedna igra vlog s slovanskimi bogovi in junaki slovenskega ljudskega izročila. Junaki se bojujejo z besedami: prava beseda je napad, daljša udari močneje.'),
+    EDITION.demo ? h('p', { class: 'demonote' }, h('b', {}, 'Demo različica za računalnik. '), DEMO.about || '') : null,
     h('p', {}, 'Pot vodi po Sloveniji, od Ptuja do Ljubljanskega gradu, kjer čaka zmaj. Začneš z enim junakom. Na poti srečaš nasprotnike, skrinje, plazove, vodnjake, krošnjarje, svetišča bogov in nove junake; v družini so največ trije, bog le eden. Zdravje se po bitki ne vrne samo: junaki se pozdravijo pri vodnjaku, ob novi ravni pa se pozdravijo do konca. Zlatnike zapraviš pri krošnjarju za napoje, strupe in predmete.'),
     h('p', { class: 'muted' }, STAGE === 'zaprta alfa' ? 'Igra je v zaprti alfi: igrajo jo povabljeni preizkuševalci. Še nastaja in se po vsakem preizkusu spremeni.' : 'Igra še nastaja in se po vsakem preizkusu spremeni.'),
     versionLine('about-version'),
