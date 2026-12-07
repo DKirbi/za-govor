@@ -25,7 +25,7 @@ run(async () => {
   for (let i = 0; i < 40 && await page.evaluate(() => window.__ZG.S.screen) !== 'result'; i++) await sleep(150);
   await page.keyboard.press('Enter'); await sleep(500);
   const choice = await page.evaluate(() => ({ screen: window.__ZG.S.screen, box: (document.querySelector('.godchoice') || {}).textContent || '',
-    btns: [...document.querySelectorAll('.godword .row .btn')].map(b => b.textContent.trim()) }));
+    btns: [...document.querySelectorAll('.godword .hm-foot .btn')].map(b => b.textContent.trim()) }));
   check(choice.screen === 'godword' && /Dar ali zaveza/.test(choice.box) && /svojega tekmeca Velesa/.test(choice.box) && /na naslednjo/.test(choice.box) &&
     choice.btns[0].startsWith('Obdrži dar') && choice.btns[1] === 'Povabi ga v družino',
     'beaten after a prayer, Perun offers a choice: keep his gift, or invite him (he will challenge his rival Veles on the next journey)', JSON.stringify(choice));
