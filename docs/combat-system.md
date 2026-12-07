@@ -61,6 +61,33 @@ The same interruption rule applies to both sides: hero attacks can be interrupte
   waits for the zagovor to close.
 - A boss's second phase (the Lintvern's) starts after an event, never inside it.
 
+## 3b. Formation: three on a side in two columns (Game Director, 6 Dec 2026)
+
+**Status:** CONFIRMED (the idea) and IMPLEMENTED (v0.33.0, `FORMATIONS` and `formSlots` in `src/game.js`); who stands
+where is OPEN.
+
+- On a phone three heroes and three enemies in one row did not fit: the third hero stood in the first enemy. Now **three
+  on a side stand in two columns with depth**: **two in front** (towards the other side; the nearer one lower, the
+  farther one higher) **and one behind**, at middle depth. The enemies mirror the heroes. One or two on a side still
+  stand in a row.
+- The other formation, **one in front and two behind**, is built (`FORMATIONS['1-2']`) but not used yet.
+- **The order decides the place:** the party's first hero (the starter) stands in front, nearest; the second in front,
+  farther; the third behind. Enemies the same, by their place in the battle. Choosing or shuffling the places is for
+  later (Game Director: "we can think of shuffling them later"). The visual front has no effect on the rules yet (e.g.
+  Svarog's hammer still falls on the first living hero, who now also stands in front).
+- Figures overlap by depth (the nearer one is drawn over the others); every name and health bar stays on top. The far
+  row rises less in a short scene (a phone's scene shrinks to 170 px when the word bar grows), so no head or status line
+  is cut off.
+
+## 3c. Attack cards without text (Game Director, 6 Dec 2026)
+
+**Status:** CONFIRMED and IMPLEMENTED (v0.33.0, `spawnCard` and `cardFigures` in `src/game.js`).
+
+- "No one will read the text": a painted attack card (a hero's skill, an enemy's folk board) shows **the skill's name on
+  its plate** and **the numbers with their badges on the painting** (−8, ⚔↑ +3, 🛡↑ +4, a heal in green). The word, *vsem*,
+  *gori*, *strup* and other text are left out; the battle log keeps them. Plain text cards (the party's joint blow, a god's
+  gift) are unchanged.
+
 ## 4. Screen communication and special effects
 
 Enemies may have unique actions, statuses and special effects. Their current states should be communicated clearly on screen, using appropriate combinations of:

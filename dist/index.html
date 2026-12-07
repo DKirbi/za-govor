@@ -1839,6 +1839,39 @@ body.mobile .belt-toasts { left: 10px; right: 10px; }
 .skillcards.compact .sc.tbd .sc-num { font-size: 18px; }
 .skillcards.compact .sc.tbd .sc-board small { font-size: 9.5px; }
 
+/* ============================================================ formation: three on a side in two columns with depth
+   (renderParty, renderEnemies; Game Director, 6 Dec 2026). --w is the step between columns, --r how much higher the far
+   row stands; the box is sized so the scene keeps its place. Figures overlap by depth (the near one in front); every
+   name and health bar stays over every figure. */
+/* the far row rises less in a short scene (the phone's scene gives way to the word bar), so no head is cut off */
+.battle > .scene { container-type: size; }
+.battle .scene .form3 { --r: clamp(30px, calc(100cqh - 214px), 70px); display: block; width: calc(var(--w) * var(--fx) + var(--bw)); height: calc(var(--r) + var(--bh)); }
+.battle .scene .party.form3 { --w: 100px; --fx: 1.65; --bw: 96px; --bh: 130px; }
+.battle .scene .enemies.form3 { --w: 104px; --fx: 1.8; --bw: 100px; --bh: 150px; }
+.battle .scene .form3 > * { position: absolute; bottom: calc(var(--r) * var(--y)); }
+.battle .scene .party.form3 > * { left: calc(var(--w) * var(--x)); }
+.battle .scene .enemies.form3 > * { right: calc(var(--w) * var(--x)); }
+.form3 > .slot-fn { --x: var(--fx); --y: 0; --z: 3; } .form3 > .slot-ff { --x: 1; --y: 1; --z: 1; } .form3 > .slot-bm { --x: 0; --y: .5; --z: 2; }
+.form3 > .slot-fm { --x: 1.4; --y: .5; --z: 2; } .form3 > .slot-bn { --x: .55; --y: 0; --z: 3; } .form3 > .slot-bf { --x: 0; --y: 1; --z: 1; }
+.battle .scene .form3 > * > .spr { z-index: var(--z); }
+.battle .scene .form3 > * > :not(.spr) { position: relative; z-index: 4; }
+.battle .scene > .cards, .battle .scene > .floats { z-index: 6; }   /* attack cards and numbers over every name and bar */
+/* on a phone the scene can be 170 px tall: both rows stand lower (the line of notes under the party stays clear) */
+body.mobile .battle .scene .party, body.mobile .battle .scene .enemies { bottom: 26px; }
+body.mobile .battle .scene .partyhp { bottom: 6px; }
+body.mobile .battle .scene .form3 { --r: clamp(22px, calc(100cqh - 146px), 44px); }
+body.mobile .battle .scene .party.form3 { --w: 56px; --bw: 54px; --bh: 74px; }
+body.mobile .battle .scene .enemies.form3 { --w: 60px; --bw: 64px; --bh: 100px; }
+
+/* attack cards: the skill's name on the plate, the numbers and their badges on the painting (Game Director, 6 Dec 2026) */
+.card.folk .pic { position: relative; }
+.card.folk .figs { position: absolute; right: 4px; bottom: 4px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px; max-width: calc(100% - 8px); }
+.card.folk .fig { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 5px; background: rgba(18, 12, 9, .84); border: 1px solid rgba(0, 0, 0, .6);
+  font: 800 15px/1.25 system-ui, sans-serif; color: #f6ecd2; text-shadow: 0 1px 0 #000; white-space: nowrap; }
+.card.folk.t1 .fig { font-size: 13px; } .card.folk.t3 .fig { font-size: 18px; }
+.card.folk .fig.dmg { color: #ff8f80; } .card.folk .fig.heal { color: #9fe68f; } .card.folk .fig.up { color: #f6ecd2; }
+.card.folk .fig .fxi { height: 1.05em; width: auto; image-rendering: pixelated; }
+
 /* ---------- Title scene: "Za govor!" over a dusk landscape (src/title.js, art from tools/art_title.py) ----------
    Sizes are in art pixels times --s, the whole-number scale; animations move one art pixel per step. */
 .sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -3341,7 +3374,7 @@ const xpNeed = () => 100 * S.level;
 const letterEq = (tile, typed) => tile === typed;
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.32.1", "stage": "zaprta alfa", "commit": ""};
+const BUILD = {"version": "0.33.0", "stage": "zaprta alfa", "commit": ""};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
@@ -3656,6 +3689,18 @@ function renderMeta() {
 }
 const asleep = hIdx => !!B.sleep[hIdx] || S.heroes[hIdx].down || busy(hIdx);   // a fallen hero's letters go grey too, and Kurent's while he dances
 const holdsBack = k => !!(B && B.node.challenge && B.node.challenge.own && HEROES[k] && HEROES[k].id === B.node.challenge.god);
+// Formation (Game Director, 6 Dec 2026): three on a side stand in two columns with depth instead of one long row, so
+// both sides fit a phone's scene without a hero standing in an enemy. '2-1': two in front (towards the other side; the
+// nearer one lower, the farther one higher) and one behind them; '1-2': one in front and two behind. The enemies mirror
+// the heroes. Who stands where follows the order (the first in front, nearest); choosing it is for later (OPEN).
+// Slots: f/b = front or back column, n/m/f = near, middle or far in depth. One or two on a side stay in a row.
+const FORMATIONS = { '2-1': ['fn', 'ff', 'bm'], '1-2': ['fm', 'bn', 'bf'] };
+const FORMATION = { party: '2-1', foes: '2-1' };
+function formSlots(box, n, form) {
+  box.classList.toggle('form3', n === 3);
+  if (n !== 3) return;
+  [...box.children].forEach((el, i) => el.classList.add('slot-' + FORMATIONS[form][i]));
+}
 function renderParty() {
   UI.party.innerHTML = ''; UI.heroBars = [];
   UI.heroEls = HEROES.map((hr, i) => {
@@ -3668,6 +3713,7 @@ function renderParty() {
       h('span', { class: 'hpnum' }, h('i', { class: 'owndia', style: { '--c': ownC(i) }, title: `${hr.name}: črke te barve` }), h('span', { class: 'lv', title: `Raven ${st.lvl}`, ref: l => bar.lv = l }), h('span', { ref: n => bar.num = n }))));
     UI.heroBars.push(bar); return el;
   });
+  formSlots(UI.party, HEROES.length, FORMATION.party);
   renderPartyHp();
 }
 // what shows above a hero: attack and defence icons (src/effects.js), then asleep, knocked out or dancing
@@ -3717,6 +3763,7 @@ function renderEnemies() {
       h('span', { class: 'hpnum' }, `${e.hp}/${e.maxHp}`),
       pips));
   });
+  formSlots(UI.enemies, B.enemies.length, FORMATION.foes);
 }
 const sz = e => S.mobile ? Math.round(e.size * 0.7) : e.size;
 function setTarget(i) {
@@ -3834,11 +3881,11 @@ function spawnCard(actorEl, o, ctx = UI) {
     if (paint) pic.append(h('img', { src: paint.src, alt: '', draggable: 'false' }));
     else if (skill) pic.append(h('div', { class: 'tbd', 'aria-hidden': 'true' }, '???'));
     else pic.innerHTML = CardArt.svg(o.art, o.tier);
-    const cap = h('div', { class: 'cap' }, h('b', {}, o.move));
-    if (o.tier > 1 && o.word) cap.append(' ', h('span', { class: 'wd' }, o.word));
-    if (o.value != null) cap.append(' ', h('span', { class: 'vl' }, fxText(o.value)));
-    if (o.tier === 3 && o.extra) cap.append(h('span', { class: 'ex' }, fxText(o.extra)));
-    card.append(pic, cap);
+    // Game Director, 6 Dec 2026: no one reads text mid-battle. The plate says only the skill's name; the numbers and
+    // their badges sit on the painting (cardFigures); the word, "vsem", "gori" and the rest are left out (the log keeps them).
+    const figs = cardFigures(o.value);
+    if (figs) pic.append(figs);
+    card.append(pic, h('div', { class: 'cap' }, h('b', {}, o.move)));
   } else if (o.tier === 1) card.append(`${o.name} · ${o.move}`, ...(o.value != null ? [' · ', ...fxText(o.value)] : []));
   else {
     if (o.tier === 3) card.append(h('div', { class: 'pt' }, o.portrait || o.name[0]));
@@ -3865,6 +3912,20 @@ function spawnCard(actorEl, o, ctx = UI) {
   const over = parseFloat(card.style.bottom) + card.offsetHeight - (H - 4);
   if (over > 0) card.style.bottom = (parseFloat(card.style.bottom) - over) + 'px';
   setTimeout(() => card.remove(), dur * 1000 + 50);
+}
+// a card's value as figures for the painting: "−8", "{atk+} +3 vsem", "+12 zdravja · ščit +4" → −8 | ⚔↑ +3 | +12 (green),
+// 🛡↑ +4. Only numbers and effect icons stay; a part with no number (strup, ščit ujame) is left out.
+function cardFigures(value) {
+  if (value == null) return null;
+  const parts = String(value).split(' · ').map(part => {
+    const t = part.replace(/ščit\s*/g, '{def+}');
+    const num = t.match(/[−+-]?\s?\d+(?:,\d+)?\s?%?|×\s?\d+(?:,\d+)?/);
+    if (!num) return null;
+    const icons = [...t.matchAll(/\{(atk|def)[+-]\}/g)].map(m => m[0]).join('');
+    const n = num[0].replace(/\s/g, ''), kind = /^[−-]/.test(n) ? 'dmg' : /zdrav/.test(part) || /^\+/.test(n) && !icons ? 'heal' : 'up';
+    return h('span', { class: 'fig ' + kind }, icons ? fxText(icons) : null, n);
+  }).filter(Boolean);
+  return parts.length ? h('span', { class: 'figs' }, parts) : null;
 }
 function floatOn(el, text, kind) {
   if (!el || !UI.floats) return;

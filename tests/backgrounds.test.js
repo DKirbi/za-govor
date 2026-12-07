@@ -125,7 +125,8 @@ run(async () => {
   await ev(() => { const Z = window.__ZG; Z.stopBattle(Z.S.run.stops.find(s => s.kind === 'battle')); Z.B.enemies.forEach(e => { e.charge = -99; }); }); await sleep(300);
   const bstack = await ev(() => { const sc = document.querySelector('.scene'), z = e => getComputedStyle(e).zIndex, q = s => sc.querySelector(s);
     return { fg: z(q('.pbg-l.front')), hp: z(q('.partyhp')), cards: z(q('.cards')), floats: z(q('.floats')), party: z(q('.party')), enemies: z(q('.enemies')) }; });
-  check(bstack.fg === '1' && bstack.party === 'auto' && bstack.enemies === 'auto' && bstack.hp === '2' && bstack.cards === '2' && bstack.floats === '2',
+  // 6 Dec 2026 (formation): the cards and numbers also stay over the actors' names and bars (z-index 4 in a formation)
+  check(bstack.fg === '1' && bstack.party === 'auto' && bstack.enemies === 'auto' && bstack.hp === '2' && +bstack.cards > 4 && +bstack.floats > 4,
     'in battle C\'s foreground is in front of the actors but under the health bar, the cards and the numbers', JSON.stringify(bstack));
   const still = await ev(async () => { const c = () => document.querySelector('[data-layer="clouds"]').style.backgroundPosition; const a = c(); await new Promise(r => setTimeout(r, 700)); return [a, c()]; });
   check(still[0] === still[1], 'with reduced motion C\'s clouds stand still', still.join(' → '));
