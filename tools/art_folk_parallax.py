@@ -58,6 +58,10 @@ BASE_FADE = 36
 #   cols: (left, right) only these master columns (a part of a borrowed picture, or a strip cut wall to wall);
 #   haze: (r, g, b, amount) far away: the colours mixed towards the air's colour;
 #   span: the finished tile stretched (under 1 %) to exactly this many view widths, to repeat with a landmark;
+#   sink: the layer sits this many view px lower than Codex's composite puts it (Game Director, 6 Dec 2026: "the
+#         mountains are set too high as they are hovering in air"). A far slice whose painted base ends above the next
+#         layer showed the sky under it across the wide computer scene; sunk, a nearer layer hides its base. Layers that
+#         stand on it sink with it (Zlatorog on Triglav's peaks). Measured by tests/parallax.test.js (grounded);
 #   floor: the slice stands on the ground (Game Director, 27 Nov 2026: slices floated over the lane with the sky showing
 #          under them). In every column whose lowest paint lies in the lower `floor` share of the slice's painted height,
 #          a base is painted under that paint, continuing the slice's own painting (`grounded`), down to FLOOR_REACH
@@ -107,8 +111,8 @@ STUDIES = {
         'layers': [
             ('sky', 'sky.png', (-8, -8, 116, 116), 'fill', {'tile': True}),
             ('clouds', 'clouds.png', (0, 0, 100, 100), 'fill', {'tile': True}),
-            ('distant-hills', 'distant-hills.png', (0, 7.4, 100, 59.2), 'fill', {'tile': True}),
-            ('mountain', 'peca-mountain.png', (0, 10.6, 100, 51), 'fill', {'tile': True, 'period': 2}),
+            ('distant-hills', 'distant-hills.png', (0, 7.4, 100, 59.2), 'fill', {'tile': True, 'sink': 30}),   # the sunk mountain no longer covers its base
+            ('mountain', 'peca-mountain.png', (0, 10.6, 100, 51), 'fill', {'tile': True, 'period': 2, 'sink': 32}),
             ('forest', 'midground-forest.png', (0, 20.7, 100, 51), 'fill', {'tile': True, 'floor': 0.5}),
             ('cave-rock', 'cave-rock.png', (36.5, 29.8, 63.5, 44.6), 'fill', {'tile': True, 'period': 3}),
             ('ground', 'foreground-ground.png', (-35, 31, 170, 80), 'fill', {'tile': True, 'stand': True}),
@@ -124,8 +128,8 @@ STUDIES = {
             ('sky', 'sky.png', (0, 0, 100, 100), 'fill', {}),
             ('clouds', 'clouds.png', (0, 0, 100, 100), 'fill', {'tile': True}),
             ('distant-foothills', 'distant-foothills.png', (0, 0, 100, 100), 'fill', {'tile': True}),
-            ('distant-peaks', 'distant-peaks.png', (0, 4, 100, 55.6), 'fill', {'tile': True, 'period': 2}),
-            ('zlatorog', 'zlatorog-ibex.png', (20, 31, 5.5, None), 'fill', {'tile': True, 'period': 2, 'mirror': False}),   # a hoof tip at the edge, not a cut
+            ('distant-peaks', 'distant-peaks.png', (0, 4, 100, 55.6), 'fill', {'tile': True, 'period': 2, 'sink': 36}),
+            ('zlatorog', 'zlatorog-ibex.png', (20, 31, 5.5, None), 'fill', {'tile': True, 'period': 2, 'mirror': False, 'sink': 36}),   # a hoof tip at the edge, not a cut; stands on the peaks, sinks with them
             ('midground-forest', 'midground-forest.png', (-22, -8, 144, 85), 'fill', {'tile': True, 'floor': 0.5}),
             ('grass-lane', 'foreground-grass-lane.png', (-48, -14, 196, 116), 'fill', {'tile': True, 'stand': True}),
             ('flowers', 'foreground-flowers.png', (-15, 23, 130, 77), 'fill', {'tile': True, 'front': True}),
@@ -141,7 +145,7 @@ STUDIES = {
         'layers': [
             ('sky', 'sky.png', (0, 0, 100, 100), 'fill', {}),
             ('clouds', 'clouds.png', (-15, -1, 130, None), 'fill', {'tile': True}),
-            ('distant-mountains', 'distant-mountains.png', (0, 0, 100, 100), 'fill', {'tile': True}),
+            ('distant-mountains', 'distant-mountains.png', (0, 0, 100, 100), 'fill', {'tile': True, 'sink': 64}),
             ('forested-shoreline', 'forested-shoreline.png', (0, 0, 100, 100), 'fill', {'tile': True}),
             ('castle-cliff', 'castle-cliff.png', (0, 0, 100, 100), 'fill', {'tile': True, 'period': 2.5}),
             ('lake-water', 'lake-water.png', (0, 0, 100, 100), 'fill', {'tile': True, 'floor': 0.5}),
@@ -194,8 +198,8 @@ STUDIES = {
         'layers': [
             ('sky', 'sky.png', (0, 0, 100, 100), 'fill', {'tile': True}),
             ('clouds', 'clouds.png', (0, 0, 100, 100), 'fill', {'tile': True}),
-            ('ridge', 'distant-wetland-ridge.png', (0, 0, 100, 100), 'fill', {'tile': True}),
-            ('far-meadow', 'far-meadow-transition.png', (0, 0, 100, 100), 'fill', {'tile': True}),
+            ('ridge', 'distant-wetland-ridge.png', (0, 0, 100, 100), 'fill', {'tile': True, 'sink': 20}),   # with far-meadow's 12, which covers its base
+            ('far-meadow', 'far-meadow-transition.png', (0, 0, 100, 100), 'fill', {'tile': True, 'sink': 12}),
             # an island of water and reeds with tapered ends: tiled as it is, a wedge of the dawn sky showed down to the
             # lane between two copies (27 Nov 2026), so each copy's tapered end overlaps the next one's start
             ('channels', 'wetland-channels-reeds.png', (0, 0, 100, 100), 'fill', {'tile': True, 'wrap': 131, 'floor': 0.5}),
@@ -230,7 +234,7 @@ STUDIES = {
         'layers': [   # aligned 1672x941 cutouts; keep the fortress attached to its wooded hill
             ('sky', 'sky.png', (0, 0, 100, 100), 'fill', {'tile': True}),
             ('clouds', 'clouds.png', (0, 0, 100, 100), 'fill', {'tile': True}),
-            ('distant-basin-hills', 'distant-basin-hills.png', (0, 0, 100, 100), 'fill', {'tile': True}),
+            ('distant-basin-hills', 'distant-basin-hills.png', (0, 0, 100, 100), 'fill', {'tile': True, 'sink': 70}),
             ('ljubljana-old-town', 'ljubljana-old-town.png', (0, 0, 100, 100), 'fill', {'tile': True, 'period': 2}),
             ('castle-hill-and-fortress', 'castle-hill-and-fortress.png', (0, 0, 100, 100), 'fill', {'tile': True, 'period': 2}),
             ('near-foreground-tree-frame', 'near-foreground-tree-frame.png', (0, 0, 100, 100), 'fill', {'tile': True, 'period': 2.5, 'floor': 0.25}),
@@ -460,6 +464,7 @@ def build(key, composite=False):
         if composite:
             comp.alpha_composite(im.crop((max(0, -x), max(0, -y), min(im.width, VIEW_W - x), min(im.height, VIEW_H - y))), (max(0, x), max(0, y)))
         im, x, y = trim(im, x, y, sides=not opt.get('tile'))
+        y += opt.get('sink', 0)   # lower than the composite, so a nearer layer hides its base (see `sink` above)
         # A tiling layer whose picture is cut by its left or right side is not seamless (Codex's layers are cut-outs of
         # one scene): its tile joins it to its mirror image on the cut side(s). A layer clear of both sides tiles as it
         # is. A landmark (`period`) is padded with transparency on the right, unless it is cut on both sides.
@@ -500,7 +505,8 @@ def build(key, composite=False):
                        **({'floor': opt['floor']} if opt.get('floor') else {}), **({'blur': opt['blur']} if opt.get('blur') else {}),
                        **({'flip': True} if opt.get('flip') else {}), **({'study': opt['study']} if opt.get('study') else {}),
                        **({'tint': list(opt['tint'])} if opt.get('tint') else {}), **({'haze': list(opt['haze'])} if opt.get('haze') else {}),
-                       **({'cols': list(opt['cols'])} if opt.get('cols') else {}), **({'span': opt['span']} if opt.get('span') else {})})
+                       **({'cols': list(opt['cols'])} if opt.get('cols') else {}), **({'span': opt['span']} if opt.get('span') else {}),
+                       **({'sink': opt['sink']} if opt.get('sink') else {})})
     mp = ROOT / 'art/manifests' / f'{pack}.json'
     old = json.loads(mp.read_text(encoding='utf-8')) if mp.is_file() else {}
     man = {'pack': cfg['name'], 'version': '0.1.0', 'status': old.get('status', 'review'),

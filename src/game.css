@@ -79,7 +79,9 @@ h1, h2, h3 { margin: 0; }
 .bhead .t { font-size: 18px; font-weight: 700; }
 .bhead .t small { font-size: 13px; color: var(--dim); font-weight: 500; margin-left: 6px; }
 .bhead .meta { margin-left: auto; color: var(--dim); font-size: 13px; }
-.scene { position: relative; height: 330px; border-radius: var(--radius); overflow: hidden;
+/* a computer's scene is 430 px tall (Game Director, 6 Dec 2026: the wide PC scene gets about a hundred pixels more height;
+   it was 330); fitScreen (src/playtest.js) gives some of it back in a short window. A phone sets its own height below. */
+.scene { position: relative; height: 430px; border-radius: var(--radius); overflow: hidden;
   background: linear-gradient(180deg, #1c2233 0%, #1a1e2b 62%, #232634 62.2%, #1d2029 100%);
   border: 1px solid var(--line); }
 .party { position: absolute; left: 22px; bottom: 44px; display: flex; gap: 12px; align-items: flex-end; }
@@ -243,10 +245,6 @@ h1, h2, h3 { margin: 0; }
    down the left, the grid and the wheel on the right */
 .wbody .wtop { width: 100%; margin-bottom: 4px; }
 .cwbody.hintside > .wgridwrap { order: 2; flex: 0 0 auto; margin-left: auto; overflow: visible; }
-.wbody.wdesk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 22px; align-items: start; }
-.wbody.wdesk > .clues { padding-top: 6px; min-width: 0; }
-.wright { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.wright .wgridwrap { overflow: visible; }
 .legend-cw { margin-top: 10px; }
 
 /* Overlays */
@@ -1613,6 +1611,34 @@ body.mobile .skillcards.compact ul { gap: 8px; }
 .wheel.mini { width: 150px; pointer-events: none; }
 .wheel.mini .wl { font-size: 17px; }
 body.mobile .wgrid { --cell: 28px; }
+/* Kolo črk on a computer (Game Director, 6 Dec 2026): the keyboard comes first, the wheel is there for the mouse. The
+   crossword stands large on the left, its cells sized to the room it has (54 px at most, 34 at least, the rows within
+   390 px); on the right a field with the word being typed, a smaller wheel, and Razkrij črko with the count under it.
+   A phone keeps the grid over the wheel. */
+.wbody.wide { flex-direction: row; align-items: center; justify-content: center; gap: 24px; }
+.wbody.wide > .wgridwrap { flex: 1 1 0; min-width: 0; container-type: inline-size; display: flex; justify-content: center; overflow: visible; }
+/* three columns (7 Dec 2026): the numbered hints on the left; the grid's number tabs take 24 px left and 19 px on top */
+.wbody.wide { gap: 16px; }
+.wbody.wide > .clues { flex: 0 1 190px; min-width: 150px; max-height: 420px; overflow-y: auto; align-self: center; }
+.wbody.wide > .wside { width: 210px; }
+.wbody.wide .wfield .wword:empty { white-space: normal; line-height: 1.2; }   /* the placeholder may take two lines */
+.wbody.wide .wgrid { --cell: max(24px, min(54px, calc((100cqw - 21px) / var(--gc) - 3px), calc(374px / var(--gr) - 3px))); }
+.wbody.wide .wgrid .cell { font-size: calc(var(--cell) * .48); border-radius: 5px; }
+.wside { flex: none; width: 250px; display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.wfield { display: flex; align-items: center; gap: 6px; min-height: 46px; padding: 4px 5px 4px 12px; border-radius: 8px; background: var(--bg2); border: 1px solid var(--line); }
+.wfield:focus-within, .wfield:has(.wtap:not([hidden])) { border-color: #a98535; }
+.wfield .wword { flex: 1 1 auto; min-width: 0; min-height: 0; text-align: left; font-size: 20px; letter-spacing: .06em; overflow: hidden; text-overflow: ellipsis; }
+.wfield .wword:empty::before { content: attr(data-ph); font-size: 13.5px; font-weight: 500; letter-spacing: 0; color: var(--faint); }
+.wfield .wword.said { white-space: normal; font-size: 13.5px; line-height: 1.25; }
+.wfield .wword .ph { font-size: 12.5px; }
+.wfield .wtap .btn.clr.back { width: 34px; height: 34px; font-size: 17px; }
+.wfield .wtap .btn.send { min-height: 34px; padding: 4px 12px; }
+.wside .wheel { width: 196px; align-self: center; }
+.wside .wheel .wl { font-size: 21px; }
+.wside .wheel .wshuffle { font-size: 19px; }
+.wfoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; font-size: 13px; }
+.wfoot .wrev { min-height: 30px; padding: 3px 10px; font-size: 13px; white-space: nowrap; }
+.wfoot .wrev kbd { margin-left: 2px; }
 
 /* a boss's crown, floating over its head on the road and in battle (Game Director, 27 Nov 2026: instead of "Šef") */
 .actor.foe.boss > .crown { position: absolute; left: 50%; bottom: calc(100% - var(--crown-dip, 4px)); width: 30px; aspect-ratio: 11 / 7; z-index: 3;

@@ -148,7 +148,10 @@ function renderWheel() {
   if (boss) UI.puzzle.append(UI.bossStrip);
   else if (C.timer !== Infinity) UI.puzzle.append(h('div', { class: 'timer' }, h('i', { ref: el => UI.cwTimer = el, style: { width: clamp(100 * C.timer / C.timerMax, 0, 100) + '%' } })));
   C.cellEls = new Map();
-  const grid = h('div', { class: 'cwgrid wgrid', style: { 'grid-template-columns': `repeat(${D.cols}, var(--cell))` } });
+  // a computer (Game Director, 6 Dec 2026): the keyboard comes first. The crossword is large on the left (its cells sized
+  // to the room it has, game.css); the word being typed, a smaller wheel for the mouse and the help stand on its right
+  const wide = !S.mobile;
+  const grid = h('div', { class: 'cwgrid wgrid', style: { 'grid-template-columns': `repeat(${D.cols}, var(--cell))`, '--gc': D.cols, '--gr': D.rows } });
   for (let r = 0; r < D.rows; r++) for (let c = 0; c < D.cols; c++) {
     const key = r + ',' + c;
     if (!C.cells.has(key)) { grid.append(h('div', { class: 'cell void' })); continue; }
@@ -165,8 +168,11 @@ function renderWheel() {
   C.wheel = h('div', { class: 'wheel', role: 'group', 'aria-label': 'Kolo črk' }, svg, ...C.wlEls,
     h('button', { class: 'wshuffle', title: 'Premešaj črke (presledek)', 'aria-label': 'Premešaj črke', onpointerdown: e => e.stopPropagation(), onclick: wheelShuffle }, '⟳'));
   wheelPointer(C);
-  C.wordEl = h('div', { class: 'wword', 'aria-live': 'polite' });
-  C.revBtn = C.reveals > 0 ? h('button', { class: 'btn small wrev', title: 'Razkrij črko: pokaže eno črko v križanki; beseda z njo udari s pol moči', onclick: wheelReveal }, '') : null;
+  // on a computer the word stands in a field that asks for the keyboard while it is empty (game.css: data-ph)
+  C.wordEl = h('div', { class: 'wword', 'aria-live': 'polite', 'data-ph': wide ? 'Tipkaj besedo in pritisni Enter' : null });
+  C.revTxt = h('span');
+  C.revBtn = C.reveals > 0 ? h('button', { class: 'btn small wrev', title: 'Razkrij črko (?): pokaže eno črko v križanki; beseda z njo udari s pol moči', onclick: wheelReveal },
+    C.revTxt, wide ? [' ', h('kbd', {}, '?')] : null) : null;
   C.extraEl = h('span', { class: 'wextra muted' });
   // a tapped word goes out with a second tap on its last letter (Game Director, 6 Dec 2026) or with Pošlji, and ⌫ takes
   // its last letter off (30 Nov 2026, as in the mesh); the two buttons take the count's place while letters are tapped,
@@ -174,13 +180,18 @@ function renderWheel() {
   C.backBtn = h('button', { class: 'btn clr back', type: 'button', 'aria-label': 'Briši zadnjo črko', title: 'Briši zadnjo črko (Backspace)', onclick: wheelBack }, '⌫');
   C.sendBtn = h('button', { class: 'btn primary small send', type: 'button', title: 'Pošlji besedo (Enter)', onclick: () => wheelSubmit() }, 'Pošlji');
   C.tapEl = h('span', { class: 'wtap' }, C.backBtn, C.sendBtn);
-  // the word being made sits between Razkrij črko and the count (or ⌫ and Pošlji), in one row over the wheel
-  const gw = h('div', { class: 'wgridwrap' }, grid), row = h('div', { class: 'wrow' }, C.revBtn || h('span'), C.wordEl, h('span', { class: 'wend' }, C.extraEl, C.tapEl));
-  const top = h('div', { class: 'cwbody wtop' }, gw, list), body = h('div', { class: 'wbody' }, top, row, C.wheel);
-  UI.puzzle.append(body);
-  cwFit(C, top, grid);
-  // a computer: the hints down the left, the grid with the wheel under it on the right
-  if (!S.mobile && top.classList.contains('hintside')) { body.classList.add('wdesk'); body.replaceChildren(list, h('div', { class: 'wright' }, gw, row, C.wheel)); }
+  // the word being made sits between Razkrij črko and the count (or ⌫ and Pošlji), in one row over the wheel. On a
+  // computer three columns (Game Director, 7 Dec 2026): the numbered hints, the crossword large in the middle, and the
+  // word typed in a field over a smaller wheel, with Razkrij črko and the count under it
+  const gw = h('div', { class: 'wgridwrap' }, grid);
+  if (wide) UI.puzzle.append(h('div', { class: 'wbody wide' }, list, gw,
+    h('div', { class: 'wside' }, h('div', { class: 'wfield' }, C.wordEl, C.tapEl), C.wheel, h('div', { class: 'wfoot' }, C.revBtn || h('span'), C.extraEl))));
+  else {
+    const top = h('div', { class: 'cwbody wtop' }, gw, list);
+    UI.puzzle.append(h('div', { class: 'wbody' }, top, h('div', { class: 'wrow' }, C.revBtn || h('span'), C.wordEl, h('span', { class: 'wend' }, C.extraEl, C.tapEl)), C.wheel));
+    cwFit(C, top, grid);
+  }
+  C.wide = wide;
   if (B.paused) UI.puzzle.append(h('div', { class: 'pausebanner' }, h('div', {}, 'Premor — ', h('button', { class: 'btn', onclick: togglePause }, 'Nadaljuj'))));
   wheelPaint();
 }
@@ -195,19 +206,24 @@ function wheelPaint() {
   C.wlEls.forEach((el, i) => { el.textContent = UP(C.D.letters[i]); el.classList.toggle('on', C.sel.includes(i)); });
   const pts = C.sel.map(i => C.pos[i]); if (C.drag && C.pt && pts.length) pts.push(C.pt);
   C.line.setAttribute('points', pts.map(p => p.join(',')).join(' '));
+  // a new word started: the last word's message gives way at once, so letters typed quickly after it show (6 Dec 2026)
+  if (C.sel.length && C.wordEl.classList.contains('said')) { clearTimeout(C.sayT); C.wordEl.className = 'wword'; }
   if (!C.wordEl.classList.contains('said')) {
     C.wordEl.textContent = UP(C.sel.map(i => C.D.letters[i]).join(''));
     // a timed wheel says in a few words what it wants while nothing is being made (the rules are behind ?)
     if (!C.sel.length && shortWheel(C.kind)) C.wordEl.append(h('span', { class: 'ph' }, C.kind === 'ambush' ? 'vsaka beseda je udarec'
       : C.D.entries.some(e => e.main) ? 'zlata beseda te reši takoj' : 'reši križanko, da se rešiš'));
   }
-  if (C.revBtn) { C.revBtn.textContent = `Razkrij · ${C.reveals}`; C.revBtn.disabled = C.reveals <= 0; }
+  if (C.revBtn) { C.revTxt.textContent = `Razkrij · ${C.reveals}`; C.revBtn.disabled = C.reveals <= 0; }
   if (C.clueEls) C.clueEls.forEach((el, k) => el.classList.toggle('ok', C.solved.has(k)));
   cwTabsPaint(C, -1);
   if (C.kind === 'boss') bossStrip();
   if (!C.sel.length) C.tapped = false;
   const tapping = C.sel.length > 0 && C.tapped && !(C.drag && C.moved);
-  C.tapEl.hidden = !tapping; C.extraEl.hidden = tapping; C.sendBtn.disabled = C.sel.length < 2;
+  // a computer types its letters, so ⌫ and Pošlji show while there is a word (typed, tapped or not yet sent); the count
+  // has a row of its own there and never gives way
+  const wordUp = C.wide ? C.sel.length > 0 && !(C.drag && C.moved) : tapping;
+  C.tapEl.hidden = !wordUp; C.extraEl.hidden = !C.wide && tapping; C.sendBtn.disabled = C.sel.length < 2;
   C.extraEl.textContent = `še ${C.D.entries.length - C.solved.size}` + (C.extra.size ? ` · +${C.extra.size}` : '');
   C.extraEl.title = `Besed v križanki še: ${C.D.entries.length - C.solved.size}` + (C.extra.size ? `; dodatnih besed: ${C.extra.size}` : '');
   const q = UI.puzzle.querySelector('.wq'); if (q) q.classList.toggle('new', !TUT_SEEN.has(wheelTutKind(C.kind)));
@@ -306,8 +322,8 @@ function wheelShuffle() {
   for (let t = 0; t < 6 && C.D.letters.join('') === before; t++) C.D.letters = shuffle(C.D.letters);
   C.sel = []; sfx('sel', { rate: .9, vol: .5 }); wheelPaint();
 }
-// a computer's keys: a letter takes the first free one of it on the wheel, Backspace the last, Enter sends,
-// the space bar shuffles and ? shows a letter
+// a computer's keys: a letter takes the first free one of it on the wheel, Backspace the last, Delete the whole word,
+// Enter sends, the space bar shuffles and ? shows a letter
 function wheelKey(e) {
   const C = B.cw, k = e.key;
   if (k === 'Enter') { e.preventDefault(); wheelSubmit(); return; }
@@ -320,3 +336,5 @@ function wheelKey(e) {
   if (i >= 0) { C.sel.push(i); C.drag = false; C.tapped = true; sfx('sel', { rate: 1.2, vol: .4 }); wheelPaint(); } else wheelSay(`${UP(ch)} ni na kolesu`, 'bad');
 }
 function wheelBack() { const C = B && B.cw; if (!C || C.D.style !== 'wheel') return; C.sel.pop(); wheelPaint(); }
+// Delete clears the whole word, as it does in the mesh (a computer's keys, 6 Dec 2026)
+function wheelClear() { const C = B && B.cw; if (!C || C.D.style !== 'wheel') return; C.sel = []; C.drag = false; C.pt = null; wheelPaint(); }

@@ -1527,9 +1527,13 @@ function renderSide() {
       h('div', { class: 'legend' }, HEROES.map((hr, i) => h('div', { style: { '--c': ownC(i) } },
         h('span', { class: 'sw' }), h('span', {}, h('b', {}, hr.ini), ' ', hr.name, ' · ', hr.role),
         h('span', { class: 'zz' }, S.heroes[i].down ? 'padel' : busy(i) && !B.sleep[i] ? 'pleše' : asleep(i) ? (B.sleep[i] && B.sleep[i].why === 'topot' ? 'omamljen' : 'spi') : ''))))),
-    h('div', { class: 'box keys' },
-      h('kbd', {}, 'Enter'), h('span', {}, 'potrdi'), h('kbd', {}, 'Del'), h('span', {}, 'počisti'), h('kbd', {}, 'Esc'), h('span', {}, 'premor'),
-      h('kbd', {}, '← →'), h('span', {}, 'izberi nasprotnika')));
+    // the keys of what is open: the mesh, or Kolo črk, which a computer plays from the keyboard (Game Director, 6 Dec 2026)
+    h('div', { class: 'box keys' }, isWheel()
+      ? [h('kbd', {}, 'črke'), h('span', {}, 'sestavi besedo'), h('kbd', {}, 'Enter'), h('span', {}, 'pošlji'), h('kbd', {}, '⌫'), h('span', {}, 'zadnja črka'),
+        h('kbd', {}, 'Del'), h('span', {}, 'počisti'), h('kbd', {}, 'presledek'), h('span', {}, 'premešaj'), h('kbd', {}, '?'), h('span', {}, 'razkrij črko'),
+        h('kbd', {}, 'Esc'), h('span', {}, 'premor')]
+      : [h('kbd', {}, 'Enter'), h('span', {}, 'potrdi'), h('kbd', {}, 'Del'), h('span', {}, 'počisti'), h('kbd', {}, 'Esc'), h('span', {}, 'premor'),
+        h('kbd', {}, '← →'), h('span', {}, 'izberi nasprotnika')]));
 }
 
 // ------------------------------------------------------------ feedback + log
@@ -3246,7 +3250,7 @@ function battleKey(e) {
     e.preventDefault(); setPause(true); return;   // normally caught earlier by the capture listener
   }
   if (B.paused || B.over) return;
-  if (k === 'Delete') { e.preventDefault(); if (!B.cw) clearWord(); return; }
+  if (k === 'Delete') { e.preventDefault(); if (!B.cw) clearWord(); else if (isWheel()) wheelClear(); return; }
   if (B.cw) {
     if (isWheel()) { wheelKey(e); return; }
     if (k === 'Tab') { e.preventDefault(); cwNext(e.shiftKey ? -1 : 1); return; }

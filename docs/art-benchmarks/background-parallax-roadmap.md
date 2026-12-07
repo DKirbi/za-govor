@@ -26,6 +26,18 @@ from Codex's study PNGs: resized into one 996×560 view as the composites place 
     column's own paint, so a trunk goes on as a trunk. Shaded a little deeper the lower it lies. The base is painted on
     the finished tile, so it wraps the way the tile repeats (painted before the tile was mirrored, it made a mirrored
     blob on the seam). If Codex paints bases, they replace these.
+- **Far hills and mountains stand on land (Game Director, 6 Dec 2026, on the PC demo: "the mountains are set too high
+  as they are hovering in air").** A far slice whose painted base ended above the next layer showed the sky under it,
+  most of all across the wide computer scene (taller since 0.36.0, 430 px). Measured over many scroll positions, the
+  share of columns with sky right under a layer's base: Bled's distant mountains 97 % (up to 68 canvas px), Ljubljanski
+  grad's basin hills 62 %, Barje's ridge 58 % and far meadow 18 %, Peca's mountain 14 %, Triglav's peaks 6 %. The
+  export tool's new `sink` option draws such a layer lower than Codex's composite, so a nearer layer hides its base:
+  Bled's mountains +64 canvas px, Grad's basin hills +70, Triglav's peaks +36 (Zlatorog stands on them and sinks with
+  them), Peca's mountain +32 (its distant hills +30, whose base the mountain no longer covered), Barje's ridge +20 and
+  meadow +12 (the meadow covers the ridge's base). Now under 1 % of columns in every pack (`tests/parallax.test.js`,
+  *every hill and mountain stands on land*). Not measured: trees, whose branches hang over the sky, and Piran's salt
+  pans, whose water shows the sunset sky between the dikes as its reflection. The masters are unchanged; Codex may
+  repaint the bases instead. PROPOSED values, for the Game Director to confirm.
 - **Triglav's spruces are near trees the party walks past (Game Director, 27 Nov 2026).** Codex's edge trees were
   lifted 40 % up the scene and slid at 1.1 over the forest with their trunks in mid-air. They are now 1.6 × as large,
   blurred (out of focus, close to the eye, `blur` in the export tool), their trunks below the scene's bottom edge, at
