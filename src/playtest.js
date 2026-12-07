@@ -336,7 +336,8 @@ const SCENE_H = 330, SCENE_MIN = 240, APP_W = 1000, APP_PAD = 32;
 let ZOOM = 1, fitRaf = 0;
 function fitScreen() {
   if (!SCR) return;
-  const on = !S.mobile && !!FIT[S.screen], fs = isFs();
+  // a screen with fixed belts (src/menu.js, belts) scrolls its middle instead of shrinking to the window
+  const on = !S.mobile && !!FIT[S.screen] && !document.body.classList.contains('belted'), fs = isFs();
   const scene = SCR.querySelector('.battle > .scene');
   SCR.style.zoom = ''; app.style.maxWidth = ''; if (scene) scene.style.height = '';
   document.body.classList.toggle('fit', on); document.body.classList.remove('tight');
@@ -358,7 +359,7 @@ function fitScreen() {
 function fitSoon() { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => { fitScreen(); if (S.screen === 'travel') layoutTravel(); }); }
 // content that grows after the last fit (a taller crossword, more word proposals) must not push the page into scrolling
 if (window.ResizeObserver) new ResizeObserver(() => {
-  if (S.mobile || !FIT[S.screen] || !SCR) return;
+  if (S.mobile || !FIT[S.screen] || !SCR || document.body.classList.contains('belted')) return;
   if (document.documentElement.scrollHeight > window.innerHeight + 2 && ZOOM > 0.6) fitSoon();
 }).observe(app);
 window.addEventListener('resize', () => { fitSoon(); if (S.screen === 'howto' && UI.car) UI.car.fit(); });

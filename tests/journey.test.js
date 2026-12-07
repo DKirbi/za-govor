@@ -214,8 +214,8 @@ run(async () => {
   await page.evaluate(() => { window.__ZG.S.heroes[0].pts = 0; });
   await page.keyboard.press('Enter'); await sleep(400);
   const stock = await page.evaluate(() => { const Z = window.__ZG, st = Z.S.run.stops.find(x => x.kind === 'shop' && !x.done); return st.stock.map(s => Z.ITEMS[s.id].kind); });
-  check(stock.length <= 4 && stock.filter(k => k === 'heal').length === 1 && stock.filter(k => k === 'relic').length <= 1,
-    'the pedlar offers four things at most (27 Nov 2026): a remedy, potions or poisons and a relic', stock.join());
+  check(stock.length <= 4 && stock.filter(k => k === 'heal').length === 2 && stock.filter(k => k === 'use').length === 1 && stock.filter(k => k === 'relic').length <= 1,
+    'the pedlar offers four things at most: two remedies, one potion or poison and a relic (Game Director, 6 Dec 2026)', stock.join());
   await page.evaluate(() => document.querySelectorAll('.dialog.bag .itemrow .btn').forEach(b => { if (!b.disabled) b.click(); }));
   const once = await page.evaluate(() => [...document.querySelectorAll('.dialog.bag .itemrow')].filter(r => r.classList.contains('sold')).map(r => r.querySelector('.btn').disabled && r.querySelector('.btn').textContent));
   check(once.length >= 1 && once.every(t => t === 'prodano'), 'each thing is sold once: bought, it shows prodano and cannot be bought again', once.join());
@@ -273,7 +273,10 @@ run(async () => {
   for (let i = 0; i < 3 && (await state(page)).screen !== 'hero'; i++) { await page.keyboard.press('Enter'); await sleep(450); }
   const after = await page.evaluate(() => ({ btn: !!document.querySelector('.hm .skillbtn'), foot: [...document.querySelectorAll('.hm .hm-foot .btn')].map(b => b.textContent), pills: [...document.querySelectorAll('.hm .face.front .mv em')].map(e => e.className) }));
   check(!after.btn && !after.foot.some(t => /Veščine/.test(t)) && after.pills.length === 3, 'after a battle the hero screen shows no Veščine (only wells and signposts do); the card lists the three skills', JSON.stringify(after));
-  check(await page.evaluate(() => !document.querySelector('.spirit-tip') && !/tapni junaka|klikni junaka/.test(document.body.textContent)), 'the hero screen does not tell the player to tap the hero');
+  // what the page shows (not the game's own source, which is inline in the page and has "tapni junaka" for remedies)
+  const tapTip = await page.evaluate(() => { const shown = [...document.body.children].filter(e => e.tagName !== 'SCRIPT' && e.tagName !== 'STYLE').map(e => e.textContent).join(' ');
+    const m = /.{0,60}(tapni junaka|klikni junaka).{0,30}/.exec(shown); return { tip: !!document.querySelector('.spirit-tip'), m: m && m[0] }; });
+  check(!tapTip.tip && !tapTip.m, 'the hero screen does not tell the player to tap the hero', JSON.stringify(tapTip));
   await page.click('.hm .spirit-hit'); await sleep(300);
   check(await page.evaluate(() => document.querySelectorAll('.hm .spirit .cards .card').length) === 1, 'tapping the hero plays a skill card');
   for (let i = 0; i < 4 && (await state(page)).screen !== 'travel'; i++) { await page.keyboard.press('Enter'); await sleep(450); }
@@ -285,7 +288,7 @@ run(async () => {
   check(await page.evaluate(() => !!document.querySelector('.tv-obj .cap .godsign')), 'on the road the shrine carries the god\'s sign');
   await page.keyboard.press('Enter'); await sleep(500);
   const shrine = await page.evaluate(() => ({ screen: window.__ZG.S.screen, h2: document.querySelector('.shrine h2').firstChild.textContent, sign: !!document.querySelector('.shrine .godsign.big'),
-    gods: document.querySelectorAll('.shrine .hero.spr').length, btns: [...document.querySelectorAll('.shrine .row .btn')].map(b => b.textContent) }));
+    gods: document.querySelectorAll('.shrine .hero.spr').length, btns: [...document.querySelectorAll('.shrine .hm-foot .btn')].map(b => b.textContent) }));
   check(shrine.screen === 'shrine' && shrine.h2 === 'Svetišče' && shrine.sign && shrine.gods === 0 && /^Pokloni se/.test(shrine.btns[0]), 'the page is titled Svetišče and shows the god\'s sign, never the god', JSON.stringify(shrine));
   await shot('journey-07-shrine');
   await page.keyboard.press('Enter'); await sleep(400);
@@ -318,15 +321,15 @@ run(async () => {
   await page.keyboard.press('ArrowRight');
   for (let i = 0; i < 60 && (await state(page)).screen !== 'godcome'; i++) await sleep(200);
   const come = await page.evaluate(() => { const Z = window.__ZG, R = Z.S.run; return { screen: Z.S.screen, ri: R.ri, god: !!document.querySelector('.godcome .hero.spr'), lead: (document.querySelector('.godcome .lead') || {}).textContent,
-    note: (document.querySelector('.godcome .note') || {}).textContent || '', healed: Z.S.heroes.every(h => !h.down && h.hp === h.maxHp), snap: R.godSnap, prompt: R.prompt,
-    btns: [...document.querySelectorAll('.godcome .row .btn')].map(b => b.textContent) }; });
+    note: [...document.querySelectorAll('.godcome .note')].map(n => n.textContent).join(' | '), healed: Z.S.heroes.every(h => !h.down && h.hp === h.maxHp), snap: R.godSnap, prompt: R.prompt,
+    btns: [...document.querySelectorAll('.godcome .hm-foot .btn')].map(b => b.textContent) }; });
   check(come.screen === 'godcome' && come.ri === 3 && come.god && /Perun je prišel po svoje/.test(come.lead || '') && come.healed && /Boj mora biti pošten/.test(come.note) && !come.prompt &&
     come.snap && come.snap[0].hp === 1 && (!preGod.two || come.snap[1].down),
     'at the end of Bled, before the signpost, Perun comes; no rest first, he heals everyone (the fallen too) for a fair fight and remembers how they came', JSON.stringify(come));
   // skill points can be spent before the fight (Veščine on the arrival screen)
   const trainCome = await page.evaluate(() => { const Z = window.__ZG; Z.S.heroes[0].pts = (Z.S.heroes[0].pts || 0) + 1; Z.go('godcome', Z.S.godArg);
-    return [...document.querySelectorAll('.godcome .row .btn')].map(b => b.textContent); });
-  check(trainCome.some(t => /^Veščine · \d+ točk/.test(t)) && /porabiš še pred bojem/.test(await page.evaluate(() => document.querySelector('.godcome .note').textContent)),
+    return [...document.querySelectorAll('.godcome .hm-foot .btn')].map(b => b.textContent); });
+  check(trainCome.some(t => /^Veščine · \d+ točk/.test(t)) && /porabiš še pred bojem/.test(await page.evaluate(() => [...document.querySelectorAll('.godcome .note')].map(n => n.textContent).join(' | '))),
     'with a point to spend, Veščine is offered before the god\'s fight', JSON.stringify(trainCome));
   await page.evaluate(() => { const Z = window.__ZG; Z.S.heroes[0].pts -= 1; Z.go('godcome', Z.S.godArg); });
   await shot('journey-08-godcome');
@@ -521,8 +524,20 @@ run(async () => {
   for (const ch of d.word) await page.evaluate(c => document.dispatchEvent(new KeyboardEvent('keydown', { key: c, bubbles: true, cancelable: true })), ch);
   await shot('journey-09-darts');
   await page.keyboard.press('Enter'); await sleep(1300);
-  d = await page.evaluate(() => { const Z = window.__ZG, E = Z.S.ev; return { done: E.done, stopped: E.stopped, hits: E.hits.length, dmg: E.dmg, shown: document.querySelectorAll('.dp-dmg').length + document.querySelectorAll('.dp-hero.hurt').length }; });
-  check(d.done && d.stopped === 6 && d.hits === 1 && d.dmg > 0, 'the whole word stops every dart but one, which only grazes', JSON.stringify(d));
+  d = await page.evaluate(() => { const Z = window.__ZG, E = Z.S.ev; return { done: E.done, stopped: E.stopped, hits: E.hits.length, dmg: E.dmg, msg: E.msg, shown: document.querySelectorAll('.dp-dmg').length + document.querySelectorAll('.dp-hero.hurt').length }; });
+  check(d.done && d.stopped === 6 && d.hits === 1 && d.dmg > 0 && /To je skrita beseda/.test(d.msg), 'the whole word stops every dart but one, which only grazes; the line says it was the hidden word', JSON.stringify(d));
+  // another real word from every column: the same graze, and the line names the hidden word (Game Director, 6 Dec 2026)
+  const other = await page.evaluate(() => { const Z = window.__ZG; Z.S.heroes.forEach(h => { h.hp = h.maxHp; });
+    for (let t = 0; t < 80; t++) { Z.go('darts', { id: 'puscice' }); const E = Z.S.ev, n = E.cols.length;
+      for (let i = 0; i < 3 ** n; i++) { const sel = [], w = E.cols.map((c, k) => { const r = Math.floor(i / 3 ** k) % 3; sel.push(r); return c[r]; }).join('');
+        if (w !== E.word && Z.WORDS.has(w)) { E.sel = sel; return { w, hidden: E.word }; } } }
+    return null; });
+  if (other) {
+    await page.keyboard.press('Enter'); await sleep(300);
+    const o = await page.evaluate(() => { const E = window.__ZG.S.ev; return { stopped: E.stopped, hits: E.hits.length, msg: E.msg, fb: (document.querySelector('.darts .fb, .event .fb') || {}).textContent || '' }; });
+    check(o.stopped === 6 && o.hits === 1 && o.msg.includes(`Skrita beseda je bila ${other.hidden.toUpperCase()}.`) && o.fb.includes(other.hidden.toUpperCase()),
+      'another real word from every column only grazes too, and the line names the hidden word', JSON.stringify({ ...other, ...o }));
+  } else check(true, 'no wall in 80 had a second six-letter word (nothing to check)');
   await shot('journey-10-darts-hit');
   // a shorter real word stops some darts; the rest hit the heroes, spread over the party, and nobody falls
   const short = await page.evaluate(() => { const Z = window.__ZG; Z.S.heroes.forEach(h => { h.hp = h.maxHp; });
@@ -531,8 +546,8 @@ run(async () => {
     return null; });
   if (check(short, 'a four-letter word can be found in some dart wall')) {
     await page.keyboard.press('Enter'); await sleep(300);
-    d = await page.evaluate(() => { const Z = window.__ZG, E = Z.S.ev; return { stopped: E.stopped, hits: E.hits.map(x => x.k), dmg: E.dmg, hp: Z.S.heroes.map(h => h.hp), done: E.done }; });
-    check(d.done && d.stopped === 4 && d.hits.length === 2 && new Set(d.hits).size === 2 && d.hp.every(x => x >= 1), 'a four-letter word stops four darts; two hit two different heroes', `${short} ${JSON.stringify(d)}`);
+    d = await page.evaluate(() => { const Z = window.__ZG, E = Z.S.ev; return { stopped: E.stopped, hits: E.hits.map(x => x.k), dmg: E.dmg, hp: Z.S.heroes.map(h => h.hp), done: E.done, named: E.msg.includes(`Skrita beseda je bila ${E.word.toUpperCase()}.`) }; });
+    check(d.done && d.stopped === 4 && d.hits.length === 2 && new Set(d.hits).size === 2 && d.hp.every(x => x >= 1) && d.named, 'a four-letter word stops four darts; two hit two different heroes; the line names the hidden word', `${short} ${JSON.stringify(d)}`);
   }
   const wrong = await page.evaluate(() => { const Z = window.__ZG; Z.S.heroes.forEach(h => { h.hp = 3; });
     for (let t = 0; t < 60; t++) { Z.go('darts', { id: 'puscice' }); const E = Z.S.ev, w = E.cols.slice(0, 4).map(c => c[0]).join(''); if (!Z.WORDS.has(w)) { E.sel = [0, 0, 0, 0]; return w; } } return null; });

@@ -1806,3 +1806,160 @@ body.mobile .gotgrid { grid-template-columns: 1fr 1fr; }
 .gottile .gt-body b { font-size: 13px; overflow-wrap: anywhere; }
 .gottile .gt-body span { font-size: 11px; color: var(--dim); }
 .ending.lost .logo { color: var(--dim); }
+
+/* the PC demo (build.py --demo): one quiet line under the menu, a note on O igri, the road after the demo greyed out,
+   and the ending's line about the road that goes on in the full game */
+.mm-demo { margin: 22px 0 0; color: var(--dim); font-size: 13px; letter-spacing: .04em; text-align: center; }
+.mm-demo b { color: var(--gold); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.mm-demo + .mm-version { margin-top: 6px; }
+.mm-version .ed, .about-version .ed { color: var(--gold); }
+.about .demonote { border-left: 3px solid var(--gold); padding: 6px 0 6px 12px; color: var(--ink); background: color-mix(in srgb, var(--gold) 7%, transparent); }
+.regdots i.locked { background: none; box-shadow: inset 0 0 0 1.5px #3a3e4b; }
+.ending.demoend .demomore { margin: 10px 0 4px; color: var(--ink); font-size: 15px; line-height: 1.5; }
+.ending.demoend .logo { font-size: clamp(30px, 5.4vw, 44px); line-height: 1.12; text-wrap: balance; }
+.ending.demoend .demolink { display: inline-flex; margin: 8px 0 4px; text-decoration: none; }
+
+/* ============================================================ belts: a fixed top, a fixed bottom, the middle scrolls
+   (src/menu.js, belts; Game Director, 6 Dec 2026). The hero and god screens are one screen tall: the heading (and the
+   way back, and the party's tabs) on top, the buttons at the bottom, and only the content between them scrolls. On a
+   phone the belts keep clear of the status bar (--sat) and the navigation bar (--sab). */
+body.belted { overflow: hidden; }
+body.belted #app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding-top: 0; padding-bottom: 0; overflow: hidden; }   /* hidden: a toast waiting off to the side must not widen a phone's page */
+body.mobile.belted #app { padding-top: 0; padding-bottom: 0; }
+body.belted #screen { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-top: 0; }
+.hm.belts { flex: 1 1 auto; min-height: 0; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 0; }
+.hm.belts > .hm-top { flex: none; display: grid; gap: 10px; padding: 14px 0 12px; position: relative; z-index: 2; transition: box-shadow .2s; }
+.hm.belts > .hm-top .crumbs { position: static; margin: 0; padding: 0; background: none; }
+.hm.belts > .hm-top .crumbs::after { display: none; }
+.hm.belts > .hm-mid { flex: 1 1 auto; min-height: 0; position: relative; z-index: 1; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+.hm-mid-in { display: grid; gap: 14px; padding: 2px 0 16px; }
+.hm.belts > .hm-foot { flex: none; position: relative; z-index: 3; padding: 12px 0 16px; transition: box-shadow .2s; }
+/* a soft edge on a belt only while content is hidden behind it */
+.hm.under-top > .hm-top { box-shadow: 0 14px 14px -14px rgba(0, 0, 0, .9); }
+.hm.under-foot > .hm-foot { box-shadow: 0 -14px 14px -14px rgba(0, 0, 0, .9); }
+body.mobile .hm.belts > .hm-top { padding-top: max(10px, var(--sat)); padding-bottom: 10px; gap: 8px; }
+body.mobile .hm.belts > .hm-foot { position: relative; bottom: auto; margin: 0 -10px; padding: 10px 10px max(12px, var(--sab)); background: var(--bg); }
+/* the party's tabs on a phone: one row, the sprite over the name, so the top belt stays low */
+body.mobile .hm.belts .hm-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+body.mobile .hm.belts .hm-tabs .btn { flex-direction: column; justify-content: center; gap: 1px; min-height: 0; padding: 3px 4px 5px; font-size: 12px; line-height: 1.15; text-align: center; }
+body.mobile .hm.belts .hm-tabs i { width: 30px; height: 30px; }
+
+/* a line hovering over the lower part of its picture (the speaker's legs), with a tail up to the speaker */
+.stage { position: relative; }
+.stage > .say.over { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 5; display: block; padding: 8px 12px; font-size: 14px; line-height: 1.4;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .5); }
+.stage > .say.over::before, .stage > .say.over::after { content: ''; position: absolute; left: 50%; border-style: solid; border-color: transparent; border-top-width: 0; }
+.stage > .say.over::before { top: -9px; margin-left: -9px; border-width: 0 9px 9px; border-bottom-color: #2a1a12; }
+.stage > .say.over::after { top: -7px; margin-left: -7px; border-width: 0 7px 7px; border-bottom-color: var(--paper); }
+/* the picture gives the line room: the figure stands higher, so the line covers the legs, not the face */
+.stage.says > .spirit { height: 290px; padding-bottom: 46px; }
+.stage.says > .spirit::before { bottom: 54px; }
+.stage.says > .spirit .mote { bottom: 50px; }
+.stage.says > .godspirit { height: 340px; }
+.stage.says > .rival-duo .godspirit { height: 300px; padding-bottom: 50px; }
+.stage.says > .shrine-art { height: 300px; padding-bottom: 44px; }
+@media (max-width: 760px) { .stage.says > .spirit { height: 240px; } .stage.says > .godspirit { height: 290px; } }
+/* on a phone the pictures follow the screen's height, so a short phone keeps its text in view */
+body.mobile .stage.says > .spirit { height: clamp(196px, 30dvh, 236px); padding-bottom: 40px; }
+body.mobile .stage.says > .godspirit { height: clamp(230px, 37dvh, 290px); }
+body.mobile .stage.says > .rival-duo .godspirit { height: clamp(220px, 33dvh, 250px); padding-bottom: 54px; }
+body.mobile .stage.says > .shrine-art { height: clamp(230px, 36dvh, 280px); }
+/* while toasts show, the content can scroll clear of them */
+.hm.belts.toasting .hm-mid-in { padding-bottom: 72px; }
+.shrine-body.solo { grid-template-columns: minmax(0, 460px); justify-content: center; }
+
+/* toasts over the bottom belt: one line at a time for three seconds, sliding on to the next, then gone (beltToasts) */
+.belt-toasts { position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); cursor: pointer; transition: opacity .35s ease, transform .35s ease; }
+body.mobile .belt-toasts { left: 10px; right: 10px; }
+.belt-toasts.done { opacity: 0; transform: translateY(8px); pointer-events: none; }
+.bt-track { display: grid; }
+.belt-toasts .note.bt { grid-area: 1 / 1; display: flex; align-items: center; margin: 0; min-height: 44px; padding: 9px 14px; border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line));
+  border-radius: 10px; background: var(--panel2); color: var(--ink); font-size: 13.5px; line-height: 1.4; box-shadow: 0 10px 24px rgba(0, 0, 0, .6);
+  opacity: 0; transform: translateX(40px); transition: opacity .28s ease, transform .36s cubic-bezier(.2, .8, .3, 1); }
+.belt-toasts .note.bt.on { opacity: 1; transform: none; }
+.belt-toasts .note.bt.out { transform: translateX(-40px); }
+.belt-toasts.multi .note.bt { padding-right: 46px; }
+.bt-dots { position: absolute; top: 0; bottom: 0; right: 12px; display: flex; align-items: center; gap: 4px; pointer-events: none; }
+.bt-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.bt-dots i.on { background: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .belt-toasts .note.bt, .belt-toasts .note.bt.out { transform: none; } .belt-toasts.done { transform: none; } }
+
+/* a skill whose painting is still to come: its number where the painting will go (Game Director, 6 Dec 2026) */
+.sc.tbd .sc-board { place-content: center; gap: 5px; text-align: center; color: color-mix(in srgb, var(--c) 55%, #d8c9a8);
+  background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--c) 18%, #2c2620), #15120f); }
+.sc.tbd .sc-num { font: 800 26px/1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .06em; }
+.sc.tbd .sc-board small { font: 600 10.5px/1.2 system-ui, sans-serif; letter-spacing: .04em; color: #8d8270; }
+.skillcards.compact .sc.tbd .sc-num { font-size: 18px; }
+.skillcards.compact .sc.tbd .sc-board small { font-size: 9.5px; }
+
+/* ============================================================ formation: three on a side in two columns with depth
+   (renderParty, renderEnemies; Game Director, 6 Dec 2026). --w is the step between columns, --r how much higher the far
+   row stands; the box is sized so the scene keeps its place. Figures overlap by depth (the near one in front); every
+   name and health bar stays over every figure. */
+/* the far row rises less in a short scene (the phone's scene gives way to the word bar), so no head is cut off */
+.battle > .scene { container-type: size; }
+.battle .scene .form3 { --r: clamp(30px, calc(100cqh - 214px), 70px); display: block; width: calc(var(--w) * var(--fx) + var(--bw)); height: calc(var(--r) + var(--bh)); }
+.battle .scene .party.form3 { --w: 100px; --fx: 1.65; --bw: 96px; --bh: 130px; }
+.battle .scene .enemies.form3 { --w: 104px; --fx: 1.8; --bw: 100px; --bh: 150px; }
+.battle .scene .form3 > * { position: absolute; bottom: calc(var(--r) * var(--y)); }
+.battle .scene .party.form3 > * { left: calc(var(--w) * var(--x)); }
+.battle .scene .enemies.form3 > * { right: calc(var(--w) * var(--x)); }
+.form3 > .slot-fn { --x: var(--fx); --y: 0; --z: 3; } .form3 > .slot-ff { --x: 1; --y: 1; --z: 1; } .form3 > .slot-bm { --x: 0; --y: .5; --z: 2; }
+.form3 > .slot-fm { --x: 1.4; --y: .5; --z: 2; } .form3 > .slot-bn { --x: .55; --y: 0; --z: 3; } .form3 > .slot-bf { --x: 0; --y: 1; --z: 1; }
+.battle .scene .form3 > * > .spr { z-index: var(--z); }
+.battle .scene .form3 > * > :not(.spr) { position: relative; z-index: 4; }
+.battle .scene > .cards, .battle .scene > .floats { z-index: 6; }   /* attack cards and numbers over every name and bar */
+/* on a phone the scene can be 170 px tall: both rows stand lower (the line of notes under the party stays clear) */
+body.mobile .battle .scene .party, body.mobile .battle .scene .enemies { bottom: 26px; }
+body.mobile .battle .scene .partyhp { bottom: 6px; }
+body.mobile .battle .scene .form3 { --r: clamp(22px, calc(100cqh - 146px), 44px); }
+body.mobile .battle .scene .party.form3 { --w: 56px; --bw: 54px; --bh: 74px; }
+body.mobile .battle .scene .enemies.form3 { --w: 60px; --bw: 64px; --bh: 100px; }
+
+/* attack cards: the skill's name on the plate, the numbers and their badges on the painting (Game Director, 6 Dec 2026) */
+.card.folk .pic { position: relative; }
+.card.folk .figs { position: absolute; right: 4px; bottom: 4px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px; max-width: calc(100% - 8px); }
+.card.folk .fig { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 5px; background: rgba(18, 12, 9, .84); border: 1px solid rgba(0, 0, 0, .6);
+  font: 800 15px/1.25 system-ui, sans-serif; color: #f6ecd2; text-shadow: 0 1px 0 #000; white-space: nowrap; }
+.card.folk.t1 .fig { font-size: 13px; } .card.folk.t3 .fig { font-size: 18px; }
+.card.folk .fig.dmg { color: #ff8f80; } .card.folk .fig.heal { color: #9fe68f; } .card.folk .fig.up { color: #f6ecd2; }
+.card.folk .fig .fxi { height: 1.05em; width: auto; image-rendering: pixelated; }
+
+/* ============================================================ healing by tapping (src/journey.js; Game Director, 6 Dec 2026) */
+/* the remedy hovers over the scene, then over the hero picked; the heroes who can be healed glow green */
+.healaim { position: absolute; left: 50%; top: 10px; z-index: 7; transform: translateX(-50%); display: grid; place-items: center; pointer-events: none;
+  transition: left .25s cubic-bezier(.2, .8, .3, 1), top .25s cubic-bezier(.2, .8, .3, 1); }
+.healaim .ha-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; animation: haBob 1.4s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(140, 230, 120, .45), rgba(140, 230, 120, 0) 70%); filter: drop-shadow(0 0 6px rgba(150, 240, 130, .8)); }
+.healaim .ha-icon .icon { width: 32px; height: 32px; }
+.healaim .ha-x { pointer-events: auto; position: absolute; top: -4px; right: -18px; width: 26px; height: 26px; border-radius: 50%; padding: 0; display: grid; place-items: center;
+  border: 1px solid var(--line); background: var(--panel2); color: var(--dim); font-size: 13px; cursor: pointer; }
+.healaim.over .ha-x { display: none; }
+@keyframes haBob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
+.scene.aiming .healable { cursor: pointer; }
+.scene.aiming .healable { animation: haGlow 1.1s ease-in-out infinite; }
+.scene.aiming .healpick { animation: none; filter: drop-shadow(0 0 2px #c8ffb8) drop-shadow(0 0 8px rgba(110, 220, 100, .95)); }
+.scene.aiming .nohealable { filter: grayscale(.5) brightness(.75); }
+@keyframes haGlow { 0%, 100% { filter: drop-shadow(0 0 1px rgba(150, 240, 130, .6)); } 50% { filter: drop-shadow(0 0 2px #c8ffb8) drop-shadow(0 0 7px rgba(110, 220, 100, .85)); } }
+.tv-hero.healable { cursor: pointer; border-color: #6fd36a; box-shadow: 0 0 0 1px #6fd36a inset; }
+.tv-hero.healpick { border-color: #a9f0a1; box-shadow: 0 0 0 2px #a9f0a1 inset, 0 0 12px rgba(110, 220, 100, .5); }
+.tv-hero.nohealable { opacity: .6; }
+.btn.send.heal { background: #3f8f3a; border-color: #6fd36a; color: #f2ffee; font-weight: 800; }
+.btn.send.heal:disabled { opacity: .55; }
+/* green arrows rise from whoever is healed: a hero, an enemy, on the road or in battle */
+.healfx { position: fixed; z-index: 90; pointer-events: none; }
+.healfx i { position: absolute; bottom: 10%; width: 10px; height: 14px; margin-left: -5px; opacity: 0;
+  background: linear-gradient(90deg, #a9f0a1 0 60%, #45b457 60%); clip-path: polygon(50% 0, 100% 45%, 68% 45%, 68% 100%, 32% 100%, 32% 45%, 0 45%);
+  filter: drop-shadow(0 0 1px #120d16); animation: haRise .95s ease-out forwards; }
+@keyframes haRise { 0% { opacity: 0; transform: translateY(0) } 18% { opacity: 1 } 100% { opacity: 0; transform: translateY(-46px) } }
+.healnum { position: fixed; z-index: 91; transform: translateX(-50%); pointer-events: none; font: 800 16px/1 system-ui, sans-serif; color: #9fe68f; text-shadow: 0 1px 0 #000, 0 0 4px #000;
+  animation: haNum 1.05s ease-out forwards; }
+@keyframes haNum { 0% { opacity: 0; transform: translate(-50%, 4px) } 20% { opacity: 1 } 100% { opacity: 0; transform: translate(-50%, -30px) } }
+@media (prefers-reduced-motion: reduce) { .healaim .ha-icon, .scene.aiming .healable { animation: none; } .healfx i { animation-duration: .6s; } }
+
+/* the pedlar keeps his shape (a flex item used to squeeze him) and the rows get a little more room */
+.shophead > .obj { flex: none; }
+body.mobile .shophead > .obj.spr { --px: 2px; }
+body.mobile .dialog.bag .itemlist { gap: 8px; }
+body.mobile .dialog.bag .itemrow { grid-template-columns: 34px 1fr auto; gap: 10px; padding: 9px 10px; }
+body.mobile .dialog.bag .itemrow span { line-height: 1.35; }
