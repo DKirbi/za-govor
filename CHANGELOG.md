@@ -36,7 +36,9 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
-## 0.32.0 — 6 Dec 2026 · zaprta alfa · belts: fixed heading and buttons, the god's word without scrolling, the gods' skills
+## 0.32.1 — 7 Dec 2026 · zaprta alfa · belts: fixed heading and buttons, the god's word without scrolling, the gods' skills
+
+*Built as 0.32.0 on `feat/belt-screens` (PR #64); renumbered 0.32.1 on merge, because the PC demo (PR #63) took 0.32.0.*
 
 Branch `feat/belt-screens`. **Game Director, 6 Dec 2026**, from a phone review of the god screens and the hero screen
 (progression-design §11.8).
@@ -69,6 +71,83 @@ Branch `feat/belt-screens`. **Game Director, 6 Dec 2026**, from a phone review o
 the middle scrolls, the safe areas pad the belts, the god's word fits on 390×844, the toasts go one by one and a tap
 moves on); `achievements.test.js` (Zeleni Jurij's skills on his Karte veščin); `journey.test.js`, `rivals.test.js`
 (the buttons and notes in their new places).
+## 0.32.0 — 6 Dec 2026 · zaprta alfa · the PC demo on GitHub Pages: the road from Ptuj to Bled
+
+Branch `PC-version-prototype`. **Game Director, 6 Dec 2026:** a demo version of the PC game that runs from GitHub Pages,
+covering the journey to the Bled region and everything the game has on it, with its link in the README.
+
+**The demo** (`python3 build.py --demo` → `dist-demo/index.html`, **https://dkirbi.github.io/za-govor/**)
+- The same game and rules, ending at **Bled's signpost**: *Kažipot kaže naprej: Trnovski gozd. Tu se demo različica igre
+  konča.* → *Konec demo različice* opens the ending, headed **To je konec trenutne poti, pot do Ljubljane je še dolga!**
+  (Game Director, 6 Dec 2026), with the party, the journey's hardest hits and longest words, what it unlocked, and
+  where the full game goes on. The journey is over and its save removed; it does not count as won.
+- **A link to the full game** (Steam or other platforms, later) is a slot, `data/world.json → demo.link`: empty for
+  now (Game Director: no link yet); set to `{ "url": …, "label": … }` it shows as a button on the ending.
+- A demo journey plans its **three heroes** (Ptuj, Peca, Triglav), **two shrines** (among Peca, Triglav and Bled: Bled
+  keeps its shrine, since the full game's rule only keeps shrines out of Ljubljanski grad), **wells** (one in each half
+  of the demo road) and a **pact's rival** (Triglav or Bled) within its four regions. A god prayed to at Bled still
+  comes for the challenge before the signpost.
+- The menu says *Demo · pot od Ptuja do Bleda*, the version line starts with `demo`, *O igri* explains the demo, and the
+  region dots show the whole road with the six later regions greyed out (*v polni igri*).
+- Its own browser storage (`zg-demo-…`), so a demo save, profile or pact never meets the full game's on one site.
+- *Preizkusni način* is hidden (`?razvoj` brings it back); only the four folk background packs on its road are built in
+  (8.4 MB instead of 14.7 MB).
+- Statistics and word reports are marked `izdaja=demo` / `demo`; the end of the demo is the row `demo-konec`.
+- The demo's road and texts are data: `data/world.json → demo` (`last`, `span`, `about`, `end`, `done`, `more`, `link`).
+
+**Publishing:** `.github/workflows/pages-demo.yml` builds the demo on every merge (push) to `main`
+and force-pushes it to `gh-pages` as one commit. One-time setup: *Settings → Pages → Deploy from a branch → gh-pages /
+(root)*.
+
+**macOS test build (.dmg)** (Game Director, 6 Dec 2026: "a .dmg so I can also test it on my mac"): `desktop/` wraps
+the built page in an Electron window (Electron 45, electron-builder 26); `.github/workflows/mac-dmg.yml` packs
+`…-arm64.dmg` and `…-x64.dmg` on a macOS runner, opens the packed app to check the menu, the dictionary and a journey's
+start, and uploads them as the run's artifact (`demo` by default, `full` on demand). Ad-hoc signed: no Apple Developer
+ID yet, so the first launch needs *Open Anyway*. A stand-in until the Godot build; the game itself is unchanged.
+
+**The full game is unchanged** for players: the edition switch (`EDITION` in `src/game.js`) is off in `dist/index.html`,
+and every demo rule is written so that it does nothing there (`inDemo`, `roadEnd()` in `src/journey.js`).
+
+**Open (Game Director):** Knjižni molj's only checkpoint is Trnovski gozd, so a Knjižni molj journey in the demo is
+never saved; a demo-only checkpoint (e.g. after Triglav) would be a new rule. The demo's Slovene texts in
+`data/world.json → demo` other than the ending's heading are proposals.
+
+**Tests:** new `tests/demo.test.js` (35 checks on the demo build, the phone layout and the full build); the harness opens
+the demo with `openGame({ demo: true })`.
+## 0.31.1 — 6 Dec 2026 · zaprta alfa · the clouds drift twice as fast
+
+Branch `feat/faster-clouds`. **Game Director, 6 Dec 2026:** the clouds should move twice as fast, so the background
+feels more alive.
+
+- Every background pack's cloud layer drifts at **twice its old rate** (`data/backgrounds.json → drift`): the ten folk
+  packs 1.2 → 2.4 canvas px/s (Ljubljanica 1.5 → 3), and the Ptuj review variants too (C 2 → 4, D 0.6 → 1.2,
+  E 0.8 → 1.6). On phones (412×915 and 844×390, measured) the folk clouds now cross about 1 CSS px a second instead of 0.5
+  (Ljubljanica 1.3 instead of 0.6).
+- **Not changed:** how far the clouds move while the party walks (`speed`, their depth against the road), the Drava's
+  flow in Ptuj C, reduced motion (the clouds still stand still), and the start screen's clouds (`src/title.css`).
+- A patch, not 0.32.0: that number is taken by the PC demo on `PC-version-prototype`, not yet on `main`.
+
+**Tests:** `backgrounds.test.js` expects Ptuj C's clouds at the new rate; `parallax-phone.test.js` reads each pack's
+rate from the data, so it checks the new rates as they are.
+## Tooling, 6 Dec 2026 (no new version: nothing changes in the game) · word meanings come from the Sheet, without an AI agent
+
+Branch `feat/meanings-sheet-sync`. **Game Director, 6 Dec 2026:** meanings are confirmed by hand in the Sheet and
+brought into the game by a script on a schedule, separate from any AI agent (progression-design §11.9,
+[docs/meanings-sheet.md](docs/meanings-sheet.md)).
+
+- **The Sheet's *Pomeni* tab** (added 6 Dec): one row per base form players asked about with *Kaj pomeni?*; the
+  Game Director writes *Pomen* and sets *Status* (`osnutek` / `potrjeno` / `izloči` / `preskoči`) and *Ključ*.
+- **`tools/meanings_sheet.py`:** new requests → rows; `potrjeno` rows → `data/meanings.json`; *V igri* marked
+  with the build once a meaning is on main; a Markdown report. Writes only its own columns, and stops
+  without writing if the tab was sorted while it ran.
+- **`.github/workflows/meanings.yml`:** every Monday 06:23 UTC, after every push to main and by hand. Opens or
+  updates a pull request from `auto/pomeni` (rebuilt `dist/index.html` included), starts its test APK, closes it
+  when nothing is left to add. Needs a Google service account, a secret, a variable and one repository setting
+  (setup in the doc); until then every run skips with a note.
+- **Not automated:** `izloči` (needs `deny.json` and the lexicon rebuilt on the Mac), the version number, missing words.
+
+**Tests:** `meanings-sheet.test.js` (new, 28 checks, python3, no browser); the live Google API path was checked
+against a stand-in server, the pull request step with a stand-in `gh`, and the workflow with actionlint.
 
 ## 0.31.0 — 6 Dec 2026 · zaprta alfa · tapping the last letter again sends the word again, in the mesh and Kolo črk
 

@@ -4,6 +4,19 @@
    Art pass 1: Perun, Svarog and Veles have pixel sprites and painted folk-art cards.
    Everyone else is still a square with a name. */
 
+// Edition of this build, filled in by build.py: the full game, or the PC demo (`python3 build.py --demo`, hosted on
+// GitHub Pages) whose road ends after the region data/world.json → demo.last. See src/journey.js (DEMO_END).
+const EDITION = /*__EDITION__*/ { demo: false };
+// The demo keeps its own browser storage: every key of the game (zg-…) becomes zg-demo-…, so a demo save, profile or
+// pact never meets the full game's on the same site (GitHub Pages serves every project of an account from one origin).
+if (EDITION.demo) try {
+  const sp = Storage.prototype, own = k => typeof k === 'string' && k.startsWith('zg-') ? 'zg-demo-' + k.slice(3) : k;
+  const get = sp.getItem, set = sp.setItem, del = sp.removeItem;
+  sp.getItem = function (k) { return get.call(this, own(k)); };
+  sp.setItem = function (k, v) { return set.call(this, own(k), v); };
+  sp.removeItem = function (k) { return del.call(this, own(k)); };
+} catch (e) { /* no storage */ }
+
 // ============================================================ helpers
 const $ = (sel, root = document) => root.querySelector(sel);
 function h(tag, props, ...kids) {

@@ -1747,6 +1747,18 @@ body.mobile .gotgrid { grid-template-columns: 1fr 1fr; }
 .gottile .gt-body span { font-size: 11px; color: var(--dim); }
 .ending.lost .logo { color: var(--dim); }
 
+/* the PC demo (build.py --demo): one quiet line under the menu, a note on O igri, the road after the demo greyed out,
+   and the ending's line about the road that goes on in the full game */
+.mm-demo { margin: 22px 0 0; color: var(--dim); font-size: 13px; letter-spacing: .04em; text-align: center; }
+.mm-demo b { color: var(--gold); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.mm-demo + .mm-version { margin-top: 6px; }
+.mm-version .ed, .about-version .ed { color: var(--gold); }
+.about .demonote { border-left: 3px solid var(--gold); padding: 6px 0 6px 12px; color: var(--ink); background: color-mix(in srgb, var(--gold) 7%, transparent); }
+.regdots i.locked { background: none; box-shadow: inset 0 0 0 1.5px #3a3e4b; }
+.ending.demoend .demomore { margin: 10px 0 4px; color: var(--ink); font-size: 15px; line-height: 1.5; }
+.ending.demoend .logo { font-size: clamp(30px, 5.4vw, 44px); line-height: 1.12; text-wrap: balance; }
+.ending.demoend .demolink { display: inline-flex; margin: 8px 0 4px; text-decoration: none; }
+
 /* ============================================================ belts: a fixed top, a fixed bottom, the middle scrolls
    (src/menu.js, belts; Game Director, 6 Dec 2026). The hero and god screens are one screen tall: the heading (and the
    way back, and the party's tabs) on top, the buttons at the bottom, and only the content between them scrolls. On a

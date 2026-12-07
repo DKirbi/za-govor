@@ -1,4 +1,4 @@
 {
-  "note": "Meanings shown in the game next to a word, one short line in Slovene, keyed by the word or its base form. Written fresh (not copied from dictionaries) and reviewed before they go in. Players ask for meanings with Kaj pomeni? (reports of kind pomen in the word form). Empty until the first are written.",
+  "note": "Meanings shown in the game next to a word, one short line in Slovene, keyed by the word or its base form. Written fresh (not copied from dictionaries) and confirmed by the Game Director in the word-report Sheet's Pomeni tab; tools/meanings_sheet.py writes this file from the rows marked potrjeno (.github/workflows/meanings.yml, docs/meanings-sheet.md). Edit the Sheet, not this file: the next run would undo a change made here.",
   "words": {}
 }
