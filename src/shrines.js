@@ -195,21 +195,22 @@ function renderShrine(arg) {
     mountShell(); renderShrine(arg);
   };
   arg.actions = arg.prayed ? [{ label: 'Naprej ', primary: true, fn: back }] : [{ label: 'Pokloni se ', primary: true, fn: pray }, { label: 'Pojdi naprej ', fn: leave }];
-  SCR.append(h('div', { class: 'hm shrine', style: { '--c': ch.c } },
-    h('div', {}, h('div', { class: 'kind' }, 'Svetišče izziva'), h('h2', {}, 'Svetišče', h('small', {}, `posvečeno ${G.f ? 'boginji' : 'bogu'} ${G.to}`))),
-    h('div', { class: 'shrine-body' },
-      h('div', { class: 'shrine-art' + (arg.prayed ? ' heard' : '') },
-        godSign(id, 'big'),
-        h('div', { class: 'shrine-obj' }, objEl('svetisce-' + id, arg.prayed ? 1 : 0)),
-        [16, 30, 48, 64, 80].map((x, i) => h('span', { class: 'mote', style: { left: x + '%', 'animation-delay': (-i * .7) + 's' } }))),
-      h('div', { class: 'shrine-text' },
-        arg.prayed
-          ? h('div', { class: 'say god' }, godSign(id), h('div', {}, h('b', {}, G.name), '»' + G.answer + '«'))
-          : [h('p', { class: 'lead' }, G.look),
-            h('p', {}, `Tu se ne prosi za pomoč, tu se izziva. Če se pokloniš, ti ${G.name} posodi svoj dar: ko beseda nosi tri črke iste barve, ${G.gift}.`),
-            h('p', {}, `Na koncu te pokrajine, pred kažipotom, pride ${G.name} ${G.f ? 'sama' : 'sam'} in te preizkusi. Boj mora biti pošten, zato pred njim vsem junakom vrne polno zdravje. Če ${G.f ? 'jo' : 'ga'} premagaš, ${G.f ? 'jo' : 'ga'} odkleneš za naslednje poti in izbereš: ${G.f ? 'njen' : 'njegov'} dar ostane s tabo do konca poti ali pa ${G.f ? 'jo' : 'ga'} povabiš v družino. Če izgubiš, se pot ne konča: junaki so spet tako zdravi kot pred izzivom, dar pa ugasne, ko je za tabo še naslednja pokrajina.`),
-            h('p', { class: 'muted' }, 'Na eni poti srečaš le dve svetišči.')])),
-    h('div', { class: 'row', style: { 'flex-wrap': 'wrap' } }, arg.actions.map(a => h('button', { class: 'btn' + (a.primary ? ' primary' : ''), onclick: a.fn }, a.label, h('kbd', {}, a.primary ? 'Enter' : 'Esc'))))));
+  // belts (src/menu.js): the heading stays on top, the buttons at the bottom; the god's answer hovers over the shrine
+  SCR.append(belts({ cls: 'shrine', style: { '--c': ch.c },
+    top: godHead('Svetišče izziva', 'Svetišče', `posvečeno ${G.f ? 'boginji' : 'bogu'} ${G.to}`),
+    mid: h('div', { class: 'shrine-body' + (arg.prayed ? ' solo' : '') },
+      godStage(
+        h('div', { class: 'shrine-art' + (arg.prayed ? ' heard' : '') },
+          godSign(id, 'big'),
+          h('div', { class: 'shrine-obj' }, objEl('svetisce-' + id, arg.prayed ? 1 : 0)),
+          [16, 30, 48, 64, 80].map((x, i) => h('span', { class: 'mote', style: { left: x + '%', 'animation-delay': (-i * .7) + 's' } }))),
+        arg.prayed ? godSay(G.name, G.answer) : null),
+      arg.prayed ? null : h('div', { class: 'shrine-text' },
+        h('p', { class: 'lead' }, G.look),
+        h('p', {}, `Tu se ne prosi za pomoč, tu se izziva. Če se pokloniš, ti ${G.name} posodi svoj dar: ko beseda nosi tri črke iste barve, ${G.gift}.`),
+        h('p', {}, `Na koncu te pokrajine, pred kažipotom, pride ${G.name} ${G.f ? 'sama' : 'sam'} in te preizkusi. Boj mora biti pošten, zato pred njim vsem junakom vrne polno zdravje. Če ${G.f ? 'jo' : 'ga'} premagaš, ${G.f ? 'jo' : 'ga'} odkleneš za naslednje poti in izbereš: ${G.f ? 'njen' : 'njegov'} dar ostane s tabo do konca poti ali pa ${G.f ? 'jo' : 'ga'} povabiš v družino. Če izgubiš, se pot ne konča: junaki so spet tako zdravi kot pred izzivom, dar pa ugasne, ko je za tabo še naslednja pokrajina.`),
+        h('p', { class: 'muted' }, 'Na eni poti srečaš le dve svetišči.'))),
+    foot: arg.actions.map(a => h('button', { class: 'btn' + (a.primary ? ' primary' : ''), onclick: a.fn }, a.label, h('kbd', {}, a.primary ? 'Enter' : 'Esc'))) }));
   focusPage();
 }
 function shrineKey(e) {
@@ -316,14 +317,12 @@ function renderGodCome(arg) {
   const id = arg.god, G = GOD[id], ch = CHARS.find(c => c.id === id);
   arg.go = () => { S.godArg = null; challengeBattle(id, { prayer: true }); };
   const train = trainAction(() => go('godcome', arg));   // skill points can be spent before the fight (24 Nov)
-  SCR.append(h('div', { class: 'hm godcome', style: { '--c': ch.c } },
-    h('div', {}, h('div', { class: 'kind' }, 'Izziv'), h('h2', {}, G.name, h('small', {}, G.f ? 'boginja' : 'bog'))),
-    godSpirit(id, true),
-    h('p', { class: 'lead' }, G.come),
-    h('p', { class: 'note' }, `Boj mora biti pošten: ${G.name} vsem junakom vrne polno zdravje.` + (train ? ' Točke veščin lahko porabiš še pred bojem.' : '')),
-    h('div', { class: 'say god' }, godSign(id), h('div', {}, h('b', {}, G.name), G.f ? '»Rekla sem, da bom videla. Zdaj pokaži.«' : '»Rekel sem, da bom videl. Zdaj pokaži.«')),
-    h('div', { class: 'row', style: { 'flex-wrap': 'wrap' } }, h('button', { class: 'btn primary', onclick: arg.go }, 'V boj ', h('kbd', {}, 'Enter')),
-      train ? h('button', { class: 'btn', onclick: train.fn }, train.label) : null)));
+  SCR.append(belts({ cls: 'godcome', style: { '--c': ch.c },
+    top: godHead('Izziv', G.name, G.f ? 'boginja' : 'bog'),
+    mid: [godStage(godSpirit(id, true), godSay(G.name, G.f ? 'Rekla sem, da bom videla. Zdaj pokaži.' : 'Rekel sem, da bom videl. Zdaj pokaži.')),
+      h('p', { class: 'lead' }, G.come)],
+    toasts: [`Boj mora biti pošten: ${G.name} vsem junakom vrne polno zdravje.`, train ? 'Točke veščin lahko porabiš še pred bojem.' : null].filter(Boolean),
+    foot: [footBtn('V boj ', arg.go, true), train ? footBtn(train.label, train.fn) : null] }));
   chorus(); focusPage();
 }
 
@@ -332,22 +331,27 @@ function renderRivalCome(arg) {
   const id = arg.god, ally = arg.ally, G = GOD[id], A = GOD[ally], say = RIVAL_SAY[ally + '-' + id] || ['', ''];
   arg.go = () => { S.godArg = null; challengeBattle(id, { rival: true, ally }); };
   const train = trainAction(() => go('godcome', arg));
-  SCR.append(h('div', { class: 'hm godcome rivalcome', style: { '--c': CHARS.find(c => c.id === id).c } },
-    h('div', {}, h('div', { class: 'kind' }, 'Spopad bogov'), h('h2', {}, `${A.name} proti ${G.to}`)),
-    h('div', { class: 'rival-duo' }, godSpirit(ally, true), h('span', { class: 'rival-vs', 'aria-hidden': 'true' }, 'proti'), godSpirit(id, true)),
-    h('p', { class: 'lead' }, G.come.replace('je prišel po svoje', `je prišel po ${A.acc}`).replace('je prišla po svoje', `je prišla po ${A.acc}`)),
-    h('div', { class: 'say god' }, godSign(id), h('div', {}, h('b', {}, G.name), '»' + say[0] + '«')),
-    h('div', { class: 'say god ally' }, godSign(ally), h('div', {}, h('b', {}, A.name), '»' + say[1] + '«')),
-    h('p', { class: 'note' }, `Boj mora biti pošten: vsi junaki dobijo polno zdravje.` + (train ? ' Točke veščin lahko porabiš še pred bojem.' : '')
-      + ` Če zmagaš, ${A.name} ostane s tabo. Če izgubiš, ${A.name} zapusti družino, pot pa se nadaljuje.`),
-    h('div', { class: 'row', style: { 'flex-wrap': 'wrap' } }, h('button', { class: 'btn primary', onclick: arg.go }, 'V spopad ', h('kbd', {}, 'Enter')),
-      train ? h('button', { class: 'btn', onclick: train.fn }, train.label) : null)));
+  // the rival's taunt hovers over the two gods; the answer of the god in the party comes right under them
+  SCR.append(belts({ cls: 'godcome rivalcome', style: { '--c': CHARS.find(c => c.id === id).c },
+    top: godHead('Spopad bogov', `${A.name} proti ${G.to}`),
+    mid: [godStage(h('div', { class: 'rival-duo' }, godSpirit(ally, true), h('span', { class: 'rival-vs', 'aria-hidden': 'true' }, 'proti'), godSpirit(id, true)),
+        godSay(G.name, say[0])),
+      h('div', { class: 'say god ally' }, godSign(ally), h('div', {}, h('b', {}, A.name), '»' + say[1] + '«')),
+      h('p', { class: 'lead' }, G.come.replace('je prišel po svoje', `je prišel po ${A.acc}`).replace('je prišla po svoje', `je prišla po ${A.acc}`))],
+    toasts: ['Boj mora biti pošten: vsi junaki dobijo polno zdravje.', train ? 'Točke veščin lahko porabiš še pred bojem.' : null,
+      `Če zmagaš, ${A.name} ostane s tabo. Če izgubiš, ${A.name} zapusti družino, pot pa se nadaljuje.`].filter(Boolean),
+    foot: [footBtn('V spopad ', arg.go, true), train ? footBtn(train.label, train.fn) : null] }));
   chorus(); focusPage();
 }
 
 // the god in person, at the end of a region: their sign above them, in a holy light (dimmer when they leave)
 const godSpirit = (id, lit) => h('div', { class: 'spirit grand godspirit' + (lit ? ' lit' : ''), style: { '--c': CHARS.find(c => c.id === id).c } },
   godSign(id, 'big'), [18, 34, 52, 68, 82].map((x, i) => h('span', { class: 'mote', style: { left: x + '%', 'animation-delay': (-i * .8) + 's' } })), spriteEl(id, CHARS.find(c => c.id === id).c, 'holy'));
+
+// the heading of a shrine or god screen (the top belt), and a god's line hovering over the lower part of the picture
+const godHead = (kind, title, small) => h('div', {}, h('div', { class: 'kind' }, kind), h('h2', {}, title, small ? h('small', {}, small) : null));
+const godStage = (pic, say) => h('div', { class: 'stage' + (say ? ' says' : '') }, pic, say);
+const godSay = (name, line) => h('div', { class: 'say god over' }, h('b', {}, name), '»' + line + '«');
 
 // after the challenge: the god's last word (won), or the god leaves (lost)
 function renderGodWord(arg) {
@@ -364,19 +368,18 @@ function renderGodWord(arg) {
     arg.prayer && !choice ? `${G.f ? 'Njen' : 'Njegov'} dar ostane s tabo do konca poti: ko beseda nosi tri črke iste barve, ${G.gift}.` : null].filter(Boolean)
     : [`${G.name} odide brez besede.`, 'Pot se nadaljuje: junaki so spet tako zdravi kot pred izzivom.',
       arg.prayer ? `${G.f ? 'Njen' : 'Njegov'} dar ostane s tabo, dokler ni za tabo še naslednja pokrajina; potem ugasne.` : null].filter(Boolean);
-  SCR.append(h('div', { class: 'hm godword', style: { '--c': ch.c } },
-    h('div', {}, h('div', { class: 'kind' }, arg.won ? 'Izziv je dobljen' : 'Izziv je izgubljen'), h('h2', {}, G.name, h('small', {}, G.f ? 'boginja' : 'bog'))),
-    godSpirit(id, arg.won),
-    arg.won ? h('div', { class: 'say god' }, godSign(id), h('div', {}, h('b', {}, G.name), '»' + G.won + '«')) : null,
-    notes.map(n => h('p', { class: 'note' }, n)),
-    choice ? h('div', { class: 'godchoice' },
-      h('h3', {}, 'Dar ali zaveza?'),
-      h('p', {}, `${G.f ? 'Njen' : 'Njegov'} dar lahko obdržiš do konca poti: ko beseda nosi tri črke iste barve, ${G.gift}.`),
-      h('p', {}, `Lahko pa ${G.f ? 'jo' : 'ga'} povabiš v družino, brez darú. ${G.name} gre s teboj do konca te poti in tudi na naslednjo. `
-        + `Tam ${G.f ? 'bo izzvala' : 'bo izzval'} ${GOD[RIVAL[id]].f ? 'svojo tekmico' : 'svojega tekmeca'} ${GOD[RIVAL[id]].acc} na spopad bogov. Če spopad izgubiš, te zapusti.`)) : null,
-    h('div', { class: 'row', style: { 'flex-wrap': 'wrap' } },
-      h('button', { class: 'btn primary', onclick: () => arg.next() }, choice ? 'Obdrži dar ' : arg.nextLabel, h('kbd', {}, 'Enter')),
-      choice ? h('button', { class: 'btn', onclick: () => arg.recruit() }, `Povabi ${G.f ? 'jo' : 'ga'} v družino`) : null)));
+  // belts (Game Director, 6 Dec 2026): the god's word hovers over their legs, the choice comes right under the picture,
+  // the notes are toasts over the buttons, and the buttons stay at the bottom, so nothing has to be scrolled to
+  SCR.append(belts({ cls: 'godword', style: { '--c': ch.c },
+    top: godHead(arg.won ? 'Izziv je dobljen' : 'Izziv je izgubljen', G.name, G.f ? 'boginja' : 'bog'),
+    mid: [godStage(godSpirit(id, arg.won), arg.won ? godSay(G.name, G.won) : null),
+      choice ? h('div', { class: 'godchoice' },
+        h('h3', {}, 'Dar ali zaveza?'),
+        h('p', {}, `${G.f ? 'Njen' : 'Njegov'} dar lahko obdržiš do konca poti: ko beseda nosi tri črke iste barve, ${G.gift}.`),
+        h('p', {}, `Lahko pa ${G.f ? 'jo' : 'ga'} povabiš v družino, brez darú. ${G.name} gre s teboj do konca te poti in tudi na naslednjo. `
+          + `Tam ${G.f ? 'bo izzvala' : 'bo izzval'} ${GOD[RIVAL[id]].f ? 'svojo tekmico' : 'svojega tekmeca'} ${GOD[RIVAL[id]].acc} na spopad bogov. Če spopad izgubiš, te zapusti.`)) : null],
+    toasts: notes,
+    foot: [footBtn(choice ? 'Obdrži dar ' : arg.nextLabel, () => arg.next(), true), choice ? footBtn(`Povabi ${G.f ? 'jo' : 'ga'} v družino`, () => arg.recruit()) : null] }));
   if (arg.won) chorus();
   focusPage();
 }
@@ -387,12 +390,12 @@ function renderRivalWord(arg) {
     `${G.name} se ne pridruži: tekmeci se ne odklenejo.`]
     : [arg.left ? `${A.name} zapusti družino: svoj spor ${A.f ? 'bo končala' : 'bo končal'} ${A.f ? 'sama' : 'sam'}.` : `${A.name} ostane, ker je v družini ${A.f ? 'ostala sama' : 'ostal sam'}.`,
       'Pot se nadaljuje: junaki so spet tako zdravi kot pred spopadom.'];
-  SCR.append(h('div', { class: 'hm godword rivalword', style: { '--c': CHARS.find(c => c.id === id).c } },
-    h('div', {}, h('div', { class: 'kind' }, arg.won ? 'Spopad bogov je dobljen' : 'Spopad bogov je izgubljen'), h('h2', {}, `${A.name} proti ${G.to}`)),
-    h('div', { class: 'rival-duo' }, godSpirit(arg.ally, arg.won || !arg.left), h('span', { class: 'rival-vs', 'aria-hidden': 'true' }, 'proti'), godSpirit(id, !arg.won)),
-    arg.won ? h('div', { class: 'say god' }, godSign(id), h('div', {}, h('b', {}, G.name), '»' + RIVAL_GONE[id] + '«')) : null,
-    notes.map(n => h('p', { class: 'note' }, n)),
-    h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => arg.next() }, arg.nextLabel, h('kbd', {}, 'Enter')))));
+  SCR.append(belts({ cls: 'godword rivalword', style: { '--c': CHARS.find(c => c.id === id).c },
+    top: godHead(arg.won ? 'Spopad bogov je dobljen' : 'Spopad bogov je izgubljen', `${A.name} proti ${G.to}`),
+    mid: godStage(h('div', { class: 'rival-duo' }, godSpirit(arg.ally, arg.won || !arg.left), h('span', { class: 'rival-vs', 'aria-hidden': 'true' }, 'proti'), godSpirit(id, !arg.won)),
+      arg.won ? godSay(G.name, RIVAL_GONE[id]) : null),
+    toasts: notes,
+    foot: footBtn(arg.nextLabel, () => arg.next(), true) }));
   if (arg.won) chorus();
   focusPage();
 }

@@ -36,6 +36,41 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.32.1 — 7 Dec 2026 · zaprta alfa · belts: fixed heading and buttons, the god's word without scrolling, the gods' skills
+
+*Built as 0.32.0 on `feat/belt-screens` (PR #64); renumbered 0.32.1 on merge, because the PC demo (PR #63) took 0.32.0.*
+
+Branch `feat/belt-screens`. **Game Director, 6 Dec 2026**, from a phone review of the god screens and the hero screen
+(progression-design §11.8).
+
+**Belts** (`src/menu.js`, `belts`)
+- The hero screens (after a battle, meeting a hero, a freed god, a hero's card from the menu), the shrine, the god's
+  arrival, the god's word and both Spopad bogov screens are **one screen tall**: the heading, the way back and the party's
+  tabs stay at the top, the buttons stay at the bottom, and only the content between them scrolls. The page never
+  scrolls under the status bar again (the tabs used to slide under it), and the buttons keep clear of the navigation bar
+  (`--sab` from Capacitor, not `env()`).
+- A soft shadow shows on a belt while content is hidden behind it.
+- On a phone the party's tabs are one row, the sprite over the name. On a computer the screens no longer shrink to the
+  window (`fitScreen`); the middle scrolls instead.
+
+**The god's word and the other god screens** (`src/shrines.js`)
+- The god's line **hovers over the god's legs** in the picture, with a tail up to the god. The same for the hero's line
+  on the hero screens, the god's answer at the shrine and the rival's taunt (the answer of the god in the party comes
+  right under the two gods).
+- The dashed notes are **toasts over the bottom belt**: one at a time for three seconds, sliding on to the next, then
+  gone; a tap moves on, dots show how many. *Dar ali zaveza?* now stands right under the picture, and on a 390×844 phone
+  the god's word fits without scrolling (on 360×640 the choice scrolls; the toasts leave room under it).
+- The buttons are the hero screens' full-width footer (*Obdrži dar* / *Povabi ga v družino*, *V boj*, *Pokloni se*).
+
+**Karte veščin without paintings** (`src/achievements.js`)
+- A skill whose painting is still to come shows **its name, its stopnja on the journey and what it does**, with its
+  number (I, II, III) and *slika še nastaja* on the board. This is every god, Zeleni Jurij and Peter Klepec. Battles and
+  *Liki in karte* keep the ??? board. In *Veščine* the row says *brez slik* instead of *0 od 3*.
+
+**Tests:** `flow.test.js` (belts on a phone: the page does not scroll, the heading and the buttons stay in place while
+the middle scrolls, the safe areas pad the belts, the god's word fits on 390×844, the toasts go one by one and a tap
+moves on); `achievements.test.js` (Zeleni Jurij's skills on his Karte veščin); `journey.test.js`, `rivals.test.js`
+(the buttons and notes in their new places).
 ## 0.32.0 — 6 Dec 2026 · zaprta alfa · the PC demo on GitHub Pages: the road from Ptuj to Bled
 
 Branch `PC-version-prototype`. **Game Director, 6 Dec 2026:** a demo version of the PC game that runs from GitHub Pages,
