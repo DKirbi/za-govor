@@ -4,6 +4,19 @@
    Art pass 1: Perun, Svarog and Veles have pixel sprites and painted folk-art cards.
    Everyone else is still a square with a name. */
 
+// Edition of this build, filled in by build.py: the full game, or the PC demo (`python3 build.py --demo`, hosted on
+// GitHub Pages) whose road ends after the region data/world.json → demo.last. See src/journey.js (DEMO_END).
+const EDITION = /*__EDITION__*/ { demo: false };
+// The demo keeps its own browser storage: every key of the game (zg-…) becomes zg-demo-…, so a demo save, profile or
+// pact never meets the full game's on the same site (GitHub Pages serves every project of an account from one origin).
+if (EDITION.demo) try {
+  const sp = Storage.prototype, own = k => typeof k === 'string' && k.startsWith('zg-') ? 'zg-demo-' + k.slice(3) : k;
+  const get = sp.getItem, set = sp.setItem, del = sp.removeItem;
+  sp.getItem = function (k) { return get.call(this, own(k)); };
+  sp.setItem = function (k, v) { return set.call(this, own(k), v); };
+  sp.removeItem = function (k) { return del.call(this, own(k)); };
+} catch (e) { /* no storage */ }
+
 // ============================================================ helpers
 const $ = (sel, root = document) => root.querySelector(sel);
 function h(tag, props, ...kids) {
@@ -1075,7 +1088,7 @@ const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
 // and sound (and fullscreen on a computer) is under Nastavitve.
-function mountShell() { app.innerHTML = ''; app.append(SCR = h('div', { id: 'screen' })); }
+function mountShell() { document.body.classList.remove('belted'); app.innerHTML = ''; app.append(SCR = h('div', { id: 'screen' })); }
 function go(screen, arg) {
   const prev = S.screen;
   S.screen = screen;
@@ -1189,24 +1202,24 @@ function renderHeroMoment(arg) {
   const flipBtn = h('button', { class: 'btn', 'aria-pressed': 'false', onclick: () => { const b = flip.classList.toggle('back'); flipBtn.setAttribute('aria-pressed', b ? 'true' : 'false'); flipBtn.lastChild.textContent = b ? ' Pokaži sliko' : ' Obrni karto'; sfx('sel', { rate: b ? .8 : 1.2 }); } }, '↻', ' Obrni karto');
   flip.addEventListener('click', () => flipBtn.click());
   const line = kind === 'freed' ? L.thanks || L.meet : kind === 'meet' || kind === 'codex' ? L.meet : hs && hs.down ? '…' : L.after;
-  const wrap = h('div', { class: 'hm', style: { '--c': ch.c } },
-    arg.crumb ? crumb(arg.crumb, () => arg.next()) : null,
-    h('div', {}, h('div', { class: 'kind' }, HM_KIND[kind]), h('h2', {}, ch.name, h('small', {}, ch.sub)),
-      hs ? h('div', { class: 'hstat' }, hs.down ? 'Obležal. Obudi ga junak z zdravilno močjo, mrtva voda ali premagan bog; vodnjak ne.' : [`Raven ${hs.lvl} · zdravje ${hs.hp}/${hs.maxHp}`, hs.leveled ? h('b', {}, ' · nova raven: polno zdravje!') : null,
-        hs.lvl < MAX_LV ? ` · do naslednje ravni še ${LV_XP[hs.lvl] - hs.xp} XP` : ' · najvišja raven']) : null),
+  // belts (src/menu.js, Game Director 6 Dec 2026): the way back, the heading and the party's tabs stay at the top, the way on
+  // at the bottom; the hero, their card and the notes scroll between them. The hero's line hovers over their legs.
+  const acts = arg.actions ? arg.actions(arg) : arg.crumb ? [] : [{ label: arg.nextLabel || 'Naprej ', fn: () => arg.next(), primary: true }];
+  const wrap = belts({ style: { '--c': ch.c },
+    top: [arg.crumb ? crumb(arg.crumb, () => arg.next()) : null,
+      h('div', {}, h('div', { class: 'kind' }, HM_KIND[kind]), h('h2', {}, ch.name, h('small', {}, ch.sub)),
+        hs ? h('div', { class: 'hstat' }, hs.down ? 'Obležal. Obudi ga junak z zdravilno močjo, mrtva voda ali premagan bog; vodnjak ne.' : [`Raven ${hs.lvl} · zdravje ${hs.hp}/${hs.maxHp}`, hs.leveled ? h('b', {}, ' · nova raven: polno zdravje!') : null,
+          hs.lvl < MAX_LV ? ` · do naslednje ravni še ${LV_XP[hs.lvl] - hs.xp} XP` : ' · najvišja raven']) : null),
+      arg.ids.length > 1 ? h('div', { class: 'hm-tabs' }, arg.ids.map((hid, k) => { const c2 = CHARS.find(c => c.id === hid);
+        return h('button', { class: 'btn small' + (k === arg.sel ? ' on' : ''), style: { '--c': c2.c }, 'aria-pressed': k === arg.sel ? 'true' : 'false', onclick: () => { arg.sel = k; mountShell(); renderHeroMoment(arg); } }, h('i', { style: { 'background-image': `url(${SPRITES[hid]})` } }), h('span', {}, c2.name)); })) : null],
     // what this moment means (unlocked, room in the party, a freed god) comes first, before the pictures
-    kind === 'freed' ? h('div', { class: 'note' }, CHAR_ST[id] === 'konec' ? `${ch.name} se ti pridruži šele po koncu zgodbe — takrat lahko zaigraš tudi z njim.` : `${ch.name} se ti ne pridruži takoj: svojo moč ti posodi, ko se srečata na naslednji poti.`) : null,
-    arg.info ? h('div', { class: 'note' }, arg.info(arg)) : null,
-    arg.ids.length > 1 ? h('div', { class: 'hm-tabs' }, arg.ids.map((hid, k) => { const c2 = CHARS.find(c => c.id === hid);
-      return h('button', { class: 'btn small' + (k === arg.sel ? ' on' : ''), style: { '--c': c2.c }, onclick: () => { arg.sel = k; mountShell(); renderHeroMoment(arg); } }, h('i', { style: { 'background-image': `url(${SPRITES[hid]})` } }), c2.name); })) : null,
-    h('div', { class: 'hm-body' },
-      h('div', { style: { display: 'grid', gap: '10px' } }, spirit, h('div', { class: 'say' }, h('b', {}, ch.name), '»' + line + '«')),
-      heroCardBox(id, flip, flipBtn, sst)),   // the hero's card and, with Codex's paintings, the skill cards (src/achievements.js)
-    // a page reached from a menu (arg.crumb) has one way back, the sticky link at the top; no second button at the bottom
-    // the way on is a full-width footer right under the content; on a phone it stays on screen (never below the fold)
-    arg.actions ? h('div', { class: 'hm-foot' }, arg.actions(arg).map(a => h('button', { class: 'btn' + (a.primary ? ' primary' : ''), onclick: a.fn }, a.label, a.primary ? h('kbd', { style: { 'margin-left': '6px' } }, 'Enter') : null)))
-      : arg.crumb ? null
-      : h('div', { class: 'hm-foot' }, h('button', { class: 'btn primary', onclick: () => arg.next() }, arg.nextLabel || 'Naprej ', h('kbd', {}, 'Enter'))));
+    mid: [kind === 'freed' ? h('div', { class: 'note' }, CHAR_ST[id] === 'konec' ? `${ch.name} se ti pridruži šele po koncu zgodbe — takrat lahko zaigraš tudi z njim.` : `${ch.name} se ti ne pridruži takoj: svojo moč ti posodi, ko se srečata na naslednji poti.`) : null,
+      arg.info ? h('div', { class: 'note' }, arg.info(arg)) : null,
+      h('div', { class: 'hm-body' },
+        h('div', { class: 'stage says' }, spirit, h('div', { class: 'say over' }, h('b', {}, ch.name), '»' + line + '«')),
+        heroCardBox(id, flip, flipBtn, sst))],   // the hero's card and, with Codex's paintings, the skill cards (src/achievements.js)
+    // a page reached from a menu (arg.crumb) has one way back, the link at the top; no second button at the bottom
+    foot: acts.length ? acts.map(a => footBtn(a.label, a.fn, a.primary)) : null });
   SCR.append(wrap);
   if (!arg.played) { arg.played = true; setTimeout(() => sfx(kind === 'freed' ? 'win' : 'heal', { vol: .8 }), 200); }
 }

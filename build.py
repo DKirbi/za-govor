@@ -1,6 +1,11 @@
 """Build the single-file prototype: inline CSS, data and JS into dist/index.html.
 
-    python3 build.py
+    python3 build.py            # the full game  -> dist/index.html
+    python3 build.py --demo     # the PC demo    -> dist-demo/index.html (GitHub Pages, .github/workflows/pages-demo.yml)
+
+The demo is the same game with EDITION.demo set (src/game.js): its road ends after data/world.json → demo.last (Bled),
+it keeps its own browser storage, and it carries only the background packs a demo player can see (the default pack of
+each region on its road), so the page is lighter to download.
 
 Inputs:  src/index.src.html (template), src/game.css + src/title.css,
          src/game.js (battles, crosswords, events) with generated/added parts spliced in:
@@ -30,10 +35,31 @@ Inputs:  src/index.src.html (template), src/game.css + src/title.css,
          art/exports/characters/skill-cards.json (Codex's painted skill cards, tools/art_skill_cards.py), inlined the same way
 Output:  dist/index.html — open it in any modern browser, no server needed.
 """
-import base64, hashlib, json, pathlib, struct, subprocess
+import base64, hashlib, json, pathlib, struct, subprocess, sys
 
 root = pathlib.Path(__file__).parent
 read = lambda rel: (root / rel).read_text(encoding='utf-8')
+DEMO = '--demo' in sys.argv[1:]
+
+
+def demo_bg_keys():
+    """The background keys (world.json region "bg") of the regions on the demo's road, Ptuj to demo.last."""
+    world = json.loads(read('data/world.json'))
+    last = (world.get('demo') or {}).get('last')
+    ids = [r['id'] for r in world['regions']]
+    assert last in ids, 'data/world.json → demo.last must name a region'
+    return {r['bg'] for r in world['regions'][:ids.index(last) + 1]}
+
+
+def demo_packs(cfg):
+    """The packs a demo player can see: the default variant B of each region on the demo's road, and any variant a
+    live test hands out (share > 0). Preview-only variants (?ozadje=C …) and the later regions' packs stay out."""
+    keys, keep = demo_bg_keys(), set()
+    for key, t in cfg.get('tests', {}).items():
+        if key not in keys: continue
+        for v, pid in (t.get('variants') or {}).items():
+            if v == 'B' or (t.get('live') and (t.get('share') or {}).get(v, 0) > 0): keep.add(pid)
+    return keep
 
 
 # ------------------------------------------------------------ background packs (src/backgrounds.js)
@@ -114,7 +140,10 @@ def background_packs():
     canvas the scene is fitted to) and per layer x, y and scale, in canvas pixels."""
     cfg = json.loads(read('data/backgrounds.json'))
     packs, notes = {}, []
+    keep = demo_packs(cfg) if DEMO else None
     for pid, pc in cfg.get('packs', {}).items():
+        if keep is not None and pid not in keep:
+            notes.append(f'background pack {pid}: not seen on the demo\'s road, left out of the demo'); continue
         mrel = pc['manifest']
         if not (root / mrel).is_file():
             notes.append(f'background pack {pid}: not delivered yet ({mrel} missing), variant A only'); continue
@@ -216,14 +245,20 @@ except (OSError, subprocess.CalledProcessError):
 build = {'version': pkg['version'], 'stage': pkg.get('config', {}).get('stage', ''), 'commit': commit}
 assert js.count('/*__BUILD__*/') == 1, '/*__BUILD__*/ must appear exactly once in src/game.js'
 js = js.replace("/*__BUILD__*/ { version: '0.0.0', stage: '', commit: '' }", json.dumps(build, ensure_ascii=False))
+# the edition: the full game keeps the default in src/game.js; the demo is switched on here
+assert js.count("/*__EDITION__*/ { demo: false }") == 1, '/*__EDITION__*/ { demo: false } must appear exactly once in src/game.js'
+if DEMO:
+    demo_bg_keys()   # checks demo.last
+    js = js.replace("/*__EDITION__*/ { demo: false }", json.dumps({'demo': True}))
 
 out = template.replace('/*__CSS__*/', read('src/game.css') + read('src/title.css'))
 for mark, text in data.items():
     out = out.replace(mark, text)
 out = out.replace('/*__JS__*/', js)
 
-(root / 'dist').mkdir(exist_ok=True)
-(root / 'dist/index.html').write_text(out, encoding='utf-8')
-print('built dist/index.html,', len(out.encode()) // 1024, 'KB,', f"v{build['version']}", build['stage'], build['commit'])
+target = 'dist-demo/index.html' if DEMO else 'dist/index.html'
+(root / target).parent.mkdir(exist_ok=True)
+(root / target).write_text(out, encoding='utf-8')
+print(f'built {target},', len(out.encode()) // 1024, 'KB,', f"v{build['version']}", build['stage'], build['commit'], '(PC demo)' if DEMO else '')
 for note in bgnotes:
     print('  ' + note)

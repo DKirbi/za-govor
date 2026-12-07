@@ -18,7 +18,7 @@ const regionName = id => (WORLD.regions.find(r => r.id === id) || {}).name || id
 function saveFits(s) {
   try {
     const R = s.run, reg = WORLD.regions[R.ri];
-    return s.v === SAVE_V && !!reg && reg.id === s.region && Array.isArray(s.party) && s.party.length >= 1 && s.party.length <= 4 &&   // four: a save from before the party of three (24 Nov) still loads
+    return s.v === SAVE_V && !!reg && reg.id === s.region && inDemo(R.ri) && Array.isArray(s.party) && s.party.length >= 1 && s.party.length <= 4 &&   // four: a save from before the party of three (24 Nov) still loads
      
       s.party.every(id => ROSTER[id]) && Array.isArray(s.heroes) && s.heroes.length === s.party.length && !!LEVELS[s.know] &&
       Array.isArray(R.stops) && R.stops.every(st => st && typeof st.kind === 'string');
@@ -71,7 +71,7 @@ function saveAtCheckpoint(stop) { return isCheckpoint(stop) && writeSave(); }
 // the next checkpoint still ahead on this journey (for the exit dialog before the first save)
 function nextCheckpoint() {
   const R = S.run, ids = checkpointIds(); if (!R) return null;
-  const reg = WORLD.regions.slice(R.ri).find(r => ids.includes(r.id));
+  const reg = WORLD.regions.slice(R.ri, roadEnd() + 1).find(r => ids.includes(r.id));   // the demo: none after Bled
   return reg ? reg.name : null;
 }
 // what Izhod says: where the game last saved this journey

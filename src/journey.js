@@ -222,7 +222,7 @@ const HERO_HOME = { ptuj: 'kurent', peca: 'matjaz', triglav: 'ajda', gozd: 'krpa
 // the boss's crown (pixel art, src/effects.js), floating over its head on the road and in battle
 const bossCrown = () => h('i', { class: 'crown', 'aria-label': 'Šef', role: 'img', style: { 'background-image': `url(${pxUrl('crown')})` } });
 function planHeroes() {
-  const slots = WORLD.regions.map((r, i) => r.stops.includes('hero') ? i : -1).filter(i => i > 0);
+  const slots = WORLD.regions.map((r, i) => r.stops.includes('hero') ? i : -1).filter(i => i > 0 && inDemo(i));
   return [0, ...shuffle(slots).slice(0, HERO_MEETS - 1)].sort((a, b) => a - b);
 }
 function pickHero(regionId) {
@@ -239,11 +239,11 @@ function pickHero(regionId) {
 // Returns the indices of the regions where that stop stands on this journey.
 const CHANCE = WORLD.chance || {};
 function planStops(kind, know = S.know) {
-  const slots = WORLD.regions.map((r, i) => r.stops.includes(kind) ? i : -1).filter(i => i >= 0);
+  const slots = WORLD.regions.map((r, i) => r.stops.includes(kind) ? i : -1).filter(i => i >= 0 && inDemo(i));
   const odds = CHANCE[kind] || {}, p = odds[know] != null ? odds[know] : 0.6;
   const at = slots.filter(() => Math.random() < p);
   if (kind === 'well') {
-    const half = WORLD.regions.length / 2;
+    const half = (roadEnd() + 1) / 2;   // the halves of the road this build walks (the demo: Ptuj–Peca and Triglav–Bled)
     [slots.filter(i => i < half), slots.filter(i => i >= half)].forEach(part => {
       if (part.length && !part.some(i => at.includes(i))) at.push(pick(part));
     });
@@ -273,6 +273,13 @@ function newRun(starterId) {
 // ------------------------------------------------------------ who blocks the road (balance D, data/world.json → balance)
 const BAL = WORLD.balance || {};
 const regionIndex = id => Math.max(0, WORLD.regions.findIndex(r => r.id === id));
+// The PC demo (EDITION.demo, data/world.json → demo): the same road and rules as the full game, but it ends after the
+// region `last` (Bled), at its signpost, with the demo's own ending. The heroes, shrines, wells and a pact's rival of a
+// journey are planned within the demo's regions, so a demo journey meets as much of the game as a full one.
+// DEMO_END is the index of that region, -1 in the full game; roadEnd() is the last region this build walks.
+const DEMO = WORLD.demo || {}, DEMO_END = EDITION.demo ? regionIndex(DEMO.last) : -1;
+const inDemo = i => DEMO_END < 0 || i <= DEMO_END;
+const roadEnd = () => DEMO_END < 0 ? WORLD.regions.length - 1 : DEMO_END;
 // how much the enemies of region ri have grown (bosses and the dragon's wyverns ignore it: makeEnemy)
 const regionScale = ri => ({ hp: (BAL.hp || [])[ri] || 1 + 0.1 * ri, atk: (BAL.atk || [])[ri] || 1 + 0.06 * ri });
 // how many enemies a battle has: the region's fixed sizes (Ptuj: 1, 1, 2, 2), else one against a lone hero, two
@@ -410,7 +417,9 @@ function renderTravel() {
   SCR.append(h('div', { class: 'travelwrap' },
     h('div', { class: 'bhead' },
       h('div', { class: 't' }, reg.name, h('small', {}, `pokrajina ${R.ri + 1} od ${WORLD.regions.length}`)),
-      h('div', { class: 'regdots', title: 'Pot do Ljubljanskega gradu' }, WORLD.regions.map((r, i) => h('i', { class: i < R.ri ? 'done' : i === R.ri ? 'on' : '', title: r.name }))),
+      // the demo shows the whole road: the regions after its last one are greyed out, "v polni igri"
+      h('div', { class: 'regdots', title: 'Pot do Ljubljanskega gradu' }, WORLD.regions.map((r, i) => h('i', { class: i < R.ri ? 'done' : i === R.ri ? 'on' : inDemo(i) ? '' : 'locked',
+        title: inDemo(i) ? r.name : `${r.name} (v polni igri)` }))),
       exitBtn('small')),
     h('p', { class: 'tv-intro' }, reg.intro),
     scene,
@@ -434,7 +443,7 @@ function renderTravelPanel() {
     h('div', { class: 'pbtns' },
       h('button', { class: 'btn primary', onclick: () => travelAct('go') }, R.walking ? 'Postoj ' : 'Naprej ▶ ', h('kbd', {}, '→')),
       S.testMode ? h('button', { class: 'btn', onclick: () => travelAct('skip') }, 'Preskoči postajo') : null,
-      S.testMode && R.ri < WORLD.regions.length - 1 ? h('button', { class: 'btn', onclick: () => { enterRegion(R.ri + 1); go('travel'); } }, 'Naslednja pokrajina') : null));
+      S.testMode && R.ri < roadEnd() ? h('button', { class: 'btn', onclick: () => { enterRegion(R.ri + 1); go('travel'); } }, 'Naslednja pokrajina') : null));
   T.status.append(
     h('div', { class: 'tv-heroes' }, HEROES.map((hr, k) => { const st = S.heroes[k], pct = st.down ? 0 : 100 * st.hp / st.maxHp;
       return h('div', { class: 'tv-hero' + (st.down ? ' isdown' : ''), style: { '--c': hr.c }, onclick: () => healTap(k) },
@@ -488,6 +497,11 @@ function promptFor(stop) {
     return { text: `Pred kažipotom te čaka ${GOD[P.rival].name}: prišel je po ${GOD[P.god].acc}.`.replace('prišel je', GOD[P.rival].f ? 'prišla je' : 'prišel je'), keep: true,
       actions: [{ label: 'V spopad', primary: true, fn: rivalArrives }] };
   }
+  if (!stop && R.ri === DEMO_END) {   // the demo's last signpost: the road goes on in the full game (renderEnding, demo copy)
+    const next = WORLD.regions[R.ri + 1];
+    return { text: `Kažipot kaže naprej: ${next ? next.name : 'Ljubljanski grad'}. Tu se demo različica igre konča.`, keep: true,
+      actions: [{ label: 'Konec demo različice', primary: true, fn: () => { R.prompt = null; sfx('ok'); go('ending'); } }] };
+  }
   if (!stop) {
     const next = WORLD.regions[R.ri + 1], sign = trainAction(() => go('travel'), true);
     // balance E: the signpost is, with the well, the place to spend skill points (and, since 29 Nov, to look at the skills)
@@ -530,7 +544,7 @@ function promptFor(stop) {
 // one entry point for keys, buttons and tests: 'go' = walk / confirm, 'alt' = the second choice, 'skip' = test mode
 function travelAct(what) {
   const R = S.run; if (!R || S.screen !== 'travel') return;
-  if (what === 'skip') { const n = nextStop(); if (n) { n.passed = true; R.x = n.x; R.prompt = null; go('travel'); } else if (R.ri < WORLD.regions.length - 1) { enterRegion(R.ri + 1); go('travel'); } return; }
+  if (what === 'skip') { const n = nextStop(); if (n) { n.passed = true; R.x = n.x; R.prompt = null; go('travel'); } else if (R.ri < roadEnd()) { enterRegion(R.ri + 1); go('travel'); } return; }
   if (S.healAim) { if (what === 'alt') healAimStop(); else healConfirm(); renderTravelPanel(); return; }
   if (R.prompt) { const a = what === 'alt' ? R.prompt.actions[1] : R.prompt.actions.find(x => x.primary); if (a) a.fn(); return; }
   if (what === 'go') { R.walking = !R.walking; audioUnlock(); renderTravelPanel(); }
@@ -679,9 +693,10 @@ function noteLongWord(w) {
   L.push(w); L.sort((a, b) => [...b].length - [...a].length || a.localeCompare(b, 'sl')); L.length = Math.min(L.length, 6);
 }
 function renderEnding() {
-  const R = S.run || { battles: 0, words: 0, gold: 0, relics: [] };
-  statJourney(true);   // src/stats.js, once
-  achJourneyWon();   // src/achievements.js: the journey, Znanje, story cards (who was alive when Lintvern fell)
+  const R = S.run || { battles: 0, words: 0, gold: 0, relics: [] }, demo = DEMO_END >= 0;
+  // the demo ends at its last signpost with its own copy; the journey is not won, so achJourneyWon stays out
+  if (demo) { statJourney(false, 'demo-konec'); if (S.run && !R.over && achOn()) achCheck('regionLeft', { region: WORLD.regions[R.ri].id }); }
+  else { statJourney(true); achJourneyWon(); }   // src/stats.js, once; src/achievements.js: the journey, Znanje, story cards (who was alive when Lintvern fell)
   R.over = true;   // a finished journey cannot be continued from the menu
   clearSave();
   // a victory: the whole party cheers close up (the fallen get up for it), confetti in the colours of the folk border;
@@ -704,10 +719,14 @@ function renderEnding() {
   }
   const long = R.long || [];
   const confetti = h('div', { class: 'confetti', 'aria-hidden': 'true' }, Array.from({ length: 28 }, (_, i) => h('i', { style: { left: (i * 37 % 100) + '%', '--d': (-(i * 0.43) % 6) + 's', '--x': ((i % 5) - 2) * 14 + 'px', '--k': ['#c8463a', '#f6d36a', '#f2ead8', '#4f8a4a', '#4c8ff0'][i % 5] } })));
-  SCR.append(h('div', { class: 'title ending victory' },
+  SCR.append(h('div', { class: 'title ending victory' + (demo ? ' demoend' : '') },
     confetti,
-    h('div', { class: 'logo' }, 'Ljubljana je rešena!'),
-    h('div', { class: 'tagline' }, 'Lintvern je premagan. Z grajskega stolpa se vidi vsa pot, ki si jo prehodil — od Ptuja do sem.'),
+    // the demo's heading (Game Director, 6 Dec 2026): data/world.json → demo.end
+    h('div', { class: 'logo' }, demo ? DEMO.end || 'Konec demo različice' : 'Ljubljana je rešena!'),
+    h('div', { class: 'tagline' }, demo ? DEMO.done || '' : 'Lintvern je premagan. Z grajskega stolpa se vidi vsa pot, ki si jo prehodil — od Ptuja do sem.'),
+    demo && DEMO.more ? h('p', { class: 'demomore' }, DEMO.more) : null,
+    // where the full game can be had (Steam or another store): only once data/world.json → demo.link is set
+    demo && DEMO.link && DEMO.link.url ? h('a', { class: 'btn primary demolink', href: DEMO.link.url, target: '_blank', rel: 'noopener' }, DEMO.link.label || 'Za govor!') : null,
     h('div', { class: 'folk-rule' }),
     h('div', { class: 'endparty cheer' }, heroBtns),
     h('p', { class: 'endtap muted' }, 'Pritisni junaka: njegove veščine in najmočnejši udarci.'),
@@ -718,7 +737,7 @@ function renderEnding() {
     long.length ? h('div', { class: 'endwords' }, h('h3', {}, 'Najdaljše besede'),
       h('div', { class: 'pchips' }, long.map(w => h('span', { class: 'pchip w' }, UP(w), h('small', {}, ` ${[...w].length}`))))) : null,
     achJourneyGot(R.got),   // every achievement and new card of the journey (src/achievements.js)
-    h('p', { class: 'thanks' }, 'Hvala, ker si prehodil pot do konca.'),
+    h('p', { class: 'thanks' }, demo ? 'Hvala, ker si preizkusil demo različico.' : 'Hvala, ker si prehodil pot do konca.'),
     inspiredLine(),
     // below everything, centred, one under the other, like a game's last screen (Game Director, 27 Nov 2026)
     h('div', { class: 'endbtns' },
@@ -821,7 +840,7 @@ function dartsKey(e) {
 }
 // `stopped` slots are closed by the word; the other spikes spring, one at a time, each at a hero (in turn, so
 // the damage is spread over the whole party). A word from every slot still lets one spike graze (half damage).
-function dartsEnd(stopped, text, kind) {
+function dartsEnd(stopped, text, kind, after = '') {   // after: said after the damage (the hidden word)
   const E = S.ev, cols = E.cols.length, d = dartDmg();
   const fly = stopped >= cols ? [Math.ceil(d / 2)] : Array.from({ length: cols - stopped }, () => d);
   const who = shuffle(living());
@@ -831,7 +850,7 @@ function dartsEnd(stopped, text, kind) {
     st.hp -= got; return { k, d: got };
   }).filter(x => x.d > 0) : [];
   E.dmg = E.hits.reduce((a, x) => a + x.d, 0);
-  E.msg = text + (E.dmg ? ` Družina −${E.dmg}.` : ''); E.msgKind = kind;
+  E.msg = text + (E.dmg ? ` Družina −${E.dmg}.` : '') + after; E.msgKind = kind;
   sfx(stopped >= cols ? 'ok' : stopped ? 'hit1' : 'bad', { soft: true });
   renderDarts();
   dartsVolley();
@@ -864,8 +883,12 @@ function dartsSubmit() {
   const w = dartsGuess(), n = E.cols.length; if (w.length < MINW()) return;
   if (!WORDS.has(w)) { noteRejected(w, 'puscice'); return dartsEnd(0, `»${UP(w)}« ni beseda: vseh ${n} konic se sproži v družino (prava je bila ${UP(E.word)}).` + rejectHint().replace(' v premoru', ' na začetnem zaslonu'), 'err'); }
   E.word2 = w; E.isNew = noteFound(w, 'puscice');
-  if (w.length === n) return dartsEnd(n, `${UP(w)}! Beseda zapre vse reže, le ena konica te oplazi.`, 'ok');
-  dartsEnd(w.length, `${UP(w)} zapre ${w.length} od ${n} rež; ${n - w.length} ${n - w.length === 1 ? 'konica zadene' : n - w.length === 2 ? 'konici zadeneta' : n - w.length < 5 ? 'konice zadenejo' : 'konic zadene'} družino.`, 'warn');
+  // a real word that is not the hidden one names the hidden one too, even when it closed every slot (Game Director,
+  // 6 Dec 2026: a playtester took the one graze for a wrong word and asked what the right one was); the hidden word
+  // itself says so, because one spike grazes the party either way
+  const hidden = w === E.word ? '' : ` Skrita beseda je bila ${UP(E.word)}.`;
+  if (w.length === n) return dartsEnd(n, w === E.word ? `${UP(w)}! To je skrita beseda: zapre vse reže, le ena konica te oplazi.` : `${UP(w)}! Beseda zapre vse reže, le ena konica te oplazi.`, 'ok', hidden);
+  dartsEnd(w.length, `${UP(w)} zapre ${w.length} od ${n} rež; ${n - w.length} ${n - w.length === 1 ? 'konica zadene' : n - w.length === 2 ? 'konici zadeneta' : n - w.length < 5 ? 'konice zadenejo' : 'konic zadene'} družino.`, 'warn', hidden);
 }
 function dartsTick(dt) {
   const E = S.ev; if (!E || E.done) return;

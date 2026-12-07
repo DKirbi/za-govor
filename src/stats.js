@@ -3,11 +3,11 @@
 // simulations (docs/progression-design.md §4b) can be checked against real play. Off until the player says
 // yes: once on Nova pot (a small card, never a dialog in the way) and any time in Nastavitve.
 // Rows go to the same Google Form as the word reports (src/report.js), with Opomba 'statistika':
-//   Beseda  = zmaga / poraz (a battle) or pot-rešena / pot-končana (a journey)
+//   Beseda  = zmaga / poraz (a battle) or pot-rešena / pot-končana (a journey), demo-konec (the PC demo's end at Bled)
 //   Kje     = region · kind of battle
 //   Podatki = key=value pairs (see statRow): Znanje, tempo, device, version, enemies, duration, words, seconds
 //             per word on the letter mesh (crosswords and pauses left out), each hero's level and unspent points (balance E), heroes, health, fallen,
-//             and the background variant of each A/B test (src/backgrounds.js: ozadje-ptuj=A or B)
+//             and the background variant of each A/B test (src/backgrounds.js: ozadje-ptuj=A or B); izdaja=demo in the PC demo
 // Nothing personal and none of the words typed are sent. A random id per journey (not per device or player)
 // lets the rows of one journey be read together. This collection must be declared in the stores' privacy
 // forms (docs/store-release.md).
@@ -27,7 +27,7 @@ const statHeroes = () => S.heroes.map((st, k) => `${HEROES[k].id}(${st.sk.join('
 const statBase = () => {
   const R = S.run;
   return [`pot=${R.sid}`, `znanje=${S.know}`, `tempo=${S.mode === 'real' ? 'realni' : 'mirni'}`, `naprava=${statDevice()}`,
-    `v=${BUILD.version}${BUILD.commit ? '+' + BUILD.commit : ''}`, `raven=${S.heroes.map(st => st.lvl).join('/')}`, `tocke=${S.heroes.map(st => st.pts || 0).join('/')}`, `junaki=${statHeroes()}`, ...bgStatTags()];
+    `v=${BUILD.version}${BUILD.commit ? '+' + BUILD.commit : ''}`, ...(EDITION.demo ? ['izdaja=demo'] : []), `raven=${S.heroes.map(st => st.lvl).join('/')}`, `tocke=${S.heroes.map(st => st.pts || 0).join('/')}`, `junaki=${statHeroes()}`, ...bgStatTags()];
 };
 function queueStat(w, where, meta) {
   if (!statsOn()) return null;
@@ -52,13 +52,13 @@ function statBattle(win) {
   return queueStat(win ? 'zmaga' : 'poraz', `${WORLD.regions[R.ri].name} · ${kind}`, meta.join(' · '));
 }
 // one row when a journey ends: the dragon beaten, or the last loss
-function statJourney(won) {
+function statJourney(won, what = won ? 'pot-rešena' : 'pot-končana') {   // the PC demo's end: 'demo-konec'
   const R = S.run;
   if (!statsOn() || !R || R.statDone) return null;
   R.statDone = true;
   if (!R.sid) R.sid = Math.random().toString(36).slice(2, 8);
   const meta = statBase().concat([`bitke=${R.battles}`, `besede=${R.words}`, `umiki=${R.rescues || 0}`, `trajanje=${R.t0 ? Math.round((Date.now() - R.t0) / 60000) + 'min' : '-'}`]);
-  return queueStat(won ? 'pot-rešena' : 'pot-končana', WORLD.regions[R.ri].name, meta.join(' · '));
+  return queueStat(what, WORLD.regions[R.ri].name, meta.join(' · '));
 }
 async function postStat(r) {
   if (!REPORT_FORM.id || !REPORT_FORM.entry.word) return false;

@@ -1,0 +1,117 @@
+# Word meanings (Kaj pomeni?) from the word-report Sheet into the game, with no AI and no person in the loop
+# except the Game Director's own review in the Sheet and the merge.
+#
+# tools/meanings_sheet.py adds the words players asked about to the Sheet's Pomeni tab and turns the rows
+# marked "potrjeno" into data/meanings.json. If that file changed, this workflow rebuilds the game, opens
+# (or updates) a pull request from the bot branch auto/pomeni, and starts that branch's test APK.
+# Nothing reaches main until the pull request is merged by hand. After the merge, the run on main marks
+# V igri in the Sheet with the build that has the meanings.
+#
+# Runs every Monday, after every push to main (alongside the Android test APK build), and from the
+# Actions tab (Pomeni (word meanings) → Run workflow). Setup and the review steps: docs/meanings-sheet.md.
+# The repository is public, so its run logs are too: they show words, counts and regions, never the
+# Sheet id (a repository variable) or the key (a secret).
+name: Pomeni (word meanings)
+
+on:
+  schedule:
+    - cron: '23 6 * * 1'          # Mondays 06:23 UTC = 07:23 in Ljubljana (08:23 in summer)
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write                 # push the bot branch auto/pomeni
+  pull-requests: write            # open, update or close its pull request
+  actions: write                  # start the test APK build on that branch
+
+concurrency:
+  group: meanings-sheet
+  cancel-in-progress: false
+
+env:
+  BRANCH: auto/pomeni
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check the setup
+        id: setup
+        env:
+          SHEET: ${{ vars.MEANINGS_SHEET_ID }}
+          KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SHEET" ] || [ -z "$KEY" ]; then
+            echo "::warning::Pomeni is not set up yet (the MEANINGS_SHEET_ID variable and the GOOGLE_SERVICE_ACCOUNT secret); see docs/meanings-sheet.md. Nothing was done."
+            echo "Pomeni is not set up yet: see docs/meanings-sheet.md. Nothing was done." >> "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.setup.outputs.ready == 'true'
+        with:
+          ref: main                # the pull request always starts from main, whatever branch the button ran on
+
+      - uses: actions/setup-python@v5
+        if: steps.setup.outputs.ready == 'true'
+        with:
+          python-version: '3.12'
+
+      - name: Install the Google client
+        if: steps.setup.outputs.ready == 'true'
+        run: pip install --quiet 'google-auth>=2,<3' 'requests>=2,<3'
+
+      - name: Read the Sheet, update it and data/meanings.json
+        if: steps.setup.outputs.ready == 'true'
+        env:
+          MEANINGS_SHEET_ID: ${{ vars.MEANINGS_SHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }}
+        run: |
+          python3 tools/meanings_sheet.py --stamp --report "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open, update or close the pull request
+        if: steps.setup.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pr=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')
+          if git diff --quiet -- data/meanings.json; then
+            if [ -n "$pr" ]; then
+              gh pr close "$pr" --delete-branch --comment "Nothing left to add: data/meanings.json on main already matches the rows marked potrjeno in the Sheet."
+              echo "Closed #$pr: nothing left to add." >> "$GITHUB_STEP_SUMMARY"
+            fi
+            exit 0
+          fi
+          python3 build.py
+          {
+            cat "$RUNNER_TEMP/report.md"
+            echo
+            echo "---"
+            echo "Opened by \`.github/workflows/meanings.yml\` from the Pomeni tab (docs/meanings-sheet.md). Merge to ship the meanings;"
+            echo "the next run on main marks them in the Sheet's V igri column. This branch is rebuilt from main on every run, so"
+            echo "change the Sheet, not the branch. The test APK of this branch is in the Actions tab (Android test APK, branch $BRANCH)."
+          } > "$RUNNER_TEMP/body.md"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -B "$BRANCH"
+          git add data/meanings.json dist/index.html
+          git commit -q -m "data: word meanings from the Pomeni sheet" -m "$(grep '^| ' "$RUNNER_TEMP/report.md" | grep -v -e '^| Word' -e '^| ---' | head -60)"
+          git push --force origin "$BRANCH"
+          title="Pomeni: word meanings from the Sheet ($(date -u +%Y-%m-%d))"
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          else
+            url=$(gh pr create --base main --head "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md") || {
+              echo "::error::GitHub would not let this workflow open a pull request. In the repository: Settings → Actions → General → Workflow permissions → tick 'Allow GitHub Actions to create and approve pull requests'. The branch $BRANCH is pushed; open the pull request by hand this time."
+              exit 1
+            }
+            pr=${url##*/}
+          fi
+          gh workflow run android-apk.yml --ref "$BRANCH"
+          echo "**Pull request:** $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/pull/$pr (its test APK build has started)" >> "$GITHUB_STEP_SUMMARY"

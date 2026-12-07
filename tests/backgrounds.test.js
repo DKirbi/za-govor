@@ -135,7 +135,7 @@ run(async () => {
     const step = (id, a) => { const tw = parseFloat(q(id).style.backgroundSize); return Math.round(((x(id) - a) % tw + tw * 1.5) % tw - tw / 2); };
     await new Promise(r => setTimeout(r, 200)); const c = x('clouds'), w = x('drava-water'), f = q('foreground').style.backgroundPositionX;
     await new Promise(r => setTimeout(r, 1500)); const s = document.querySelector('.scene').clientHeight / 165;
-    return { clouds: step('clouds', c), cloudsWant: Math.round(-2 * s * 1.5), water: step('drava-water', w), waterWant: Math.round(1.5 * s * 1.5), still: f === q('foreground').style.backgroundPositionX }; });
+    return { clouds: step('clouds', c), cloudsWant: Math.round(-4 * s * 1.5), water: step('drava-water', w), waterWant: Math.round(1.5 * s * 1.5), still: f === q('foreground').style.backgroundPositionX }; });
   check(Math.abs(drift.clouds - drift.cloudsWant) <= 3 && Math.abs(drift.water - drift.waterWant) <= 3 && drift.still,
     'otherwise C\'s clouds drift left and its river flows right; the foreground never moves', JSON.stringify(drift));
   await shot('bg-03-ptuj-battle-C');

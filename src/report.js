@@ -89,7 +89,7 @@ function reportMeta(r) {
   const rej = REJECTED.find(x => x.w === r.w);
   return [LV().name, S.mode === 'real' ? 'realni čas' : 'mirni način', window.Capacitor ? 'Android' : S.mobile ? 'telefon' : 'namizje',
     r.kind === 'manjka' ? (rej ? `zavrnjena ${rej.n}×` : 'zavrnjena') : 'nova beseda', 'v' + BUILD.version + (BUILD.commit ? '+' + BUILD.commit : ''),
-    r.again ? 'ponovno' : ''].filter(Boolean).join(' · ');
+    EDITION.demo ? 'demo' : '', r.again ? 'ponovno' : ''].filter(Boolean).join(' · ');
 }
 const reportWhere = r => [WHERE[r.where] || r.where || '', r.region ? (WORLD.regions.find(x => x.id === r.region) || {}).name || r.region : ''].filter(Boolean).join(' · ');
 // Google Forms takes a plain form POST. no-cors gives no answer to read, so "sent" means the request
