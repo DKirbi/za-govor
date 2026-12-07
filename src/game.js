@@ -1025,7 +1025,9 @@ const HEAL_CAP = 0.7, POTION_AT = 0.3, POTION_HEAL = 0.6;
 function healParty(amount, cap = 1) {   // heals the most hurt living hero first; returns what was actually healed
   let left = Math.round(amount), got = 0;
   const order = living().sort((a, b) => S.heroes[a].hp / S.heroes[a].maxHp - S.heroes[b].hp / S.heroes[b].maxHp);
-  for (const k of order) { const st = S.heroes[k], g = Math.max(0, Math.min(left, Math.floor(st.maxHp * cap) - st.hp)); st.hp += g; left -= g; got += g; if (left <= 0) break; }
+  for (const k of order) { const st = S.heroes[k], g = Math.max(0, Math.min(left, Math.floor(st.maxHp * cap) - st.hp)); st.hp += g; left -= g; got += g;
+    if (g > 0 && B && UI.heroEls && UI.heroEls[k]) healArrows(UI.heroEls[k]);   // green arrows on everyone healed (src/journey.js)
+    if (left <= 0) break; }
   return got;
 }
 // a badly hurt hero drinks Živa voda by themselves; the flask is used up
@@ -1095,6 +1097,8 @@ function go(screen, arg) {
     if (!MENU_PAGES[prev] && prev !== 'title') S.menuSel = null;   // back from a page: its item; from the road: the first item
   }
   if (screen !== 'battle') { S.battle = null; B = null; }
+  S.healAim = null;   // a remedy in hand goes back into the bag (src/journey.js)
+  document.querySelectorAll('.healfx, .healnum').forEach(e => e.remove());
   mountShell();
   ({ title: renderTitle, newrun: renderNewRun, howto: renderHowto, about: renderAbout, heroes: renderHeroes, pick: renderPick, travel: renderTravel, ending: renderEnding, journeyend: renderJourneyEnd,
     settings: renderSettings, train: renderTrain, battle: startBattle, chest: startChest, trap: startTrap, darts: startDarts, gallery: renderGallery, hero: renderHeroMoment,
@@ -1414,6 +1418,7 @@ function renderParty() {
     const st = S.heroes[i], sleeping = !!B.sleep[i] && !st.down;
     const el = spriteEl(hr.id, hr.c, st.down ? 'down' : sleeping ? 'asleep' : '');   // no glow in battle: points wait for a well or a signpost
     el.title = hr.name; el.append(h('span', { class: 'st' }));
+    el.addEventListener('click', () => healTap(i));   // a remedy in hand (src/journey.js, healing by tapping)
     const bar = {};
     UI.party.append(h('div', { class: 'herowrap' + (st.down ? ' isdown' : ''), ref: w => bar.wrap = w }, el,
       h('div', { class: 'hpbar', ref: b => bar.bar = b }, h('i', { ref: f => bar.fill = f })),
@@ -1422,6 +1427,7 @@ function renderParty() {
   });
   formSlots(UI.party, HEROES.length, FORMATION.party);
   renderPartyHp();
+  if (S.healAim) requestAnimationFrame(paintHealAim);
 }
 // what shows above a hero: attack and defence icons (src/effects.js), then asleep, knocked out or dancing
 function renderHeroSt() {
@@ -1639,6 +1645,7 @@ function floatOn(el, text, kind) {
   const p = actorCenter(el);
   const f = h('div', { class: 'float ' + kind, style: { left: (p.x + (Math.random() * 24 - 12)) + 'px', top: (p.top + 6) + 'px' } }, text);
   UI.floats.append(f); setTimeout(() => f.remove(), 1000);
+  if (kind === 'heal' && el !== UI.party) healArrows(el);   // a hero or an enemy healed: green arrows rise (src/journey.js)
 }
 function shakeEl(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
 
@@ -1827,7 +1834,7 @@ function renderWord() {
   }
   const shown = B.path.length ? pathWord(B.path) : B.typed;
   const valid = B.path.length >= MINW() && WORDS.has(pathWord(B.path));
-  if (UI.send) { UI.send.style.visibility = ''; UI.send.disabled = !B.path.length; UI.send.classList.toggle('ready', valid); }
+  if (UI.send) { UI.send.style.visibility = ''; UI.send.disabled = S.healAim ? S.healAim.k == null : !B.path.length; UI.send.classList.toggle('ready', valid); }
   if (UI.clr) UI.clr.style.visibility = shown ? '' : 'hidden';
   UI.word.className = 'word' + (valid ? ' valid' : '') + (B.nopath && B.typed ? ' nopath' : '');
   if (!shown) UI.word.append(h('span', { class: 'ph' }, S.mobile ? 'Vleci čez črke in spusti …' : 'Tipkaj ali vleci čez črke …'));
@@ -1973,6 +1980,7 @@ function bindMeshPointer(wrap) {
   wrap.addEventListener('pointerdown', e => {
     if (B.cw || B.paused || B.over) return;
     const i = tileAt(e.clientX, e.clientY); if (i < 0) return;
+    if (S.healAim) healAimStop();   // a letter puts the remedy back in the bag
     if (isLocked(B.grid[i])) { fb('Črka je zaklenjena.', 'warn'); return; }
     e.preventDefault(); wrap.setPointerCapture(e.pointerId);
     down = true; moved = false; tapOn = null; B.dragging = true;   // proposals and the hint stay as they are while dragging
@@ -2008,6 +2016,7 @@ function bindMeshPointer(wrap) {
 // `how`: 'key' (Enter), 'button' (Pošlji), 'pointer' (a released drag or a second tap on the last letter)
 function submitWord(how = 'key') {
   if (!B || B.over || B.cw || B.paused) return;
+  if (S.healAim) { if (S.healAim.k != null && how !== 'pointer') return healConfirm(); healAimStop(); }   // Pozdravi (src/journey.js)
   if (!B.path.length) { if (B.typed) fb(`Za »${UP(B.typed)}« ni poti v mreži.`, 'err'); return; }
   const w = pathWord(B.path);
   if (w.length < MINW()) { fb(`Beseda mora imeti vsaj ${MINW()} črke.`, 'warn'); return; }
@@ -3079,6 +3088,7 @@ function checkEnd() {
   else if (B.enemies.every(e => e.hp <= 0)) { B.over = true; if (B.cw) closeCrossword(); later(() => { if (B === b) showResult(true); }, 900); }
 }
 function showResult(win) {
+  if (S.healAim) healAimStop();   // a remedy in hand goes back into the bag
   sfx(win ? 'win' : 'lose', { delay: .3 });
   const node = B.node, st = B.stats, R = S.run, D = DIFF(), C = node.challenge; B.won = win;
   statBattle(win);   // before the fallen rise or leave (src/stats.js; only when the player agreed)

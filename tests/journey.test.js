@@ -214,8 +214,8 @@ run(async () => {
   await page.evaluate(() => { window.__ZG.S.heroes[0].pts = 0; });
   await page.keyboard.press('Enter'); await sleep(400);
   const stock = await page.evaluate(() => { const Z = window.__ZG, st = Z.S.run.stops.find(x => x.kind === 'shop' && !x.done); return st.stock.map(s => Z.ITEMS[s.id].kind); });
-  check(stock.length <= 4 && stock.filter(k => k === 'heal').length === 1 && stock.filter(k => k === 'relic').length <= 1,
-    'the pedlar offers four things at most (27 Nov 2026): a remedy, potions or poisons and a relic', stock.join());
+  check(stock.length <= 4 && stock.filter(k => k === 'heal').length === 2 && stock.filter(k => k === 'use').length === 1 && stock.filter(k => k === 'relic').length <= 1,
+    'the pedlar offers four things at most: two remedies, one potion or poison and a relic (Game Director, 6 Dec 2026)', stock.join());
   await page.evaluate(() => document.querySelectorAll('.dialog.bag .itemrow .btn').forEach(b => { if (!b.disabled) b.click(); }));
   const once = await page.evaluate(() => [...document.querySelectorAll('.dialog.bag .itemrow')].filter(r => r.classList.contains('sold')).map(r => r.querySelector('.btn').disabled && r.querySelector('.btn').textContent));
   check(once.length >= 1 && once.every(t => t === 'prodano'), 'each thing is sold once: bought, it shows prodano and cannot be bought again', once.join());
@@ -273,7 +273,10 @@ run(async () => {
   for (let i = 0; i < 3 && (await state(page)).screen !== 'hero'; i++) { await page.keyboard.press('Enter'); await sleep(450); }
   const after = await page.evaluate(() => ({ btn: !!document.querySelector('.hm .skillbtn'), foot: [...document.querySelectorAll('.hm .hm-foot .btn')].map(b => b.textContent), pills: [...document.querySelectorAll('.hm .face.front .mv em')].map(e => e.className) }));
   check(!after.btn && !after.foot.some(t => /Veščine/.test(t)) && after.pills.length === 3, 'after a battle the hero screen shows no Veščine (only wells and signposts do); the card lists the three skills', JSON.stringify(after));
-  check(await page.evaluate(() => !document.querySelector('.spirit-tip') && !/tapni junaka|klikni junaka/.test(document.body.textContent)), 'the hero screen does not tell the player to tap the hero');
+  // what the page shows (not the game's own source, which is inline in the page and has "tapni junaka" for remedies)
+  const tapTip = await page.evaluate(() => { const shown = [...document.body.children].filter(e => e.tagName !== 'SCRIPT' && e.tagName !== 'STYLE').map(e => e.textContent).join(' ');
+    const m = /.{0,60}(tapni junaka|klikni junaka).{0,30}/.exec(shown); return { tip: !!document.querySelector('.spirit-tip'), m: m && m[0] }; });
+  check(!tapTip.tip && !tapTip.m, 'the hero screen does not tell the player to tap the hero', JSON.stringify(tapTip));
   await page.click('.hm .spirit-hit'); await sleep(300);
   check(await page.evaluate(() => document.querySelectorAll('.hm .spirit .cards .card').length) === 1, 'tapping the hero plays a skill card');
   for (let i = 0; i < 4 && (await state(page)).screen !== 'travel'; i++) { await page.keyboard.press('Enter'); await sleep(450); }

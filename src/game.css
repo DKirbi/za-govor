@@ -1864,3 +1864,42 @@ body.mobile .battle .scene .enemies.form3 { --w: 60px; --bw: 64px; --bh: 100px; 
 .card.folk.t1 .fig { font-size: 13px; } .card.folk.t3 .fig { font-size: 18px; }
 .card.folk .fig.dmg { color: #ff8f80; } .card.folk .fig.heal { color: #9fe68f; } .card.folk .fig.up { color: #f6ecd2; }
 .card.folk .fig .fxi { height: 1.05em; width: auto; image-rendering: pixelated; }
+
+/* ============================================================ healing by tapping (src/journey.js; Game Director, 6 Dec 2026) */
+/* the remedy hovers over the scene, then over the hero picked; the heroes who can be healed glow green */
+.healaim { position: absolute; left: 50%; top: 10px; z-index: 7; transform: translateX(-50%); display: grid; place-items: center; pointer-events: none;
+  transition: left .25s cubic-bezier(.2, .8, .3, 1), top .25s cubic-bezier(.2, .8, .3, 1); }
+.healaim .ha-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; animation: haBob 1.4s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(140, 230, 120, .45), rgba(140, 230, 120, 0) 70%); filter: drop-shadow(0 0 6px rgba(150, 240, 130, .8)); }
+.healaim .ha-icon .icon { width: 32px; height: 32px; }
+.healaim .ha-x { pointer-events: auto; position: absolute; top: -4px; right: -18px; width: 26px; height: 26px; border-radius: 50%; padding: 0; display: grid; place-items: center;
+  border: 1px solid var(--line); background: var(--panel2); color: var(--dim); font-size: 13px; cursor: pointer; }
+.healaim.over .ha-x { display: none; }
+@keyframes haBob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
+.scene.aiming .healable { cursor: pointer; }
+.scene.aiming .healable { animation: haGlow 1.1s ease-in-out infinite; }
+.scene.aiming .healpick { animation: none; filter: drop-shadow(0 0 2px #c8ffb8) drop-shadow(0 0 8px rgba(110, 220, 100, .95)); }
+.scene.aiming .nohealable { filter: grayscale(.5) brightness(.75); }
+@keyframes haGlow { 0%, 100% { filter: drop-shadow(0 0 1px rgba(150, 240, 130, .6)); } 50% { filter: drop-shadow(0 0 2px #c8ffb8) drop-shadow(0 0 7px rgba(110, 220, 100, .85)); } }
+.tv-hero.healable { cursor: pointer; border-color: #6fd36a; box-shadow: 0 0 0 1px #6fd36a inset; }
+.tv-hero.healpick { border-color: #a9f0a1; box-shadow: 0 0 0 2px #a9f0a1 inset, 0 0 12px rgba(110, 220, 100, .5); }
+.tv-hero.nohealable { opacity: .6; }
+.btn.send.heal { background: #3f8f3a; border-color: #6fd36a; color: #f2ffee; font-weight: 800; }
+.btn.send.heal:disabled { opacity: .55; }
+/* green arrows rise from whoever is healed: a hero, an enemy, on the road or in battle */
+.healfx { position: fixed; z-index: 90; pointer-events: none; }
+.healfx i { position: absolute; bottom: 10%; width: 10px; height: 14px; margin-left: -5px; opacity: 0;
+  background: linear-gradient(90deg, #a9f0a1 0 60%, #45b457 60%); clip-path: polygon(50% 0, 100% 45%, 68% 45%, 68% 100%, 32% 100%, 32% 45%, 0 45%);
+  filter: drop-shadow(0 0 1px #120d16); animation: haRise .95s ease-out forwards; }
+@keyframes haRise { 0% { opacity: 0; transform: translateY(0) } 18% { opacity: 1 } 100% { opacity: 0; transform: translateY(-46px) } }
+.healnum { position: fixed; z-index: 91; transform: translateX(-50%); pointer-events: none; font: 800 16px/1 system-ui, sans-serif; color: #9fe68f; text-shadow: 0 1px 0 #000, 0 0 4px #000;
+  animation: haNum 1.05s ease-out forwards; }
+@keyframes haNum { 0% { opacity: 0; transform: translate(-50%, 4px) } 20% { opacity: 1 } 100% { opacity: 0; transform: translate(-50%, -30px) } }
+@media (prefers-reduced-motion: reduce) { .healaim .ha-icon, .scene.aiming .healable { animation: none; } .healfx i { animation-duration: .6s; } }
+
+/* the pedlar keeps his shape (a flex item used to squeeze him) and the rows get a little more room */
+.shophead > .obj { flex: none; }
+body.mobile .shophead > .obj.spr { --px: 2px; }
+body.mobile .dialog.bag .itemlist { gap: 8px; }
+body.mobile .dialog.bag .itemrow { grid-template-columns: 34px 1fr auto; gap: 10px; padding: 9px 10px; }
+body.mobile .dialog.bag .itemrow span { line-height: 1.35; }

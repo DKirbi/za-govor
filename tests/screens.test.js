@@ -84,22 +84,52 @@ run(async () => {
   check(road.crowns === 1 && !road.caps.includes('Šef') && fight.crowns === 1 && fight.above, 'a boss has a crown floating over its head on the road and in battle, and no caption Šef', JSON.stringify({ road, fight }));
   await ev(() => { const Z = window.__ZG; Z.stopBattle && Z.B && (Z.B.over = true); Z.go('travel'); }); await sleep(200);
 
-  // remedies (27 Nov 2026): the player picks one and the hero it heals, whenever not in a battle
+  // remedies by tapping (Game Director, 6 Dec 2026; was a list of heroes in Torba, road only): Uporabi closes the bag, the
+  // remedy hovers over the scene, a tap picks a hero (Pozdravi takes the main button's place), a second tap heals
   await ev(() => { const Z = window.__ZG; Z.S.run.bag = {}; Z.giveItem('zeliscni-caj'); Z.giveItem('arnikino-mazilo'); Z.S.heroes[1].hp = 5; Z.S.heroes[0].hp = Z.S.heroes[0].maxHp; Z.S.heroes[2].hp = Z.S.heroes[2].maxHp; Z.go('travel'); });
   await sleep(300);
   await ev(() => window.__ZG.openBag()); await sleep(150);
-  await ev(() => document.querySelector('.dialog.bag .itemrow.heal .btn').click()); await sleep(100);
-  const pick = await ev(() => [...document.querySelectorAll('.healpick .btn')].map(b => !b.disabled));
-  check(pick.join() === 'false,true,false', 'a remedy offers only the heroes it can help (the hurt one)', pick.join());
-  await ev(() => [...document.querySelectorAll('.healpick .btn')][1].click()); await sleep(150);
-  const healed = await ev(() => { const Z = window.__ZG, st = Z.S.heroes[1]; return { hp: st.hp, max: st.maxHp, caj: Z.S.run.bag['zeliscni-caj'], card: (document.querySelectorAll('.tv-heroes .hpnum')[1] || {}).textContent }; });
-  check(healed.hp === Math.min(healed.max, 5 + Math.round(healed.max * 0.4)) && healed.caj === 0 && healed.card.startsWith(`${healed.hp}/`),
-    'Zeliščni čaj gives the chosen hero 40 % of their health, is spent, and the road shows the new health', JSON.stringify(healed));
-  await ev(() => document.querySelector('.dialog.bag .btn.primary').click()); await sleep(150);
+  await ev(() => document.querySelector('.dialog.bag .itemrow.heal .btn').click()); await sleep(150);
+  const aim = await ev(() => ({ bag: !!document.querySelector('.dialog.bag'), icon: !!document.querySelector('.scene.travel .healaim'),
+    can: [...document.querySelectorAll('.scene.travel .party > *')].map(e => e.classList.contains('healable')),
+    btn: (() => { const b = [...document.querySelectorAll('.tv-prompt .btn')].find(x => /Pozdravi/.test(x.textContent)); return b ? b.disabled : null; })() }));
+  check(!aim.bag && aim.icon && aim.can.join() === 'false,true,false' && aim.btn === true,
+    'Uporabi closes Torba: the remedy hovers over the road, only the hurt hero glows, and Pozdravi waits for a hero', JSON.stringify(aim));
+  await ev(() => document.querySelectorAll('.scene.travel .party > *')[0].click()); await sleep(100);
+  const full = await ev(() => window.__ZG.S.healAim && window.__ZG.S.healAim.k);
+  await ev(() => document.querySelectorAll('.scene.travel .party > *')[1].click()); await sleep(150);
+  const picked = await ev(() => ({ k: window.__ZG.S.healAim && window.__ZG.S.healAim.k, hp: window.__ZG.S.heroes[1].hp, btn: [...document.querySelectorAll('.tv-prompt .btn')].find(x => /Pozdravi/.test(x.textContent)).disabled,
+    over: document.querySelector('.healaim').classList.contains('over') }));
+  check(full === null && picked.k === 1 && picked.hp === 5 && picked.btn === false && picked.over,
+    'a hero at full health cannot be picked; one tap picks the hurt hero (the remedy hovers over them) and nothing is healed yet', JSON.stringify({ full, picked }));
+  await ev(() => document.querySelectorAll('.scene.travel .party > *')[1].click()); await sleep(150);
+  const healed = await ev(() => { const Z = window.__ZG, st = Z.S.heroes[1]; return { hp: st.hp, max: st.maxHp, caj: Z.S.run.bag['zeliscni-caj'], aim: Z.S.healAim, icon: !!document.querySelector('.healaim'),
+    arrows: document.querySelectorAll('.healfx i').length, card: (document.querySelectorAll('.tv-heroes .hpnum')[1] || {}).textContent }; });
+  check(healed.hp === Math.min(healed.max, 5 + Math.round(healed.max * 0.4)) && healed.caj === 0 && !healed.aim && !healed.icon && healed.arrows > 0 && healed.card.startsWith(`${healed.hp}/`),
+    'a second tap on the same hero heals: Zeliščni čaj gives 40 %, is spent, green arrows rise and the road shows the new health', JSON.stringify(healed));
+  // in battle: the same, and Pošlji says Pozdravi while a remedy is in hand
   await ev(() => { const Z = window.__ZG; Z.S.heroes[1].hp = 5; Z.go('battle', Z.NODES[2]); }); await sleep(500);
   await ev(() => window.__ZG.openBag()); await sleep(150);
-  const inBattle = await ev(() => { const b = document.querySelector('.dialog.bag .itemrow.heal .btn'); const r = { disabled: b && b.disabled, label: b && b.textContent }; document.querySelector('.dialog.bag .btn.primary').click(); return r; });
-  check(inBattle.disabled && inBattle.label === 'po bitki', 'in a battle a remedy waits: used after the battle', JSON.stringify(inBattle));
+  await ev(() => document.querySelector('.dialog.bag .itemrow.heal .btn').click()); await sleep(150);
+  await ev(() => UI.heroEls[1].click()); await sleep(100);
+  const inBattle = await ev(() => { const b = document.querySelector('.btn.send'); return { label: b.textContent, disabled: b.disabled, k: window.__ZG.S.healAim && window.__ZG.S.healAim.k }; });
+  await ev(() => document.querySelector('.btn.send').click()); await sleep(150);
+  const after = await ev(() => { const Z = window.__ZG; return { hp: Z.S.heroes[1].hp, max: Z.S.heroes[1].maxHp, mazilo: Z.S.run.bag['arnikino-mazilo'], label: document.querySelector('.btn.send').textContent, aim: Z.S.healAim }; });
+  check(inBattle.label === 'Pozdravi' && !inBattle.disabled && inBattle.k === 1 && after.hp === after.max && after.mazilo === 0 && after.label === 'Pošlji' && !after.aim,
+    'in battle a remedy works too: a tap picks the hero, Pošlji becomes Pozdravi and heals (Arnikino mazilo: all of it), then says Pošlji again', JSON.stringify({ inBattle, after }));
+  // a letter puts the remedy back
+  await ev(() => { const Z = window.__ZG; Z.giveItem('zeliscni-caj'); Z.S.heroes[1].hp = 5; Z.openBag(); }); await sleep(150);
+  await ev(() => document.querySelector('.dialog.bag .itemrow.heal .btn').click()); await sleep(100);
+  await page.evaluate(() => { const t = document.querySelector('.puzzle .tile'), r = t.getBoundingClientRect(), o = { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, pointerId: 1 };
+    t.dispatchEvent(new PointerEvent('pointerdown', o)); t.dispatchEvent(new PointerEvent('pointerup', o)); }); await sleep(100);
+  const back = await ev(() => ({ aim: window.__ZG.S.healAim, caj: window.__ZG.S.run.bag['zeliscni-caj'], label: document.querySelector('.btn.send').textContent }));
+  check(!back.aim && back.caj === 1 && back.label === 'Pošlji', 'tapping a letter puts the remedy back in the bag', JSON.stringify(back));
+  // whoever is healed in battle (a skill, Mokoš's gift, a potion), green arrows rise from them
+  await sleep(400);
+  const arrows = await ev(() => { const Z = window.__ZG; document.querySelectorAll('.healfx').forEach(e => e.remove()); Z.S.heroes[1].hp = 5; Z.S.heroes[0].hp = Z.S.heroes[0].maxHp; Z.healParty(6);
+    return { fx: document.querySelectorAll('.healfx').length, hp: Z.S.heroes[1].hp }; });
+  check(arrows.fx === 1 && arrows.hp === 11, 'a hero healed in battle by a skill gets the green arrows too (only the one who was healed)', JSON.stringify(arrows));
+  await ev(() => { const Z = window.__ZG; Z.B.over = true; Z.go('travel'); }); await sleep(150);
 
   // the ending (27 Nov 2026): a victory — the party cheers close up, tap a hero for skills and best hits, the longest words
   await ev(() => { const Z = window.__ZG; Z.newRun('krpan'); Z.setParty(['krpan', 'kresnik', 'matjaz']); Z.S.heroes[0].sk = [3, 1, 0]; Z.S.heroes[2].down = true;

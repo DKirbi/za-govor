@@ -51,7 +51,7 @@ function objEl(id, frame = 0, cls = '') {
 }
 // The pedlar (Game Director, 27 Nov 2026): at most four things, and each can be bought once. Gold comes from chests;
 // a won battle pays only a little (BATTLE_GOLD a defeated enemy, a boss BOSS_GOLD).
-const SHOP_MAX = 4, BATTLE_GOLD = 1, BOSS_GOLD = 5;
+const SHOP_MAX = 4, SHOP_HEALS = 2, BATTLE_GOLD = 1, BOSS_GOLD = 5;
 const itemTag = it => it.kind === 'relic' ? 'predmet' : it.kind === 'heal' ? 'zdravilo' : it.poison ? 'strup' : 'napoj';
 function gainGold(n) { const g = Math.round(n * (has('velesov-rog') ? 1.5 : 1)); if (S.run) S.run.gold += g; return g; }
 function giveItem(id) {
@@ -136,35 +136,23 @@ function openBag() {
   const close = () => { ov.remove(); S.bagEl = null; S.overlayKey = null; if (inB && B) B.paused = was; };
   const held = Object.keys(R.bag).filter(id => R.bag[id] > 0), uses = held.filter(id => ITEMS[id].kind !== 'heal'), heals = held.filter(id => ITEMS[id].kind === 'heal');
   const row = (id, n) => h('div', { class: 'itemrow' }, itemIcon(id), h('div', {}, h('b', {}, ITEMS[id].name, n > 1 ? ` ×${n}` : ''), h('span', {}, ITEMS[id].text)));
-  // a remedy (Game Director, 27 Nov 2026): the player picks it and the hero, whenever not in a battle
-  let pickFor = null;
+  // a remedy (Game Director, 27 Nov 2026; 6 Dec 2026: on the road and in battle): Uporabi closes the bag and the remedy
+  // hovers over the scene until a hero is tapped (healAimStart)
   const healList = h('div', { class: 'itemlist' });
   const paintHeals = () => {
     healList.innerHTML = '';
     Object.keys(R.bag).filter(id => R.bag[id] > 0 && ITEMS[id].kind === 'heal').forEach(id => {
       const it = ITEMS[id], need = S.heroes.some(st => !st.down && st.hp < st.maxHp);
-      healList.append(h('div', { class: 'itemrow heal' + (pickFor === id ? ' on' : '') }, itemIcon(id),
+      healList.append(h('div', { class: 'itemrow heal' }, itemIcon(id),
         h('div', {}, h('b', {}, it.name, R.bag[id] > 1 ? ` ×${R.bag[id]}` : ''), h('span', {}, it.text)),
-        h('button', { class: 'btn small', disabled: inB || !need, title: inB ? 'Zdravila uporabiš zunaj bitke.' : !need ? 'Vsi junaki so zdravi.' : '',
-          onclick: () => { pickFor = pickFor === id ? null : id; paintHeals(); } }, inB ? 'po bitki' : need ? 'Uporabi' : 'vsi zdravi')));
-      if (pickFor === id) healList.append(h('div', { class: 'healpick' }, h('span', { class: 'muted' }, 'Komu?'),
-        HEROES.map((hr, k) => { const st = S.heroes[k], ok = !st.down && st.hp < st.maxHp;
-          return h('button', { class: 'btn small', disabled: !ok, style: { '--c': hr.c }, onclick: () => useHeal(id, k) },
-            h('b', {}, hr.name), ' ', st.down ? 'obležal' : `${st.hp}/${st.maxHp}`); })));
+        h('button', { class: 'btn small', disabled: !need, title: !need ? 'Vsi junaki so zdravi.' : '',
+          onclick: () => { close(); healAimStart(id); } }, need ? 'Uporabi' : 'vsi zdravi')));
     });
-  };
-  const useHeal = (id, k) => {
-    const st = S.heroes[k], it = ITEMS[id]; if (!st || st.down || !(R.bag[id] > 0)) return;
-    const got = Math.min(st.maxHp - st.hp, Math.round(st.maxHp * (it.heal || 0.4))); if (got <= 0) return;
-    st.hp += got; R.bag[id]--; pickFor = null; sfx('heal', { vol: .7 });
-    toast(`${HEROES[k].name}: ${it.name}, +${got} zdravja.`);
-    if (S.screen === 'travel' && typeof renderTravelPanel === 'function') renderTravelPanel();
-    paintHeals(); if (!Object.keys(R.bag).some(x => R.bag[x] > 0 && ITEMS[x].kind === 'heal')) healList.replaceChildren(h('p', { class: 'muted' }, 'Zdravil ni več.'));
   };
   paintHeals();
   const ov = h('div', { class: 'overlay', onclick: e => { if (e.target === ov) close(); } }, h('div', { class: 'dialog bag' },
     h('h2', {}, 'Torba', h('span', { class: 'goldtag' }, h('i', { class: 'coin' }), R.gold)),
-    heals.length ? [h('h4', {}, inB ? 'Zdravila (uporabiš jih po bitki)' : 'Zdravila (izberi zdravilo in junaka)'), healList] : null,
+    heals.length ? [h('h4', {}, 'Zdravila (izberi zdravilo, nato tapni junaka)'), healList] : null,
     h('h4', {}, 'Napoji in strupi (junaki jih uporabijo sami)'),
     uses.length ? h('div', { class: 'itemlist' }, uses.map(id => row(id, R.bag[id]))) : h('p', { class: 'muted' }, heals.length ? 'Napojev in strupov ni.' : 'Torba je prazna. Napoje, strupe in zdravila prodaja krošnjar, nekaj jih je tudi v skrinjah.'),
     h('h4', {}, 'Predmeti (delujejo ves čas)'),
@@ -378,8 +366,9 @@ function enterRegion(i) {
       stop.hero = pickHero(reg.id);
       if (stop.hero) R.met.push(stop.hero); else stop.kind = 'well';
     } else if (kind === 'god') stop.god = R.shrines[i];
-    else if (kind === 'shop') {   // at most SHOP_MAX things, each sold once: a remedy, potions or poisons, and a relic
-      const heal = shuffle(WORLD.items.filter(it => it.kind === 'heal')).slice(0, 1);
+    else if (kind === 'shop') {   // at most SHOP_MAX things, each sold once: two remedies, a potion or poison, and a relic
+      // (Game Director, 6 Dec 2026: more remedies, fewer things that work by themselves; was one remedy and two potions)
+      const heal = shuffle(WORLD.items.filter(it => it.kind === 'heal')).slice(0, SHOP_HEALS);
       const relics = shuffle(WORLD.items.filter(it => it.kind === 'relic' && !R.relics.includes(it.id))).slice(0, 1);
       const uses = shuffle(WORLD.items.filter(it => it.kind === 'use')).slice(0, SHOP_MAX - heal.length - relics.length);
       stop.stock = heal.concat(uses, relics).map(it => ({ id: it.id, sold: false }));
@@ -423,7 +412,7 @@ function renderTravel() {
   });
   const sign = h('div', { class: 'tv-obj' }, R.ri < WORLD.regions.length - 1 ? h('span', { class: 'cap' }, WORLD.regions[R.ri + 1].name) : null, objEl('kazipot'));
   if (R.ri < WORLD.regions.length - 1) { T.layer.append(sign); T.objs.push({ x: R.endX, el: sign }); }
-  HEROES.forEach((hr, k) => { const st = S.heroes[k]; T.party.append(spriteEl(hr.id, hr.c, st.down ? 'down' : '')); });
+  HEROES.forEach((hr, k) => { const st = S.heroes[k], el = spriteEl(hr.id, hr.c, st.down ? 'down' : ''); el.addEventListener('click', () => healTap(k)); T.party.append(el); });
 
   SCR.append(h('div', { class: 'travelwrap' },
     h('div', { class: 'bhead' },
@@ -447,9 +436,9 @@ function renderTravelPanel() {
   const R = S.run, T = UI.tv; if (!R || !T || !T.prompt) return;
   if (T.party) [...T.party.children].forEach((el, k) => { const st = S.heroes[k]; el.classList.toggle('glow', !!st && !st.down && canGrow(st) && trainHere()); });
   T.prompt.innerHTML = ''; T.status.innerHTML = '';
-  const P = R.prompt;
+  const P = S.healAim ? healPrompt() : R.prompt;   // a remedy in hand: its button takes the stop's place (healing by tapping)
   if (P) T.prompt.append(h('div', { class: 'ptext' }, P.icon || null, h('span', {}, P.text), P.tag ? h('span', { class: 'ptag', title: 'Uganka, ki te čaka' }, 'Uganka: ', P.tag) : null),
-    h('div', { class: 'pbtns' }, P.actions.map(a => h('button', { class: 'btn' + (a.primary ? ' primary' : ''), onclick: a.fn }, a.label, a.primary ? h('kbd', { style: { 'margin-left': '6px' } }, 'Enter') : null))));
+    h('div', { class: 'pbtns' }, P.actions.map(a => h('button', { class: 'btn' + (a.primary ? ' primary' : ''), disabled: !!a.disabled, onclick: a.fn }, a.label, a.primary ? h('kbd', { style: { 'margin-left': '6px' } }, 'Enter') : null))));
   else T.prompt.append(h('div', { class: 'ptext' }, h('span', {}, R.walking ? 'Družina hodi …' : 'Pot je prosta.')),
     h('div', { class: 'pbtns' },
       h('button', { class: 'btn primary', onclick: () => travelAct('go') }, R.walking ? 'Postoj ' : 'Naprej ▶ ', h('kbd', {}, '→')),
@@ -457,7 +446,7 @@ function renderTravelPanel() {
       S.testMode && R.ri < roadEnd() ? h('button', { class: 'btn', onclick: () => { enterRegion(R.ri + 1); go('travel'); } }, 'Naslednja pokrajina') : null));
   T.status.append(
     h('div', { class: 'tv-heroes' }, HEROES.map((hr, k) => { const st = S.heroes[k], pct = st.down ? 0 : 100 * st.hp / st.maxHp;
-      return h('div', { class: 'tv-hero' + (st.down ? ' isdown' : ''), style: { '--c': hr.c } },
+      return h('div', { class: 'tv-hero' + (st.down ? ' isdown' : ''), style: { '--c': hr.c }, onclick: () => healTap(k) },
         h('i', { style: { 'background-image': `url(${SPRITES[hr.id]})` } }),
         h('div', {}, h('b', {}, hr.name, hr.god ? h('span', { class: 'godtag' }, 'bog') : null),
           h('div', { class: 'hpbar' + (pct <= 25 ? ' crit' : pct <= 50 ? ' low' : '') }, h('i', { style: { width: pct + '%' } })),
@@ -467,6 +456,7 @@ function renderTravelPanel() {
       h('span', { class: 'goldtag', title: 'Zlatniki' }, h('i', { class: 'coin' }), R.gold),
       h('span', { class: 'relics' }, R.relics.map(id => h('span', { title: `${ITEMS[id].name}: ${ITEMS[id].text}` }, itemIcon(id)))),
       h('button', { class: 'btn small', onclick: openBag }, `Torba (${Object.values(R.bag).reduce((a, n) => a + n, 0)}) `, h('kbd', {}, 'T'))));
+  if (S.healAim) paintHealAim();
 }
 
 // positions: the party stands still, the world slides past it
@@ -536,12 +526,14 @@ function promptFor(stop) {
     return { text: (hurt ? 'Vodnjak s hladno, čisto vodo. Tu se junaki pozdravijo.' : 'Vodnjak s hladno, čisto vodo. Nihče ni ranjen, a požirek ne škodi.') + lie, trainStop: true,
       actions: [{ label: 'Pij iz vodnjaka', primary: true, fn: () => {
         let got = 0;
-        S.heroes.forEach(st => { if (st.down) return; got += st.maxHp - st.hp; st.hp = st.maxHp; });
+        const healed = [];
+        S.heroes.forEach((st, k) => { if (st.down) return; if (st.hp < st.maxHp) healed.push(k); got += st.maxHp - st.hp; st.hp = st.maxHp; });
         stop.done = stop.passed = true; sfx('heal');
         const t2 = trainAction(() => go('travel'), true);
         R.prompt = { text: got ? `Voda zaceli rane: +${got} zdravja.` : 'Voda je dobra. Naprej!', trainStop: true,
           actions: [{ label: 'Naprej ▶', primary: true, fn: () => { R.prompt = null; R.walking = true; renderTravelPanel(); } }, ...(t2 ? [t2] : [])], keep: true };
         go('travel');
+        healed.forEach(k => healArrows(UI.tv.party.children[k]));
       } }, { label: 'Pojdi mimo', fn: () => pass() }, ...(train ? [train] : [])] };
   }
   if (stop.kind === 'shop') return { text: 'Krošnjar iz Ribnice razgrne robo: zdravila, napoji, strupi in kak redek predmet.', actions: [{ label: 'Poglej robo', primary: true, fn: () => openShop(stop) }, { label: 'Pojdi mimo', fn: () => pass() }] };
@@ -553,6 +545,7 @@ function promptFor(stop) {
 function travelAct(what) {
   const R = S.run; if (!R || S.screen !== 'travel') return;
   if (what === 'skip') { const n = nextStop(); if (n) { n.passed = true; R.x = n.x; R.prompt = null; go('travel'); } else if (R.ri < roadEnd()) { enterRegion(R.ri + 1); go('travel'); } return; }
+  if (S.healAim) { if (what === 'alt') healAimStop(); else healConfirm(); renderTravelPanel(); return; }
   if (R.prompt) { const a = what === 'alt' ? R.prompt.actions[1] : R.prompt.actions.find(x => x.primary); if (a) a.fn(); return; }
   if (what === 'go') { R.walking = !R.walking; audioUnlock(); renderTravelPanel(); }
 }
@@ -584,6 +577,85 @@ function meetHero(stop, ids) {
         : HEROES.map((x, k) => ({ label: `${S.heroes[k].down ? 'Zapusti' : 'Namesto'}: ${x.name}${S.heroes[k].down ? ' (obležal)' : ''}`, fn: join(k) }));
       return acts.concat([{ label: 'Pojdi naprej brez novega junaka', fn: leave }]); } });
 }
+// ------------------------------------------------------------ healing by tapping (Game Director, 6 Dec 2026)
+// A remedy picked in Torba hovers as its icon over the scene, on the road or in battle, and the heroes in the scene (and
+// on the road their cards under it) can be tapped. One tap picks a hero: the remedy hovers over them and the main button
+// (Pošlji in battle, the stop's button on the road) says Pozdravi. A second tap on the same hero heals at once, as a second
+// tap on the last letter sends a word. In battle the fight goes on meanwhile; a letter tapped puts the remedy back.
+// S.healAim = { id, k }: the remedy and the hero picked (k null until one is).
+const healCtx = () => S.screen === 'battle' && B && !B.over ? 'battle' : S.screen === 'travel' && UI.tv ? 'travel' : null;
+const healable = k => { const st = S.heroes[k]; return !!st && !st.down && st.hp < st.maxHp; };
+function healAimStart(id) {
+  if (!healCtx() || !(S.run && S.run.bag[id] > 0)) return;
+  S.healAim = { id, k: null }; sfx('sel', { rate: 1.2 });
+  if (healCtx() === 'travel') renderTravelPanel(); else paintHealAim();
+}
+function healAimStop() { if (!S.healAim) return; S.healAim = null; paintHealAim(); if (healCtx() === 'travel') renderTravelPanel(); }
+// a tap on a hero: the first picks, the second on the same hero heals; one who cannot be healed shakes
+function healTap(k) {
+  const A = S.healAim; if (!A) return;
+  if (!healable(k)) { const el = healHeroEls()[k]; if (el) shakeEl(el); sfx('bad', { soft: true, vol: .5 }); return; }
+  if (A.k === k) return healConfirm();
+  A.k = k; sfx('sel', { rate: 1 + k * 0.08 }); if (healCtx() === 'travel') renderTravelPanel(); else paintHealAim();
+}
+function healConfirm() {
+  const A = S.healAim, R = S.run; if (!A || A.k == null || !R) return;
+  const k = A.k, st = S.heroes[k], it = ITEMS[A.id];
+  if (!healable(k) || !(R.bag[A.id] > 0)) return healAimStop();
+  const got = Math.min(st.maxHp - st.hp, Math.round(st.maxHp * (it.heal || 0.4)));
+  st.hp += got; R.bag[A.id]--; S.healAim = null; sfx('heal', { vol: .7 });
+  if (healCtx() === 'battle') { log(`${HEROES[k].name}: ${it.name}, +${got} zdravja.`); renderPartyHp(); renderSide(); floatOn(UI.heroEls[k], `+${got}`, 'heal'); paintHealAim(); }
+  else { renderTravelPanel(); paintHealAim(); const el = healHeroEls()[k]; if (el) { healArrows(el); healFloat(el, `+${got}`); } }
+}
+// the heroes that can be tapped: in battle their figures; on the road their figures and their cards under the scene
+function healHeroEls() { return healCtx() === 'battle' ? UI.heroEls || [] : UI.tv && UI.tv.party ? [...UI.tv.party.children] : []; }
+function paintHealAim() {
+  const ctx = healCtx(), A = S.healAim;
+  document.querySelectorAll('.healaim').forEach(e => e.remove());
+  document.querySelectorAll('.healable, .healpick, .nohealable').forEach(e => e.classList.remove('healable', 'healpick', 'nohealable'));
+  const scene = ctx === 'battle' ? UI.scene : ctx === 'travel' ? UI.tv.scene : null;
+  if (scene) scene.classList.toggle('aiming', !!A);
+  if (UI.send && ctx === 'battle') {   // Pošlji says Pozdravi while a remedy is in hand
+    UI.send.classList.toggle('heal', !!A); UI.send.firstChild.textContent = A ? 'Pozdravi' : 'Pošlji';
+    if (A) { UI.send.style.visibility = ''; UI.send.disabled = A.k == null; } else renderWord();
+  }
+  if (ctx === 'travel' && A !== undefined) {
+    const cards = document.querySelectorAll('.tv-heroes .tv-hero:not(.empty)');
+    cards.forEach((c, k) => { if (A) c.classList.add(healable(k) ? 'healable' : 'nohealable'); if (A && A.k === k) c.classList.add('healpick'); });
+  }
+  if (!A || !scene) return;
+  const els = healHeroEls();
+  els.forEach((el, k) => { el.classList.add(healable(k) ? 'healable' : 'nohealable'); if (A.k === k) el.classList.add('healpick'); });
+  const icon = h('div', { class: 'healaim' + (A.k == null ? '' : ' over'), role: 'status', 'aria-label': `${ITEMS[A.id].name}: tapni junaka` },
+    h('span', { class: 'ha-icon' }, itemIcon(A.id)),
+    h('button', { class: 'ha-x', type: 'button', 'aria-label': 'Pospravi zdravilo', onclick: e => { e.stopPropagation(); healAimStop(); } }, '✕'));
+  scene.append(icon);
+  if (A.k != null && els[A.k]) {   // over the picked hero's head
+    const r = els[A.k].getBoundingClientRect(), sr = scene.getBoundingClientRect(), z = scene.getBoundingClientRect().width / (scene.offsetWidth || 1);
+    icon.style.left = Math.round((r.left + r.width / 2 - sr.left) / z) + 'px';
+    icon.style.top = Math.max(2, Math.round((r.top - sr.top) / z) - icon.offsetHeight - 2) + 'px';
+  }
+}
+// what the road's prompt says while a remedy is in hand
+const healPrompt = () => ({ text: S.healAim.k == null ? `${ITEMS[S.healAim.id].name}: tapni junaka, ki ga pozdraviš.` : `${ITEMS[S.healAim.id].name} za: ${HEROES[S.healAim.k].name}. Tapni ga še enkrat ali pritisni Pozdravi.`,
+  actions: [{ label: 'Pozdravi', primary: true, disabled: S.healAim.k == null, fn: healConfirm }, { label: 'Pospravi', fn: healAimStop }] });
+// green arrows rise from a hero (or an enemy) who is healed, wherever they stand (Game Director, 6 Dec 2026)
+const HEAL_SEEN = new WeakMap();
+function healArrows(el) {
+  if (!el || !el.isConnected) return;
+  const now = performance.now(); if (now - (HEAL_SEEN.get(el) || -1e9) < 350) return; HEAL_SEEN.set(el, now);
+  const r = el.getBoundingClientRect(); if (!r.width) return;
+  const box = h('div', { class: 'healfx', 'aria-hidden': 'true', style: { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' } },
+    [18, 46, 72, 32, 60].map((x, i) => h('i', { style: { left: x + '%', 'animation-delay': (i * 110) + 'ms' } })));
+  document.body.append(box); setTimeout(() => box.remove(), 1500);
+}
+// "+12" over a hero on the road (in battle floatOn does it)
+function healFloat(el, text) {
+  const r = el.getBoundingClientRect();
+  const f = h('div', { class: 'healnum', style: { left: (r.left + r.width / 2) + 'px', top: (r.top + 4) + 'px' } }, text);
+  document.body.append(f); setTimeout(() => f.remove(), 1100);
+}
+
 function openShop(stop) {
   const R = S.run; if (S.bagEl) return;
   const close = () => { ov.remove(); S.bagEl = null; S.overlayKey = null; stop.passed = true; stop.done = true; R.prompt = null; go('travel'); };
