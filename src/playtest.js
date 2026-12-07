@@ -332,7 +332,11 @@ function toggleFullscreen() {
   } catch (e) { fail(); }
 }
 const FIT = { battle: 1, result: 1, chest: 1, trap: 1, darts: 1, travel: 1, hero: 1, pick: 1 };
-const SCENE_H = 330, SCENE_MIN = 240, APP_W = 1000, APP_PAD = 32;
+// A battle's scene is 430 px tall on a computer (game.css; 330 before 6 Dec 2026). When the screen is too tall for the
+// window, the scene gives way only as far as needed for the rest to read at FIT_ZOOM or more, never below SCENE_MIN; the
+// whole screen is then scaled to fit. So a laptop keeps a good part of the taller scene and the puzzle shrinks a little,
+// and only a short window takes the scene down to its old minimum.
+const SCENE_H = 430, SCENE_MIN = 240, FIT_ZOOM = 0.85, APP_W = 1000, APP_PAD = 32;
 let ZOOM = 1, fitRaf = 0;
 function fitScreen() {
   if (!SCR) return;
@@ -348,7 +352,7 @@ function fitScreen() {
   let need = SCR.offsetHeight;
   if (need < 40 || avail < 200) return;
   if (need > avail) { document.body.classList.add('tight'); need = SCR.offsetHeight; }
-  if (scene && need > avail) { const cut = Math.min(need - avail, SCENE_H - SCENE_MIN); scene.style.height = (SCENE_H - cut) + 'px'; need -= cut; }
+  if (scene && need > avail) { const cut = clamp(Math.ceil(need - avail / FIT_ZOOM), 0, SCENE_H - SCENE_MIN); if (cut) { scene.style.height = (SCENE_H - cut) + 'px'; need -= cut; } }
   const zw = (window.innerWidth - APP_PAD) / (APP_W - APP_PAD);
   const z = clamp(Math.min(avail / need, fs ? Math.min(zw, 2) : 1), 0.6, 2);
   if (Math.abs(z - 1) < 0.015) return;

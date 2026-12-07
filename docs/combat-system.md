@@ -56,7 +56,7 @@ The same interruption rule applies to both sides: hero attacks can be interrupte
   30 / 20 / 15 s on Malček / Učenjak / Knjižni molj (Mirni način: 6 / 4 / 3 words). Meanwhile it **does not strike**,
   a gold ring with the seconds hangs over it (in place of its crown), it pulses gold, and the player's blows run on to
   the end of that bar (the word whose blow reaches the mark stops there, so the window opens after it; *PROPOSED,
-  built v0.35.1*). **Emptying the bar during the charge breaks it and the event is skipped** ("this is the
+  built v0.36.1*). **Emptying the bar during the charge breaks it and the event is skipped** ("this is the
   player's chance to skip the minigame"). Otherwise, when the ring is full, the **timed event** opens on the letter
   wheel (Kolo črk, a minute; a typed crossword with clues when the player chose *Klasična križanka* in
   *Nastavitve → Križanke*, and taking turns under *Oboje*, since v0.26.0): its words take what is left of that bar,

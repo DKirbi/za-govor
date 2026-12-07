@@ -60,7 +60,7 @@
       "width": 1988,
       "height": 92,
       "x": 0,
-      "y": 95,
+      "y": 159,
       "alpha": true,
       "tileX": true,
       "role": "background",
@@ -73,7 +73,8 @@
         100
       ],
       "fit": "fill",
-      "mirrored": "right side"
+      "mirrored": "right side",
+      "sink": 64
     },
     {
       "id": "forested-shoreline",

@@ -36,9 +36,10 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
-## 0.35.1 — 7 Dec 2026 · zaprta alfa · a boss's charge opens after the word that reached its mark
+## 0.36.1 — 7 Dec 2026 · zaprta alfa · a boss's charge opens after the word that reached its mark
 
-Branch `fix/charge-word-stops-at-mark`, from main after #61–#68 were merged.
+Branch `fix/charge-word-stops-at-mark` (PR #71), from main after #61–#68 were merged. *Built as 0.35.1; renumbered 0.36.1
+on merge, because the computer layout (PR #70) took 0.36.0.*
 
 - **The word that reaches a boss's mark stops there.** A word fires its heroes one after another (and the gods' gifts
   after them); before, the first blow stopped at the mark and started the charge, and the rest of that word's blows ran
@@ -48,6 +49,54 @@ Branch `fix/charge-word-stops-at-mark`, from main after #61–#68 were merged.
 - **Tests:** `bosses.test.js` checks the rule (28 checks). `desktop.test.js` was flaky on merged main: the Lintvern's
   burns could break the charge before its event, and a strong word could cross 66 % and 33 % at once and queue a
   second breath; both are now pinned in the test.
+
+## 0.36.0 — 6 Dec 2026 · zaprta alfa · the computer layout: a taller scene, mountains on the ground, Kolo črk side by side
+
+Branch `feat/pc-layout`, from the Game Director's review of the PC demo (6 Dec 2026). Numbered to follow #68 (0.35.0);
+it is branched from `main` (0.31.0), so it merges on its own in any order.
+
+**A taller scene on a computer** (Game Director: "a few more pixels to the height, something like a hundred")
+- The road's and the battle's scene is **430 px** tall on a computer (was 330). A phone keeps its own heights.
+- When a battle is taller than the window, the scene now gives way only as far as needed for the rest to read at 85 %
+  or more, and the whole screen is scaled to fit (`fitScreen`, `FIT_ZOOM`). Before, the scene always went down to its
+  240 px minimum first. Measured, the scene a player sees in a battle on the letter mesh: 1440 × 800: 243 px (215
+  before); 1536 × 864: 307 (233); 1920 × 960: 381 (310). A 1280 × 720 window keeps its 240 px minimum, as before.
+  The cost: on those windows the mesh is drawn at 85–89 % (90–100 % before), its tiles about 48 px instead of 50–56.
+
+**Mountains on the ground** (Game Director: "the mountains are set too high as they are hovering in air")
+- Six far layers of the folk backgrounds ended above the next layer, so the sky showed under them, most of all across
+  the wide computer scene. They sit lower now, so a nearer layer hides their base (canvas px): **Bled's Alps +64**
+  (the sky showed under them in 97 % of columns), **Triglav's peaks +36** with Zlatorog on them, **Peca +32** and its
+  distant hills +30, **Ljubljanski grad's basin hills +70**, **Barje's ridge +20** and meadow +12. Each now shows sky
+  under its base in under 1 % of columns.
+- `tools/art_folk_parallax.py` has a `sink` option for this, so a new export keeps the change; `data/backgrounds.json`
+  and the manifests carry the new places. The masters are unchanged. Ptuj, Trnovski gozd, Predjama and Ljubljanica
+  were already grounded; Piran's salt pans show the sky as their reflection and are left as they are.
+
+**Kolo črk on a computer** (Game Director: the keyboard comes first, a mouse must still work)
+- The crossword stands **large on the left** (cells sized to the room, up to 54 px; 38 before); on its right a field
+  with the word being typed, a **smaller wheel** (196 px, 240 before) and *Razkrij črko* with the count under it. A
+  phone keeps the grid over the wheel.
+- The keyboard: the empty field says *Tipkaj besedo in pritisni Enter*; letters, Enter, Backspace, Delete (clears the
+  word, new on the wheel, as in the mesh), the space bar (shuffles) and **?** (*Razkrij črko*, with its key on the
+  button). While a wheel is open the key legend in the side panel lists the wheel's keys.
+- The mouse: click the letters and *Pošlji*, or drag across them, as before. ⌫ and *Pošlji* stand in the field while
+  there is a word; the count keeps its place.
+- A word started right after the last one shows its letters at once (the last word's message gave way only after
+  1.3 s), on a phone too.
+- Side by side the wheel needs much less height, so the scene stays tall while it is open. The scene a player sees,
+  depending on the grid: 1280 × 772 (the desktop app's window): about 307 px (182 before); 1440 × 800: 335–370 (207);
+  1920 × 960: the whole 430 (275).
+
+**Merged with #68's numbered hints (7 Dec 2026, Game Director: three columns).** On a computer the wheel's hints
+stand down the left, the crossword large in the middle (its cells sized to what is left, the number tabs inside that
+room) and the field, wheel and *Razkrij črko* on the right. A phone keeps #68's layout (hints beside or under the grid,
+the wheel under it).
+
+**Tests:** `parallax.test.js` (every hill and mountain stands on land in all ten packs; feet measured in the scene's
+own pixels when a battle is scaled), `wheel.test.js` (the computer layout side by side, sizes, the field and the key
+legend, typing with Backspace, Delete and Enter, the mouse clicking and dragging, the phone layout unchanged),
+`backgrounds.test.js` (feet in the scene's own pixels).
 
 ## 0.35.0 — 6 Dec 2026 · zaprta alfa · bosses gather strength before their crossword; numbered hints on every crossword and wheel
 

@@ -62,7 +62,7 @@
       "width": 1984,
       "height": 64,
       "x": 2,
-      "y": 157,
+      "y": 177,
       "alpha": true,
       "tileX": true,
       "role": "background",
@@ -75,7 +75,8 @@
         100
       ],
       "fit": "fill",
-      "mirrored": "both sides"
+      "mirrored": "both sides",
+      "sink": 20
     },
     {
       "id": "far-meadow",
@@ -84,7 +85,7 @@
       "width": 1984,
       "height": 39,
       "x": 2,
-      "y": 206,
+      "y": 218,
       "alpha": true,
       "tileX": true,
       "role": "background",
@@ -97,7 +98,8 @@
         100
       ],
       "fit": "fill",
-      "mirrored": "both sides"
+      "mirrored": "both sides",
+      "sink": 12
     },
     {
       "id": "channels",

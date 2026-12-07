@@ -61,7 +61,7 @@
       "width": 1984,
       "height": 65,
       "x": 2,
-      "y": 240,
+      "y": 310,
       "alpha": true,
       "tileX": true,
       "role": "background",
@@ -74,7 +74,8 @@
         100
       ],
       "fit": "fill",
-      "mirrored": "both sides"
+      "mirrored": "both sides",
+      "sink": 70
     },
     {
       "id": "ljubljana-old-town",

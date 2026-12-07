@@ -75,6 +75,42 @@ async function oneCastle(pid) {
   let used = 0; for (let x = 0; x < b.w; x++) { for (let y = 0; y < b.h; y++) if (b.a[y * b.w + x]) { used++; break; } }
   return { castles: runs, bridgeShare: +(used / b.w).toFixed(2), bridgeTile: b.w, glued: L('bridge').speed === L('quay').speed && L('quay').speed === L('town-castle').speed };
 }
+// Grounded (Game Director, 6 Dec 2026: "the mountains are set too high as they are hovering in air", seen on the wider
+// computer scene): every landscape layer stands on land. Composited on the pack's canvas at many scroll positions, in every
+// column where a layer's paint ends (its base), what shows right under it is another layer's paint, not the sky or the
+// clouds, in at least 99 % of columns. Layers that were too high sink (tools/art_folk_parallax.py `sink`). Not measured:
+// trees, whose branches hang over the sky by nature, and Piran's salt pans, whose water shows the sunset sky as its
+// reflection between the dikes.
+const HANGS = /oak|tree|landmarks/, SKYLIT = { piran: ['hills', 'far-shore', 'embankments'] };
+async function grounded(pid) {
+  const P = window.__ZG.BGX.packs[pid], W = P.canvas.w, H = P.canvas.h, SKY = /sky|cloud|^sun$|moon/;
+  const layers = P.layers.filter(l => !l.front);
+  const mask = async l => { const im = new Image(); im.src = l.src; await im.decode();
+    const w = Math.round(l.w * (l.scale || 1)), h = Math.round(l.h * (l.scale || 1)), c = new OffscreenCanvas(w, h), g = c.getContext('2d');
+    g.drawImage(im, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data, a = new Uint8Array(w * h), bot = new Int16Array(w).fill(-1);
+    for (let i = 0; i < w * h; i++) a[i] = d[i * 4 + 3] > 160 ? 1 : 0;
+    for (let x = 0; x < w; x++) for (let y = h - 1; y >= 0; y--) if (a[y * w + x]) { bot[x] = y; break; }
+    return { a, w, h, bot }; };
+  const M = new Map(); for (const l of layers) M.set(l, await mask(l));
+  const col = (l, cam, x) => { const m = M.get(l); if (l.tileX) return (((x - Math.round(l.x) + Math.round(cam * l.speed)) % m.w) + m.w) % m.w;
+    const xx = x - Math.round(l.x); return xx >= 0 && xx < m.w ? xx : -1; };
+  const top = (cam, x, y) => { for (let i = layers.length - 1; i >= 0; i--) { const l = layers[i], m = M.get(l), yy = y - Math.round(l.y);
+    if (yy < 0 || yy >= m.h) continue; const xx = col(l, cam, x); if (xx >= 0 && m.a[yy * m.w + xx]) return l; } return null; };
+  const out = {};
+  layers.forEach(L => {
+    if (SKY.test(L.id) || L.stand != null || L.passing) return;
+    let cols = 0, bad = 0, worst = 0;
+    for (let cam = 0; cam < 4000; cam += 233) for (let x = 0; x < W; x += 2) {
+      const xx = col(L, cam, x); if (xx < 0) continue; const b = M.get(L).bot[xx]; if (b < 0) continue;
+      const y = Math.round(L.y) + b + 1; if (y >= H) continue;
+      const v = top(cam, x, y); if (v === L) continue;
+      cols++;
+      if (!v || SKY.test(v.id)) { bad++; let n = 0; while (y + n < H) { const u = top(cam, x, y + n); if (u && !SKY.test(u.id)) break; n++; } worst = Math.max(worst, n); }
+    }
+    out[L.id] = { pct: cols ? +(100 * bad / cols).toFixed(2) : 0, worst };
+  });
+  return out;
+}
 const GLUED = { piran: [['house', 'far-shore']], predjama: [['stream', 'castle-cliff'], ['hill', 'castle-cliff']],
   ljubljanica: [['bridge', 'quay'], ['quay', 'town-castle']], barje: [['landmarks', 'channels']], grad: [['near-foreground-tree-frame', 'foreground-grass-lane']] };
 const WALK = 1500;   // world px walked between the two measurements
@@ -117,6 +153,10 @@ run(async () => {
           check(oc.castles === 1 && oc.bridgeShare < 0.4 && oc.glued, 'ljubljanica: one castle per stretch of town (no twin castles); the bridge stands alone on the quay, not without end',
             JSON.stringify(oc));
         }
+        const gr = await ev(grounded, pid), skip = SKYLIT[key] || [];
+        const air = Object.entries(gr).filter(([id, o]) => !HANGS.test(id) && !skip.includes(id) && o.pct > 1);
+        check(!air.length, `${key}: every hill and mountain stands on land: no sky under a layer's base (at most 1 % of columns)`,
+          Object.entries(gr).filter(([id]) => !HANGS.test(id) && !skip.includes(id)).map(([id, o]) => `${id} ${o.pct} %${o.worst ? ` (≤ ${o.worst} px)` : ''}`).join(', '));
         const fl = await ev(floating, pid);
         check(fl.cols > 1000 && fl.bad / fl.cols <= 0.005, `${key}: no slice floats over the lane: the far sky and hills never show between a slice and the lane's top edge`,
           `${(100 * fl.bad / fl.cols).toFixed(2)} % of ${fl.cols} columns at ${fl.cams} scroll positions${fl.bad ? `, worst ${fl.worst} canvas px` : ''}`);
@@ -158,10 +198,11 @@ run(async () => {
         const sc = document.querySelector('.scene'), r = sc.getBoundingClientRect(), P = window.__ZG.BGX.packs[pid];
         const lane = P.layers.find(l => l.stand != null), el = sc.querySelector(`[data-layer="${lane.id}"]`);
         const laneTop = parseFloat(el.style.backgroundPosition.split(' ')[1]);
-        const sprites = [...sc.querySelectorAll('.party .sp, .enemies .sp')].filter(e => e.getBoundingClientRect().width).map(e => Math.round(e.getBoundingClientRect().bottom - r.top));
+        const z = window.__ZG.ZOOM || 1;   // in the scene's own pixels, as the layers' positions (a computer's battle may be scaled to fit)
+        const sprites = [...sc.querySelectorAll('.party .sp, .enemies .sp')].filter(e => e.getBoundingClientRect().width).map(e => Math.round((e.getBoundingClientRect().bottom - r.top) / z));
         const fronts = P.layers.filter(l => l.front && !l.passing).map(l => parseFloat(sc.querySelector(`[data-layer="${l.id}"]`).style.backgroundPosition.split(' ')[1]));
         const passing = P.layers.filter(l => l.passing).map(l => getComputedStyle(sc.querySelector(`[data-layer="${l.id}"]`)).display);
-        return { laneTop: Math.round(laneTop), feet: sprites, fronts: fronts.map(Math.round), passing, H: Math.round(r.height) }; }, pid);
+        return { laneTop: Math.round(laneTop), feet: sprites, fronts: fronts.map(Math.round), passing, H: Math.round(r.height / z) }; }, pid);
       check(feet.feet.length >= 2 && feet.feet.every(f => f >= feet.laneTop), `${key} (${dev}): in battle every hero and enemy stands on the painted lane`, JSON.stringify(feet));
       check(feet.fronts.every(y => y >= Math.max(...feet.feet)), `${key} (${dev}): front layers stay under the lowest feet`, JSON.stringify(feet));
       if (feet.passing.length) check(feet.passing.every(p => p === 'none'), `${key} (${dev}): the trees the party walks past are not in a battle`, feet.passing.join());
