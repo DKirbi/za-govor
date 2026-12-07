@@ -1340,7 +1340,8 @@ function startBattle(node) {
     fb('Zaseda! Udariš prvi: reši križanko, preden te opazijo.', 'warn'); log('Zaseda! Udariš prvi.');
     later(() => { if (S.battle === B) openCrossword('ambush', def.ambush); }, 1600);
   }
-  else showTut('mesh');
+  // a boss with health bars: how it gathers strength, told once before the duel (src/playtest.js, naboj)
+  else if (!showTut('mesh') && B.enemies.some(e => e.bars > 1)) showTut('naboj');
 }
 
 const nodeBg = node => node.bg || NODE_BG[node.id];
@@ -1459,11 +1460,11 @@ function renderEnemies() {
     if (e.hp > 0) statuses.push(...reviewedStatuses(e));
     const isT = i === B.target && e.hp > 0;
     const since = performance.now() - (e.atkT || -1e9), atk = e.hp > 0 && since < 600;
-    e.el = h('div', { class: 'actor foe spr' + (atk ? (e.atkTier === 3 ? ' atk atk3' : ' atk') : '') + (e.boss ? ' boss' : '') + (e.strong ? ' strong' : '') + (e.charging && e.hp > 0 ? ' charging' : '') + (e.hp <= 0 ? ' dead' : '') + (isT ? ' target' : '') +
+    e.el = h('div', { class: 'actor foe spr' + (atk ? (e.atkTier === 3 ? ' atk atk3' : ' atk') : '') + (e.boss ? ' boss' : '') + (e.strong ? ' strong' : '') + (e.charging && e.hp > 0 ? ' charging' : '') + (e.gather && e.hp > 0 ? ' gathering' : '') + (e.hp <= 0 ? ' dead' : '') + (isT ? ' target' : '') +
         (statuses.includes('omamljen') ? ' stunned' : '') + (e.hp > 0 && performance.now() - (e.hitT || -1e9) < 250 ? ' hit' : ''),
       style: { '--art': Math.round(SPR_SIZE[foeArt(e)] * (e.scale || 1) * (e.strong ? 1.12 : 1)) }, title: e.name, onclick: () => setTarget(i) },
       h('i', { class: 'sp', style: { 'background-image': `url(${SPRITES[foeArt(e)]})`, filter: e.tint || '', 'animation-delay': atk ? (-since) + 'ms' : (-(i * 400)) + 'ms' } }),
-      e.boss && e.hp > 0 ? bossCrown() : null,   // a boss wears a floating crown (src/journey.js)
+      e.boss && e.hp > 0 ? (e.gather ? gatherRing(e) : bossCrown()) : null,   // a boss wears a floating crown (src/journey.js); gathering strength, a gold ring (src/bosses.js)
       h('span', { class: 'st' }, fxBadges(foeFx(e)), statuses.length ? h('span', {}, statuses.join(' · ')) : null));   // attack up or down: icons (src/effects.js)
     const pips = S.mode === 'calm' && e.hp > 0 ? (() => {
       const steps = Math.round(1 / e.calmStep), on = Math.round(e.charge / e.calmStep);
@@ -2219,9 +2220,10 @@ function damageEnemy(e, amount, opts = {}) {
   e.hp = Math.max(0, e.hp - a); e.hitT = performance.now();
   floatOn(e.el, `−${a}`, opts.burn ? 'burn' : opts.crit ? 'crit' : 'dmg');
   if (a > B.stats.best) B.stats.best = a;
-  // the second phase never starts inside an event, nor on the blow that brings one: it waits for the event's end
-  // (src/bosses.js, bossEventDone)
-  if (e.phase2 && !e.phase2on && e.hp > 0 && e.hp / e.maxHp <= e.phase2.at && !inBossEvent(e) && !e.eventDue) enterPhase2(e);
+  if (e.bars > 1) bossAfterHit(e);   // the charge starts at the mark, and breaks when its bar is emptied (src/bosses.js)
+  // the second phase never starts inside an event or a charge, nor on the blow that brings one: it waits for the event's
+  // end (src/bosses.js, bossEventDone) or the charge's break (breakGather)
+  if (e.phase2 && !e.phase2on && e.hp > 0 && e.hp / e.maxHp <= e.phase2.at && !inBossEvent(e) && !e.eventDue && !e.gather) enterPhase2(e);
   if (e.breath && e.hp > 0) breathCheck(e);
   if (e.hp <= 0) {
     sfx('dead', { delay: .28 });
@@ -2527,6 +2529,7 @@ function calmAfterWord() {
   const acting = [];
   B.enemies.forEach(e => {
     if (e.hp <= 0) return;
+    if (gatherWord(e)) return;   // a boss gathering strength does not act: every word fills its ring (src/bosses.js)
     if (e.stunWords > 0 && !e.unstoppable) { e.stunWords--; return; }
     e.stunWords = 0;
     e.charge += e.calmStep;
@@ -2555,6 +2558,7 @@ function battleTick(dt) {
         } else { e.burn = null; statusChanged = true; }
       }
       if (e.hp <= 0 || f === 0) continue;
+      if (e.gather) continue;   // gathering strength: no blow builds (gatherTick fills the ring)
       if (e.stunUntil > B.time && !e.unstoppable) continue;
       if (e.stunUntil) { e.stunUntil = 0; statusChanged = true; }
       e.charge += dt / e.speed * f;
@@ -2567,6 +2571,7 @@ function battleTick(dt) {
     if (realDragonTick(dt)) gridChanged = true; if (B.over) return;
     if (gridChanged) { renderParty(); renderSide(); if (!B.cw) renderPuzzle(); }
     if (statusChanged) renderEnemies();
+    gatherTick(dt); if (!B || B.over) return;   // a boss gathering strength (src/bosses.js)
     bossEventTick(dt); if (B.over) return;
     if (B.cw && B.cw.timer !== Infinity) {
       B.cw.timer -= dt;
@@ -2575,7 +2580,7 @@ function battleTick(dt) {
     }
     // wind-up telegraph: glow grows as the attack nears; no visible countdown
     for (const e of B.enemies) if (e.el && e.hp > 0) {
-      const g = f === 0 || e.stunUntil > B.time ? 0 : clamp((e.charge - 0.35) / 0.65, 0, 1);
+      const g = f === 0 || e.stunUntil > B.time || e.gather ? 0 : clamp((e.charge - 0.35) / 0.65, 0, 1);
       e.el.style.setProperty('--glow', g.toFixed(2));
       e.el.classList.toggle('windup', g > 0.8);
     }
@@ -2694,9 +2699,12 @@ function genGeslo([key, clue], pool, cfg) {
 function genCross(pool, { main, count, maxR, maxC }) {
   let best = null;
   for (let attempt = 0; attempt < 24; attempt++) {
-    const grid = new Map(), placed = [], used = new Set();
+    const grid = new Map(), placed = [], used = new Set(), tabs = new Set();
     let r0 = 0, r1 = 0, c0 = 0, c1 = 0;
+    // the empty cell before a word holds its number tab (cwTabs): no two words may share one
+    const tabAt = (r, c, dir) => dir === 'A' ? r + ',' + (c - 1) : (r - 1) + ',' + c;
     const put = (a, clue, r, c, dir, isMain) => {
+      tabs.add(tabAt(r, c, dir));
       for (let i = 0; i < a.length; i++) {
         const rr = r + (dir === 'D' ? i : 0), cc = c + (dir === 'A' ? i : 0), k = rr + ',' + cc;
         const g = grid.get(k) || { ch: a[i] }; g[dir] = true; grid.set(k, g);
@@ -2707,6 +2715,7 @@ function genCross(pool, { main, count, maxR, maxC }) {
     const fits = (a, r, c, dir) => {
       const dr = dir === 'D' ? 1 : 0, dc = dir === 'A' ? 1 : 0, L = a.length;
       if (grid.has((r - dr) + ',' + (c - dc)) || grid.has((r + L * dr) + ',' + (c + L * dc))) return 0;
+      if (tabs.has(tabAt(r, c, dir))) return 0;
       const nr0 = Math.min(r0, r), nr1 = Math.max(r1, r + (L - 1) * dr), nc0 = Math.min(c0, c), nc1 = Math.max(c1, c + (L - 1) * dc);
       if (nr1 - nr0 + 1 > maxR || nc1 - nc0 + 1 > maxC) return 0;
       let cross = 0;
@@ -2718,7 +2727,8 @@ function genCross(pool, { main, count, maxR, maxC }) {
       }
       return cross;
     };
-    const first = main ? { a: main[0], c: main[1] } : pick(pool.filter(w => w.a.length >= 5 && w.a.length <= Math.min(maxC, 7)));
+    const long = pool.filter(w => w.a.length >= 5 && w.a.length <= Math.min(maxC, 7)), hinted = long.filter(w => w.c);
+    const first = main ? { a: main[0], c: main[1] } : pick(hinted.length ? hinted : long);
     put(first.a, first.c, 0, 0, 'A', !!main);
     while (placed.length < count) {
       let bestP = null;
@@ -2732,7 +2742,7 @@ function genCross(pool, { main, count, maxR, maxC }) {
             const r = dir === 'D' ? rr - i : rr, c = dir === 'A' ? cc - i : cc;
             const s = fits(w.a, r, c, dir);
             if (!s) continue;
-            const score = s * 3 + Math.random() * 2 - Math.abs(w.a.length - 5) * 0.3;
+            const score = s * 3 + Math.random() * 2 - Math.abs(w.a.length - 5) * 0.3 + (w.c ? 1.5 : 0);   // a word with a hint first (wheels)
             if (!bestP || score > bestP.score) bestP = { w, r, c, dir, score };
           }
         }
@@ -2744,12 +2754,12 @@ function genCross(pool, { main, count, maxR, maxC }) {
     if (!best || score > best.score) best = { score, placed, r0, r1, c0, c1 };
     if (placed.length >= count && attempt >= 6) break;
   }
-  // normalise and number in reading order (entries that start in the same cell share a number)
+  // normalise and number in reading order, one number per word (Game Director, 6 Dec 2026: one list of numbered hints,
+  // no Vodoravno and Navpično, so two words that start in the same cell get two numbers, across first)
   const { placed, r0, r1, c0, c1 } = best;
   placed.forEach(e => { e.row -= r0; e.col -= c0; });
-  const starts = [...new Set(placed.map(e => e.row * 100 + e.col))].sort((a, b) => a - b);
-  placed.forEach(e => { e.num = starts.indexOf(e.row * 100 + e.col) + 1; });
-  placed.sort((a, b) => a.num - b.num || (a.dir === 'A' ? -1 : 1));
+  placed.sort((a, b) => a.row - b.row || a.col - b.col || (a.dir === 'A' ? -1 : 1));
+  placed.forEach((e, i) => { e.num = i + 1; });
   return { rows: r1 - r0 + 1, cols: c1 - c0 + 1, entries: placed, style: 'cross' };
 }
 
@@ -2801,6 +2811,39 @@ const keepCwFocus = {
 function focusCwInput() { const C = B && B.cw; if (C && C.input) { try { C.input.focus({ preventScroll: true }); } catch (e) { C.input.focus(); } } }
 
 const CW_LABEL = { finisher: 'Zagovor', lock: 'Zaklepanje', ambush: 'Zaseda', boss: 'Preizkušnja' };   // boss: a boss's event (src/bosses.js)
+// Numbered hints (Game Director, 6 Dec 2026): "we do not need the noise for vodoravno and navpično, just having the
+// numbered hints is enough. The crossword already shows where the words flow." One list on the left, numbered in
+// reading order; the grid on the far right; beside each word in the grid a small tab with its number, left of an across
+// word and above a down word (style B). The same on the typed crosswords and on the letter wheel (src/wheel.js).
+const hintNum = e => e.num === '★' ? 1e3 : e.num;
+function cwClueList(C, pick, ...after) {
+  const D = C.D; C.clueEls = new Map();
+  const order = D.entries.map((e, k) => k).sort((a, b) => hintNum(D.entries[a]) - hintNum(D.entries[b]));
+  return h('div', { class: 'clues' }, h('div', { class: 'cluelist' }, order.map(k => {
+    const e = D.entries[k], text = e.clue || '';
+    const el = h(pick ? 'button' : 'div', { class: 'clue' + (e.geslo ? ' geslo' : '') + (e.main ? ' main' : '') + (text ? '' : ' bare'), ...(pick ? { type: 'button', ...keepCwFocus, onclick: () => pick(k) } : {}) },
+      h('b', {}, String(e.num)), h('span', {}, e.main ? '★ ' : '', text || (e.main ? 'ključna beseda' : 'beseda s kolesa'), LV().showLen || !text ? h('span', { class: 'muted' }, ` (${[...e.answer].length})`) : null));
+    C.clueEls.set(k, el); return el;
+  })), ...after);
+}
+function cwTabs(C, grid) {
+  grid.classList.add('tabbed'); C.tabEls = new Map();
+  C.D.entries.forEach((e, k) => {
+    const t = h('i', { class: 'cwtab ' + (e.dir === 'A' ? 'a' : 'd') + (e.geslo || e.main ? ' gold' : ''), style: { '--r': e.row, '--c': e.col }, 'aria-hidden': 'true' },
+      String(e.num), h('s', {}, e.dir === 'A' ? '▸' : '▾'));
+    C.tabEls.set(k, t); grid.append(t);
+  });
+}
+function cwTabsPaint(C, cur) { if (C.tabEls) C.tabEls.forEach((t, k) => { t.classList.toggle('on', k === cur); t.classList.toggle('ok', C.solved.has(k)); }); }
+// the grid sits right of the hints when its cells stay readable (a phone at least 22 px, a computer 24); a wider grid
+// goes above them, as before
+function cwFit(C, body, grid) {
+  const W = (UI.puzzle && UI.puzzle.clientWidth) || (S.mobile ? 360 : 560), cols = C.D.cols;
+  const base = S.mobile ? (C.D.style === 'wheel' ? 26 : 27) : 36, min = S.mobile ? 22 : 24;
+  const cell = Math.min(base, Math.floor((W * 0.62 - 26 - 3 * (cols - 1)) / cols)), side = cell >= min;
+  body.classList.toggle('hintside', side);
+  if (side) grid.style.setProperty('--cell', cell + 'px'); else grid.style.removeProperty('--cell');
+}
 // Built once per crossword; typing only repaints (so the input keeps focus and the phone keyboard stays open)
 function renderCrossword() {
   const bt = UI.puzzle && UI.puzzle.closest('.battle'); if (bt) bt.classList.toggle('wheelon', isWheel());   // no word bar under the scene for the wheel
@@ -2829,7 +2872,7 @@ function renderCrossword() {
   for (let r = 0; r < D.rows; r++) for (let c = 0; c < D.cols; c++) {
     const key = r + ',' + c, cell = C.cells.get(key);
     if (!cell) { grid.append(h('div', { class: 'cell void' })); continue; }
-    const el = h('div', { class: 'cell', onclick: () => cwClickCell(key) }, cell.num ? h('i', {}, cell.num) : null, h('b', {}));
+    const el = h('div', { class: 'cell', onclick: () => cwClickCell(key) }, h('b', {}));   // the number sits beside the word (cwTabs)
     C.cellEls.set(key, el); grid.append(el);
   }
   C.input = h('input', { class: 'nativein', type: 'text', autocapitalize: 'none', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false',
@@ -2847,21 +2890,15 @@ function renderCrossword() {
   // tapping anywhere on the grid focuses the input (a label does this natively, which phones accept as a user gesture)
   const gridWrap = h('label', { class: 'cwgridwrap', ...keepCwFocus }, grid, C.input);
 
-  C.clueEls = new Map();
-  const clueList = dir => D.entries.map((e, k) => {
-    if (e.dir !== dir) return null;
-    const el = h('button', { class: 'clue' + (e.geslo ? ' geslo' : '') + (e.main ? ' main' : ''), ...keepCwFocus, onclick: () => { cwSelect(k); focusCwInput(); } },
-      h('b', {}, e.num), e.main ? '★ ' : '', e.clue, LV().showLen ? h('span', { class: 'muted' }, ` (${e.answer.length})`) : null);
-    C.clueEls.set(k, el); return el;
-  });
-  const clues = h('div', { class: 'clues' },
-    h('div', {}, h('h4', {}, 'Vodoravno'), clueList('A')),
-    h('div', {}, h('h4', {}, G ? 'Geslo — zlati stolpec' : 'Navpično'), clueList('D'),
-      G ? h('p', { class: 'muted gnote' }, 'Geslo se razkriva s pravilnimi besedami. Ugani ga prej in moč zagovora zraste.') : null),
+  const clues = cwClueList(C, k => { cwSelect(k); focusCwInput(); },
+    G ? h('p', { class: 'muted gnote' }, 'Geslo v zlatem stolpcu se razkriva s pravilnimi besedami. Ugani ga prej in moč zagovora zraste.') : null);
+  cwTabs(C, grid);
+  const body = h('div', { class: 'cwbody' }, gridWrap, clues);
+  UI.puzzle.append(...[C.banner, body,
     h('div', { class: 'legend-cw' }, h('span', { class: 'sw ok' }), 'pravilno — sproži napad', h('span', { class: 'sw typed' }, ''), 'vpisano, še ni pravilno',
       G ? h('span', { class: 'sw gk' }) : null, G ? 'skrito geslo' : null),
-    S.mobile ? null : h('div', { class: 'muted', style: { 'font-size': '12px' } }, 'Tipkaj črke · ', h('kbd', {}, 'Tab'), ' ali ', h('kbd', {}, 'Enter'), ' naslednja beseda · puščice za premik', LV().reveals ? h('span', {}, ' · ', h('kbd', {}, '?'), ' razkrij črko') : null));
-  UI.puzzle.append(C.banner, h('div', { class: 'cwbody' }, gridWrap, clues));
+    S.mobile ? null : h('div', { class: 'muted cwkeys' }, 'Tipkaj črke · ', h('kbd', {}, 'Tab'), ' ali ', h('kbd', {}, 'Enter'), ' naslednja beseda · puščice za premik', LV().reveals ? h('span', {}, ' · ', h('kbd', {}, '?'), ' razkrij črko') : null)].filter(Boolean));
+  cwFit(C, body, grid);
   if (B.paused) UI.puzzle.append(h('div', { class: 'pausebanner' }, h('div', {}, 'Premor — ', h('button', { class: 'btn', onclick: togglePause }, 'Nadaljuj'))));
   cwPaint();
 }
@@ -2878,8 +2915,9 @@ function cwPaint() {
     el.querySelector('b').textContent = val;
   }
   C.clueEls.forEach((el, k) => { el.classList.toggle('cur', k === C.cur.e); el.classList.toggle('ok', C.solved.has(k)); });
+  cwTabsPaint(C, C.cur.e);
   C.banner.innerHTML = '';
-  C.banner.append(h('b', {}, curE.geslo ? '★ Geslo' : `${curE.num} ${curE.dir === 'A' ? 'vodoravno' : 'navpično'}`), ` ${curE.clue}` + (LV().showLen ? ` (${curE.answer.length})` : ''));
+  C.banner.append(h('b', { class: curE.geslo ? '' : 'num' }, curE.geslo ? '★ Geslo' : String(curE.num)), ` ${curE.clue}` + (LV().showLen ? ` (${curE.answer.length})` : ''));
   if (C.reveals > 0 && !C.solved.has(C.cur.e)) C.banner.append(h('button', { class: 'kbbtn revbtn', title: 'Razkrij eno črko te besede (beseda nato udari s pol moči)',
     ...keepCwFocus, onclick: e => { e.preventDefault(); cwReveal(); } }, `Razkrij črko · ${C.reveals}`));
   if (!C.focused && !S.mobile) C.banner.append(h('button', { class: 'kbbtn', onclick: e => { e.preventDefault(); focusCwInput(); } }, S.mobile ? 'Pritisni za tipkovnico' : 'Klikni za tipkanje'));
@@ -3522,6 +3560,6 @@ function frame(t) {
 requestAnimationFrame(frame);
 
 // test hook for automated checks (harmless in play)
-window.__ZG = { ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, cardPainting, hasSkillCard, openSkillCard, openAchCard, achToast, ACH_REVEALS, achRevealNext, achSkillLearned, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
+window.__ZG = { ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, cardPainting, hasSkillCard, openSkillCard, openAchCard, achToast, ACH_REVEALS, achRevealNext, achSkillLearned, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
 go('title');
 

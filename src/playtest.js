@@ -109,14 +109,16 @@ function figMesh() {
     h('div', { class: 'tut-res ok' }, h('b', {}, 'VODA'), ' — štiri sosednje črke, prava beseda. Črka D je obarvana, zato napade ', own.name, '.')];
 }
 function figCross() {
-  // KRUH across is solved (green); MUHA down is half typed (black)
-  const rows = ['..m..', 'kruh.', '..h..', '..?..'], cls = { '1,0': 'ok', '1,1': 'ok', '1,2': 'ok', '1,3': 'ok', '0,2': 'typed', '2,2': 'typed', '3,2': 'cur' };
+  // KRUH across is solved (green); MUHA down is half typed (black). One number per word, in reading order, on a tab
+  // beside the word (Game Director, 6 Dec 2026): MUHA 1, KRUH 2
+  const rows = ['..m..', 'kruh.', '..h..', '..?..'], cls = { '1,0': 'ok', '1,1': 'ok', '1,2': 'ok', '1,3': 'ok', '0,2': 'typed inent', '2,2': 'typed inent', '3,2': 'cur inent' };
   const cells = [];
   rows.forEach((row, r) => [...row].forEach((ch, c) => cells.push(ch === '.' ? h('div', { class: 'cell void' })
-    : h('div', { class: 'cell ' + (cls[r + ',' + c] || '') }, r === 1 && c === 0 ? h('i', {}, '1') : r === 0 ? h('i', {}, '2') : null, h('b', {}, ch === '?' ? '' : ch)))));
+    : h('div', { class: 'cell ' + (cls[r + ',' + c] || '') }, h('b', {}, ch === '?' ? '' : ch)))));
+  const tab = (n, dir, r, c, st) => h('i', { class: `cwtab ${dir === 'A' ? 'a' : 'd'} ${st}`, style: { '--r': r, '--c': c } }, String(n), h('s', {}, dir === 'A' ? '▸' : '▾'));
   return [
-    h('div', { class: 'cwgrid', style: { 'grid-template-columns': 'repeat(5, var(--cell))' } }, cells),
-    h('div', { class: 'curclue' }, h('b', {}, '1 vodoravno'), 'Vsakdanji ___, pečen iz moke'),
+    h('div', { class: 'cwgrid tabbed', style: { 'grid-template-columns': 'repeat(5, var(--cell))' } }, cells, tab(1, 'D', 0, 2, 'on'), tab(2, 'A', 1, 0, 'ok')),
+    h('div', { class: 'curclue' }, h('b', { class: 'num' }, '1'), 'Brenči in nadleguje (4)'),
     h('div', { class: 'tut-key' },
       h('i', { style: { background: 'var(--good)' } }), h('span', {}, 'prava beseda: napad se sproži'),
       h('i', { style: { background: '#16171c', border: '1px solid var(--line)' } }), h('span', {}, 'vpisano, a še ni prav: nič se ne zgodi'))];
@@ -178,7 +180,7 @@ function tutCross(kind) {
     : `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, te opazijo in bitka se nadaljuje v mreži črk.`;
   return { title: { finisher: 'Zagovor: križanka', lock: 'Zaklepanje: križanka', ambush: 'Zaseda: križanka', boss: 'Preizkušnja: križanka' }[kind], lead, fig: figCross(), calm: kind === 'finisher' || !secs, time,
     steps: [
-      S.mobile ? ['Rumeno polje kaže opis označene besede. Odgovor vpiši s tipkovnico pod križanko.'] : ['Rumeno polje kaže opis označene besede. Vpiši odgovor.'],
+      S.mobile ? ['Rumeno polje kaže opis označene besede. Odgovor vpiši s tipkovnico pod križanko. Številka ob besedi v križanki je številka njenega opisa.'] : ['Rumeno polje kaže opis označene besede. Vpiši odgovor. Številka ob besedi v križanki je številka njenega opisa.'],
       ['Prava beseda pozeleni in takoj sproži napad. Črne črke pomenijo, da beseda še ni prava.'],
       S.mobile ? ['Tipka Naprej skoči na naslednjo besedo; izbereš jo lahko tudi s pritiskom na mrežo.' + (LV().reveals ? ' Gumb »Razkrij črko« pokaže eno črko.' : '')]
         : [K('Tab'), ' skoči na naslednjo besedo', ...(LV().reveals ? [', ', K('?'), ' razkrije eno črko (število je omejeno).'] : ['.'])],
@@ -199,9 +201,36 @@ function tutWheel(kind) {
   return { title: { finisher: 'Zagovor: kolo črk', lock: 'Zaklepanje: kolo črk', ambush: 'Zaseda: kolo črk' }[kind], lead, fig: figWheel(), calm: kind === 'finisher' || !secs, time,
     steps: [
       S.mobile ? ['Vleci s prstom po črkah na kolesu in ga dvigni, ko je beseda cela. Črke lahko tudi pritiskaš eno za drugo in besedo pošlješ s Pošlji ali še enkrat zadnjo črko; ponoven pritisk na prvo črko počisti besedo.'] : ['Vleci z miško po črkah na kolesu, klikaj jih ali tipkaj; ', K('Enter'), ', Pošlji ali ponoven klik na zadnjo črko pošlje besedo. Ponoven klik na prvo črko jo počisti.'],
-      ['Opisov ni: dolžino besede kaže križanka, nekaj črk je že vpisanih. Beseda iz križanke pozeleni in takoj sproži napad.'],
+      ['Ob vsaki besedi v križanki je številka njenega opisa na levi. Dolžino kaže križanka, nekaj črk je lahko že vpisanih. Beseda iz križanke pozeleni in takoj sproži napad.'],
       kind === 'lock' && key ? ['Zlato obrobljena beseda je geslo: ko jo najdeš, se rešiš takoj. Čim manj njenih črk je bilo vidnih, tem močnejši je protinapad.'] : null,
       ['Prava beseda, ki je ni v križanki, je dodatna beseda: šibek udarec. ⟳ v sredini kolesa premeša črke.' + (LV().reveals ? ' Gumb »Razkrij črko« pokaže eno črko.' : '')]] };
+}
+// a boss gathering strength (src/bosses.js, Game Director 6 Dec 2026): told once, before the duel; in the fight only the
+// ring and the pulse show it. Kako igrati shows it with Perun.
+function figGather(e) {
+  const art = e ? foeArt(e) : 'perun', C = 2 * Math.PI * 15;
+  const svg = svgEl('svg', { viewBox: '0 0 40 40', 'aria-hidden': 'true' });
+  svg.append(svgEl('circle', { class: 'bk', cx: 20, cy: 20, r: 19 }), svgEl('circle', { class: 'tr', cx: 20, cy: 20, r: 15 }),
+    svgEl('circle', { class: 'pg', cx: 20, cy: 20, r: 15, 'stroke-dasharray': C.toFixed(2), 'stroke-dashoffset': (C * 0.4).toFixed(2) }));
+  const bar = h('div', { class: 'hpbar bossbar', style: { '--n': 2 } },
+    h('span', { class: 'seg' }, h('i', { style: { width: '100%' } }), h('b', { class: 'evmark' })),
+    h('span', { class: 'seg open' }, h('i', { style: { width: '50%' } }), h('b', { class: 'evmark live' })));
+  return [h('div', { class: 'tut-gather' },
+    h('div', { class: 'tg-stage' }, h('span', { class: 'gring' }, svg, h('b', {}, Math.max(1, Math.round(gatherMax() * 0.6)))),
+      h('i', { class: 'tg-sp', style: { 'background-image': `url(${SPRITES[art] || SPRITES.perun})` } })),
+    bar,
+    h('div', { class: 'tut-res part' }, h('b', {}, 'zlata oznaka'), ' — tu začne zbirati moč; črtasti del vrstice mu lahko vzameš'))];
+}
+function tutGather() {
+  const e = B && B.enemies ? B.enemies.find(x => x.bars > 1) : null, real = S.mode === 'real', n = gatherMax();
+  const ev = e ? evName(e) : 'Nevihta';
+  return { title: e ? `${e.name} zbira moč` : 'Zbiranje moči', cap: 'Ko zažari zlati krog', lead: `Pred napadom ${ev} mora nasprotnik zbrati moč. Takrat ne napada.`, fig: figGather(e), calm: !real,
+    time: real ? `Krog se polni ${n} sekund (${LV().name}).` : `V mirnem načinu krog šteje besede: ${n} ${wordsWord(n)}.`,
+    steps: [
+      ['Zlata oznaka na vrstici zdravja pokaže, kje začne zbirati moč.'],
+      [real ? `Ko nad njim zažari zlati krog, ne napada. Imaš ${n} sekund, da ga raniš s čim več besedami.` : `Ko nad njim zažari zlati krog, ne napada. Do napada imaš ${n} ${wordsWord(n)}.`],
+      ['Če mu v tem času vzameš vso vrstico zdravja, napad prekineš in križanke ni.'],
+      [`Ko je krog poln, udari z napadom ${ev}: odpre se križanka. Vsaka rešena beseda mu vzame del vrstice zdravja.`]] };
 }
 // seconds of the running event, when there is one (Kako igrati shows the same intros without an event)
 const evSecs = k => S.ev && S.ev[k] ? ` (${Math.round(S.ev[k])} s)` : '';
@@ -215,6 +244,7 @@ const TUT = {
       [h('span', { class: 'tile own mini', style: { '--c': ownC(0) } }, h('span', { class: 'ini' }, ROSTER.krpan.ini), 'd'), ' Barvne črke pripadajo junakom: ko jih uporabiš, napade junak te barve. Več črk iste barve sproži močnejšo veščino.'],
       S.mobile ? ['Vsaka črka polni zagovor. Ko je poln, gumb Izreci zagovor odpre križanko za mogočen udarec.'] : ['Vsaka črka polni zagovor. Ko je poln, ', K('presledek'), ' odpre križanko za mogočen udarec.']].filter(Boolean) }),
   finisher: () => tutCross('finisher'), lock: () => tutCross('lock'), ambush: () => tutCross('ambush'), boss: () => tutCross('boss'),
+  naboj: tutGather,
   kolo: () => tutWheel('finisher'), 'kolo-lock': () => tutWheel('lock'), 'kolo-ambush': () => tutWheel('ambush'),
   chest: () => ({ title: 'Zaklenjena skrinja', lead: 'Iz premešanih črk sestavi skrito besedo. Namig pove, kaj iščeš.', fig: figChest(),
     time: `Rdeča črta je čas${evSecs('timeMax')}. Ko poteče, skrinja ostane zaklenjena.`,
@@ -247,7 +277,7 @@ function showTut(kind, force) {
     h('h2', {}, T.title),
     h('p', { class: 'tut-lead' }, T.lead),
     h('div', { class: 'tut-body' },
-      h('figure', { class: 'tut-fig' }, h('div', { class: 'tut-cap' }, 'Primer rešene uganke'), T.fig),
+      h('figure', { class: 'tut-fig' }, h('div', { class: 'tut-cap' }, T.cap || 'Primer rešene uganke'), T.fig),
       h('div', {},
         h('ol', { class: 'tut-steps' }, T.steps.filter(Boolean).map(s => h('li', {}, h('span', {}, s)))),
         h('p', { class: 'tut-time' + (T.calm ? ' calm' : '') }, T.time))),

@@ -51,15 +51,22 @@ The same interruption rule applies to both sides: hero attacks can be interrupte
 
 - The gods as challengers and Povodni mož have **two health bars**, the Lintvern **three**. The bar drains as one bar,
   from the right.
-- Damage on the letter mesh stops at the **middle of a bar**. There a **timed event** opens on the letter wheel (Kolo
-  črk, a minute; a typed crossword with clues when the player chose *Klasična križanka* in *Nastavitve → Križanke*,
-  and taking turns under *Oboje*, since v0.26.0): its words take the rest of that bar, and the last event lands the
-  last blow.
+- Damage on the letter mesh stops at the **gold mark in the middle of a bar**. ~~There a timed event opens at once.~~
+  **SUPERSEDED (Game Director, 6 Dec 2026; IMPLEMENTED v0.35.0):** at the mark the boss first **gathers strength** for
+  30 / 20 / 15 s on Malček / Učenjak / Knjižni molj (Mirni način: 6 / 4 / 3 words). Meanwhile it **does not strike**,
+  a gold ring with the seconds hangs over it (in place of its crown), it pulses gold, and the player's blows run on to
+  the end of that bar. **Emptying the bar during the charge breaks it and the event is skipped** ("this is the
+  player's chance to skip the minigame"). Otherwise, when the ring is full, the **timed event** opens on the letter
+  wheel (Kolo črk, a minute; a typed crossword with clues when the player chose *Klasična križanka* in
+  *Nastavitve → Križanke*, and taking turns under *Oboje*, since v0.26.0): its words take what is left of that bar,
+  and the last event lands the last blow. The rules are told once, before the duel (*Kako se igra*); in the fight
+  only the ring and the pulse show the charge. Companions (Povodni mož's vile, the wyverns) still strike during it
+  (PROPOSED).
 - While an event lasts, only its words hurt the boss, the boss **strikes every hero every 15 s** (Mirni način: after
   every third word sent) and every other enemy, burn and timer of the mesh waits.
 - If the minute runs out, the rest of that bar goes back to the mesh. An event never opens over another crossword: it
   waits for the zagovor to close.
-- A boss's second phase (the Lintvern's) starts after an event, never inside it.
+- A boss's second phase (the Lintvern's) starts after an event (or a broken charge), never inside an event or a charge.
 
 ## 3b. Formation: three on a side in two columns (Game Director, 6 Dec 2026)
 

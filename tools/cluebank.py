@@ -914,8 +914,32 @@ for name, text in (('malcek', MALCEK), ('ucenjak', UCENJAK), ('molj', MOLJ)):
         rows.append([a, c, t, int(d)])
     banks[name] = rows
 
+# The letter wheel's reviewed hints (Game Director, 6 Dec 2026: hints on every wheel, "I review"): data/wheel-hints.tsv,
+# one word a row: beseda, namig, status (osnutek / potrjeno / izloči), opomba. Only potrjeno rows ship, as bank 'kolo';
+# the wheel looks there after the Znanje's own banks (src/wheel.js, hintFor). Words already in a bank need no row.
+WHEEL_TSV = root / 'wheel-hints.tsv'
+kolo, seen = [], set()
+in_banks = {a for rows in banks.values() for a, *_ in rows}
+if WHEEL_TSV.exists():
+    for n, line in enumerate(WHEEL_TSV.read_text(encoding='utf-8').splitlines()[1:], 2):
+        if not line.strip(): continue
+        cells = (line.split('\t') + ['', '', '', ''])[:4]
+        a, c, st = cells[0].strip().upper(), cells[1].strip(), cells[2].strip().lower()
+        if st not in ('osnutek', 'potrjeno', 'izloči', 'izloci'): problems.append(f'kolo line {n}: unknown status {st!r}')
+        if a in seen: problems.append(f'kolo line {n}: duplicate {a}')
+        seen.add(a)
+        if st != 'potrjeno': continue
+        if not set(a) <= ALPHA: problems.append(f'kolo line {n}: bad letters {a}')
+        if not 3 <= len(a) <= 7: problems.append(f'kolo line {n}: bad length {a}')
+        if not c: problems.append(f'kolo line {n}: {a} confirmed without a hint')
+        if '___' not in c and a.lower() in c.lower(): problems.append(f'kolo line {n}: answer in hint {a}')
+        if a in in_banks: continue   # its bank clue is used already
+        kolo.append([a, c, 'kolo', 1])
+banks['kolo'] = kolo
+
 keys = {k for th in THEMES.values() for k, _ in th['keys']}
 for name, rows in banks.items():
+    if name == 'kolo': continue
     for a, *_ in rows:
         if a in keys: problems.append(f'{name}: keyword also in bank {a}')
 
