@@ -31,6 +31,7 @@ function renderTitle() {
         onfocus: () => { S.menuSel = it.id; },
         onclick: () => { S.menuSel = it.id; sfx('sel'); it.fn(); } },
         h('span', { class: 'mm-label' }, it.label), it.sub ? h('span', { class: 'mm-sub' }, `(${it.sub})`) : null))))),
+    EDITION.demo ? h('p', { class: 'mm-demo' }, h('b', {}, 'Demo'), ' · ', DEMO.span || '') : null,
     versionLine('mm-version')));
   // keyboard players land on the menu ready to move; on a phone nothing is pre-focused
   if (cur && !S.mobile) cur.focus({ preventScroll: true });
@@ -47,9 +48,11 @@ function menuKey(e) {
 }
 
 // The version of this build (semantic versioning, see CHANGELOG.md): stage, number and, for bug reports, the commit.
+// The PC demo says so first (demo · zaprta alfa · v0.32.0 · 1a2b3c4).
 const STAGE = BUILD.stage || '';
 function versionLine(cls) {
-  return h('p', { class: cls, title: `Različica ${BUILD.version}${BUILD.commit ? ', gradnja ' + BUILD.commit : ''}` },
+  return h('p', { class: cls, title: `Različica ${BUILD.version}${EDITION.demo ? ' (demo)' : ''}${BUILD.commit ? ', gradnja ' + BUILD.commit : ''}` },
+    EDITION.demo ? [h('span', { class: 'ed' }, 'demo'), ' · '] : null,
     STAGE ? h('span', {}, STAGE) : null, STAGE ? ' · ' : null, h('span', {}, 'v' + BUILD.version),
     BUILD.commit ? h('span', { class: 'commit' }, ' · ' + BUILD.commit) : null);
 }
@@ -64,6 +67,50 @@ function crumb(label = 'Nazaj na glavni meni', to = () => go('title')) {
 const pageH1 = text => h('h1', { class: 'page-h1', tabindex: '-1' }, text);
 // a new page takes focus on its heading, so a screen reader announces it and Tab starts at the top
 function focusPage() { const t = SCR && SCR.querySelector('.page-h1'); if (t) t.focus({ preventScroll: true }); }
+
+// ------------------------------------------------------------ belts: a fixed top, a fixed bottom, the middle scrolls
+// Game Director, 6 Dec 2026: on the hero and god screens the top belt (the way back, the heading, the party's tabs) and
+// the bottom belt (the buttons) always stay in place; only the content between them scrolls. On a phone the belts also
+// keep clear of the status bar and the system's navigation bar (--sat, --sab). The page itself never scrolls: #app is
+// one screen tall while body.belted is on (mountShell takes it off). toasts: lines shown over the bottom belt (beltToasts).
+function belts({ cls = '', style, top, mid, foot, toasts }) {
+  document.body.classList.add('belted');
+  const inner = h('div', { class: 'hm-mid-in' }, mid), midEl = h('div', { class: 'hm-mid' }, inner);
+  const el = h('div', { class: 'hm belts' + (cls ? ' ' + cls : ''), style },
+    h('div', { class: 'hm-top' }, top), midEl,
+    foot || (toasts && toasts.length) ? h('div', { class: 'hm-foot' }, toasts && toasts.length ? beltToasts(toasts) : null, foot) : null);
+  // a soft shadow under the top belt and over the bottom one only while content is hidden behind them
+  const edges = () => { const t = midEl.scrollTop, more = t + midEl.clientHeight < midEl.scrollHeight - 2;
+    el.classList.toggle('under-top', t > 2); el.classList.toggle('under-foot', more); };
+  midEl.addEventListener('scroll', edges, { passive: true });
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!el.isConnected) return ro.disconnect(); edges(); }); ro.observe(midEl); ro.observe(inner); }
+  requestAnimationFrame(edges);
+  return el;
+}
+const footBtn = (label, fn, primary = false) => h('button', { class: 'btn' + (primary ? ' primary' : ''), onclick: fn }, label, primary ? h('kbd', {}, 'Enter') : null);
+// Lines that used to stand as dashed boxes under a picture (what the god gave, who is healed, who is unlocked) come as
+// toasts over the bottom belt: one at a time for three seconds, sliding on to the next, then gone (Game Director,
+// 6 Dec 2026). A tap moves on at once. Every line stays in the page (faded out), so a screen reader still finds them all.
+const BELT_TOAST_MS = 3000;
+function beltToasts(lines) {
+  const items = lines.map(t => h('p', { class: 'note bt' }, t));
+  const dots = lines.length > 1 ? h('span', { class: 'bt-dots', 'aria-hidden': 'true' }, lines.map(() => h('i'))) : null;
+  const box = h('div', { class: 'belt-toasts' + (dots ? ' multi' : ''), role: 'status' }, h('div', { class: 'bt-track' }, items), dots);
+  let k = -1, timer = 0;
+  const next = () => {
+    clearTimeout(timer);
+    if (!box.isConnected) return;   // the screen has moved on
+    k++;
+    items.forEach((el, i) => { el.classList.toggle('on', i === k); el.classList.toggle('out', i < k); });
+    if (dots) [...dots.children].forEach((d, i) => d.classList.toggle('on', i === k));
+    const hm = box.closest('.hm'); if (hm) hm.classList.toggle('toasting', k < items.length);
+    if (k >= items.length) { box.classList.add('done'); return; }
+    timer = setTimeout(next, BELT_TOAST_MS);
+  };
+  box.addEventListener('click', () => { if (k < items.length) { sfx('sel', { rate: 1.1, vol: .4 }); next(); } });
+  setTimeout(next, 350);   // after the screen has settled
+  return box;
+}
 function pageBack() {
   if (S.screen === 'gallery') return go('heroes');
   go('title');
@@ -87,6 +134,8 @@ const KNOW = [
   { id: 'ucenjak', text: 'Zahtevnejše besede, malo pomoči.' },
   { id: 'molj', text: 'Za križankarje in pametnjakoviče.' }];
 const setupVal = k => S.setup ? S.setup[k] : S[k];
+// The developer switches (Preizkusni način) are left out of the public PC demo; ?razvoj in its address brings them back.
+const DEV_OPTS = !EDITION.demo || (() => { try { return new URLSearchParams(location.search).has('razvoj'); } catch (e) { return false; } })();
 function applySetup() {
   const U = S.setup; if (!U) return;
   S.mode = U.mode; S.know = U.know; S.suggest = U.suggest; S.testMode = U.testMode;
@@ -97,7 +146,7 @@ function applySetup() {
 function setupNext() { sfx('sel'); go('pick'); }
 
 function renderNewRun() {
-  if (!S.setup) S.setup = { mode: S.mode, know: S.know, suggest: S.suggest, tutOn: S.tutOn, testMode: S.testMode };
+  if (!S.setup) S.setup = { mode: S.mode, know: S.know, suggest: S.suggest, tutOn: S.tutOn, testMode: DEV_OPTS && S.testMode };
   const U = S.setup, R = S.run && !S.run.over ? S.run : null, saved = !R && SAVED ? regionName(SAVED.region) : null;
   const tick = () => h('span', { class: 'tick', 'aria-hidden': 'true' });
   const radio = (group, id, kids, cls = '') => h('label', { class: `choice ${cls}` + (U[group] === id ? ' on' : ''), 'data-group': group, 'data-id': id },
@@ -124,8 +173,8 @@ function renderNewRun() {
             toggle('suggest', 'Predlogi besed med igro', 'Pod mrežo se pokažejo besede, ki jih lahko sestaviš.')) : null]))),
     h('div', { class: 'set-opts' },
       toggle('tutOn', 'Pokaži razlage ugank', 'Pred prvo uganko vsake vrste kratka razlaga s sliko. Čas medtem stoji.'),
-      h('div', { class: 'devbox' }, h('span', { class: 'devtag' }, 'Razvoj'),
-        toggle('testMode', 'Preizkusni način', '200 zlatnikov, vsi junaki na izbiro, postaje in pokrajine lahko preskočiš.'))),
+      DEV_OPTS ? h('div', { class: 'devbox' }, h('span', { class: 'devtag' }, 'Razvoj'),
+        toggle('testMode', 'Preizkusni način', '200 zlatnikov, vsi junaki na izbiro, postaje in pokrajine lahko preskočiš.')) : null),
     statsAsk(),
     R ? h('p', { class: 'note' }, `Začeta pot (${WORLD.regions[R.ri].name}) se konča, ko izbereš junaka za novo pot.`)
       : saved ? h('p', { class: 'note' }, `Shranjena pot (${saved}) se izbriše, ko izbereš junaka za novo pot.`) : null,
@@ -203,18 +252,20 @@ function controlsSection() {
 function howtoSlides() {
   const T = k => TUT[k]();
   const cross = tutCross('finisher'), wheel = tutWheel('finisher');
-  const [drag, noClues, extra] = wheel.steps.filter(Boolean);
+  const [drag, hints, extra] = wheel.steps.filter(Boolean);
   return [
     { id: 'mesh', short: 'Mreža', ...T('mesh'),
       time: 'Realni čas: nasprotniki napadajo sproti, zato so hitre besede vredne več kot popolne. Mirni način: nasprotniki počakajo na tvojo besedo.' },
     // every crossword opens on the wheel unless Nastavitve → Križanke says otherwise (src/wheel.js), so it comes first
     { id: 'kolo', short: 'Kolo', title: 'Kolo črk', fig: wheel.fig,
-      steps: [drag, noClues, ['Pri zaklepanju je zlato obrobljena beseda geslo: ko jo najdeš, se rešiš takoj.'], extra],
+      steps: [drag, hints, ['Pri zaklepanju je zlato obrobljena beseda geslo: ko jo najdeš, se rešiš takoj.'], extra],
       lead: 'Križanke rešuješ na kolesu črk. Odpre jih poln zagovor (mogočen udarec), nasprotnikovo zaklepanje (mreža črk je zaprta, dokler je ne rešiš) ali zaseda (udariš prvi). Vsaka najdena beseda je napad.',
       time: 'Pri zagovoru časa ni. Pri zaklepanju in zasedi kaže rdeča črta nad križanko, koliko časa ostane; v mirnem načinu časa ni.' },
     { id: 'cross', short: 'Križanka', title: 'Klasična križanka', fig: cross.fig, steps: cross.steps,
       lead: 'Namesto kolesa črk lahko v Nastavitvah (Križanke) izbereš klasično križanko z opisi besed ali oboje izmenično. Odpre jo poln zagovor, zaklepanje ali zaseda; vsaka pravilno rešena beseda je napad.',
       time: 'Pri zagovoru časa ni. Pri zaklepanju in zasedi kaže rdeča črta nad križanko, koliko časa ostane; v mirnem načinu časa ni.' },
+    // a boss gathering strength before its event (src/bosses.js, Game Director 6 Dec 2026)
+    { id: 'naboj', short: 'Moč', ...T('naboj'), time: 'Krog se polni 30 s na Malčku, 20 s na Učenjaku in 15 s na Knjižnem molju; v mirnem načinu šteje besede (6, 4 in 3).' },
     { id: 'chest', short: 'Skrinja', ...T('chest'), time: 'Rdeča črta je čas. Ko poteče, skrinja ostane zaklenjena. V mirnem načinu je časa dvakrat več.' },
     { id: 'darts', short: 'Konice', ...T('darts'), time: 'Rdeča črta je čas. Ko poteče, se vse konice sprožijo nate. V mirnem načinu je časa dvakrat več.' },
     { id: 'trap', short: 'Plaz', ...T('trap'), time: 'Skale padajo nekaj sekund. Šteje prva prava beseda; če ne pošlješ nobene, udarijo s polno močjo.' },
@@ -249,7 +300,7 @@ function carousel(slides, label) {
         h('h3', {}, s.title),
         h('p', { class: 'tut-lead' }, s.lead),
         h('div', { class: 'tut-body' },
-          h('figure', { class: 'tut-fig' }, h('div', { class: 'tut-cap' }, 'Primer rešene uganke'), s.fig),
+          h('figure', { class: 'tut-fig' }, h('div', { class: 'tut-cap' }, s.cap || 'Primer rešene uganke'), s.fig),
           h('div', {},
             h('ol', { class: 'tut-steps' }, s.steps.filter(Boolean).map(st => h('li', {}, h('span', {}, st)))),
             h('p', { class: 'tut-time info' }, s.time)))))),
@@ -286,6 +337,7 @@ function renderAbout(at) {
     crumb(),
     pageH1('O igri'),
     h('p', { class: 'lead' }, h('i', {}, 'Za govor!'), ' je besedna igra vlog s slovanskimi bogovi in junaki slovenskega ljudskega izročila. Junaki se bojujejo z besedami: prava beseda je napad, daljša udari močneje.'),
+    EDITION.demo ? h('p', { class: 'demonote' }, h('b', {}, 'Demo različica za računalnik. '), DEMO.about || '') : null,
     h('p', {}, 'Pot vodi po Sloveniji, od Ptuja do Ljubljanskega gradu, kjer čaka zmaj. Začneš z enim junakom. Na poti srečaš nasprotnike, skrinje, plazove, vodnjake, krošnjarje, svetišča bogov in nove junake; v družini so največ trije, bog le eden. Zdravje se po bitki ne vrne samo: junaki se pozdravijo pri vodnjaku, ob novi ravni pa se pozdravijo do konca. Zlatnike zapraviš pri krošnjarju za napoje, strupe in predmete.'),
     h('p', { class: 'muted' }, STAGE === 'zaprta alfa' ? 'Igra je v zaprti alfi: igrajo jo povabljeni preizkuševalci. Še nastaja in se po vsakem preizkusu spremeni.' : 'Igra še nastaja in se po vsakem preizkusu spremeni.'),
     versionLine('about-version'),

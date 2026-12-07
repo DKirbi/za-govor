@@ -74,10 +74,220 @@ it is branched from `main` (0.31.0), so it merges on its own in any order.
   depending on the grid: 1280 × 772 (the desktop app's window): about 307 px (182 before); 1440 × 800: 335–370 (207);
   1920 × 960: the whole 430 (275).
 
+**Merged with #68's numbered hints (7 Dec 2026, Game Director: three columns).** On a computer the wheel's hints
+stand down the left, the crossword large in the middle (its cells sized to what is left, the number tabs inside that
+room) and the field, wheel and *Razkrij črko* on the right. A phone keeps #68's layout (hints beside or under the grid,
+the wheel under it).
+
 **Tests:** `parallax.test.js` (every hill and mountain stands on land in all ten packs; feet measured in the scene's
 own pixels when a battle is scaled), `wheel.test.js` (the computer layout side by side, sizes, the field and the key
 legend, typing with Backspace, Delete and Enter, the mouse clicking and dragging, the phone layout unchanged),
 `backgrounds.test.js` (feet in the scene's own pixels).
+
+## 0.35.0 — 6 Dec 2026 · zaprta alfa · bosses gather strength before their crossword; numbered hints on every crossword and wheel
+
+Branch `feat/boss-charge-and-hints`, from main at 0.31.0. **Game Director, 6 Dec 2026:** "The minigames are quite hard
+with the crosswords and the wordscapes." Numbered 0.35.0 because the open PRs #64, #66, #65 and tap-to-heal hold
+0.32.0–0.34.0; whichever merges first, the CHANGELOG order and `package.json` may need a touch.
+
+**Bosses gather strength (progression-design §12, combat-system §3a)**
+- At the gold mark in the middle of a health bar the boss (a god, Povodni mož, the Lintvern) gathers strength:
+  **30 s on Malček, 20 s on Učenjak, 15 s on Knjižni molj**; in Mirni način **6, 4 and 3 words**. It does not strike
+  meanwhile, and every blow runs on past the mark to the end of the bar.
+- **Empty the bar during the charge and the attack is broken: no crossword** (a gold card, *Napad prekinjen*). The next
+  bar is fought to its mark. Otherwise, when the ring is full, the event opens and its words share what is left.
+- A **gold ring** with the seconds (words) hangs over the boss in place of its crown; the boss **pulses gold**, faster in
+  the last quarter; the mark glows and the open part of the bar is striped.
+- The rules are told **once, before the duel** (*Kako se igra: … zbira moč*, the clock stopped) and on a new *Kako
+  igrati* slide, *Moč*. In the fight only the ring and the pulse show it.
+- Companions still strike during a charge; the Lintvern still enrages only after his second event.
+
+**Numbered hints (progression-design §11.4)**
+- Every crossword shows **one numbered list of hints on the left and the grid on the far right**; no *Vodoravno* /
+  *Navpično*. Each word gets its own number, in reading order, and a small gold **tab with its number beside the word**
+  (left of an across word, above a down word), lit for the current word and green when solved. The hint over the grid
+  shows the number alone. A grid too wide to stay readable beside the list goes above it.
+- **The letter wheel has hints too** (supersedes "no clues" of 24 Nov): the same list and tabs on every wheel (zagovor,
+  Zaseda, the bosses' events). Hints come from the Znanje's own clue banks and from reviewed wheel hints
+  (`data/wheel-hints.tsv`, only rows marked *potrjeno*; 289 drafts wait for review); a harder Znanje may also use an
+  easier bank's clue. Each Znanje first keeps its band of letter sets (Malček the richest, Knjižni molj the poorest),
+  and inside it the wheel prefers words with a hint: today about 93 % of grid words on Malček, 85 % on Učenjak and
+  55 % on Knjižni molj have one; the rest read *beseda s kolesa*.
+- The crossword and wheel intros say what the numbers mean.
+
+**Tests:** `tests/bosses.test.js` (the charge, its break, Znanje and Mirni način lengths, the intro), the new
+`tests/hints.test.js` (numbering, the list, tabs, layout on phone and computer, tabs never sharing a cell), and updated
+checks in `tests/desktop.test.js`, `tests/menu.test.js` (seven Kako igrati slides) and `tests/wheel.test.js`.
+## 0.34.0 — 6 Dec 2026 · zaprta alfa · healing by tapping, in battle too; the pedlar sells two remedies
+
+Branch `feat/tap-to-heal`, stacked on `feat/battle-formation` (0.33.0). **Game Director, 6 Dec 2026** (progression-design §7).
+
+**Healing by tapping** (`src/journey.js`)
+- A remedy picked in *Torba* closes the bag and **hovers as its icon over the scene**, on the road and now **in battle
+  too**; the heroes who can be healed glow green, a hero at full health or fallen shakes when tapped.
+- **One tap** on a hero picks them (the remedy hovers over their head) and the main button says **Pozdravi**: *Pošlji*
+  in battle, the stop's button on the road (with *Pospravi* beside it). **A second tap** on the same hero heals at once.
+  ✕, *Pospravi* or Esc put the remedy back; in battle so does tapping a letter. In battle the fight goes on meanwhile.
+- On the road the hero cards under the scene can be tapped too.
+- The remedies' texts say so: *Tapni junaka, na poti ali v bitki: …*
+
+**Green arrows:** whoever is healed (a hero or an enemy; a remedy, a skill, a god's gift, Živa voda, a well, a new
+level) gets green arrows rising from them.
+
+**The pedlar** sells **two remedies, one potion or poison and one relic** (was one remedy and two potions or poisons). On
+a phone his picture keeps its shape (a flex row squeezed it) and is twice as big; the rows have a little more room.
+
+**Tests:** `screens.test.js` (the remedy hovers and only the hurt hero glows; a full hero cannot be picked; one tap
+picks, a second heals and spends the remedy, arrows rise; in battle Pošlji becomes Pozdravi and back; a letter puts
+the remedy back; a skill's heal shows the arrows on the healed hero only); `journey.test.js` (the pedlar's stock).
+## 0.33.1 — 6 Dec 2026 · zaprta alfa · the spike trap names its hidden word
+
+Branch `fix/trap-shows-word`. **Game Director, 6 Dec 2026:** a playtester closed every slot of *Past s konicami* with
+GOMILA, took the one graze for a wrong word and asked what the right word was.
+
+- A real word that is **not** the hidden one now ends with *Skrita beseda je bila …*, whether it closed every slot (one
+  spike still only grazes) or only some. Before, only a non-word and running out of time named it.
+- The hidden word itself says so: *… To je skrita beseda: zapre vse reže, le ena konica te oplazi.* One spike still
+  grazes the party with any word from every column (unchanged since the trap was built).
+
+**Tests:** `journey.test.js` (the hidden word says so; another six-letter word and a four-letter word name the hidden word).
+
+*Version:* numbered after 0.32.0 (belts) and 0.33.0 (battle formation), which are open at the same time; renumbered if
+merged in another order.
+## 0.33.0 — 6 Dec 2026 · zaprta alfa · battle formation, and attack cards without text
+
+Branch `feat/battle-formation`. **Game Director, 6 Dec 2026**, from phone screenshots of battles (combat-system §3b, §3c).
+
+**Formation** (`renderParty`, `renderEnemies`)
+- Three on a side no longer stand in one long row (on a phone the third hero stood in the first enemy). They stand in
+  **two columns with depth: two in front, one behind**; the enemies mirror the heroes. The first in the party (or in the
+  battle) stands in front, nearest. One or two on a side stay in a row. The other formation (one in front, two behind)
+  is built but not used; choosing places is for later.
+- The nearer figure is drawn over the farther ones, and every name and health bar stays over every figure. The far row
+  rises less in a short scene. On a phone both sides stand a little lower, so the far row has room.
+
+**Attack cards**
+- A painted attack card shows only **the skill's name** on its plate; **the numbers and their badges sit on the
+  painting** (−8, ⚔↑ +3, 🛡↑ +4, a heal in green). The word (VIJE), *vsem*, *gori* and the rest are gone from the card; the log
+  keeps them.
+- Attack cards and the numbers that fly up stay over every name and health bar.
+
+**Tests:** `screens.test.js` (formation on a phone: the two sides do not overlap, two in front and one behind, the near
+one lower; a card's plate holds only the name and its figures sit on the painting).
+
+*Version:* numbered after 0.32.0 (belts, PR #64), which is open at the same time.
+## 0.32.1 — 7 Dec 2026 · zaprta alfa · belts: fixed heading and buttons, the god's word without scrolling, the gods' skills
+
+*Built as 0.32.0 on `feat/belt-screens` (PR #64); renumbered 0.32.1 on merge, because the PC demo (PR #63) took 0.32.0.*
+
+Branch `feat/belt-screens`. **Game Director, 6 Dec 2026**, from a phone review of the god screens and the hero screen
+(progression-design §11.8).
+
+**Belts** (`src/menu.js`, `belts`)
+- The hero screens (after a battle, meeting a hero, a freed god, a hero's card from the menu), the shrine, the god's
+  arrival, the god's word and both Spopad bogov screens are **one screen tall**: the heading, the way back and the party's
+  tabs stay at the top, the buttons stay at the bottom, and only the content between them scrolls. The page never
+  scrolls under the status bar again (the tabs used to slide under it), and the buttons keep clear of the navigation bar
+  (`--sab` from Capacitor, not `env()`).
+- A soft shadow shows on a belt while content is hidden behind it.
+- On a phone the party's tabs are one row, the sprite over the name. On a computer the screens no longer shrink to the
+  window (`fitScreen`); the middle scrolls instead.
+
+**The god's word and the other god screens** (`src/shrines.js`)
+- The god's line **hovers over the god's legs** in the picture, with a tail up to the god. The same for the hero's line
+  on the hero screens, the god's answer at the shrine and the rival's taunt (the answer of the god in the party comes
+  right under the two gods).
+- The dashed notes are **toasts over the bottom belt**: one at a time for three seconds, sliding on to the next, then
+  gone; a tap moves on, dots show how many. *Dar ali zaveza?* now stands right under the picture, and on a 390×844 phone
+  the god's word fits without scrolling (on 360×640 the choice scrolls; the toasts leave room under it).
+- The buttons are the hero screens' full-width footer (*Obdrži dar* / *Povabi ga v družino*, *V boj*, *Pokloni se*).
+
+**Karte veščin without paintings** (`src/achievements.js`)
+- A skill whose painting is still to come shows **its name, its stopnja on the journey and what it does**, with its
+  number (I, II, III) and *slika še nastaja* on the board. This is every god, Zeleni Jurij and Peter Klepec. Battles and
+  *Liki in karte* keep the ??? board. In *Veščine* the row says *brez slik* instead of *0 od 3*.
+
+**Tests:** `flow.test.js` (belts on a phone: the page does not scroll, the heading and the buttons stay in place while
+the middle scrolls, the safe areas pad the belts, the god's word fits on 390×844, the toasts go one by one and a tap
+moves on); `achievements.test.js` (Zeleni Jurij's skills on his Karte veščin); `journey.test.js`, `rivals.test.js`
+(the buttons and notes in their new places).
+## 0.32.0 — 6 Dec 2026 · zaprta alfa · the PC demo on GitHub Pages: the road from Ptuj to Bled
+
+Branch `PC-version-prototype`. **Game Director, 6 Dec 2026:** a demo version of the PC game that runs from GitHub Pages,
+covering the journey to the Bled region and everything the game has on it, with its link in the README.
+
+**The demo** (`python3 build.py --demo` → `dist-demo/index.html`, **https://dkirbi.github.io/za-govor/**)
+- The same game and rules, ending at **Bled's signpost**: *Kažipot kaže naprej: Trnovski gozd. Tu se demo različica igre
+  konča.* → *Konec demo različice* opens the ending, headed **To je konec trenutne poti, pot do Ljubljane je še dolga!**
+  (Game Director, 6 Dec 2026), with the party, the journey's hardest hits and longest words, what it unlocked, and
+  where the full game goes on. The journey is over and its save removed; it does not count as won.
+- **A link to the full game** (Steam or other platforms, later) is a slot, `data/world.json → demo.link`: empty for
+  now (Game Director: no link yet); set to `{ "url": …, "label": … }` it shows as a button on the ending.
+- A demo journey plans its **three heroes** (Ptuj, Peca, Triglav), **two shrines** (among Peca, Triglav and Bled: Bled
+  keeps its shrine, since the full game's rule only keeps shrines out of Ljubljanski grad), **wells** (one in each half
+  of the demo road) and a **pact's rival** (Triglav or Bled) within its four regions. A god prayed to at Bled still
+  comes for the challenge before the signpost.
+- The menu says *Demo · pot od Ptuja do Bleda*, the version line starts with `demo`, *O igri* explains the demo, and the
+  region dots show the whole road with the six later regions greyed out (*v polni igri*).
+- Its own browser storage (`zg-demo-…`), so a demo save, profile or pact never meets the full game's on one site.
+- *Preizkusni način* is hidden (`?razvoj` brings it back); only the four folk background packs on its road are built in
+  (8.4 MB instead of 14.7 MB).
+- Statistics and word reports are marked `izdaja=demo` / `demo`; the end of the demo is the row `demo-konec`.
+- The demo's road and texts are data: `data/world.json → demo` (`last`, `span`, `about`, `end`, `done`, `more`, `link`).
+
+**Publishing:** `.github/workflows/pages-demo.yml` builds the demo on every merge (push) to `main`
+and force-pushes it to `gh-pages` as one commit. One-time setup: *Settings → Pages → Deploy from a branch → gh-pages /
+(root)*.
+
+**macOS test build (.dmg)** (Game Director, 6 Dec 2026: "a .dmg so I can also test it on my mac"): `desktop/` wraps
+the built page in an Electron window (Electron 45, electron-builder 26); `.github/workflows/mac-dmg.yml` packs
+`…-arm64.dmg` and `…-x64.dmg` on a macOS runner, opens the packed app to check the menu, the dictionary and a journey's
+start, and uploads them as the run's artifact (`demo` by default, `full` on demand). Ad-hoc signed: no Apple Developer
+ID yet, so the first launch needs *Open Anyway*. A stand-in until the Godot build; the game itself is unchanged.
+
+**The full game is unchanged** for players: the edition switch (`EDITION` in `src/game.js`) is off in `dist/index.html`,
+and every demo rule is written so that it does nothing there (`inDemo`, `roadEnd()` in `src/journey.js`).
+
+**Open (Game Director):** Knjižni molj's only checkpoint is Trnovski gozd, so a Knjižni molj journey in the demo is
+never saved; a demo-only checkpoint (e.g. after Triglav) would be a new rule. The demo's Slovene texts in
+`data/world.json → demo` other than the ending's heading are proposals.
+
+**Tests:** new `tests/demo.test.js` (35 checks on the demo build, the phone layout and the full build); the harness opens
+the demo with `openGame({ demo: true })`.
+## 0.31.1 — 6 Dec 2026 · zaprta alfa · the clouds drift twice as fast
+
+Branch `feat/faster-clouds`. **Game Director, 6 Dec 2026:** the clouds should move twice as fast, so the background
+feels more alive.
+
+- Every background pack's cloud layer drifts at **twice its old rate** (`data/backgrounds.json → drift`): the ten folk
+  packs 1.2 → 2.4 canvas px/s (Ljubljanica 1.5 → 3), and the Ptuj review variants too (C 2 → 4, D 0.6 → 1.2,
+  E 0.8 → 1.6). On phones (412×915 and 844×390, measured) the folk clouds now cross about 1 CSS px a second instead of 0.5
+  (Ljubljanica 1.3 instead of 0.6).
+- **Not changed:** how far the clouds move while the party walks (`speed`, their depth against the road), the Drava's
+  flow in Ptuj C, reduced motion (the clouds still stand still), and the start screen's clouds (`src/title.css`).
+- A patch, not 0.32.0: that number is taken by the PC demo on `PC-version-prototype`, not yet on `main`.
+
+**Tests:** `backgrounds.test.js` expects Ptuj C's clouds at the new rate; `parallax-phone.test.js` reads each pack's
+rate from the data, so it checks the new rates as they are.
+## Tooling, 6 Dec 2026 (no new version: nothing changes in the game) · word meanings come from the Sheet, without an AI agent
+
+Branch `feat/meanings-sheet-sync`. **Game Director, 6 Dec 2026:** meanings are confirmed by hand in the Sheet and
+brought into the game by a script on a schedule, separate from any AI agent (progression-design §11.9,
+[docs/meanings-sheet.md](docs/meanings-sheet.md)).
+
+- **The Sheet's *Pomeni* tab** (added 6 Dec): one row per base form players asked about with *Kaj pomeni?*; the
+  Game Director writes *Pomen* and sets *Status* (`osnutek` / `potrjeno` / `izloči` / `preskoči`) and *Ključ*.
+- **`tools/meanings_sheet.py`:** new requests → rows; `potrjeno` rows → `data/meanings.json`; *V igri* marked
+  with the build once a meaning is on main; a Markdown report. Writes only its own columns, and stops
+  without writing if the tab was sorted while it ran.
+- **`.github/workflows/meanings.yml`:** every Monday 06:23 UTC, after every push to main and by hand. Opens or
+  updates a pull request from `auto/pomeni` (rebuilt `dist/index.html` included), starts its test APK, closes it
+  when nothing is left to add. Needs a Google service account, a secret, a variable and one repository setting
+  (setup in the doc); until then every run skips with a note.
+- **Not automated:** `izloči` (needs `deny.json` and the lexicon rebuilt on the Mac), the version number, missing words.
+
+**Tests:** `meanings-sheet.test.js` (new, 28 checks, python3, no browser); the live Google API path was checked
+against a stand-in server, the pull request step with a stand-in `gh`, and the workflow with actionlint.
 
 ## 0.31.0 — 6 Dec 2026 · zaprta alfa · tapping the last letter again sends the word again, in the mesh and Kolo črk
 

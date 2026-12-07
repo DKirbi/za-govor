@@ -132,7 +132,7 @@
         "clouds": {
           "y": 7,
           "pan": 0.4,
-          "drift": -0.8
+          "drift": -1.6
         },
         "distant-hills": {
           "y": 150,
@@ -201,7 +201,7 @@
         },
         "clouds": {
           "speed": 0.03,
-          "drift": 2
+          "drift": 4
         },
         "distant-hills": {
           "speed": 0.05
@@ -251,7 +251,7 @@
         "clouds": {
           "y": 0,
           "pan": 0.4,
-          "drift": -0.6
+          "drift": -1.2
         },
         "distant-hills": {
           "y": 144,
@@ -328,7 +328,7 @@
           "x": 0,
           "y": 17,
           "speed": 0.025,
-          "drift": -1.2
+          "drift": -2.4
         },
         "distant-hills": {
           "x": 0,
@@ -388,7 +388,7 @@
           "x": 0,
           "y": 16,
           "speed": 0.025,
-          "drift": -1.2
+          "drift": -2.4
         },
         "distant-hills": {
           "x": -990,
@@ -450,7 +450,7 @@
           "x": 0,
           "y": 0,
           "speed": 0.025,
-          "drift": -1.2
+          "drift": -2.4
         },
         "distant-foothills": {
           "x": 2,
@@ -514,7 +514,7 @@
           "x": -149,
           "y": -5,
           "speed": 0.025,
-          "drift": -1.2
+          "drift": -2.4
         },
         "distant-mountains": {
           "x": 0,
@@ -579,7 +579,7 @@
           "x": 0,
           "y": 66,
           "speed": 0.025,
-          "drift": -1.2
+          "drift": -2.4
         },
         "distant-karst-ridge": {
           "x": 0,
@@ -638,7 +638,7 @@
           "x": -80,
           "y": 32,
           "speed": 0.1,
-          "drift": -1.5
+          "drift": -3
         },
         "town-castle": {
           "x": -50,
@@ -693,7 +693,7 @@
           "x": 0,
           "y": 16,
           "speed": 0.025,
-          "drift": -1.2
+          "drift": -2.4
         },
         "distant-basin-hills": {
           "x": 2,
@@ -762,7 +762,7 @@
           "x": 0,
           "y": 27,
           "speed": 0.025,
-          "drift": -1.2
+          "drift": -2.4
         },
         "hills": {
           "x": -992,
@@ -834,7 +834,7 @@
           "x": 0,
           "y": 10,
           "speed": 0.025,
-          "drift": -1.2
+          "drift": -2.4
         },
         "mountains": {
           "x": 2,
@@ -896,7 +896,7 @@
           "x": 0,
           "y": 7,
           "speed": 0.025,
-          "drift": -1.2
+          "drift": -2.4
         },
         "ridge": {
           "x": 2,

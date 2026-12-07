@@ -4,6 +4,19 @@
    Art pass 1: Perun, Svarog and Veles have pixel sprites and painted folk-art cards.
    Everyone else is still a square with a name. */
 
+// Edition of this build, filled in by build.py: the full game, or the PC demo (`python3 build.py --demo`, hosted on
+// GitHub Pages) whose road ends after the region data/world.json → demo.last. See src/journey.js (DEMO_END).
+const EDITION = /*__EDITION__*/ { demo: false };
+// The demo keeps its own browser storage: every key of the game (zg-…) becomes zg-demo-…, so a demo save, profile or
+// pact never meets the full game's on the same site (GitHub Pages serves every project of an account from one origin).
+if (EDITION.demo) try {
+  const sp = Storage.prototype, own = k => typeof k === 'string' && k.startsWith('zg-') ? 'zg-demo-' + k.slice(3) : k;
+  const get = sp.getItem, set = sp.setItem, del = sp.removeItem;
+  sp.getItem = function (k) { return get.call(this, own(k)); };
+  sp.setItem = function (k, v) { return set.call(this, own(k), v); };
+  sp.removeItem = function (k) { return del.call(this, own(k)); };
+} catch (e) { /* no storage */ }
+
 // ============================================================ helpers
 const $ = (sel, root = document) => root.querySelector(sel);
 function h(tag, props, ...kids) {
@@ -1012,7 +1025,9 @@ const HEAL_CAP = 0.7, POTION_AT = 0.3, POTION_HEAL = 0.6;
 function healParty(amount, cap = 1) {   // heals the most hurt living hero first; returns what was actually healed
   let left = Math.round(amount), got = 0;
   const order = living().sort((a, b) => S.heroes[a].hp / S.heroes[a].maxHp - S.heroes[b].hp / S.heroes[b].maxHp);
-  for (const k of order) { const st = S.heroes[k], g = Math.max(0, Math.min(left, Math.floor(st.maxHp * cap) - st.hp)); st.hp += g; left -= g; got += g; if (left <= 0) break; }
+  for (const k of order) { const st = S.heroes[k], g = Math.max(0, Math.min(left, Math.floor(st.maxHp * cap) - st.hp)); st.hp += g; left -= g; got += g;
+    if (g > 0 && B && UI.heroEls && UI.heroEls[k]) healArrows(UI.heroEls[k]);   // green arrows on everyone healed (src/journey.js)
+    if (left <= 0) break; }
   return got;
 }
 // a badly hurt hero drinks Živa voda by themselves; the flask is used up
@@ -1073,7 +1088,7 @@ const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
 // and sound (and fullscreen on a computer) is under Nastavitve.
-function mountShell() { app.innerHTML = ''; app.append(SCR = h('div', { id: 'screen' })); }
+function mountShell() { document.body.classList.remove('belted'); app.innerHTML = ''; app.append(SCR = h('div', { id: 'screen' })); }
 function go(screen, arg) {
   const prev = S.screen;
   S.screen = screen;
@@ -1082,6 +1097,8 @@ function go(screen, arg) {
     if (!MENU_PAGES[prev] && prev !== 'title') S.menuSel = null;   // back from a page: its item; from the road: the first item
   }
   if (screen !== 'battle') { S.battle = null; B = null; }
+  S.healAim = null;   // a remedy in hand goes back into the bag (src/journey.js)
+  document.querySelectorAll('.healfx, .healnum').forEach(e => e.remove());
   mountShell();
   ({ title: renderTitle, newrun: renderNewRun, howto: renderHowto, about: renderAbout, heroes: renderHeroes, pick: renderPick, travel: renderTravel, ending: renderEnding, journeyend: renderJourneyEnd,
     settings: renderSettings, train: renderTrain, battle: startBattle, chest: startChest, trap: startTrap, darts: startDarts, gallery: renderGallery, hero: renderHeroMoment,
@@ -1185,24 +1202,24 @@ function renderHeroMoment(arg) {
   const flipBtn = h('button', { class: 'btn', 'aria-pressed': 'false', onclick: () => { const b = flip.classList.toggle('back'); flipBtn.setAttribute('aria-pressed', b ? 'true' : 'false'); flipBtn.lastChild.textContent = b ? ' Pokaži sliko' : ' Obrni karto'; sfx('sel', { rate: b ? .8 : 1.2 }); } }, '↻', ' Obrni karto');
   flip.addEventListener('click', () => flipBtn.click());
   const line = kind === 'freed' ? L.thanks || L.meet : kind === 'meet' || kind === 'codex' ? L.meet : hs && hs.down ? '…' : L.after;
-  const wrap = h('div', { class: 'hm', style: { '--c': ch.c } },
-    arg.crumb ? crumb(arg.crumb, () => arg.next()) : null,
-    h('div', {}, h('div', { class: 'kind' }, HM_KIND[kind]), h('h2', {}, ch.name, h('small', {}, ch.sub)),
-      hs ? h('div', { class: 'hstat' }, hs.down ? 'Obležal. Obudi ga junak z zdravilno močjo, mrtva voda ali premagan bog; vodnjak ne.' : [`Raven ${hs.lvl} · zdravje ${hs.hp}/${hs.maxHp}`, hs.leveled ? h('b', {}, ' · nova raven: polno zdravje!') : null,
-        hs.lvl < MAX_LV ? ` · do naslednje ravni še ${LV_XP[hs.lvl] - hs.xp} XP` : ' · najvišja raven']) : null),
+  // belts (src/menu.js, Game Director 6 Dec 2026): the way back, the heading and the party's tabs stay at the top, the way on
+  // at the bottom; the hero, their card and the notes scroll between them. The hero's line hovers over their legs.
+  const acts = arg.actions ? arg.actions(arg) : arg.crumb ? [] : [{ label: arg.nextLabel || 'Naprej ', fn: () => arg.next(), primary: true }];
+  const wrap = belts({ style: { '--c': ch.c },
+    top: [arg.crumb ? crumb(arg.crumb, () => arg.next()) : null,
+      h('div', {}, h('div', { class: 'kind' }, HM_KIND[kind]), h('h2', {}, ch.name, h('small', {}, ch.sub)),
+        hs ? h('div', { class: 'hstat' }, hs.down ? 'Obležal. Obudi ga junak z zdravilno močjo, mrtva voda ali premagan bog; vodnjak ne.' : [`Raven ${hs.lvl} · zdravje ${hs.hp}/${hs.maxHp}`, hs.leveled ? h('b', {}, ' · nova raven: polno zdravje!') : null,
+          hs.lvl < MAX_LV ? ` · do naslednje ravni še ${LV_XP[hs.lvl] - hs.xp} XP` : ' · najvišja raven']) : null),
+      arg.ids.length > 1 ? h('div', { class: 'hm-tabs' }, arg.ids.map((hid, k) => { const c2 = CHARS.find(c => c.id === hid);
+        return h('button', { class: 'btn small' + (k === arg.sel ? ' on' : ''), style: { '--c': c2.c }, 'aria-pressed': k === arg.sel ? 'true' : 'false', onclick: () => { arg.sel = k; mountShell(); renderHeroMoment(arg); } }, h('i', { style: { 'background-image': `url(${SPRITES[hid]})` } }), h('span', {}, c2.name)); })) : null],
     // what this moment means (unlocked, room in the party, a freed god) comes first, before the pictures
-    kind === 'freed' ? h('div', { class: 'note' }, CHAR_ST[id] === 'konec' ? `${ch.name} se ti pridruži šele po koncu zgodbe — takrat lahko zaigraš tudi z njim.` : `${ch.name} se ti ne pridruži takoj: svojo moč ti posodi, ko se srečata na naslednji poti.`) : null,
-    arg.info ? h('div', { class: 'note' }, arg.info(arg)) : null,
-    arg.ids.length > 1 ? h('div', { class: 'hm-tabs' }, arg.ids.map((hid, k) => { const c2 = CHARS.find(c => c.id === hid);
-      return h('button', { class: 'btn small' + (k === arg.sel ? ' on' : ''), style: { '--c': c2.c }, onclick: () => { arg.sel = k; mountShell(); renderHeroMoment(arg); } }, h('i', { style: { 'background-image': `url(${SPRITES[hid]})` } }), c2.name); })) : null,
-    h('div', { class: 'hm-body' },
-      h('div', { style: { display: 'grid', gap: '10px' } }, spirit, h('div', { class: 'say' }, h('b', {}, ch.name), '»' + line + '«')),
-      heroCardBox(id, flip, flipBtn, sst)),   // the hero's card and, with Codex's paintings, the skill cards (src/achievements.js)
-    // a page reached from a menu (arg.crumb) has one way back, the sticky link at the top; no second button at the bottom
-    // the way on is a full-width footer right under the content; on a phone it stays on screen (never below the fold)
-    arg.actions ? h('div', { class: 'hm-foot' }, arg.actions(arg).map(a => h('button', { class: 'btn' + (a.primary ? ' primary' : ''), onclick: a.fn }, a.label, a.primary ? h('kbd', { style: { 'margin-left': '6px' } }, 'Enter') : null)))
-      : arg.crumb ? null
-      : h('div', { class: 'hm-foot' }, h('button', { class: 'btn primary', onclick: () => arg.next() }, arg.nextLabel || 'Naprej ', h('kbd', {}, 'Enter'))));
+    mid: [kind === 'freed' ? h('div', { class: 'note' }, CHAR_ST[id] === 'konec' ? `${ch.name} se ti pridruži šele po koncu zgodbe — takrat lahko zaigraš tudi z njim.` : `${ch.name} se ti ne pridruži takoj: svojo moč ti posodi, ko se srečata na naslednji poti.`) : null,
+      arg.info ? h('div', { class: 'note' }, arg.info(arg)) : null,
+      h('div', { class: 'hm-body' },
+        h('div', { class: 'stage says' }, spirit, h('div', { class: 'say over' }, h('b', {}, ch.name), '»' + line + '«')),
+        heroCardBox(id, flip, flipBtn, sst))],   // the hero's card and, with Codex's paintings, the skill cards (src/achievements.js)
+    // a page reached from a menu (arg.crumb) has one way back, the link at the top; no second button at the bottom
+    foot: acts.length ? acts.map(a => footBtn(a.label, a.fn, a.primary)) : null });
   SCR.append(wrap);
   if (!arg.played) { arg.played = true; setTimeout(() => sfx(kind === 'freed' ? 'win' : 'heal', { vol: .8 }), 200); }
 }
@@ -1323,7 +1340,8 @@ function startBattle(node) {
     fb('Zaseda! Udariš prvi: reši križanko, preden te opazijo.', 'warn'); log('Zaseda! Udariš prvi.');
     later(() => { if (S.battle === B) openCrossword('ambush', def.ambush); }, 1600);
   }
-  else showTut('mesh');
+  // a boss with health bars: how it gathers strength, told once before the duel (src/playtest.js, naboj)
+  else if (!showTut('mesh') && B.enemies.some(e => e.bars > 1)) showTut('naboj');
 }
 
 const nodeBg = node => node.bg || NODE_BG[node.id];
@@ -1383,19 +1401,34 @@ function renderMeta() {
 }
 const asleep = hIdx => !!B.sleep[hIdx] || S.heroes[hIdx].down || busy(hIdx);   // a fallen hero's letters go grey too, and Kurent's while he dances
 const holdsBack = k => !!(B && B.node.challenge && B.node.challenge.own && HEROES[k] && HEROES[k].id === B.node.challenge.god);
+// Formation (Game Director, 6 Dec 2026): three on a side stand in two columns with depth instead of one long row, so
+// both sides fit a phone's scene without a hero standing in an enemy. '2-1': two in front (towards the other side; the
+// nearer one lower, the farther one higher) and one behind them; '1-2': one in front and two behind. The enemies mirror
+// the heroes. Who stands where follows the order (the first in front, nearest); choosing it is for later (OPEN).
+// Slots: f/b = front or back column, n/m/f = near, middle or far in depth. One or two on a side stay in a row.
+const FORMATIONS = { '2-1': ['fn', 'ff', 'bm'], '1-2': ['fm', 'bn', 'bf'] };
+const FORMATION = { party: '2-1', foes: '2-1' };
+function formSlots(box, n, form) {
+  box.classList.toggle('form3', n === 3);
+  if (n !== 3) return;
+  [...box.children].forEach((el, i) => el.classList.add('slot-' + FORMATIONS[form][i]));
+}
 function renderParty() {
   UI.party.innerHTML = ''; UI.heroBars = [];
   UI.heroEls = HEROES.map((hr, i) => {
     const st = S.heroes[i], sleeping = !!B.sleep[i] && !st.down;
     const el = spriteEl(hr.id, hr.c, st.down ? 'down' : sleeping ? 'asleep' : '');   // no glow in battle: points wait for a well or a signpost
     el.title = hr.name; el.append(h('span', { class: 'st' }));
+    el.addEventListener('click', () => healTap(i));   // a remedy in hand (src/journey.js, healing by tapping)
     const bar = {};
     UI.party.append(h('div', { class: 'herowrap' + (st.down ? ' isdown' : ''), ref: w => bar.wrap = w }, el,
       h('div', { class: 'hpbar', ref: b => bar.bar = b }, h('i', { ref: f => bar.fill = f })),
       h('span', { class: 'hpnum' }, h('i', { class: 'owndia', style: { '--c': ownC(i) }, title: `${hr.name}: črke te barve` }), h('span', { class: 'lv', title: `Raven ${st.lvl}`, ref: l => bar.lv = l }), h('span', { ref: n => bar.num = n }))));
     UI.heroBars.push(bar); return el;
   });
+  formSlots(UI.party, HEROES.length, FORMATION.party);
   renderPartyHp();
+  if (S.healAim) requestAnimationFrame(paintHealAim);
 }
 // what shows above a hero: attack and defence icons (src/effects.js), then asleep, knocked out or dancing
 function renderHeroSt() {
@@ -1427,11 +1460,11 @@ function renderEnemies() {
     if (e.hp > 0) statuses.push(...reviewedStatuses(e));
     const isT = i === B.target && e.hp > 0;
     const since = performance.now() - (e.atkT || -1e9), atk = e.hp > 0 && since < 600;
-    e.el = h('div', { class: 'actor foe spr' + (atk ? (e.atkTier === 3 ? ' atk atk3' : ' atk') : '') + (e.boss ? ' boss' : '') + (e.strong ? ' strong' : '') + (e.charging && e.hp > 0 ? ' charging' : '') + (e.hp <= 0 ? ' dead' : '') + (isT ? ' target' : '') +
+    e.el = h('div', { class: 'actor foe spr' + (atk ? (e.atkTier === 3 ? ' atk atk3' : ' atk') : '') + (e.boss ? ' boss' : '') + (e.strong ? ' strong' : '') + (e.charging && e.hp > 0 ? ' charging' : '') + (e.gather && e.hp > 0 ? ' gathering' : '') + (e.hp <= 0 ? ' dead' : '') + (isT ? ' target' : '') +
         (statuses.includes('omamljen') ? ' stunned' : '') + (e.hp > 0 && performance.now() - (e.hitT || -1e9) < 250 ? ' hit' : ''),
       style: { '--art': Math.round(SPR_SIZE[foeArt(e)] * (e.scale || 1) * (e.strong ? 1.12 : 1)) }, title: e.name, onclick: () => setTarget(i) },
       h('i', { class: 'sp', style: { 'background-image': `url(${SPRITES[foeArt(e)]})`, filter: e.tint || '', 'animation-delay': atk ? (-since) + 'ms' : (-(i * 400)) + 'ms' } }),
-      e.boss && e.hp > 0 ? bossCrown() : null,   // a boss wears a floating crown (src/journey.js)
+      e.boss && e.hp > 0 ? (e.gather ? gatherRing(e) : bossCrown()) : null,   // a boss wears a floating crown (src/journey.js); gathering strength, a gold ring (src/bosses.js)
       h('span', { class: 'st' }, fxBadges(foeFx(e)), statuses.length ? h('span', {}, statuses.join(' · ')) : null));   // attack up or down: icons (src/effects.js)
     const pips = S.mode === 'calm' && e.hp > 0 ? (() => {
       const steps = Math.round(1 / e.calmStep), on = Math.round(e.charge / e.calmStep);
@@ -1444,6 +1477,7 @@ function renderEnemies() {
       h('span', { class: 'hpnum' }, `${e.hp}/${e.maxHp}`),
       pips));
   });
+  formSlots(UI.enemies, B.enemies.length, FORMATION.foes);
 }
 const sz = e => S.mobile ? Math.round(e.size * 0.7) : e.size;
 function setTarget(i) {
@@ -1565,11 +1599,11 @@ function spawnCard(actorEl, o, ctx = UI) {
     if (paint) pic.append(h('img', { src: paint.src, alt: '', draggable: 'false' }));
     else if (skill) pic.append(h('div', { class: 'tbd', 'aria-hidden': 'true' }, '???'));
     else pic.innerHTML = CardArt.svg(o.art, o.tier);
-    const cap = h('div', { class: 'cap' }, h('b', {}, o.move));
-    if (o.tier > 1 && o.word) cap.append(' ', h('span', { class: 'wd' }, o.word));
-    if (o.value != null) cap.append(' ', h('span', { class: 'vl' }, fxText(o.value)));
-    if (o.tier === 3 && o.extra) cap.append(h('span', { class: 'ex' }, fxText(o.extra)));
-    card.append(pic, cap);
+    // Game Director, 6 Dec 2026: no one reads text mid-battle. The plate says only the skill's name; the numbers and
+    // their badges sit on the painting (cardFigures); the word, "vsem", "gori" and the rest are left out (the log keeps them).
+    const figs = cardFigures(o.value);
+    if (figs) pic.append(figs);
+    card.append(pic, h('div', { class: 'cap' }, h('b', {}, o.move)));
   } else if (o.tier === 1) card.append(`${o.name} · ${o.move}`, ...(o.value != null ? [' · ', ...fxText(o.value)] : []));
   else {
     if (o.tier === 3) card.append(h('div', { class: 'pt' }, o.portrait || o.name[0]));
@@ -1597,11 +1631,26 @@ function spawnCard(actorEl, o, ctx = UI) {
   if (over > 0) card.style.bottom = (parseFloat(card.style.bottom) - over) + 'px';
   setTimeout(() => card.remove(), dur * 1000 + 50);
 }
+// a card's value as figures for the painting: "−8", "{atk+} +3 vsem", "+12 zdravja · ščit +4" → −8 | ⚔↑ +3 | +12 (green),
+// 🛡↑ +4. Only numbers and effect icons stay; a part with no number (strup, ščit ujame) is left out.
+function cardFigures(value) {
+  if (value == null) return null;
+  const parts = String(value).split(' · ').map(part => {
+    const t = part.replace(/ščit\s*/g, '{def+}');
+    const num = t.match(/[−+-]?\s?\d+(?:,\d+)?\s?%?|×\s?\d+(?:,\d+)?/);
+    if (!num) return null;
+    const icons = [...t.matchAll(/\{(atk|def)[+-]\}/g)].map(m => m[0]).join('');
+    const n = num[0].replace(/\s/g, ''), kind = /^[−-]/.test(n) ? 'dmg' : /zdrav/.test(part) || /^\+/.test(n) && !icons ? 'heal' : 'up';
+    return h('span', { class: 'fig ' + kind }, icons ? fxText(icons) : null, n);
+  }).filter(Boolean);
+  return parts.length ? h('span', { class: 'figs' }, parts) : null;
+}
 function floatOn(el, text, kind) {
   if (!el || !UI.floats) return;
   const p = actorCenter(el);
   const f = h('div', { class: 'float ' + kind, style: { left: (p.x + (Math.random() * 24 - 12)) + 'px', top: (p.top + 6) + 'px' } }, text);
   UI.floats.append(f); setTimeout(() => f.remove(), 1000);
+  if (kind === 'heal' && el !== UI.party) healArrows(el);   // a hero or an enemy healed: green arrows rise (src/journey.js)
 }
 function shakeEl(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
 
@@ -1790,7 +1839,7 @@ function renderWord() {
   }
   const shown = B.path.length ? pathWord(B.path) : B.typed;
   const valid = B.path.length >= MINW() && WORDS.has(pathWord(B.path));
-  if (UI.send) { UI.send.style.visibility = ''; UI.send.disabled = !B.path.length; UI.send.classList.toggle('ready', valid); }
+  if (UI.send) { UI.send.style.visibility = ''; UI.send.disabled = S.healAim ? S.healAim.k == null : !B.path.length; UI.send.classList.toggle('ready', valid); }
   if (UI.clr) UI.clr.style.visibility = shown ? '' : 'hidden';
   UI.word.className = 'word' + (valid ? ' valid' : '') + (B.nopath && B.typed ? ' nopath' : '');
   if (!shown) UI.word.append(h('span', { class: 'ph' }, S.mobile ? 'Vleci čez črke in spusti …' : 'Tipkaj ali vleci čez črke …'));
@@ -1936,6 +1985,7 @@ function bindMeshPointer(wrap) {
   wrap.addEventListener('pointerdown', e => {
     if (B.cw || B.paused || B.over) return;
     const i = tileAt(e.clientX, e.clientY); if (i < 0) return;
+    if (S.healAim) healAimStop();   // a letter puts the remedy back in the bag
     if (isLocked(B.grid[i])) { fb('Črka je zaklenjena.', 'warn'); return; }
     e.preventDefault(); wrap.setPointerCapture(e.pointerId);
     down = true; moved = false; tapOn = null; B.dragging = true;   // proposals and the hint stay as they are while dragging
@@ -1971,6 +2021,7 @@ function bindMeshPointer(wrap) {
 // `how`: 'key' (Enter), 'button' (Pošlji), 'pointer' (a released drag or a second tap on the last letter)
 function submitWord(how = 'key') {
   if (!B || B.over || B.cw || B.paused) return;
+  if (S.healAim) { if (S.healAim.k != null && how !== 'pointer') return healConfirm(); healAimStop(); }   // Pozdravi (src/journey.js)
   if (!B.path.length) { if (B.typed) fb(`Za »${UP(B.typed)}« ni poti v mreži.`, 'err'); return; }
   const w = pathWord(B.path);
   if (w.length < MINW()) { fb(`Beseda mora imeti vsaj ${MINW()} črke.`, 'warn'); return; }
@@ -2173,9 +2224,10 @@ function damageEnemy(e, amount, opts = {}) {
   e.hp = Math.max(0, e.hp - a); e.hitT = performance.now();
   floatOn(e.el, `−${a}`, opts.burn ? 'burn' : opts.crit ? 'crit' : 'dmg');
   if (a > B.stats.best) B.stats.best = a;
-  // the second phase never starts inside an event, nor on the blow that brings one: it waits for the event's end
-  // (src/bosses.js, bossEventDone)
-  if (e.phase2 && !e.phase2on && e.hp > 0 && e.hp / e.maxHp <= e.phase2.at && !inBossEvent(e) && !e.eventDue) enterPhase2(e);
+  if (e.bars > 1) bossAfterHit(e);   // the charge starts at the mark, and breaks when its bar is emptied (src/bosses.js)
+  // the second phase never starts inside an event or a charge, nor on the blow that brings one: it waits for the event's
+  // end (src/bosses.js, bossEventDone) or the charge's break (breakGather)
+  if (e.phase2 && !e.phase2on && e.hp > 0 && e.hp / e.maxHp <= e.phase2.at && !inBossEvent(e) && !e.eventDue && !e.gather) enterPhase2(e);
   if (e.breath && e.hp > 0) breathCheck(e);
   if (e.hp <= 0) {
     sfx('dead', { delay: .28 });
@@ -2481,6 +2533,7 @@ function calmAfterWord() {
   const acting = [];
   B.enemies.forEach(e => {
     if (e.hp <= 0) return;
+    if (gatherWord(e)) return;   // a boss gathering strength does not act: every word fills its ring (src/bosses.js)
     if (e.stunWords > 0 && !e.unstoppable) { e.stunWords--; return; }
     e.stunWords = 0;
     e.charge += e.calmStep;
@@ -2509,6 +2562,7 @@ function battleTick(dt) {
         } else { e.burn = null; statusChanged = true; }
       }
       if (e.hp <= 0 || f === 0) continue;
+      if (e.gather) continue;   // gathering strength: no blow builds (gatherTick fills the ring)
       if (e.stunUntil > B.time && !e.unstoppable) continue;
       if (e.stunUntil) { e.stunUntil = 0; statusChanged = true; }
       e.charge += dt / e.speed * f;
@@ -2521,6 +2575,7 @@ function battleTick(dt) {
     if (realDragonTick(dt)) gridChanged = true; if (B.over) return;
     if (gridChanged) { renderParty(); renderSide(); if (!B.cw) renderPuzzle(); }
     if (statusChanged) renderEnemies();
+    gatherTick(dt); if (!B || B.over) return;   // a boss gathering strength (src/bosses.js)
     bossEventTick(dt); if (B.over) return;
     if (B.cw && B.cw.timer !== Infinity) {
       B.cw.timer -= dt;
@@ -2529,7 +2584,7 @@ function battleTick(dt) {
     }
     // wind-up telegraph: glow grows as the attack nears; no visible countdown
     for (const e of B.enemies) if (e.el && e.hp > 0) {
-      const g = f === 0 || e.stunUntil > B.time ? 0 : clamp((e.charge - 0.35) / 0.65, 0, 1);
+      const g = f === 0 || e.stunUntil > B.time || e.gather ? 0 : clamp((e.charge - 0.35) / 0.65, 0, 1);
       e.el.style.setProperty('--glow', g.toFixed(2));
       e.el.classList.toggle('windup', g > 0.8);
     }
@@ -2648,9 +2703,12 @@ function genGeslo([key, clue], pool, cfg) {
 function genCross(pool, { main, count, maxR, maxC }) {
   let best = null;
   for (let attempt = 0; attempt < 24; attempt++) {
-    const grid = new Map(), placed = [], used = new Set();
+    const grid = new Map(), placed = [], used = new Set(), tabs = new Set();
     let r0 = 0, r1 = 0, c0 = 0, c1 = 0;
+    // the empty cell before a word holds its number tab (cwTabs): no two words may share one
+    const tabAt = (r, c, dir) => dir === 'A' ? r + ',' + (c - 1) : (r - 1) + ',' + c;
     const put = (a, clue, r, c, dir, isMain) => {
+      tabs.add(tabAt(r, c, dir));
       for (let i = 0; i < a.length; i++) {
         const rr = r + (dir === 'D' ? i : 0), cc = c + (dir === 'A' ? i : 0), k = rr + ',' + cc;
         const g = grid.get(k) || { ch: a[i] }; g[dir] = true; grid.set(k, g);
@@ -2661,6 +2719,7 @@ function genCross(pool, { main, count, maxR, maxC }) {
     const fits = (a, r, c, dir) => {
       const dr = dir === 'D' ? 1 : 0, dc = dir === 'A' ? 1 : 0, L = a.length;
       if (grid.has((r - dr) + ',' + (c - dc)) || grid.has((r + L * dr) + ',' + (c + L * dc))) return 0;
+      if (tabs.has(tabAt(r, c, dir))) return 0;
       const nr0 = Math.min(r0, r), nr1 = Math.max(r1, r + (L - 1) * dr), nc0 = Math.min(c0, c), nc1 = Math.max(c1, c + (L - 1) * dc);
       if (nr1 - nr0 + 1 > maxR || nc1 - nc0 + 1 > maxC) return 0;
       let cross = 0;
@@ -2672,7 +2731,8 @@ function genCross(pool, { main, count, maxR, maxC }) {
       }
       return cross;
     };
-    const first = main ? { a: main[0], c: main[1] } : pick(pool.filter(w => w.a.length >= 5 && w.a.length <= Math.min(maxC, 7)));
+    const long = pool.filter(w => w.a.length >= 5 && w.a.length <= Math.min(maxC, 7)), hinted = long.filter(w => w.c);
+    const first = main ? { a: main[0], c: main[1] } : pick(hinted.length ? hinted : long);
     put(first.a, first.c, 0, 0, 'A', !!main);
     while (placed.length < count) {
       let bestP = null;
@@ -2686,7 +2746,7 @@ function genCross(pool, { main, count, maxR, maxC }) {
             const r = dir === 'D' ? rr - i : rr, c = dir === 'A' ? cc - i : cc;
             const s = fits(w.a, r, c, dir);
             if (!s) continue;
-            const score = s * 3 + Math.random() * 2 - Math.abs(w.a.length - 5) * 0.3;
+            const score = s * 3 + Math.random() * 2 - Math.abs(w.a.length - 5) * 0.3 + (w.c ? 1.5 : 0);   // a word with a hint first (wheels)
             if (!bestP || score > bestP.score) bestP = { w, r, c, dir, score };
           }
         }
@@ -2698,12 +2758,12 @@ function genCross(pool, { main, count, maxR, maxC }) {
     if (!best || score > best.score) best = { score, placed, r0, r1, c0, c1 };
     if (placed.length >= count && attempt >= 6) break;
   }
-  // normalise and number in reading order (entries that start in the same cell share a number)
+  // normalise and number in reading order, one number per word (Game Director, 6 Dec 2026: one list of numbered hints,
+  // no Vodoravno and Navpično, so two words that start in the same cell get two numbers, across first)
   const { placed, r0, r1, c0, c1 } = best;
   placed.forEach(e => { e.row -= r0; e.col -= c0; });
-  const starts = [...new Set(placed.map(e => e.row * 100 + e.col))].sort((a, b) => a - b);
-  placed.forEach(e => { e.num = starts.indexOf(e.row * 100 + e.col) + 1; });
-  placed.sort((a, b) => a.num - b.num || (a.dir === 'A' ? -1 : 1));
+  placed.sort((a, b) => a.row - b.row || a.col - b.col || (a.dir === 'A' ? -1 : 1));
+  placed.forEach((e, i) => { e.num = i + 1; });
   return { rows: r1 - r0 + 1, cols: c1 - c0 + 1, entries: placed, style: 'cross' };
 }
 
@@ -2755,6 +2815,39 @@ const keepCwFocus = {
 function focusCwInput() { const C = B && B.cw; if (C && C.input) { try { C.input.focus({ preventScroll: true }); } catch (e) { C.input.focus(); } } }
 
 const CW_LABEL = { finisher: 'Zagovor', lock: 'Zaklepanje', ambush: 'Zaseda', boss: 'Preizkušnja' };   // boss: a boss's event (src/bosses.js)
+// Numbered hints (Game Director, 6 Dec 2026): "we do not need the noise for vodoravno and navpično, just having the
+// numbered hints is enough. The crossword already shows where the words flow." One list on the left, numbered in
+// reading order; the grid on the far right; beside each word in the grid a small tab with its number, left of an across
+// word and above a down word (style B). The same on the typed crosswords and on the letter wheel (src/wheel.js).
+const hintNum = e => e.num === '★' ? 1e3 : e.num;
+function cwClueList(C, pick, ...after) {
+  const D = C.D; C.clueEls = new Map();
+  const order = D.entries.map((e, k) => k).sort((a, b) => hintNum(D.entries[a]) - hintNum(D.entries[b]));
+  return h('div', { class: 'clues' }, h('div', { class: 'cluelist' }, order.map(k => {
+    const e = D.entries[k], text = e.clue || '';
+    const el = h(pick ? 'button' : 'div', { class: 'clue' + (e.geslo ? ' geslo' : '') + (e.main ? ' main' : '') + (text ? '' : ' bare'), ...(pick ? { type: 'button', ...keepCwFocus, onclick: () => pick(k) } : {}) },
+      h('b', {}, String(e.num)), h('span', {}, e.main ? '★ ' : '', text || (e.main ? 'ključna beseda' : 'beseda s kolesa'), LV().showLen || !text ? h('span', { class: 'muted' }, ` (${[...e.answer].length})`) : null));
+    C.clueEls.set(k, el); return el;
+  })), ...after);
+}
+function cwTabs(C, grid) {
+  grid.classList.add('tabbed'); C.tabEls = new Map();
+  C.D.entries.forEach((e, k) => {
+    const t = h('i', { class: 'cwtab ' + (e.dir === 'A' ? 'a' : 'd') + (e.geslo || e.main ? ' gold' : ''), style: { '--r': e.row, '--c': e.col }, 'aria-hidden': 'true' },
+      String(e.num), h('s', {}, e.dir === 'A' ? '▸' : '▾'));
+    C.tabEls.set(k, t); grid.append(t);
+  });
+}
+function cwTabsPaint(C, cur) { if (C.tabEls) C.tabEls.forEach((t, k) => { t.classList.toggle('on', k === cur); t.classList.toggle('ok', C.solved.has(k)); }); }
+// the grid sits right of the hints when its cells stay readable (a phone at least 22 px, a computer 24); a wider grid
+// goes above them, as before
+function cwFit(C, body, grid) {
+  const W = (UI.puzzle && UI.puzzle.clientWidth) || (S.mobile ? 360 : 560), cols = C.D.cols;
+  const base = S.mobile ? (C.D.style === 'wheel' ? 26 : 27) : 36, min = S.mobile ? 22 : 24;
+  const cell = Math.min(base, Math.floor((W * 0.62 - 26 - 3 * (cols - 1)) / cols)), side = cell >= min;
+  body.classList.toggle('hintside', side);
+  if (side) grid.style.setProperty('--cell', cell + 'px'); else grid.style.removeProperty('--cell');
+}
 // Built once per crossword; typing only repaints (so the input keeps focus and the phone keyboard stays open)
 function renderCrossword() {
   const bt = UI.puzzle && UI.puzzle.closest('.battle'); if (bt) bt.classList.toggle('wheelon', isWheel());   // no word bar under the scene for the wheel
@@ -2783,7 +2876,7 @@ function renderCrossword() {
   for (let r = 0; r < D.rows; r++) for (let c = 0; c < D.cols; c++) {
     const key = r + ',' + c, cell = C.cells.get(key);
     if (!cell) { grid.append(h('div', { class: 'cell void' })); continue; }
-    const el = h('div', { class: 'cell', onclick: () => cwClickCell(key) }, cell.num ? h('i', {}, cell.num) : null, h('b', {}));
+    const el = h('div', { class: 'cell', onclick: () => cwClickCell(key) }, h('b', {}));   // the number sits beside the word (cwTabs)
     C.cellEls.set(key, el); grid.append(el);
   }
   C.input = h('input', { class: 'nativein', type: 'text', autocapitalize: 'none', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false',
@@ -2801,21 +2894,15 @@ function renderCrossword() {
   // tapping anywhere on the grid focuses the input (a label does this natively, which phones accept as a user gesture)
   const gridWrap = h('label', { class: 'cwgridwrap', ...keepCwFocus }, grid, C.input);
 
-  C.clueEls = new Map();
-  const clueList = dir => D.entries.map((e, k) => {
-    if (e.dir !== dir) return null;
-    const el = h('button', { class: 'clue' + (e.geslo ? ' geslo' : '') + (e.main ? ' main' : ''), ...keepCwFocus, onclick: () => { cwSelect(k); focusCwInput(); } },
-      h('b', {}, e.num), e.main ? '★ ' : '', e.clue, LV().showLen ? h('span', { class: 'muted' }, ` (${e.answer.length})`) : null);
-    C.clueEls.set(k, el); return el;
-  });
-  const clues = h('div', { class: 'clues' },
-    h('div', {}, h('h4', {}, 'Vodoravno'), clueList('A')),
-    h('div', {}, h('h4', {}, G ? 'Geslo — zlati stolpec' : 'Navpično'), clueList('D'),
-      G ? h('p', { class: 'muted gnote' }, 'Geslo se razkriva s pravilnimi besedami. Ugani ga prej in moč zagovora zraste.') : null),
+  const clues = cwClueList(C, k => { cwSelect(k); focusCwInput(); },
+    G ? h('p', { class: 'muted gnote' }, 'Geslo v zlatem stolpcu se razkriva s pravilnimi besedami. Ugani ga prej in moč zagovora zraste.') : null);
+  cwTabs(C, grid);
+  const body = h('div', { class: 'cwbody' }, gridWrap, clues);
+  UI.puzzle.append(...[C.banner, body,
     h('div', { class: 'legend-cw' }, h('span', { class: 'sw ok' }), 'pravilno — sproži napad', h('span', { class: 'sw typed' }, ''), 'vpisano, še ni pravilno',
       G ? h('span', { class: 'sw gk' }) : null, G ? 'skrito geslo' : null),
-    S.mobile ? null : h('div', { class: 'muted', style: { 'font-size': '12px' } }, 'Tipkaj črke · ', h('kbd', {}, 'Tab'), ' ali ', h('kbd', {}, 'Enter'), ' naslednja beseda · puščice za premik', LV().reveals ? h('span', {}, ' · ', h('kbd', {}, '?'), ' razkrij črko') : null));
-  UI.puzzle.append(C.banner, h('div', { class: 'cwbody' }, gridWrap, clues));
+    S.mobile ? null : h('div', { class: 'muted cwkeys' }, 'Tipkaj črke · ', h('kbd', {}, 'Tab'), ' ali ', h('kbd', {}, 'Enter'), ' naslednja beseda · puščice za premik', LV().reveals ? h('span', {}, ' · ', h('kbd', {}, '?'), ' razkrij črko') : null)].filter(Boolean));
+  cwFit(C, body, grid);
   if (B.paused) UI.puzzle.append(h('div', { class: 'pausebanner' }, h('div', {}, 'Premor — ', h('button', { class: 'btn', onclick: togglePause }, 'Nadaljuj'))));
   cwPaint();
 }
@@ -2832,8 +2919,9 @@ function cwPaint() {
     el.querySelector('b').textContent = val;
   }
   C.clueEls.forEach((el, k) => { el.classList.toggle('cur', k === C.cur.e); el.classList.toggle('ok', C.solved.has(k)); });
+  cwTabsPaint(C, C.cur.e);
   C.banner.innerHTML = '';
-  C.banner.append(h('b', {}, curE.geslo ? '★ Geslo' : `${curE.num} ${curE.dir === 'A' ? 'vodoravno' : 'navpično'}`), ` ${curE.clue}` + (LV().showLen ? ` (${curE.answer.length})` : ''));
+  C.banner.append(h('b', { class: curE.geslo ? '' : 'num' }, curE.geslo ? '★ Geslo' : String(curE.num)), ` ${curE.clue}` + (LV().showLen ? ` (${curE.answer.length})` : ''));
   if (C.reveals > 0 && !C.solved.has(C.cur.e)) C.banner.append(h('button', { class: 'kbbtn revbtn', title: 'Razkrij eno črko te besede (beseda nato udari s pol moči)',
     ...keepCwFocus, onclick: e => { e.preventDefault(); cwReveal(); } }, `Razkrij črko · ${C.reveals}`));
   if (!C.focused && !S.mobile) C.banner.append(h('button', { class: 'kbbtn', onclick: e => { e.preventDefault(); focusCwInput(); } }, S.mobile ? 'Pritisni za tipkovnico' : 'Klikni za tipkanje'));
@@ -3042,6 +3130,7 @@ function checkEnd() {
   else if (B.enemies.every(e => e.hp <= 0)) { B.over = true; if (B.cw) closeCrossword(); later(() => { if (B === b) showResult(true); }, 900); }
 }
 function showResult(win) {
+  if (S.healAim) healAimStop();   // a remedy in hand goes back into the bag
   sfx(win ? 'win' : 'lose', { delay: .3 });
   const node = B.node, st = B.stats, R = S.run, D = DIFF(), C = node.challenge; B.won = win;
   statBattle(win);   // before the fallen rise or leave (src/stats.js; only when the player agreed)
@@ -3475,6 +3564,6 @@ function frame(t) {
 requestAnimationFrame(frame);
 
 // test hook for automated checks (harmless in play)
-window.__ZG = { ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, cardPainting, hasSkillCard, openSkillCard, openAchCard, achToast, ACH_REVEALS, achRevealNext, achSkillLearned, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
+window.__ZG = { ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, cardPainting, hasSkillCard, openSkillCard, openAchCard, achToast, ACH_REVEALS, achRevealNext, achSkillLearned, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
 go('title');
 

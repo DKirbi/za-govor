@@ -193,10 +193,12 @@ run(async () => {
   await ev(() => { const Z = window.__ZG; Z.go('hero', { kind: 'codex', ids: ['jurij'], crumb: 'Nazaj', next: () => Z.go('heroes') }); }); await sleep(300);
   const tbd = await ev(async () => { const btn = [...document.querySelectorAll('.hm-actions .btn')].find(b => b.textContent === 'Karte veščin'); if (!btn) return null; btn.click();
     await new Promise(r => setTimeout(r, 100)); const q = s => [...document.querySelectorAll(s)];
-    return { boards: q('.skillcards .sc.tbd .sc-board').map(b => b.textContent), caps: q('.skillcards .sc.tbd .sc-cap span').map(x => x.textContent), imgs: q('.skillcards img').length,
-      lead: document.querySelector('.skillcards .sc-lead').textContent }; });
-  check(tbd && tbd.boards.join() === '???,???,???' && tbd.imgs === 0 && /še nastaja/.test(tbd.caps[0]) && /še nastajajo/.test(tbd.lead),
-    'a hero without paintings (Zeleni Jurij) still has Karte veščin: three empty boards with ???', JSON.stringify(tbd));
+    return { nums: q('.skillcards .sc.tbd .sc-num').map(b => b.textContent), names: q('.skillcards .sc.tbd .sc-cap b').map(x => x.textContent), caps: q('.skillcards .sc.tbd .sc-cap span').map(x => x.textContent),
+      imgs: q('.skillcards img').length, locked: q('.skillcards .sc.locked').length, qs: q('.skillcards .sc-board').filter(b => /\?\?\?/.test(b.textContent)).length,
+      moves: window.__ZG.CHARS.find(c => c.id === 'jurij').moves, lead: document.querySelector('.skillcards .sc-lead').textContent }; });
+  // Game Director, 6 Dec 2026: a skill without its painting still shows the skill (supersedes the ??? boards of 26 Nov here)
+  check(tbd && tbd.nums.join() === 'I,II,III' && tbd.names.join() === tbd.moves.join() && /pozdravi/i.test(tbd.caps[0]) && tbd.imgs === 0 && !tbd.locked && !tbd.qs && /še nastajajo/.test(tbd.lead),
+    'a hero without paintings (Zeleni Jurij) shows his skills on Karte veščin: name and what it does, the skill\'s number where the painting will go', JSON.stringify(tbd));
   // in Liki in karte his skills play as the party shows them: an empty ??? board above him, Krpan's painting above Krpan
   await ev(() => window.__ZG.go('gallery')); await sleep(300);
   const gal = await ev(async () => { const sec = id => [...document.querySelectorAll('.gchar')].find(x => x.querySelector('h3').firstChild.textContent === id);

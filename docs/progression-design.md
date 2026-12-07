@@ -477,16 +477,20 @@ The six drawn enemies stay. Four regional enemies reuse their sprites with a col
 ## 7. Items
 **Gold comes from chests (CONFIRMED, Game Director, 27 Nov 2026; IMPLEMENTED v0.22.0).** A chest opened with the whole word pays 35–50 gold (*zlatniki*); one opened a little with a shorter word pays up to 40 by its share. A won battle pays little: 1 gold an enemy, 5 a boss. Rock slides pay none. *(Until v0.21.0 every enemy dropped 4 + a share of its XP, about 7–25 a fight, chests 15–25 and rock slides 3 a rock: battles brought some 500–650 gold a journey and chests about 120.)* Velesov rog's +50 % still applies to both.
 
-**The pedlar (a *krošnjar* from Ribnica) shows four things at most, each sold once (CONFIRMED, 27 Nov 2026):** one remedy, two potions or poisons and one relic the party does not have yet (fewer potions if no relic is left). A thing bought is marked *prodano*; the next pedlar has fresh stock. *(Until v0.21.0: four potions or poisons and two relics, the potions for sale again and again.)* Chests hold one random item, a remedy among them; ambushes and bosses drop one too (bosses always a relic).
+**The pedlar (a *krošnjar* from Ribnica) shows four things at most, each sold once (CONFIRMED, 27 Nov 2026):** **two remedies, one potion or poison** and one relic the party does not have yet (fewer potions if no relic is left). *(Game Director, 6 Dec 2026, v0.34.0: more remedies, fewer things that work by themselves; until then one remedy and two potions or poisons.)* A thing bought is marked *prodano*; the next pedlar has fresh stock. *(Until v0.21.0: four potions or poisons and two relics, the potions for sale again and again.)* Chests hold one random item, a remedy among them; ambushes and bosses drop one too (bosses always a relic).
 
-**Remedies — the player uses them outside a battle (CONFIRMED, 27 Nov 2026; IMPLEMENTED v0.22.0; names, prices and amounts PROPOSED)**
+**Remedies — the player uses them on the road and in battle (CONFIRMED, 27 Nov 2026, in battle too since 6 Dec 2026; IMPLEMENTED v0.22.0 and v0.34.0; names, prices and amounts PROPOSED)**
 
 | Item | Price | Effect |
 | --- | --- | --- |
 | Zeliščni čaj | 15 | The chosen hero gets back 40 % of their health |
 | Arnikino mazilo | 30 | The chosen hero gets back all their health |
 
-In *Torba* the player picks a remedy, then the hero: only heroes who are hurt and still standing can be picked (a remedy does not raise the fallen, like a well since 16 Nov: that takes a healer, Mrtva voda or a beaten god). In a battle the button says *po bitki* and the remedy waits. Potions and poisons still work by themselves in battle (below).
+**Healing by tapping (Game Director, 6 Dec 2026; IMPLEMENTED v0.34.0, `src/journey.js`):** in *Torba* the player picks a remedy and the bag closes; the remedy **hovers as its icon over the scene**, on the road or in battle, and the heroes who can be healed glow green. **One tap** on a hero picks them: the remedy hovers over their head and the main button (*Pošlji* in battle, the stop's button on the road) says **Pozdravi**. **A second tap** on the same hero heals at once, as a second tap on the last letter sends a word. ✕ (or *Pospravi*, Esc) puts the remedy back; in battle so does tapping a letter. In battle the fight goes on meanwhile. Only heroes who are hurt and still standing can be picked (a remedy does not raise the fallen, like a well since 16 Nov: that takes a healer, Mrtva voda or a beaten god). *(Until v0.34.0: in Torba, a list of the heroes; in battle the remedy waited, po bitki.)* Potions and poisons still work by themselves in battle (below).
+
+**Green arrows (Game Director, 6 Dec 2026):** whoever is healed, a hero or an enemy, on the road or in battle (a remedy, a skill, a god's gift, Živa voda, a well, a new level), gets green arrows rising from them.
+
+**New remedies (PROPOSED, Claude, 6 Dec 2026, waiting for the Game Director):** see the pull request of v0.34.0.
 
 **Relics — work all the time, one of each**
 
@@ -592,7 +596,16 @@ Hard cap: **one** recruitable hero per region. Where two or more heroes belong t
   - *PROPOSED (built):* the timed wheels explain themselves the first time (*Zaklepanje: kolo črk*, *Zaseda: kolo črk*, the clock stopped), as the typed crosswords do; the zagovor's wheel keeps its rules behind **?** (27 Nov). While nothing is being made, the word row says in a few words what a timed wheel wants (*zlata beseda te reši takoj*, *vsaka beseda je udarec*).
   - *Kako igrati* gets a *Kolo* slide before *Križanka* and the wheel's controls for computers and phones.
 
-The crossword grid stays as the progress display; input moves to a **letter wheel** — no picking a row or cell to type into. No clues: help is pre-revealed letters here and there by tier, plus the §11.3 starter words. Inspired by the Wordscapes kind of word game; like the other inspirations it is not named in the game (`zagovor-store-release.md`).
+The crossword grid stays as the progress display; input moves to a **letter wheel** — no picking a row or cell to type into. ~~No clues: help is pre-revealed letters here and there by tier, plus the §11.3 starter words.~~ **SUPERSEDED 6 Dec 2026:** numbered hints on every wheel (below).
+
+**Numbered hints on every crossword (Game Director, 6 Dec 2026; IMPLEMENTED v0.35.0):**
+- **CONFIRMED:** "the crossword should still have some hint questions marked numbered from 1 and so on. The numbers … should be also visible next to the puzzle itself. So the crossword instead of being on the middle should be on the far right and the word hints on the left part." Then: "we do not need the noise for vodoravno and navpično, just having the numbered hints is enough. The crossword already shows where the words flow."
+  - One list of hints on the left, numbered in reading order with **one number per word** (`genCross`: across first where two words share a start); no *Vodoravno* / *Navpično*. The hint over the grid shows the number alone.
+  - The grid on the far right. **Style B (CONFIRMED):** a small gold tab with the number beside each word, left of an across word and above a down word (a tiny ▸ / ▾ in it), lit for the current word, green when solved; no numbers in the cells. `genCross` keeps every tab in its own empty cell.
+  - *PROPOSED (built):* a grid whose cells would shrink under 22 px on a phone (24 on a computer) beside the list goes above it instead (`cwFit`).
+- **Hints on every wheel (CONFIRMED 6 Dec: "yes hints on the wheel should be for everything"):** the zagovor, Zaseda, the locks and the bosses' events, on the same list and tabs. A grid word's hint is its clue in the Znanje's own banks (Malček: malcek; Učenjak: ucenjak + malcek; Knjižni molj: molj + ucenjak), then the **reviewed wheel hints** (bank `kolo`), then an easier bank's clue (never a harder one). Each Znanje first keeps its band of letter sets (Malček the richest third, Učenjak the middle, Knjižni molj the poorest, so easier wheels still allow more words: about 33 / 20 / 10); inside the band the wheel prefers letter sets whose whole grid can be hinted and puts hinted words first. Measured on 60 wheels each (7 Dec): 93 % of grid words hinted on Malček, 85 % on Učenjak, 55 % on Knjižni molj. A word still without a hint reads *beseda s kolesa* (the key word *ključna beseda*) with its length.
+  - **Hints are reviewed before they ship (CONFIRMED 6 Dec: "Common-word list, I review"):** Claude picks about 1,500 common words and drafts their hints in the clue bank's style in `data/wheel-hints.tsv` (beseda, namig, status, opomba; status *osnutek*). The Game Director marks each *potrjeno* (or edits or drops it); `tools/cluebank.py` takes only *potrjeno* rows into bank `kolo`. Not yet written: the eight boss key words without a clue (POVODNI, MOŽ, STRELA, NEVIHTA, JEKLO, VRETENO, ŽIVINA, ZARJA) come first.
+  - Consequence: wheels now draw mostly on the clue banks' everyday words, so the wheels are easier and repeat words more often until the reviewed hints widen the vocabulary. Inspired by the Wordscapes kind of word game; like the other inspirations it is not named in the game (`zagovor-store-release.md`).
 
 - **CONFIRMED, 24 Nov (replaces "PC and tablet only" and "the in-game keyboard is removed entirely"):** the wheel replaces the crossword on phones, and **a setting on every device** brings back the classic typed crossword: on a **phone with the in-game Slovene keyboard**, on a **tablet with the system keyboard**. The in-game keyboard therefore stays. Tablets currently run the phone layout with the system keyboard switched off, so tablets need their own detection.
 - ~~**PROPOSED defaults (not answered yet):** wheel on phone and tablet, classic on PC; a real word from the wheel that is not in the grid (an "extra word") deals a weak hit, like a three-letter mesh word.~~ Answered 28 Nov: see *Every crossword on the wheel* above.
@@ -636,6 +649,20 @@ Built (v0.10.0): the rocks come from the region's rock words (`data/words.json`:
 
 ### 11.8 Post-match, folk cards and character screens — *partly built*
 - **Built:** hero screens (meeting a hero, after a battle, the party) end in a **full-width footer** right under the content; on a phone it sticks to the bottom of the screen, so the way on is never below the fold (checked on 360×640).
+- **Built (6 Dec, v0.32.1, Game Director): belts.** The hero screens (meeting a hero, after a battle, the party, a hero's
+  card from the menu), the shrine and the god screens (the god comes, the god's word, Spopad bogov) are one screen tall:
+  the **top belt** (the way back, the heading, the party's tabs) and the **bottom belt** (the buttons) stay fixed, and
+  only the content between them scrolls. On a phone the belts keep clear of the status bar and the navigation bar.
+  *Supersedes 16 Nov: "a footer right under the content that sticks on a phone".*
+  - The speaker's line (a hero's, a god's, the rival's taunt) **hovers over the lower part of the picture**, over the
+    legs, with a tail up to the speaker; the picture is a little taller so the face stays clear.
+  - The dashed notes on the god screens (XP, healing, unlocked, the fair fight, what a duel decides) are **toasts** over
+    the bottom belt: one at a time for 3 s, sliding on to the next, then gone; a tap moves on. So the main text (*Dar
+    ali zaveza?*) stands right under the picture, and nothing on the god's word has to be scrolled to on a phone.
+  - On a phone the party's tabs are one row (the sprite over the name).
+  - **Karte veščin** of a hero whose skills have no painting yet (the gods, Zeleni Jurij, Peter Klepec) show the skills:
+    name, stopnja and what each does, on a plain board with the skill's number (I, II, III) and *slika še nastaja*.
+    *Supersedes 26 Nov ("an empty board with ???") on the hero screen and in Veščine; battles and Liki in karte keep ???.*
 - **Built:** *Upravljanje* in *Kako igrati* covers phone, tablet and computer (this device first), and says the game is most comfortable on a tablet or computer.
 - **Built (25 Nov, v0.19.0):** the character screen's toggle between the hero's card and the **folk skill cards** (*Karte veščin*), a tapped card full screen (tap or Esc closes it). A skill's card is collected the first time the skill fires in a real journey battle (Game Director, 25 Nov), with a toast. In battle the paintings were an A/B test against the SVG boards (Game Director, 25 Nov). **Superseded 26 Nov (0.21.0):** the paintings are the default in every *Kakovost slik* setting and the test is over; a hero's skill without a painting shows an empty board with **???** in battle, on the hero screen (*Karte veščin*, now on every hero) and in *Liki in karte*. Enemies keep their hand-made boards.
 - **Built (28 Nov, v0.24.0, Game Director):** a skill's card is won **when the skill is learned at a well or on a
@@ -656,7 +683,8 @@ Replaces the 12 Nov "dictionary slip" data plan (`zagovor-next-dictionary-build.
 - **What is sent:** the word, where it was played and the **region** (never shown in the UI), level, pace, device and version. Nothing personal.
 - **Same pipeline as missing words:** one Google Form, unchanged; *Opomba* carries the kind (`manjka` / `pomen`), *Kje* the place and region; one row per word; the offline queue as before.
 - **The report screen is chips only — no text fields** (*Pošlji besede*, in the pause and on *O igri*).
-- **Gradual filling:** meanings are written by hand into `data/meanings.json` (keyed by the word or its base form; empty for now). The dictionary tools are built by the user, not in this branch.
+- **Gradual filling:** meanings are written by hand into `data/meanings.json` (keyed by the word or its base form; empty for now). The dictionary tools are built by the user, not in this branch. *(Superseded 6 Dec 2026 by the next bullet: still written by hand, but in the Sheet.)*
+- **Through the Sheet, with no AI agent in the loop (CONFIRMED, Game Director, 6 Dec 2026; IMPLEMENTED, `feat/meanings-sheet-sync`):** the Game Director writes and confirms meanings in the word-report Sheet's **Pomeni** tab; a script, not an agent, does the rest. `tools/meanings_sheet.py` adds every new *Kaj pomeni?* request as a row under its base form, turns the rows marked `potrjeno` into `data/meanings.json` (by base form, or by form with Ključ `oblika`), and marks *V igri* with the build once a meaning is on main. `.github/workflows/meanings.yml` runs it **every Monday, after every push to main and by hand** (Actions → Run workflow), and opens a pull request from `auto/pomeni` with its test APK; nothing ships until that pull request is merged. Words marked `izloči` are only reported (removing a word needs the lexicon rebuilt on the Mac). Setup, columns and rules: [meanings-sheet.md](meanings-sheet.md).
 
 **Claude's proposals, built as defaults (§10 item 7):**
 - **One meanings file for the whole game,** keyed by base form, not one per region; the region JSON (`data/words.json`) holds word lists only. Region tallies in the reports are a priority signal for curation.
@@ -716,9 +744,28 @@ Game Director, 24 Nov 2026; "implement bosses and minibosses (gods including) mu
 - **The health bar drains as one bar, from the right:** the full bars stay on the left, the first bar to fall is the
   rightmost (Game Director, 28 Nov 2026, on the phone).
 - **Theme:** each event's key word is one part of the boss's theme (`BOSS_KEYS`).
-- **A big word only pushes the health to the middle of a bar, so the event starts** (Game Director, 28 Nov 2026):
-  damage outside an event stops there; during an event only its own words hurt the boss (burns and other blows do
-  nothing).
+- **A big word only pushes the health to the middle of a bar** (Game Director, 28 Nov 2026): damage outside an event
+  stops at the mark; during an event only its own words hurt the boss (burns and other blows do nothing).
+- **Charging before the event (Game Director, 6 Dec 2026; IMPLEMENTED v0.35.0; supersedes "so the event starts" at the
+  mark):** "The minigames are quite hard … the miniboss or the boss makes a charging attack which tells the user they
+  have 30s of time to damage them as much as possible before the minigame starts." The mark in the middle of a bar is
+  where the boss starts to **gather strength**: 30 s on Malček, 20 s on Učenjak, 15 s on Knjižni molj (`GATHER` in
+  `src/bosses.js`); **Mirni način: 6 / 4 / 3 words** (CONFIRMED 6 Dec). It does not strike while it gathers and the
+  player's blows run on to the end of the bar. **Emptying the bar breaks the charge: the event is skipped**
+  (CONFIRMED 6 Dec: "this is the player's chance to skip the minigame"); the next bar is then fought to its mark. When
+  the ring is full the event opens and its words share what is left of the bar.
+  - **Look:** a gold ring with the seconds (words in Mirni način) over the boss in place of its crown, filling up; the
+    boss pulses gold, faster in the last quarter; the mark glows and the part of the bar still open is striped.
+  - **Text only before the duel:** *Kako se igra: [boss] zbira moč* shows once a journey, with the clock stopped,
+    before the first boss with bars (or at its first charge); it is also a slide (*Moč*) in *Kako igrati*. During the
+    fight there is no card, only the ring and the pulse (the battle log notes it).
+  - **Balance (Game Director, 6 Dec 2026): accepted as it is for now** — "we will rewire the difficulty later if it
+    will be needed". Simulator, 80 journeys per Znanje: journeys won 54 → 75 % on Malček, 29 → 51 % on Učenjak,
+    28 → 39 % on Knjižni molj. Malček no longer meets the 20 Nov target (at least 4 of 10 journeys lost); levers if it
+    comes back: shorter charges, more boss health, a smaller open part of the bar.
+  - *PROPOSED (built):* companions still strike during the charge (Povodni mož's vile, the Lintvern's wyverns); burns
+    run on past the mark; the Lintvern's second phase waits for the end of the event or for the broken charge; a
+    broken charge shows a gold card *Napad prekinjen*.
 - **The difficulty stays as built** (28 Nov 2026, after the simulator table below: "the bosses should stay this hard"),
   the gods included.
 

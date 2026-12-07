@@ -1,5 +1,5 @@
 // Kolo črk (src/wheel.js; Game Director, 27 Nov 2026): the zagovor's crossword on a letter wheel, Wordscapes style.
-// The grid shows progress, there are no clues, words are dragged over the wheel's letters. Fewer words on the wheel
+// The grid shows progress (since 6 Dec 2026 with numbered hints), words are dragged over the wheel's letters. Fewer words on the wheel
 // make it harder: Malček gets the richest of several wheels, Knjižni molj the poorest that still fills the grid.
 // 28 Nov 2026: every crossword (the zagovor, Zaseda, Vrtinec, Zmajeva uganka) opens on the wheel on every device;
 // Nastavitve → Križanke offers Kolo črk, Klasična križanka or Oboje, an accessibility choice, not a difficulty.
@@ -81,9 +81,11 @@ run(async () => {
   await open();
   const st = await ev(() => { const C = window.__ZG.B.cw;
     return C && { style: C.D.style, wheel: !!document.querySelector('.wheel'), letters: document.querySelectorAll('.wheel .wl').length, kb: !!document.querySelector('.side .vkbd'),
-      clues: !!document.querySelector('.clues'), words: C.D.entries.map(e => e.answer.toLowerCase()), letterSet: C.D.letters,
+      clues: document.querySelectorAll('.cluelist .clue').length, tabs: document.querySelectorAll('.wgrid .cwtab').length, words: C.D.entries.map(e => e.answer.toLowerCase()), letterSet: C.D.letters,
       given: C.D.entries.map(e => [...e.answer].filter((_, p) => !C.given.has(window.__ZG.B && (e.row + (e.dir === 'D' ? p : 0)) + ',' + (e.col + (e.dir === 'A' ? p : 0)))).length) }; });
-  check(st && st.style === 'wheel' && st.wheel && st.letters === 7 && !st.kb && !st.clues, 'on a phone the zagovor opens on a wheel of letters: no clues, no keyboard', JSON.stringify(st && { style: st.style, letters: st.letters, kb: st.kb }));
+  // hints on every wheel (Game Director, 6 Dec 2026; supersedes "no clues" of 24 Nov): one numbered hint per grid word
+  check(st && st.style === 'wheel' && st.wheel && st.letters === 7 && !st.kb && st.clues === st.words.length && st.tabs === st.words.length,
+    'on a phone the zagovor opens on a wheel of letters: a numbered hint and a number tab for every grid word, no keyboard', JSON.stringify(st && { style: st.style, letters: st.letters, kb: st.kb, clues: st.clues, tabs: st.tabs }));
   check(st && st.given.every(n => n >= 2), 'Malček shows some letters in the grid, but every word keeps at least two to find', JSON.stringify(st && st.given));
   // compact (27 Nov 2026): no word bar under the scene, no rules in the header; ? opens the rules and stops the clock
   const cmp = await ev(() => { const bar = document.querySelector('.wordbar'), head = document.querySelector('.whead');
@@ -229,14 +231,14 @@ run(async () => {
   await sleep(300); await pc.page.keyboard.press(' '); await sleep(500);
   const pbox = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; };
   const play = await pev(pbox => { pbox = new Function('return ' + pbox)(); const C = window.__ZG.B.cw, cell = document.querySelector('.wgrid .cell:not(.void)');
-    return { style: C.D.style, grid: pbox('.wgrid'), wheel: pbox('.wheel'), field: pbox('.wfield'), foot: pbox('.wfoot'), puzzle: pbox('.puzzle'), scene: pbox('.battle > .scene'),
+    return { style: C.D.style, cols: C.D.cols, hints: pbox('.wbody.wide > .clues'), nHints: document.querySelectorAll('.wbody.wide .cluelist .clue').length, tabs: document.querySelectorAll('.wgrid .cwtab').length, n: C.D.entries.length, grid: pbox('.wgrid'), wheel: pbox('.wheel'), field: pbox('.wfield'), foot: pbox('.wfoot'), puzzle: pbox('.puzzle'), scene: pbox('.battle > .scene'),
       zoom: window.__ZG.ZOOM, cell: cell.offsetWidth, rows: C.D.rows, wheelCss: document.querySelector('.wheel').offsetWidth,
       pph: getComputedStyle(C.wordEl, '::before').content, keys: (document.querySelector('.side .box.keys') || {}).textContent || '' }; }, pbox.toString());
-  check(play.style === 'wheel' && play.grid.r < play.wheel.l && play.grid.t < play.wheel.b && play.wheel.t < play.grid.b,
-    'on a computer the crossword stands on the left and the wheel on its right, side by side', JSON.stringify({ grid: play.grid, wheel: play.wheel }));
-  check(play.wheelCss <= 200 && play.cell >= 44 && play.field.b <= play.wheel.t && play.foot.t >= play.wheel.b,
-    'the wheel is smaller (196 px, the phone\'s is 240) and the crossword bigger (cells of 44 px or more, 38 before); the word field over the wheel, Razkrij and the count under it',
-    JSON.stringify({ wheel: play.wheelCss, cell: play.cell, rows: play.rows }));
+  check(play.style === 'wheel' && play.hints && play.hints.r <= play.grid.l && play.grid.r < play.wheel.l && play.grid.t < play.wheel.b && play.wheel.t < play.grid.b && play.nHints === play.n && play.tabs === play.n,
+    'on a computer three columns (Game Director, 7 Dec 2026): the numbered hints, the crossword with its number tabs, the wheel on the right', JSON.stringify({ hints: play.hints, grid: play.grid, wheel: play.wheel, nHints: play.nHints, tabs: play.tabs, n: play.n }));
+  check(play.wheelCss <= 200 && play.cell >= (play.cols <= 5 ? 40 : 30) && play.field.b <= play.wheel.t && play.foot.t >= play.wheel.b,
+    'the wheel is smaller (196 px, the phone\'s is 240) and the crossword sized to the room between the hints and the wheel (40 px cells or more on five columns); the word field over the wheel, Razkrij and the count under it',
+    JSON.stringify({ wheel: play.wheelCss, cell: play.cell, cols: play.cols, rows: play.rows }));
   check(/Tipkaj besedo in pritisni Enter/.test(play.pph) && /sestavi besedo/.test(play.keys) && /pošlji/.test(play.keys) && /premešaj/.test(play.keys),
     'the empty field asks for the keyboard, and the key legend lists the wheel\'s keys while it is open', JSON.stringify({ ph: play.pph, keys: play.keys }));
   check(play.zoom >= 0.85 && play.scene.h >= 250 && play.puzzle.h <= 470 * play.zoom,

@@ -51,15 +51,49 @@ The same interruption rule applies to both sides: hero attacks can be interrupte
 
 - The gods as challengers and Povodni mož have **two health bars**, the Lintvern **three**. The bar drains as one bar,
   from the right.
-- Damage on the letter mesh stops at the **middle of a bar**. There a **timed event** opens on the letter wheel (Kolo
-  črk, a minute; a typed crossword with clues when the player chose *Klasična križanka* in *Nastavitve → Križanke*,
-  and taking turns under *Oboje*, since v0.26.0): its words take the rest of that bar, and the last event lands the
-  last blow.
+- Damage on the letter mesh stops at the **gold mark in the middle of a bar**. ~~There a timed event opens at once.~~
+  **SUPERSEDED (Game Director, 6 Dec 2026; IMPLEMENTED v0.35.0):** at the mark the boss first **gathers strength** for
+  30 / 20 / 15 s on Malček / Učenjak / Knjižni molj (Mirni način: 6 / 4 / 3 words). Meanwhile it **does not strike**,
+  a gold ring with the seconds hangs over it (in place of its crown), it pulses gold, and the player's blows run on to
+  the end of that bar. **Emptying the bar during the charge breaks it and the event is skipped** ("this is the
+  player's chance to skip the minigame"). Otherwise, when the ring is full, the **timed event** opens on the letter
+  wheel (Kolo črk, a minute; a typed crossword with clues when the player chose *Klasična križanka* in
+  *Nastavitve → Križanke*, and taking turns under *Oboje*, since v0.26.0): its words take what is left of that bar,
+  and the last event lands the last blow. The rules are told once, before the duel (*Kako se igra*); in the fight
+  only the ring and the pulse show the charge. Companions (Povodni mož's vile, the wyverns) still strike during it
+  (PROPOSED).
 - While an event lasts, only its words hurt the boss, the boss **strikes every hero every 15 s** (Mirni način: after
   every third word sent) and every other enemy, burn and timer of the mesh waits.
 - If the minute runs out, the rest of that bar goes back to the mesh. An event never opens over another crossword: it
   waits for the zagovor to close.
-- A boss's second phase (the Lintvern's) starts after an event, never inside it.
+- A boss's second phase (the Lintvern's) starts after an event (or a broken charge), never inside an event or a charge.
+
+## 3b. Formation: three on a side in two columns (Game Director, 6 Dec 2026)
+
+**Status:** CONFIRMED (the idea) and IMPLEMENTED (v0.33.0, `FORMATIONS` and `formSlots` in `src/game.js`); who stands
+where is OPEN.
+
+- On a phone three heroes and three enemies in one row did not fit: the third hero stood in the first enemy. Now **three
+  on a side stand in two columns with depth**: **two in front** (towards the other side; the nearer one lower, the
+  farther one higher) **and one behind**, at middle depth. The enemies mirror the heroes. One or two on a side still
+  stand in a row.
+- The other formation, **one in front and two behind**, is built (`FORMATIONS['1-2']`) but not used yet.
+- **The order decides the place:** the party's first hero (the starter) stands in front, nearest; the second in front,
+  farther; the third behind. Enemies the same, by their place in the battle. Choosing or shuffling the places is for
+  later (Game Director: "we can think of shuffling them later"). The visual front has no effect on the rules yet (e.g.
+  Svarog's hammer still falls on the first living hero, who now also stands in front).
+- Figures overlap by depth (the nearer one is drawn over the others); every name and health bar stays on top. The far
+  row rises less in a short scene (a phone's scene shrinks to 170 px when the word bar grows), so no head or status line
+  is cut off.
+
+## 3c. Attack cards without text (Game Director, 6 Dec 2026)
+
+**Status:** CONFIRMED and IMPLEMENTED (v0.33.0, `spawnCard` and `cardFigures` in `src/game.js`).
+
+- "No one will read the text": a painted attack card (a hero's skill, an enemy's folk board) shows **the skill's name on
+  its plate** and **the numbers with their badges on the painting** (−8, ⚔↑ +3, 🛡↑ +4, a heal in green). The word, *vsem*,
+  *gori*, *strup* and other text are left out; the battle log keeps them. Plain text cards (the party's joint blow, a god's
+  gift) are unchanged.
 
 ## 4. Screen communication and special effects
 

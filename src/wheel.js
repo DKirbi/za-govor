@@ -2,8 +2,8 @@
 // ============================================================ Kolo črk: every crossword on a letter wheel
 // Game Director, 27 Nov 2026: the zagovor gets a crossword "with the new circular Wordscapes style. Less words
 // available make the puzzles harder." As decided on 24 Nov (docs/progression-design.md §11.4): the grid only shows
-// progress; words are made by dragging over the letters of a wheel; there are no clues. Help is letters already
-// shown in the grid (by Znanje) and Razkrij črko. The theme lives in its key word (PERUN, KRESNIK, MOKOŠ …), which the
+// progress; words are made by dragging over the letters of a wheel; there are no clues (SUPERSEDED 6 Dec 2026: every
+// wheel shows numbered hints, see hintFor below). Help is also letters already shown in the grid (by Znanje) and Razkrij črko. The theme lives in its key word (PERUN, KRESNIK, MOKOŠ …), which the
 // wheel always spells; the other words are everyday words (LEX.suggestedWords) from the same letters.
 // Difficulty is how many words the letters allow: of several wheels, Malček gets the richest, Učenjak a middle one and
 // Knjižni molj the poorest that still fills the grid (about 25, 18 and 9 words). Fewer words on the wheel, fewer lucky
@@ -67,6 +67,23 @@ function wheelLetters(key, n) {
   }
   return out;
 }
+// Hints on every wheel (Game Director, 6 Dec 2026, superseding "no clues" of 24 Nov): the grid shows one numbered list of
+// hints, as the typed crosswords do (cwClueList, cwTabs in src/game.js). A grid word's hint is its clue in this Znanje's
+// banks, then in any bank, then in the reviewed wheel hints (bank kolo: data/wheel-hints.tsv, rows marked potrjeno, built
+// by tools/cluebank.py; the Game Director reviews every hint before it ships). Wheels whose whole grid can be hinted come
+// first; until the reviewed hints cover enough words, a grid may keep a word without one, listed as "beseda s kolesa".
+// Each Znanje takes hints from its own crossword banks (LEVELS[…].fin and .easy), the wheel's, then easier banks (a
+// Knjižni molj wheel may use a Malček clue); never a harder one, so a Malček wheel never borrows a Knjižni molj clue.
+let HINTS = null;
+const EASIER = { malcek: [], ucenjak: ['malcek'], molj: ['ucenjak', 'malcek'] };
+function hintFor(w) {
+  if (!HINTS) HINTS = Object.fromEntries(Object.entries(BANKS).map(([b, rows]) => [b, new Map(rows.map(o => [o.a, o.c]))]));
+  const W = UP(w), lv = LV(), order = [...new Set([...((lv.fin || {}).banks || []), ...((lv.easy || {}).banks || []), 'kolo', ...(EASIER[S.know] || [])])];
+  for (const b of order) { const c = HINTS[b] && HINTS[b].get(W); if (c) return c; }
+  return '';
+}
+// the key word's hint: its theme's (the zagovor), else as a boss's key (bossKeyClue: a theme or a bank)
+const keyHint = (th, key) => { const K = UP(key), t = (th.keys || []).find(k => UP(k[0]) === K && k[1]); return t ? t[1] : ((bossKeyClue(key)[0] || [])[1] || hintFor(key)); };
 function makeWheel(id, kind = 'finisher', L = WL(kind), opt = {}) {   // opt.keys: the key words to try (a boss's event), opt.title
   const th = opt.keys ? { title: opt.title || 'Kolo črk', keys: opt.keys.map(k => [k]) } : CLUES.themes[id] || { title: 'Zagovor', keys: [] };
   const keys = shuffle(th.keys.map(k => k[0].toLowerCase()).filter(k => [...k].length <= L.letters));
@@ -75,14 +92,22 @@ function makeWheel(id, kind = 'finisher', L = WL(kind), opt = {}) {   // opt.key
     for (let t = 0; t < 36; t++) {
       const letters = wheelLetters(key, L.letters), words = wheelWords(letters, L).filter(w => w !== key);
       // without a key word the grid starts from a word of 5 letters or more (genCross), so the wheel must spell one
-      if (words.length >= L.count + 2 && (key || words.some(w => w.length >= 5))) cands.push({ letters, words });
+      if (words.length >= L.count + 2 && (key || words.some(w => w.length >= 5))) cands.push({ letters, words, hinted: words.filter(hintFor) });
     }
     if (!cands.length) continue;
+    // Znanje picks the band first (Malček the richest third of the letter sets, Učenjak the middle, Knjižni molj the
+    // poorest), so easier wheels keep allowing more words; inside the band, letter sets whose whole grid can be hinted
+    // come first, then those with the most hinted words; the other letter sets follow in the band's order
     cands.sort((a, b) => a.words.length - b.words.length);
-    const mid = cands.length >> 1;
-    const order = L.pick === 'poor' ? cands : L.pick === 'rich' ? [...cands].reverse() : [...cands.slice(mid), ...cands.slice(0, mid).reverse()];
+    const n = cands.length, mid = n >> 1, third = Math.max(1, Math.ceil(n / 3));
+    const all = L.pick === 'poor' ? cands : L.pick === 'rich' ? [...cands].reverse() : [...cands.slice(mid), ...cands.slice(0, mid).reverse()];
+    const band = all.slice(0, third), hintRank = c => (c.hinted.length >= L.count ? 1e3 : 0) + c.hinted.length;
+    const order = [...band.map((c, i) => [c, i]).sort((x, y) => hintRank(y[0]) - hintRank(x[0]) || x[1] - y[1]).map(x => x[0]), ...all.slice(third)];
+    const main = key ? [UP(key), keyHint(th, key)] : null;
     for (const c of order.slice(0, 8)) {
-      const D = genCross(c.words.map(w => ({ a: UP(w), c: '' })), { main: key ? [UP(key), ''] : null, count: L.count, maxR: 8, maxC: 8 });
+      // hinted words only when they can fill the grid; otherwise every word, the hinted ones preferred (genCross)
+      let D = c.hinted.length >= L.count && (key || c.hinted.some(w => w.length >= 5)) ? genCross(c.hinted.map(w => ({ a: UP(w), c: hintFor(w) })), { main, count: L.count, maxR: 8, maxC: 8 }) : null;
+      if (!D || D.entries.length < L.count) D = genCross(c.words.map(w => ({ a: UP(w), c: hintFor(w) })), { main, count: L.count, maxR: 8, maxC: 8 });
       if (D.entries.length < L.count) continue;
       return Object.assign(D, { style: 'wheel', title: th.title, letters: shuffle(c.letters), key, words: c.words.length,
         avail: new Set(c.words.concat(key ? [key] : [])) });
@@ -132,6 +157,9 @@ function renderWheel() {
     if (!C.cells.has(key)) { grid.append(h('div', { class: 'cell void' })); continue; }
     const el = h('div', { class: 'cell' }, h('b', {})); C.cellEls.set(key, el); grid.append(el);
   }
+  // the numbered hints left of the grid and a tab with the number beside each word, as on the typed crosswords
+  const list = cwClueList(C, null);
+  cwTabs(C, grid);
   // the letters on a circle: their centres in % of the wheel, where the line between them is drawn too
   C.pos = D.letters.map((_, i) => { const a = 2 * Math.PI * i / n - Math.PI / 2; return [50 + 36 * Math.cos(a), 50 + 36 * Math.sin(a)]; });
   C.wlEls = D.letters.map((ch, i) => h('span', { class: 'wl', style: { left: C.pos[i][0] + '%', top: C.pos[i][1] + '%' } }, UP(ch)));
@@ -152,11 +180,17 @@ function renderWheel() {
   C.backBtn = h('button', { class: 'btn clr back', type: 'button', 'aria-label': 'Briši zadnjo črko', title: 'Briši zadnjo črko (Backspace)', onclick: wheelBack }, '⌫');
   C.sendBtn = h('button', { class: 'btn primary small send', type: 'button', title: 'Pošlji besedo (Enter)', onclick: () => wheelSubmit() }, 'Pošlji');
   C.tapEl = h('span', { class: 'wtap' }, C.backBtn, C.sendBtn);
-  // the word being made sits between Razkrij črko and the count (or ⌫ and Pošlji), in one row over the wheel; on a
-  // computer the word and ⌫ Pošlji are a field over the wheel, Razkrij črko and the count a row under it
-  if (wide) UI.puzzle.append(h('div', { class: 'wbody wide' }, h('div', { class: 'wgridwrap' }, grid),
+  // the word being made sits between Razkrij črko and the count (or ⌫ and Pošlji), in one row over the wheel. On a
+  // computer three columns (Game Director, 7 Dec 2026): the numbered hints, the crossword large in the middle, and the
+  // word typed in a field over a smaller wheel, with Razkrij črko and the count under it
+  const gw = h('div', { class: 'wgridwrap' }, grid);
+  if (wide) UI.puzzle.append(h('div', { class: 'wbody wide' }, list, gw,
     h('div', { class: 'wside' }, h('div', { class: 'wfield' }, C.wordEl, C.tapEl), C.wheel, h('div', { class: 'wfoot' }, C.revBtn || h('span'), C.extraEl))));
-  else UI.puzzle.append(h('div', { class: 'wbody' }, h('div', { class: 'wgridwrap' }, grid), h('div', { class: 'wrow' }, C.revBtn || h('span'), C.wordEl, h('span', { class: 'wend' }, C.extraEl, C.tapEl)), C.wheel));
+  else {
+    const top = h('div', { class: 'cwbody wtop' }, gw, list);
+    UI.puzzle.append(h('div', { class: 'wbody' }, top, h('div', { class: 'wrow' }, C.revBtn || h('span'), C.wordEl, h('span', { class: 'wend' }, C.extraEl, C.tapEl)), C.wheel));
+    cwFit(C, top, grid);
+  }
   C.wide = wide;
   if (B.paused) UI.puzzle.append(h('div', { class: 'pausebanner' }, h('div', {}, 'Premor — ', h('button', { class: 'btn', onclick: togglePause }, 'Nadaljuj'))));
   wheelPaint();
@@ -181,6 +215,8 @@ function wheelPaint() {
       : C.D.entries.some(e => e.main) ? 'zlata beseda te reši takoj' : 'reši križanko, da se rešiš'));
   }
   if (C.revBtn) { C.revTxt.textContent = `Razkrij · ${C.reveals}`; C.revBtn.disabled = C.reveals <= 0; }
+  if (C.clueEls) C.clueEls.forEach((el, k) => el.classList.toggle('ok', C.solved.has(k)));
+  cwTabsPaint(C, -1);
   if (C.kind === 'boss') bossStrip();
   if (!C.sel.length) C.tapped = false;
   const tapping = C.sel.length > 0 && C.tapped && !(C.drag && C.moved);
