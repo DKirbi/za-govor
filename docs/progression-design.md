@@ -758,7 +758,9 @@ Game Director, 24 Nov 2026; "implement bosses and minibosses (gods including) mu
     comes back: shorter charges, more boss health, a smaller open part of the bar.
   - *PROPOSED (built):* companions still strike during the charge (Povodni mož's vile, the Lintvern's wyverns); burns
     run on past the mark; the Lintvern's second phase waits for the end of the event or for the broken charge; a
-    broken charge shows a gold card *Napad prekinjen*.
+    broken charge shows a gold card *Napad prekinjen*; the word whose blow reaches the mark stops there (its other
+    heroes' blows and the gods' gifts too), so the window opens after it and one strong word cannot run through a
+    charge the player never sees (7 Dec 2026, v0.35.1).
 - **The difficulty stays as built** (28 Nov 2026, after the simulator table below: "the bosses should stay this hard"),
   the gods included.
 

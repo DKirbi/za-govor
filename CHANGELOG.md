@@ -36,6 +36,19 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.35.1 — 7 Dec 2026 · zaprta alfa · a boss's charge opens after the word that reached its mark
+
+Branch `fix/charge-word-stops-at-mark`, from main after #61–#68 were merged.
+
+- **The word that reaches a boss's mark stops there.** A word fires its heroes one after another (and the gods' gifts
+  after them); before, the first blow stopped at the mark and started the charge, and the rest of that word's blows ran
+  on into the open bar, so a strong word could empty it at once and skip the event with a charge the player never
+  saw. Now all of that word's blows stop at the mark and the 30 / 20 / 15 s start after it (`wordBlows`,
+  `gather.word` in `src/bosses.js`). Burns and poison still run on during the charge. *PROPOSED, built.*
+- **Tests:** `bosses.test.js` checks the rule (28 checks). `desktop.test.js` was flaky on merged main: the Lintvern's
+  burns could break the charge before its event, and a strong word could cross 66 % and 33 % at once and queue a
+  second breath; both are now pinned in the test.
+
 ## 0.35.0 — 6 Dec 2026 · zaprta alfa · bosses gather strength before their crossword; numbered hints on every crossword and wheel
 
 Branch `feat/boss-charge-and-hints`, from main at 0.31.0. **Game Director, 6 Dec 2026:** "The minigames are quite hard

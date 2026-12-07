@@ -31,10 +31,12 @@ run(async () => {
   // (Game Director, 6 Dec 2026): a gold ring in place of his crown, the open part of the bar striped, no blow building
   const p = await boss('reka', 'povodni');
   const hit = await ev(() => { const Z = window.__ZG, e = Z.B.enemies.find(x => x.key === 'povodni'); Z.B.enemies.forEach(x => { if (x !== e) x.charge = -999; });
-    const d = Z.damageEnemy(e, 9999); return { d, hp: e.hp, mid: Z.evMid(e, 0), seg: document.querySelectorAll('.enemies .bossbar .seg').length, marks: document.querySelectorAll('.enemies .bossbar .evmark').length, fills: [...document.querySelectorAll('.enemies .bossbar .seg i')].map(i => Math.round(parseFloat(i.style.width))),
+    let d, d2; Z.wordBlows(9, () => { d = Z.damageEnemy(e, 9999); d2 = Z.damageEnemy(e, 50); });   // one word, two of its heroes' blows
+    return { d, d2, word: e.gather && e.gather.word, actWord: Z.B.actWord, hp: e.hp, mid: Z.evMid(e, 0), seg: document.querySelectorAll('.enemies .bossbar .seg').length, marks: document.querySelectorAll('.enemies .bossbar .evmark').length, fills: [...document.querySelectorAll('.enemies .bossbar .seg i')].map(i => Math.round(parseFloat(i.style.width))),
       gather: e.gather && { i: e.gather.i, left: e.gather.left }, ring: (document.querySelector('.enemies .gring b') || {}).textContent, crown: !!document.querySelector('.enemies .actor.boss .crown'),
       open: !!document.querySelector('.enemies .bossbar .seg.open'), live: !!document.querySelector('.enemies .bossbar .evmark.live'), cw: !!Z.B.cw }; });
   check(hit.hp === hit.mid && hit.d === p.max - hit.mid && hit.seg === 2 && hit.marks === 2 && hit.fills.join() === '100,50', 'one huge blow on the mesh stops at the mark in the middle of the first bar; the bar shows two segments, draining from the right, and both marks', JSON.stringify({ ...hit, max: p.max }));
+  check(hit.d2 === 0 && hit.word === 9 && hit.actWord === 0, 'the rest of the word that reached the mark stops there too: the charge window opens after its last blow (7 Dec 2026)', JSON.stringify(hit));
   check(hit.gather && hit.gather.i === 0 && hit.gather.left === 30 && hit.ring === '30' && !hit.crown && hit.open && hit.live && !hit.cw,
     'at the mark he gathers strength: 30 s on Malček, a ring with the seconds in place of the crown, the mark lit, the open part striped, no crossword yet', JSON.stringify(hit));
   const g1 = await ev(() => { const Z = window.__ZG, e = Z.B.enemies.find(x => x.key === 'povodni'), at = e.atkT || 0;
