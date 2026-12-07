@@ -4,6 +4,19 @@
    Art pass 1: Perun, Svarog and Veles have pixel sprites and painted folk-art cards.
    Everyone else is still a square with a name. */
 
+// Edition of this build, filled in by build.py: the full game, or the PC demo (`python3 build.py --demo`, hosted on
+// GitHub Pages) whose road ends after the region data/world.json → demo.last. See src/journey.js (DEMO_END).
+const EDITION = /*__EDITION__*/ { demo: false };
+// The demo keeps its own browser storage: every key of the game (zg-…) becomes zg-demo-…, so a demo save, profile or
+// pact never meets the full game's on the same site (GitHub Pages serves every project of an account from one origin).
+if (EDITION.demo) try {
+  const sp = Storage.prototype, own = k => typeof k === 'string' && k.startsWith('zg-') ? 'zg-demo-' + k.slice(3) : k;
+  const get = sp.getItem, set = sp.setItem, del = sp.removeItem;
+  sp.getItem = function (k) { return get.call(this, own(k)); };
+  sp.setItem = function (k, v) { return set.call(this, own(k), v); };
+  sp.removeItem = function (k) { return del.call(this, own(k)); };
+} catch (e) { /* no storage */ }
+
 // ============================================================ helpers
 const $ = (sel, root = document) => root.querySelector(sel);
 function h(tag, props, ...kids) {
@@ -1073,7 +1086,7 @@ const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
 // and sound (and fullscreen on a computer) is under Nastavitve.
-function mountShell() { app.innerHTML = ''; app.append(SCR = h('div', { id: 'screen' })); }
+function mountShell() { document.body.classList.remove('belted'); app.innerHTML = ''; app.append(SCR = h('div', { id: 'screen' })); }
 function go(screen, arg) {
   const prev = S.screen;
   S.screen = screen;
@@ -1185,24 +1198,24 @@ function renderHeroMoment(arg) {
   const flipBtn = h('button', { class: 'btn', 'aria-pressed': 'false', onclick: () => { const b = flip.classList.toggle('back'); flipBtn.setAttribute('aria-pressed', b ? 'true' : 'false'); flipBtn.lastChild.textContent = b ? ' Pokaži sliko' : ' Obrni karto'; sfx('sel', { rate: b ? .8 : 1.2 }); } }, '↻', ' Obrni karto');
   flip.addEventListener('click', () => flipBtn.click());
   const line = kind === 'freed' ? L.thanks || L.meet : kind === 'meet' || kind === 'codex' ? L.meet : hs && hs.down ? '…' : L.after;
-  const wrap = h('div', { class: 'hm', style: { '--c': ch.c } },
-    arg.crumb ? crumb(arg.crumb, () => arg.next()) : null,
-    h('div', {}, h('div', { class: 'kind' }, HM_KIND[kind]), h('h2', {}, ch.name, h('small', {}, ch.sub)),
-      hs ? h('div', { class: 'hstat' }, hs.down ? 'Obležal. Obudi ga junak z zdravilno močjo, mrtva voda ali premagan bog; vodnjak ne.' : [`Raven ${hs.lvl} · zdravje ${hs.hp}/${hs.maxHp}`, hs.leveled ? h('b', {}, ' · nova raven: polno zdravje!') : null,
-        hs.lvl < MAX_LV ? ` · do naslednje ravni še ${LV_XP[hs.lvl] - hs.xp} XP` : ' · najvišja raven']) : null),
+  // belts (src/menu.js, Game Director 6 Dec 2026): the way back, the heading and the party's tabs stay at the top, the way on
+  // at the bottom; the hero, their card and the notes scroll between them. The hero's line hovers over their legs.
+  const acts = arg.actions ? arg.actions(arg) : arg.crumb ? [] : [{ label: arg.nextLabel || 'Naprej ', fn: () => arg.next(), primary: true }];
+  const wrap = belts({ style: { '--c': ch.c },
+    top: [arg.crumb ? crumb(arg.crumb, () => arg.next()) : null,
+      h('div', {}, h('div', { class: 'kind' }, HM_KIND[kind]), h('h2', {}, ch.name, h('small', {}, ch.sub)),
+        hs ? h('div', { class: 'hstat' }, hs.down ? 'Obležal. Obudi ga junak z zdravilno močjo, mrtva voda ali premagan bog; vodnjak ne.' : [`Raven ${hs.lvl} · zdravje ${hs.hp}/${hs.maxHp}`, hs.leveled ? h('b', {}, ' · nova raven: polno zdravje!') : null,
+          hs.lvl < MAX_LV ? ` · do naslednje ravni še ${LV_XP[hs.lvl] - hs.xp} XP` : ' · najvišja raven']) : null),
+      arg.ids.length > 1 ? h('div', { class: 'hm-tabs' }, arg.ids.map((hid, k) => { const c2 = CHARS.find(c => c.id === hid);
+        return h('button', { class: 'btn small' + (k === arg.sel ? ' on' : ''), style: { '--c': c2.c }, 'aria-pressed': k === arg.sel ? 'true' : 'false', onclick: () => { arg.sel = k; mountShell(); renderHeroMoment(arg); } }, h('i', { style: { 'background-image': `url(${SPRITES[hid]})` } }), h('span', {}, c2.name)); })) : null],
     // what this moment means (unlocked, room in the party, a freed god) comes first, before the pictures
-    kind === 'freed' ? h('div', { class: 'note' }, CHAR_ST[id] === 'konec' ? `${ch.name} se ti pridruži šele po koncu zgodbe — takrat lahko zaigraš tudi z njim.` : `${ch.name} se ti ne pridruži takoj: svojo moč ti posodi, ko se srečata na naslednji poti.`) : null,
-    arg.info ? h('div', { class: 'note' }, arg.info(arg)) : null,
-    arg.ids.length > 1 ? h('div', { class: 'hm-tabs' }, arg.ids.map((hid, k) => { const c2 = CHARS.find(c => c.id === hid);
-      return h('button', { class: 'btn small' + (k === arg.sel ? ' on' : ''), style: { '--c': c2.c }, onclick: () => { arg.sel = k; mountShell(); renderHeroMoment(arg); } }, h('i', { style: { 'background-image': `url(${SPRITES[hid]})` } }), c2.name); })) : null,
-    h('div', { class: 'hm-body' },
-      h('div', { style: { display: 'grid', gap: '10px' } }, spirit, h('div', { class: 'say' }, h('b', {}, ch.name), '»' + line + '«')),
-      heroCardBox(id, flip, flipBtn, sst)),   // the hero's card and, with Codex's paintings, the skill cards (src/achievements.js)
-    // a page reached from a menu (arg.crumb) has one way back, the sticky link at the top; no second button at the bottom
-    // the way on is a full-width footer right under the content; on a phone it stays on screen (never below the fold)
-    arg.actions ? h('div', { class: 'hm-foot' }, arg.actions(arg).map(a => h('button', { class: 'btn' + (a.primary ? ' primary' : ''), onclick: a.fn }, a.label, a.primary ? h('kbd', { style: { 'margin-left': '6px' } }, 'Enter') : null)))
-      : arg.crumb ? null
-      : h('div', { class: 'hm-foot' }, h('button', { class: 'btn primary', onclick: () => arg.next() }, arg.nextLabel || 'Naprej ', h('kbd', {}, 'Enter'))));
+    mid: [kind === 'freed' ? h('div', { class: 'note' }, CHAR_ST[id] === 'konec' ? `${ch.name} se ti pridruži šele po koncu zgodbe — takrat lahko zaigraš tudi z njim.` : `${ch.name} se ti ne pridruži takoj: svojo moč ti posodi, ko se srečata na naslednji poti.`) : null,
+      arg.info ? h('div', { class: 'note' }, arg.info(arg)) : null,
+      h('div', { class: 'hm-body' },
+        h('div', { class: 'stage says' }, spirit, h('div', { class: 'say over' }, h('b', {}, ch.name), '»' + line + '«')),
+        heroCardBox(id, flip, flipBtn, sst))],   // the hero's card and, with Codex's paintings, the skill cards (src/achievements.js)
+    // a page reached from a menu (arg.crumb) has one way back, the link at the top; no second button at the bottom
+    foot: acts.length ? acts.map(a => footBtn(a.label, a.fn, a.primary)) : null });
   SCR.append(wrap);
   if (!arg.played) { arg.played = true; setTimeout(() => sfx(kind === 'freed' ? 'win' : 'heal', { vol: .8 }), 200); }
 }
@@ -1383,6 +1396,18 @@ function renderMeta() {
 }
 const asleep = hIdx => !!B.sleep[hIdx] || S.heroes[hIdx].down || busy(hIdx);   // a fallen hero's letters go grey too, and Kurent's while he dances
 const holdsBack = k => !!(B && B.node.challenge && B.node.challenge.own && HEROES[k] && HEROES[k].id === B.node.challenge.god);
+// Formation (Game Director, 6 Dec 2026): three on a side stand in two columns with depth instead of one long row, so
+// both sides fit a phone's scene without a hero standing in an enemy. '2-1': two in front (towards the other side; the
+// nearer one lower, the farther one higher) and one behind them; '1-2': one in front and two behind. The enemies mirror
+// the heroes. Who stands where follows the order (the first in front, nearest); choosing it is for later (OPEN).
+// Slots: f/b = front or back column, n/m/f = near, middle or far in depth. One or two on a side stay in a row.
+const FORMATIONS = { '2-1': ['fn', 'ff', 'bm'], '1-2': ['fm', 'bn', 'bf'] };
+const FORMATION = { party: '2-1', foes: '2-1' };
+function formSlots(box, n, form) {
+  box.classList.toggle('form3', n === 3);
+  if (n !== 3) return;
+  [...box.children].forEach((el, i) => el.classList.add('slot-' + FORMATIONS[form][i]));
+}
 function renderParty() {
   UI.party.innerHTML = ''; UI.heroBars = [];
   UI.heroEls = HEROES.map((hr, i) => {
@@ -1395,6 +1420,7 @@ function renderParty() {
       h('span', { class: 'hpnum' }, h('i', { class: 'owndia', style: { '--c': ownC(i) }, title: `${hr.name}: črke te barve` }), h('span', { class: 'lv', title: `Raven ${st.lvl}`, ref: l => bar.lv = l }), h('span', { ref: n => bar.num = n }))));
     UI.heroBars.push(bar); return el;
   });
+  formSlots(UI.party, HEROES.length, FORMATION.party);
   renderPartyHp();
 }
 // what shows above a hero: attack and defence icons (src/effects.js), then asleep, knocked out or dancing
@@ -1444,6 +1470,7 @@ function renderEnemies() {
       h('span', { class: 'hpnum' }, `${e.hp}/${e.maxHp}`),
       pips));
   });
+  formSlots(UI.enemies, B.enemies.length, FORMATION.foes);
 }
 const sz = e => S.mobile ? Math.round(e.size * 0.7) : e.size;
 function setTarget(i) {
@@ -1561,11 +1588,11 @@ function spawnCard(actorEl, o, ctx = UI) {
     if (paint) pic.append(h('img', { src: paint.src, alt: '', draggable: 'false' }));
     else if (skill) pic.append(h('div', { class: 'tbd', 'aria-hidden': 'true' }, '???'));
     else pic.innerHTML = CardArt.svg(o.art, o.tier);
-    const cap = h('div', { class: 'cap' }, h('b', {}, o.move));
-    if (o.tier > 1 && o.word) cap.append(' ', h('span', { class: 'wd' }, o.word));
-    if (o.value != null) cap.append(' ', h('span', { class: 'vl' }, fxText(o.value)));
-    if (o.tier === 3 && o.extra) cap.append(h('span', { class: 'ex' }, fxText(o.extra)));
-    card.append(pic, cap);
+    // Game Director, 6 Dec 2026: no one reads text mid-battle. The plate says only the skill's name; the numbers and
+    // their badges sit on the painting (cardFigures); the word, "vsem", "gori" and the rest are left out (the log keeps them).
+    const figs = cardFigures(o.value);
+    if (figs) pic.append(figs);
+    card.append(pic, h('div', { class: 'cap' }, h('b', {}, o.move)));
   } else if (o.tier === 1) card.append(`${o.name} · ${o.move}`, ...(o.value != null ? [' · ', ...fxText(o.value)] : []));
   else {
     if (o.tier === 3) card.append(h('div', { class: 'pt' }, o.portrait || o.name[0]));
@@ -1592,6 +1619,20 @@ function spawnCard(actorEl, o, ctx = UI) {
   const over = parseFloat(card.style.bottom) + card.offsetHeight - (H - 4);
   if (over > 0) card.style.bottom = (parseFloat(card.style.bottom) - over) + 'px';
   setTimeout(() => card.remove(), dur * 1000 + 50);
+}
+// a card's value as figures for the painting: "−8", "{atk+} +3 vsem", "+12 zdravja · ščit +4" → −8 | ⚔↑ +3 | +12 (green),
+// 🛡↑ +4. Only numbers and effect icons stay; a part with no number (strup, ščit ujame) is left out.
+function cardFigures(value) {
+  if (value == null) return null;
+  const parts = String(value).split(' · ').map(part => {
+    const t = part.replace(/ščit\s*/g, '{def+}');
+    const num = t.match(/[−+-]?\s?\d+(?:,\d+)?\s?%?|×\s?\d+(?:,\d+)?/);
+    if (!num) return null;
+    const icons = [...t.matchAll(/\{(atk|def)[+-]\}/g)].map(m => m[0]).join('');
+    const n = num[0].replace(/\s/g, ''), kind = /^[−-]/.test(n) ? 'dmg' : /zdrav/.test(part) || /^\+/.test(n) && !icons ? 'heal' : 'up';
+    return h('span', { class: 'fig ' + kind }, icons ? fxText(icons) : null, n);
+  }).filter(Boolean);
+  return parts.length ? h('span', { class: 'figs' }, parts) : null;
 }
 function floatOn(el, text, kind) {
   if (!el || !UI.floats) return;

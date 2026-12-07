@@ -629,6 +629,20 @@ Built (v0.10.0): the rocks come from the region's rock words (`data/words.json`:
 
 ### 11.8 Post-match, folk cards and character screens — *partly built*
 - **Built:** hero screens (meeting a hero, after a battle, the party) end in a **full-width footer** right under the content; on a phone it sticks to the bottom of the screen, so the way on is never below the fold (checked on 360×640).
+- **Built (6 Dec, v0.32.1, Game Director): belts.** The hero screens (meeting a hero, after a battle, the party, a hero's
+  card from the menu), the shrine and the god screens (the god comes, the god's word, Spopad bogov) are one screen tall:
+  the **top belt** (the way back, the heading, the party's tabs) and the **bottom belt** (the buttons) stay fixed, and
+  only the content between them scrolls. On a phone the belts keep clear of the status bar and the navigation bar.
+  *Supersedes 16 Nov: "a footer right under the content that sticks on a phone".*
+  - The speaker's line (a hero's, a god's, the rival's taunt) **hovers over the lower part of the picture**, over the
+    legs, with a tail up to the speaker; the picture is a little taller so the face stays clear.
+  - The dashed notes on the god screens (XP, healing, unlocked, the fair fight, what a duel decides) are **toasts** over
+    the bottom belt: one at a time for 3 s, sliding on to the next, then gone; a tap moves on. So the main text (*Dar
+    ali zaveza?*) stands right under the picture, and nothing on the god's word has to be scrolled to on a phone.
+  - On a phone the party's tabs are one row (the sprite over the name).
+  - **Karte veščin** of a hero whose skills have no painting yet (the gods, Zeleni Jurij, Peter Klepec) show the skills:
+    name, stopnja and what each does, on a plain board with the skill's number (I, II, III) and *slika še nastaja*.
+    *Supersedes 26 Nov ("an empty board with ???") on the hero screen and in Veščine; battles and Liki in karte keep ???.*
 - **Built:** *Upravljanje* in *Kako igrati* covers phone, tablet and computer (this device first), and says the game is most comfortable on a tablet or computer.
 - **Built (25 Nov, v0.19.0):** the character screen's toggle between the hero's card and the **folk skill cards** (*Karte veščin*), a tapped card full screen (tap or Esc closes it). A skill's card is collected the first time the skill fires in a real journey battle (Game Director, 25 Nov), with a toast. In battle the paintings were an A/B test against the SVG boards (Game Director, 25 Nov). **Superseded 26 Nov (0.21.0):** the paintings are the default in every *Kakovost slik* setting and the test is over; a hero's skill without a painting shows an empty board with **???** in battle, on the hero screen (*Karte veščin*, now on every hero) and in *Liki in karte*. Enemies keep their hand-made boards.
 - **Built (28 Nov, v0.24.0, Game Director):** a skill's card is won **when the skill is learned at a well or on a
@@ -649,7 +663,8 @@ Replaces the 12 Nov "dictionary slip" data plan (`zagovor-next-dictionary-build.
 - **What is sent:** the word, where it was played and the **region** (never shown in the UI), level, pace, device and version. Nothing personal.
 - **Same pipeline as missing words:** one Google Form, unchanged; *Opomba* carries the kind (`manjka` / `pomen`), *Kje* the place and region; one row per word; the offline queue as before.
 - **The report screen is chips only — no text fields** (*Pošlji besede*, in the pause and on *O igri*).
-- **Gradual filling:** meanings are written by hand into `data/meanings.json` (keyed by the word or its base form; empty for now). The dictionary tools are built by the user, not in this branch.
+- **Gradual filling:** meanings are written by hand into `data/meanings.json` (keyed by the word or its base form; empty for now). The dictionary tools are built by the user, not in this branch. *(Superseded 6 Dec 2026 by the next bullet: still written by hand, but in the Sheet.)*
+- **Through the Sheet, with no AI agent in the loop (CONFIRMED, Game Director, 6 Dec 2026; IMPLEMENTED, `feat/meanings-sheet-sync`):** the Game Director writes and confirms meanings in the word-report Sheet's **Pomeni** tab; a script, not an agent, does the rest. `tools/meanings_sheet.py` adds every new *Kaj pomeni?* request as a row under its base form, turns the rows marked `potrjeno` into `data/meanings.json` (by base form, or by form with Ključ `oblika`), and marks *V igri* with the build once a meaning is on main. `.github/workflows/meanings.yml` runs it **every Monday, after every push to main and by hand** (Actions → Run workflow), and opens a pull request from `auto/pomeni` with its test APK; nothing ships until that pull request is merged. Words marked `izloči` are only reported (removing a word needs the lexicon rebuilt on the Mac). Setup, columns and rules: [meanings-sheet.md](meanings-sheet.md).
 
 **Claude's proposals, built as defaults (§10 item 7):**
 - **One meanings file for the whole game,** keyed by base form, not one per region; the region JSON (`data/words.json`) holds word lists only. Region tallies in the reports are a priority signal for curation.

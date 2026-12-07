@@ -5,6 +5,8 @@ const path = require('path');
 const puppeteer = require('puppeteer-core');
 
 const PAGE_URL = 'file://' + path.resolve(__dirname, '../dist/index.html');
+// the PC demo (python3 build.py --demo): openGame({ demo: true }); `query` adds an address query such as '?razvoj'
+const DEMO_FILE = path.resolve(__dirname, '../dist-demo/index.html');
 const OUT_DIR = path.resolve(__dirname, '../test-output');
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -38,8 +40,9 @@ const PHONE = { viewport: { width: 390, height: 844, deviceScaleFactor: 2, isMob
 
 // every browser a test opens, so a crashed test still closes them and the process exits
 const OPEN = [];
-async function openGame({ phone = false, width = 1100, height = 1000, intros = false, reveals = false, randomStops = false } = {}) {
-  if (!fs.existsSync(path.resolve(__dirname, '../dist/index.html'))) throw new Error('dist/index.html missing — run `python3 build.py` first.');
+async function openGame({ phone = false, width = 1100, height = 1000, intros = false, reveals = false, randomStops = false, demo = false, query = '' } = {}) {
+  if (!demo && !fs.existsSync(path.resolve(__dirname, '../dist/index.html'))) throw new Error('dist/index.html missing — run `python3 build.py` first.');
+  if (demo && !fs.existsSync(DEMO_FILE)) throw new Error('dist-demo/index.html missing — run `python3 build.py --demo` first.');
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const browser = await puppeteer.launch({ executablePath: chromePath(), headless: 'new', args: ['--no-sandbox'] });
   OPEN.push(browser);
@@ -48,7 +51,7 @@ async function openGame({ phone = false, width = 1100, height = 1000, intros = f
   const errors = [];
   page.on('pageerror', e => errors.push('page error: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push('console error: ' + m.text()); });
-  await page.goto(PAGE_URL);
+  await page.goto((demo ? 'file://' + DEMO_FILE : PAGE_URL) + query);
   // Puzzle intros ("Kako se igra") hold every clock until dismissed; tests switch them off unless they ask for them.
   await page.waitForFunction(() => !!window.__ZG);
   if (!intros) await page.evaluate(() => { window.__ZG.S.tutOn = false; });

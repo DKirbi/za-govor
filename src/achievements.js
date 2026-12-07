@@ -265,20 +265,23 @@ function heroCardBox(id, flip, flipBtn, st = null) {
 // st: the hero's state on this journey: a collected card then shows the skill's stopnja next to its name (Game Director,
 // 29 Nov 2026), as Veščine does. compact: Veščine's row of three under the skills (their texts are already above it).
 function skillCardsView(id, st = null, { compact = false } = {}) {
-  // a skill without Codex's painting yet is an empty board with ??? (Game Director, 26 Nov 2026), like one still to collect
+  // A skill without Codex's painting yet still shows the skill: its name, stopnja and what it does, on a plain board with
+  // the skill's number where the painting will go (Game Director, 6 Dec 2026, for the gods first; it supersedes 26 Nov,
+  // "an empty board with ???", on the hero screen only: battles and Liki in karte keep ???). There is no card to collect
+  // until the painting exists, so such a skill is never "še ni zbrana".
   const ch = CHARS.find(c => c.id === id), n = [1, 2, 3].filter(t => hasSkillCard(id, t)).length, inRun = !!(S.run && st && st.sk);
   const rank = t => { const l = inRun ? st.sk[t - 1] : 0;
     return inRun ? h('span', { class: 'sc-rank' }, l ? [`stopnja ${l}`, rankPips(l)] : 'še ni znana') : null; };
   const paints = heroHasPaintings(id);
-  const lead = compact ? (paints ? 'Karto prve veščine dobiš, ko junak pride na pot, drugi dve, ko se ju nauči. Pritisni karto, da jo odpreš čez ves zaslon.' : 'Karte veščin tega junaka še nastajajo.')
-    : paints ? `Karte veščin: ${n} od 3. Karto prve veščine dobiš, ko junak pride na pot, drugi dve, ko se ju nauči pri vodnjaku ali na kažipotu.` : 'Karte veščin tega junaka še nastajajo.';
+  const lead = compact ? (paints ? 'Karto prve veščine dobiš, ko junak pride na pot, drugi dve, ko se ju nauči. Pritisni karto, da jo odpreš čez ves zaslon.' : 'Slike teh kart še nastajajo.')
+    : paints ? `Karte veščin: ${n} od 3. Karto prve veščine dobiš, ko junak pride na pot, drugi dve, ko se ju nauči pri vodnjaku ali na kažipotu.` : 'Slike teh kart še nastajajo.';
   return h('div', { class: 'skillcards' + (compact ? ' compact' : ''), style: { '--c': ch.c } },
-    compact ? h('h3', { class: 'sc-head' }, 'Karte veščin', h('span', { class: 'tag' }, `${n} od 3`)) : null,
+    compact ? h('h3', { class: 'sc-head' }, 'Karte veščin', h('span', { class: 'tag' }, paints ? `${n} od 3` : 'brez slik')) : null,
     h('p', { class: 'muted sc-lead' }, lead),
     h('ul', {}, [1, 2, 3].map(t => {
       const P = BGX.cards[skillCardKey(id, t)];
-      if (!P) return h('li', { class: 'sc locked tbd' }, h('div', { class: 'sc-board', 'aria-hidden': 'true' }, '???'),
-        h('div', { class: 'sc-cap' }, h('b', {}, '???'), h('span', {}, compact ? 'karta še nastaja' : `Veščina ${t} · karta še nastaja`)));
+      if (!P) return h('li', { class: 'sc tbd' }, h('div', { class: 'sc-board', 'aria-hidden': 'true' }, h('span', { class: 'sc-num' }, ['I', 'II', 'III'][t - 1]), h('small', {}, 'slika še nastaja')),
+        h('div', { class: 'sc-cap' }, h('b', {}, ch.moves[t - 1]), rank(t), compact ? null : h('span', {}, skillCardText(id, t))));
       if (!hasSkillCard(id, t)) return h('li', { class: 'sc locked' }, h('div', { class: 'sc-board', 'aria-hidden': 'true' }, '???'),
         h('div', { class: 'sc-cap' }, h('b', {}, '???'), h('span', {}, compact ? 'še ni zbrana' : `Veščina ${t} · še ni zbrana`)));
       return h('li', { class: 'sc' }, h('button', { class: 'sc-open', 'aria-label': `${ch.moves[t - 1]}: odpri karto čez ves zaslon`, onclick: () => openSkillCard(id, t) },

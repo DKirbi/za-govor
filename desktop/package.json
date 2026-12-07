@@ -1,0 +1,18 @@
+{
+  "name": "za-govor-desktop",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Za govor! desktop test build: the one-page game in an Electron window, packed as a macOS .dmg (see the repository README).",
+  "author": "Za govor!",
+  "repository": "github:DKirbi/za-govor",
+  "main": "main.js",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "node prepare.js && electron .",
+    "dmg": "node prepare.js && electron-builder --config electron-builder.config.js --mac dmg --arm64 --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  }
+}
