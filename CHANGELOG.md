@@ -36,6 +36,26 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## Tooling, 6 Dec 2026 (no new version: nothing changes in the game) · word meanings come from the Sheet, without an AI agent
+
+Branch `feat/meanings-sheet-sync`. **Game Director, 6 Dec 2026:** meanings are confirmed by hand in the Sheet and
+brought into the game by a script on a schedule, separate from any AI agent (progression-design §11.9,
+[docs/meanings-sheet.md](docs/meanings-sheet.md)).
+
+- **The Sheet's *Pomeni* tab** (added 6 Dec): one row per base form players asked about with *Kaj pomeni?*; the
+  Game Director writes *Pomen* and sets *Status* (`osnutek` / `potrjeno` / `izloči` / `preskoči`) and *Ključ*.
+- **`tools/meanings_sheet.py`:** new requests → rows; `potrjeno` rows → `data/meanings.json`; *V igri* marked
+  with the build once a meaning is on main; a Markdown report. Writes only its own columns, and stops
+  without writing if the tab was sorted while it ran.
+- **`.github/workflows/meanings.yml`:** every Monday 06:23 UTC, after every push to main and by hand. Opens or
+  updates a pull request from `auto/pomeni` (rebuilt `dist/index.html` included), starts its test APK, closes it
+  when nothing is left to add. Needs a Google service account, a secret, a variable and one repository setting
+  (setup in the doc); until then every run skips with a note.
+- **Not automated:** `izloči` (needs `deny.json` and the lexicon rebuilt on the Mac), the version number, missing words.
+
+**Tests:** `meanings-sheet.test.js` (new, 28 checks, python3, no browser); the live Google API path was checked
+against a stand-in server, the pull request step with a stand-in `gh`, and the workflow with actionlint.
+
 ## 0.31.0 — 6 Dec 2026 · zaprta alfa · tapping the last letter again sends the word again, in the mesh and Kolo črk
 
 Branch `feat/tap-last-letter-sends`. **Game Director, 6 Dec 2026** (supersedes the 29–30 Nov rule of 0.28.0 that the last

@@ -423,6 +423,11 @@ accepts all of Sloleks, Franček and the thesaurus, most reports will be words t
 Confirmed words go into `data/allow.json` (lemma → forms); then rebuild the word list
 (see [Build from source](#build-from-source)) and run `python3 build.py`.
 
+**Meanings** need no download: they are reviewed in the Sheet's *Pomeni* tab, and the
+*Pomeni (word meanings)* workflow (every Monday, after every push to `main`, or *Run workflow*)
+adds new requests there and opens a pull request with the meanings marked `potrjeno`
+(`tools/meanings_sheet.py`). Setup and the review steps: [docs/meanings-sheet.md](docs/meanings-sheet.md).
+
 ## Controls
 | Action | Keyboard | Mouse / touch |
 | --- | --- | --- |
@@ -497,6 +502,7 @@ CHROME_PATH=/path/to/chrome npm test      # if Chrome isn't found automatically
 | `tests/menu.test.js` | The start menu: items with and without a journey, no top bar, the version at the bottom, `↑` `↓` `Enter` `Esc`, *← Nazaj na glavni meni* on every page and sticky while *O igri* scrolls, one way back on a hero card; *Nastavitve* (sound off is remembered and greys out the volume, fullscreen only on a computer); *Nova pot* copy (*Tempo* and *Znanje* only, each level saying what losing means), figures, *Predlogi besed* under Malček only, explanations on by default, test mode as a developer option, choices that only count once the journey starts; *Kako igrati* controls per device and the puzzle carousel (buttons, keys, tabs, swipe); heroes and their cards; no *Nadaljuj pot* after the ending; phone fit and the Android back button |
 | `tests/credits.test.js` | *O igri* names the maker (Oygn Productions, Davor Kirbiš), why the game was made, a *Navdih* that names no other game, every source folded behind ©; the ending names the maker and links to *O igri*; no other game is named anywhere in the game; phone fit; Esc and the Android back button |
 | `tests/report.test.js` | *Pošlji besede*: rejected and newly found words are remembered, chips only (no text fields), one tap sends one row per word with its kind (`manjka` / `pomen`), *Kaj pomeni?* on a battle result in one tap and never again, meanings for every form of a word, the queue without a form, lists survive a reload, reports counted as sent before the form opened go out once more (`ponovno`), the panel fits a 360 px phone; *jasa* and base forms are accepted |
+| `tests/meanings-sheet.test.js` | `tools/meanings_sheet.py` offline, on the Sheet as it was on 6 Dec 2026: new requests become *Pomeni* rows under their base form (a re-send counts once), `potrjeno` rows become `data/meanings.json` (by base form or, with Ključ *oblika*, by form), *V igri* stamped once and emptied when a meaning leaves main, rule breaks left out and reported, the Game Director's columns never written, `--dry-run`, a renamed column stops the run (python3, no browser) |
 | `tests/save.test.js` | Checkpoints by *Znanje* (Malček every quarter, Učenjak every third, Knjižni molj once at Trnovski gozd), *Shranjeno* on the checkpoint result, *Nadaljuj pot* after closing the page, *Izhod* on the road (asks first, says where it saved) and in the pause (leaves at once, the window says where it saved; resets a battle left midway), a lost journey removes its save, the planned chests, traps and wells are kept, a 0.10.0 save still loads, an old save is dropped with a message |
 | `tests/input.test.js` | Word input: proposals stand still during a drag, only the shortest version of a word is proposed, *Namig* lasts until its word is played or the mesh is shuffled |
 | `tests/words.test.js` | `data/words.json`: every word is in the word list, chests take the region's words without repeats, the chest clue by *Znanje*, ✕ and *Pošlji* next to the chest's word, rock slides from the region's words and slower, a chest and a well place in every region, chests and wells by chance (fewer on higher *Znanje*, never no chest, a well in each half of the road), no hints at all on Knjižni molj, 3-letter words on every level |
@@ -542,7 +548,7 @@ za-govor/
 │   └── game.css              # styles, desktop and phone layouts
 ├── android/                  # Capacitor 8 Android project (npm run android:open)
 ├── capacitor.config.json     # app id, name, webDir: dist
-├── .github/workflows/        # android-apk.yml: debug APK on every push
+├── .github/workflows/        # android-apk.yml: debug APK on every push; meanings.yml: meanings from the Sheet, weekly
 ├── data/
 │   ├── lexicon.bin           # word list: 1.48 million forms, each with its base form, packed (tools/lexicon.py)
 │   ├── allow.json            # reported words checked by hand, merged into the word list
@@ -565,6 +571,7 @@ za-govor/
 │   ├── lexicon.py            # the packed word list: writer and reader (format description)
 │   ├── xref_sources.py       # cross-reference: what each dictionary has that the game does not accept
 │   ├── check_reports.py      # checks the words players reported (CSV from the form's Sheet)
+│   ├── meanings_sheet.py     # Kaj pomeni? requests → the Sheet's Pomeni tab → data/meanings.json (docs/meanings-sheet.md)
 │   ├── cluebank.py           # the three clue banks; validates and builds data/clues.json
 │   ├── art_extra.py          # draws the new heroes, road objects, item icons, backgrounds and knowledge-level figures (needs Pillow)
 │   ├── art_title.py          # draws the title scene, the Za govor! wordmark and its ribbon (needs Pillow)
