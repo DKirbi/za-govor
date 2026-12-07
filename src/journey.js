@@ -768,7 +768,7 @@ function dartsKey(e) {
 }
 // `stopped` slots are closed by the word; the other spikes spring, one at a time, each at a hero (in turn, so
 // the damage is spread over the whole party). A word from every slot still lets one spike graze (half damage).
-function dartsEnd(stopped, text, kind) {
+function dartsEnd(stopped, text, kind, after = '') {   // after: said after the damage (the hidden word)
   const E = S.ev, cols = E.cols.length, d = dartDmg();
   const fly = stopped >= cols ? [Math.ceil(d / 2)] : Array.from({ length: cols - stopped }, () => d);
   const who = shuffle(living());
@@ -778,7 +778,7 @@ function dartsEnd(stopped, text, kind) {
     st.hp -= got; return { k, d: got };
   }).filter(x => x.d > 0) : [];
   E.dmg = E.hits.reduce((a, x) => a + x.d, 0);
-  E.msg = text + (E.dmg ? ` Družina −${E.dmg}.` : ''); E.msgKind = kind;
+  E.msg = text + (E.dmg ? ` Družina −${E.dmg}.` : '') + after; E.msgKind = kind;
   sfx(stopped >= cols ? 'ok' : stopped ? 'hit1' : 'bad', { soft: true });
   renderDarts();
   dartsVolley();
@@ -811,8 +811,12 @@ function dartsSubmit() {
   const w = dartsGuess(), n = E.cols.length; if (w.length < MINW()) return;
   if (!WORDS.has(w)) { noteRejected(w, 'puscice'); return dartsEnd(0, `»${UP(w)}« ni beseda: vseh ${n} konic se sproži v družino (prava je bila ${UP(E.word)}).` + rejectHint().replace(' v premoru', ' na začetnem zaslonu'), 'err'); }
   E.word2 = w; E.isNew = noteFound(w, 'puscice');
-  if (w.length === n) return dartsEnd(n, `${UP(w)}! Beseda zapre vse reže, le ena konica te oplazi.`, 'ok');
-  dartsEnd(w.length, `${UP(w)} zapre ${w.length} od ${n} rež; ${n - w.length} ${n - w.length === 1 ? 'konica zadene' : n - w.length === 2 ? 'konici zadeneta' : n - w.length < 5 ? 'konice zadenejo' : 'konic zadene'} družino.`, 'warn');
+  // a real word that is not the hidden one names the hidden one too, even when it closed every slot (Game Director,
+  // 6 Dec 2026: a playtester took the one graze for a wrong word and asked what the right one was); the hidden word
+  // itself says so, because one spike grazes the party either way
+  const hidden = w === E.word ? '' : ` Skrita beseda je bila ${UP(E.word)}.`;
+  if (w.length === n) return dartsEnd(n, w === E.word ? `${UP(w)}! To je skrita beseda: zapre vse reže, le ena konica te oplazi.` : `${UP(w)}! Beseda zapre vse reže, le ena konica te oplazi.`, 'ok', hidden);
+  dartsEnd(w.length, `${UP(w)} zapre ${w.length} od ${n} rež; ${n - w.length} ${n - w.length === 1 ? 'konica zadene' : n - w.length === 2 ? 'konici zadeneta' : n - w.length < 5 ? 'konice zadenejo' : 'konic zadene'} družino.`, 'warn', hidden);
 }
 function dartsTick(dt) {
   const E = S.ev; if (!E || E.done) return;

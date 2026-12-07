@@ -521,8 +521,20 @@ run(async () => {
   for (const ch of d.word) await page.evaluate(c => document.dispatchEvent(new KeyboardEvent('keydown', { key: c, bubbles: true, cancelable: true })), ch);
   await shot('journey-09-darts');
   await page.keyboard.press('Enter'); await sleep(1300);
-  d = await page.evaluate(() => { const Z = window.__ZG, E = Z.S.ev; return { done: E.done, stopped: E.stopped, hits: E.hits.length, dmg: E.dmg, shown: document.querySelectorAll('.dp-dmg').length + document.querySelectorAll('.dp-hero.hurt').length }; });
-  check(d.done && d.stopped === 6 && d.hits === 1 && d.dmg > 0, 'the whole word stops every dart but one, which only grazes', JSON.stringify(d));
+  d = await page.evaluate(() => { const Z = window.__ZG, E = Z.S.ev; return { done: E.done, stopped: E.stopped, hits: E.hits.length, dmg: E.dmg, msg: E.msg, shown: document.querySelectorAll('.dp-dmg').length + document.querySelectorAll('.dp-hero.hurt').length }; });
+  check(d.done && d.stopped === 6 && d.hits === 1 && d.dmg > 0 && /To je skrita beseda/.test(d.msg), 'the whole word stops every dart but one, which only grazes; the line says it was the hidden word', JSON.stringify(d));
+  // another real word from every column: the same graze, and the line names the hidden word (Game Director, 6 Dec 2026)
+  const other = await page.evaluate(() => { const Z = window.__ZG; Z.S.heroes.forEach(h => { h.hp = h.maxHp; });
+    for (let t = 0; t < 80; t++) { Z.go('darts', { id: 'puscice' }); const E = Z.S.ev, n = E.cols.length;
+      for (let i = 0; i < 3 ** n; i++) { const sel = [], w = E.cols.map((c, k) => { const r = Math.floor(i / 3 ** k) % 3; sel.push(r); return c[r]; }).join('');
+        if (w !== E.word && Z.WORDS.has(w)) { E.sel = sel; return { w, hidden: E.word }; } } }
+    return null; });
+  if (other) {
+    await page.keyboard.press('Enter'); await sleep(300);
+    const o = await page.evaluate(() => { const E = window.__ZG.S.ev; return { stopped: E.stopped, hits: E.hits.length, msg: E.msg, fb: (document.querySelector('.darts .fb, .event .fb') || {}).textContent || '' }; });
+    check(o.stopped === 6 && o.hits === 1 && o.msg.includes(`Skrita beseda je bila ${other.hidden.toUpperCase()}.`) && o.fb.includes(other.hidden.toUpperCase()),
+      'another real word from every column only grazes too, and the line names the hidden word', JSON.stringify({ ...other, ...o }));
+  } else check(true, 'no wall in 80 had a second six-letter word (nothing to check)');
   await shot('journey-10-darts-hit');
   // a shorter real word stops some darts; the rest hit the heroes, spread over the party, and nobody falls
   const short = await page.evaluate(() => { const Z = window.__ZG; Z.S.heroes.forEach(h => { h.hp = h.maxHp; });
@@ -531,8 +543,8 @@ run(async () => {
     return null; });
   if (check(short, 'a four-letter word can be found in some dart wall')) {
     await page.keyboard.press('Enter'); await sleep(300);
-    d = await page.evaluate(() => { const Z = window.__ZG, E = Z.S.ev; return { stopped: E.stopped, hits: E.hits.map(x => x.k), dmg: E.dmg, hp: Z.S.heroes.map(h => h.hp), done: E.done }; });
-    check(d.done && d.stopped === 4 && d.hits.length === 2 && new Set(d.hits).size === 2 && d.hp.every(x => x >= 1), 'a four-letter word stops four darts; two hit two different heroes', `${short} ${JSON.stringify(d)}`);
+    d = await page.evaluate(() => { const Z = window.__ZG, E = Z.S.ev; return { stopped: E.stopped, hits: E.hits.map(x => x.k), dmg: E.dmg, hp: Z.S.heroes.map(h => h.hp), done: E.done, named: E.msg.includes(`Skrita beseda je bila ${E.word.toUpperCase()}.`) }; });
+    check(d.done && d.stopped === 4 && d.hits.length === 2 && new Set(d.hits).size === 2 && d.hp.every(x => x >= 1) && d.named, 'a four-letter word stops four darts; two hit two different heroes; the line names the hidden word', `${short} ${JSON.stringify(d)}`);
   }
   const wrong = await page.evaluate(() => { const Z = window.__ZG; Z.S.heroes.forEach(h => { h.hp = 3; });
     for (let t = 0; t < 60; t++) { Z.go('darts', { id: 'puscice' }); const E = Z.S.ev, w = E.cols.slice(0, 4).map(c => c[0]).join(''); if (!Z.WORDS.has(w)) { E.sel = [0, 0, 0, 0]; return w; } } return null; });
