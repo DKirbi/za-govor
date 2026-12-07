@@ -79,6 +79,40 @@ never saved; a demo-only checkpoint (e.g. after Triglav) would be a new rule. Th
 
 **Tests:** new `tests/demo.test.js` (35 checks on the demo build, the phone layout and the full build); the harness opens
 the demo with `openGame({ demo: true })`.
+## 0.31.1 — 6 Dec 2026 · zaprta alfa · the clouds drift twice as fast
+
+Branch `feat/faster-clouds`. **Game Director, 6 Dec 2026:** the clouds should move twice as fast, so the background
+feels more alive.
+
+- Every background pack's cloud layer drifts at **twice its old rate** (`data/backgrounds.json → drift`): the ten folk
+  packs 1.2 → 2.4 canvas px/s (Ljubljanica 1.5 → 3), and the Ptuj review variants too (C 2 → 4, D 0.6 → 1.2,
+  E 0.8 → 1.6). On phones (412×915 and 844×390, measured) the folk clouds now cross about 1 CSS px a second instead of 0.5
+  (Ljubljanica 1.3 instead of 0.6).
+- **Not changed:** how far the clouds move while the party walks (`speed`, their depth against the road), the Drava's
+  flow in Ptuj C, reduced motion (the clouds still stand still), and the start screen's clouds (`src/title.css`).
+- A patch, not 0.32.0: that number is taken by the PC demo on `PC-version-prototype`, not yet on `main`.
+
+**Tests:** `backgrounds.test.js` expects Ptuj C's clouds at the new rate; `parallax-phone.test.js` reads each pack's
+rate from the data, so it checks the new rates as they are.
+## Tooling, 6 Dec 2026 (no new version: nothing changes in the game) · word meanings come from the Sheet, without an AI agent
+
+Branch `feat/meanings-sheet-sync`. **Game Director, 6 Dec 2026:** meanings are confirmed by hand in the Sheet and
+brought into the game by a script on a schedule, separate from any AI agent (progression-design §11.9,
+[docs/meanings-sheet.md](docs/meanings-sheet.md)).
+
+- **The Sheet's *Pomeni* tab** (added 6 Dec): one row per base form players asked about with *Kaj pomeni?*; the
+  Game Director writes *Pomen* and sets *Status* (`osnutek` / `potrjeno` / `izloči` / `preskoči`) and *Ključ*.
+- **`tools/meanings_sheet.py`:** new requests → rows; `potrjeno` rows → `data/meanings.json`; *V igri* marked
+  with the build once a meaning is on main; a Markdown report. Writes only its own columns, and stops
+  without writing if the tab was sorted while it ran.
+- **`.github/workflows/meanings.yml`:** every Monday 06:23 UTC, after every push to main and by hand. Opens or
+  updates a pull request from `auto/pomeni` (rebuilt `dist/index.html` included), starts its test APK, closes it
+  when nothing is left to add. Needs a Google service account, a secret, a variable and one repository setting
+  (setup in the doc); until then every run skips with a note.
+- **Not automated:** `izloči` (needs `deny.json` and the lexicon rebuilt on the Mac), the version number, missing words.
+
+**Tests:** `meanings-sheet.test.js` (new, 28 checks, python3, no browser); the live Google API path was checked
+against a stand-in server, the pull request step with a stand-in `gh`, and the workflow with actionlint.
 
 ## 0.31.0 — 6 Dec 2026 · zaprta alfa · tapping the last letter again sends the word again, in the mesh and Kolo črk
 
