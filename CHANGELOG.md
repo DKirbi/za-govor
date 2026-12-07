@@ -62,8 +62,9 @@ with the crosswords and the wordscapes." Numbered 0.35.0 because the open PRs #6
 - **The letter wheel has hints too** (supersedes "no clues" of 24 Nov): the same list and tabs on every wheel (zagovor,
   Zaseda, the bosses' events). Hints come from the Znanje's own clue banks and from reviewed wheel hints
   (`data/wheel-hints.tsv`, only rows marked *potrjeno*; 289 drafts wait for review); a harder Znanje may also use an
-  easier bank's clue. The wheel prefers words with a hint: today about 92 % of grid words on Malček, 87 % on Učenjak
-  and 75 % on Knjižni molj have one; the rest read *beseda s kolesa*.
+  easier bank's clue. Each Znanje first keeps its band of letter sets (Malček the richest, Knjižni molj the poorest),
+  and inside it the wheel prefers words with a hint: today about 93 % of grid words on Malček, 85 % on Učenjak and
+  55 % on Knjižni molj have one; the rest read *beseda s kolesa*.
 - The crossword and wheel intros say what the numbers mean.
 
 **Tests:** `tests/bosses.test.js` (the charge, its break, Znanje and Mirni način lengths, the intro), the new

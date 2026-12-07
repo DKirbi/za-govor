@@ -95,12 +95,14 @@ function makeWheel(id, kind = 'finisher', L = WL(kind), opt = {}) {   // opt.key
       if (words.length >= L.count + 2 && (key || words.some(w => w.length >= 5))) cands.push({ letters, words, hinted: words.filter(hintFor) });
     }
     if (!cands.length) continue;
-    // letter sets whose grid can be all hinted words first; else those with the most hinted words
-    const most = Math.max(...cands.map(c => c.hinted.length));
-    const full = cands.filter(c => c.hinted.length >= L.count), pool = full.length ? full : cands.filter(c => c.hinted.length === most);
-    pool.sort((a, b) => a.words.length - b.words.length);
-    const mid = pool.length >> 1;
-    const order = L.pick === 'poor' ? pool : L.pick === 'rich' ? [...pool].reverse() : [...pool.slice(mid), ...pool.slice(0, mid).reverse()];
+    // Znanje picks the band first (Malček the richest third of the letter sets, Učenjak the middle, Knjižni molj the
+    // poorest), so easier wheels keep allowing more words; inside the band, letter sets whose whole grid can be hinted
+    // come first, then those with the most hinted words; the other letter sets follow in the band's order
+    cands.sort((a, b) => a.words.length - b.words.length);
+    const n = cands.length, mid = n >> 1, third = Math.max(1, Math.ceil(n / 3));
+    const all = L.pick === 'poor' ? cands : L.pick === 'rich' ? [...cands].reverse() : [...cands.slice(mid), ...cands.slice(0, mid).reverse()];
+    const band = all.slice(0, third), hintRank = c => (c.hinted.length >= L.count ? 1e3 : 0) + c.hinted.length;
+    const order = [...band.map((c, i) => [c, i]).sort((x, y) => hintRank(y[0]) - hintRank(x[0]) || x[1] - y[1]).map(x => x[0]), ...all.slice(third)];
     const main = key ? [UP(key), keyHint(th, key)] : null;
     for (const c of order.slice(0, 8)) {
       // hinted words only when they can fill the grid; otherwise every word, the hinted ones preferred (genCross)
