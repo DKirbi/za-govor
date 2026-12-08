@@ -92,4 +92,4 @@ function runner(title) {
   return { check, run };
 }
 
-module.exports = { openGame, runner, sleep, typeText, OUT_DIR };
+module.exports = { openGame, runner, sleep, typeText, OUT_DIR, chromePath };

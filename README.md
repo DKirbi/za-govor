@@ -86,6 +86,13 @@ backgrounds (8.4 MB at Bled). Update `span` and `about` with it. A link to where
 another store) is a slot in `demo.link`, empty for now; a cut demo's ending shows it as a button. `tests/demo.test.js`
 checks a whole-road demo or one cut at Bled, whichever is set.
 
+**Loading screen.** The whole game is one page, and it starts only once the last byte has arrived (about 9 MB over
+the wire for the demo). The first 200 KB of the page carry a loading screen: the *Za govor!* wordmark over a dusk road on
+which Kralj Matjaž, Martin Krpan and Kurent walk past mountains, a forest ridge and the occasional kažipot, with
+*Junaki se odpravljajo na pot …* under it. It fades in only after half a second, so a page from the browser's cache (or
+the Android and desktop apps, which read it from disk) never flashes it, and it goes as soon as the game has drawn its
+menu. Art: `tools/art_loader.py`; the heroes, kažipot and wordmark are the game's own sprites.
+
 A phone that opens the link gets the phone layout, as with the full prototype; the demo is built and tested for the
 keyboard and mouse first.
 
@@ -522,6 +529,7 @@ python3 tools/build_lexicon.py ~/Downloads/SlovenianResource   # word list -> da
 python3 tools/xref_sources.py ~/Downloads/SlovenianResource    # what each dictionary has that the game does not accept
 python3 tools/cluebank.py     # crossword clues   -> data/clues.json (validates every clue on every level)
 python3 tools/art_title.py    # title scene       -> src/art-title.js (--preview writes test-output/title-scene.png)
+python3 tools/art_loader.py   # loading screen    -> src/art-loader.json (--preview writes test-output/loader-preview.png)
 python3 build.py
 ```
 
@@ -580,6 +588,7 @@ CHROME_PATH=/path/to/chrome npm test      # if Chrome isn't found automatically
 | `tests/screens.test.js` | On a phone: the party's letters red, green and blue by their place in the party (far apart on the colour wheel) with a diamond of that colour under each hero and on the skill screen's dots; *Premor* as a tall, centred menu in one column; skill cards with a full border (dashed while not learned); the chest's one line and its square shape; a remedy offered only for the hurt heroes, healing the chosen one and waiting in a battle. |
 | `tests/wheel.test.js` | Kolo črk: every zagovor makes a 7-letter wheel on every Znanje with base-form words from its letters and the key word in the grid; fewer words on Knjižni molj's wheels than Učenjak's and Malček's; Zaseda and the locks make 4-word wheels, the locks with URŠKA and ZMAJ (the test opens Vrtinec and Zmajeva uganka itself: no enemy uses a lock since 0.23.0); every crossword opens on the wheel by default on a computer and a phone, *Klasična križanka* types them all, *Oboje* takes turns; on a phone the wheel instead of clues and keyboard, some letters shown on Malček; a dragged grid word fills in and hits, again does nothing; an extra word hits weakly; letters that make no word do nothing; tapping works; ⟳ keeps the letters; the last word speaks the zagovor; Vrtinec's clock and first-time intro, a word hits back, URŠKA frees at once; Zaseda hits every enemy and its clock running out goes back to the mesh; Zmajeva uganka in calm mode has no clock and *Predaj se*; the keyboard on a computer; numbered hints and a numbered tab beside each word; on a computer three columns (hints, the crossword, a smaller wheel), the field asking for the keyboard and the wheel's key legend, typing with Backspace, Delete and Enter, the mouse clicking and dragging, the phone layout unchanged; *Nastavitve → Križanke* with its three choices. |
 | `tests/demo.test.js` | The PC demo (`dist-demo/index.html`, needs `python3 build.py --demo`), following `data/world.json → demo.last`. The whole road: the menu line and the version, every region's folk pack, heroes, shrines, wells and a pact's rival also after Bled, ten region dots none greyed out, `zg-demo-` storage, the checkpoints of each Znanje (a save at Trnovski gozd kept), no test mode (and `?razvoj`), Bled's signpost leading on, the Lintvern beaten opening *Ljubljana je rešena!* with `pot-rešena`, `izdaja=demo` and the won-journey achievements, *O igri*, the phone layout. A demo cut at Bled: its packs and plans, the greyed-out road, the god at Bled, the demo's ending and copy, `demo.link`, `demo-konec`, a later save dropped. And the full build showing none of it |
+| `tests/loader.test.js` | The loading screen, with the demo served slowly from a local server: it covers the page while it downloads, with the three heroes and the wordmark from the inlined art and its line; the road and the kažipot move; it is gone once the menu is drawn; a page that loads at once never flashes it; it fits a 360 px phone; an error while the game starts takes it away |
 | `tests/bosses.test.js` | Bosses' health bars (two for Povodni mož and the gods, three for the Lintvern, the Volkodlak ordinary): the mesh stops at the middle of a bar and the bar drains from the right; the timed event on the letter wheel (title, key word, a minute, no ✕), its words' share, nothing else hurts the boss meanwhile, a blow on every hero every 15 s while the other enemies wait, the time running out, the second event, the last blow; Mirni način (a blow every third word); an event waiting for the zagovor; the Lintvern enraging after his second event, not on the blow that brings it; Perun's event; *Nastavitve → Križanke*: the wheel by default, a typed event under *Klasična križanka* (its strip, no way out, the phone keyboard; solved on a computer's keyboard; Mirni način's blow after every third word), *Oboje* taking turns |
 | `tests/backgrounds.test.js` | Background A/B tests for Ptuj: the Codex pack built in as variant B (eight layers placed through a 1672×560 view, the road enlarged 1.3×) and Claude's pack as preview-only variant C; variant A unchanged on the road and in battle while the test is off; `?ozadje=B`/`C` previews marked in the statistics; every hero and enemy standing on the ground layer (read from the image) in battle and on the road; town, river and reflections moving together; smooth shrinking for B and hard pixels for C; a short, wide scene covered without side gaps; C's tiling speeds, drift and reduced motion; the foreground in front of the actors and under the battle UI; other regions untouched; the gallery entries; a live test assigning A or B per install by its share and never C |
 
@@ -593,7 +602,8 @@ za-govor/
 ├── dist/index.html           # the playable prototype (built, committed)
 ├── dist-demo/index.html      # the PC demo (build.py --demo; not committed, published to gh-pages)
 ├── src/
-│   ├── index.src.html        # page template with placeholders
+│   ├── index.src.html        # page template with placeholders, and the loading screen's markup
+│   ├── loader.css            # the loading screen: the party walking on a dusk road while the page downloads
 │   ├── game.js               # battles, crosswords, chest, rock slide, heroes (no framework)
 │   ├── journey.js            # the road: regions, stops, party, items, pedlar, bag, spikes
 │   ├── backgrounds.js        # background A/B tests: variant choice, layered parallax packs, gallery entry
@@ -606,6 +616,7 @@ za-govor/
 │   ├── achievements.js       # achievements, story cards and skill cards (profile zg-dosezki, data/achievements.json)
 │   ├── art-extra.js          # generated pixel art (tools/art_extra.py)
 │   ├── art-title.js          # generated title art: scene layers, wordmark, ribbon (tools/art_title.py)
+│   ├── art-loader.json       # generated loading-screen road: sky, mountains, forest, road (tools/art_loader.py)
 │   ├── title.js              # the title scene: whole-pixel scaling, sparks, fireflies, layout
 │   ├── title.css             # the title scene's layers and motion
 │   └── game.css              # styles, desktop and phone layouts
@@ -640,6 +651,7 @@ za-govor/
 │   ├── cluebank.py           # the three clue banks; validates and builds data/clues.json
 │   ├── art_extra.py          # draws the new heroes, road objects, item icons, backgrounds and knowledge-level figures (needs Pillow)
 │   ├── art_title.py          # draws the title scene, the Za govor! wordmark and its ribbon (needs Pillow)
+│   ├── art_loader.py         # draws the loading screen's dusk road in four parallax layers (needs Pillow)
 │   ├── art_folk_parallax.py  # game layers (WebP) of Codex's ten folk parallax studies, their manifests and placement
 │   ├── art_skill_cards.py    # game exports (WebP) of Codex's 21 painted skill cards
 │   ├── art_ptuj_parallax.py  # draws variant C of the Ptuj background: ten pixel-art parallax layers and their manifest (needs Pillow)

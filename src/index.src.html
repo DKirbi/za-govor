@@ -5,9 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121318">
 <title>Za govor! — besedna igra s slovanskimi bogovi</title>
+<style>/*__LOADER_CSS__*/</style>
 <style>/*__CSS__*/</style>
 </head>
 <body>
+<!-- the loading screen (src/loader.css): the party walks while the rest of this page downloads; src/game.js takes it away -->
+<div id="zgload" class="zgl" role="status" aria-live="polite">
+<i class="zgl-logo" role="img" aria-label="Za govor!"></i>
+<div class="zgl-view" aria-hidden="true"><div class="zgl-scene">
+<i class="zgl-l zgl-sky"></i><i class="zgl-l zgl-far"></i><i class="zgl-l zgl-near"></i><i class="zgl-l zgl-road"></i>
+<div class="zgl-pass"><i class="zgl-sign"></i></div>
+<div class="zgl-h h1"><i></i></div><div class="zgl-h h2"><i></i></div><div class="zgl-h h3"><i></i></div>
+</div></div>
+<p class="zgl-cap">Junaki se odpravljajo na pot …</p>
+<i class="zgl-rule" aria-hidden="true"></i>
+</div>
+<script>addEventListener('error', function () { var l = document.getElementById('zgload'); if (l) l.remove(); });</script>
 <div id="app"></div>
 <script id="lex" type="text/plain">/*__LEX__*/</script>
 <script id="cluedata" type="application/json">/*__CLUES__*/</script>
