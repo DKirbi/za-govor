@@ -36,6 +36,28 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.38.0 — 8 Dec 2026 · zaprta alfa · a loading screen: the party walks while the page downloads
+
+Branch `feat/loading-screen`, on top of `feat/demo-whole-road` (#72). Game Director (8 Dec 2026): a simple loading
+screen in the game's theme, with an animation of the game's own sprites travelling along a simple road.
+
+- **Why:** the game is one page (13 MB for the demo, about 9 MB over the wire) that starts only when it has all
+  arrived; on a slow connection the screen stayed dark with nothing to say it was loading.
+- **What it shows:** the *Za govor!* wordmark (the title's own, hovering one pixel), a 192 × 80 pixel dusk scene and
+  the line *Junaki se odpravljajo na pot …* (PROPOSED copy) over the folk ornament. Kralj Matjaž, Martin Krpan and
+  Kurent walk to the right, bobbing like the party on the game's road, past three parallax layers (mountains with snow,
+  a spruce ridge, the dirt road with ruts and stones) and a kažipot that passes every 16 s. The scene's edges fade into
+  the page.
+- **How:** the markup is in `src/index.src.html` and its styles in `src/loader.css`, both in the page's first 200 KB,
+  ahead of the word list, the art and the script. The road layers are new (`tools/art_loader.py` → `src/art-loader.json`,
+  3.6 KB); the heroes, the kažipot and the wordmark are taken from the game's art by `build.py`, so they stay current.
+  Everything moves by `transform` in whole art pixels (2 px, 3 px on a large screen), so it keeps moving while the
+  game's script starts. Reduced motion shows the still picture.
+- **No flash:** it fades in only after 0.45 s, so a page from the cache, the Android app and the desktop app never show
+  it. `src/game.js` takes it away once the menu is drawn (a 0.35 s fade if it was showing); an error while the game
+  starts takes it away too, so the page is never left covered.
+- Tests: `tests/loader.test.js` (9 checks) serves the demo slowly from a local server.
+
 ## 0.37.0 — 8 Dec 2026 · zaprta alfa · the PC demo walks the whole road
 
 Branch `feat/demo-whole-road`. Game Director (8 Dec 2026): unlock the demo to the end of the road.
