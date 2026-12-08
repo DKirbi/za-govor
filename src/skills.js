@@ -53,7 +53,6 @@ const canUpgrade = (st, t) => !!st && heroPts(st) > 0 && st.sk[t - 1] > 0 && st.
 function spendPoint(k, t) {
   const st = S.heroes[k]; if (!(canLearn(st, t) || canUpgrade(st, t))) return false;
   st.pts--; st.sk[t - 1]++;
-  if (st.sk[t - 1] === 1) achSkillLearned(HEROES[k].id, t);   // a skill learned: its card flashes in (src/achievements.js)
   return true;
 }
 const partyPoints = () => poolPts();

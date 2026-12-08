@@ -124,7 +124,7 @@ run(async () => {
   await page.evaluate(() => window.__ZG.go('battle', window.__ZG.NODES[5])); await sleep(600);
   await page.evaluate(() => { const e = window.__ZG.B.enemies[0]; e.step = 2; e.charge = 0.99; }); await sleep(500);
   check(await page.evaluate(() => Object.values(window.__ZG.B.sleep).some(s => s.why === 'topot')), 'Lintvern\'s Topot knocks a hero out of the letter mesh');
-  await page.evaluate(() => { const B = window.__ZG.B, e = B.enemies[0]; B.sleep = {}; e.evDone = 2; e.hp = Math.round(e.maxHp * 0.67); e.charge = -5; });   // his events put aside: any word may land here
+  await page.evaluate(() => { const B = window.__ZG.B, e = B.enemies[0]; B.sleep = {}; e.evDone = 2; e.hp = Math.round(e.maxHp * 0.67); e.charge = -5; e.breathDone = [0.33]; });   // his events put aside: any word may land here; a strong word must not also cross 33 % and queue a second breath
   await playWord(page); await sleep(500);
   const charging = await page.evaluate(() => { const B = window.__ZG.B, e = B.enemies[0]; const out = { charging: !!e.charging, speed: e.speed, status: (e.el && e.el.textContent) || '' };
     e.stunUntil = B.time + 30; e.charge = 0.99; return out; });
@@ -135,11 +135,12 @@ run(async () => {
   await shot('desktop-04b-scorch');
   await page.evaluate(() => { const e = window.__ZG.B.enemies[0]; e.stunUntil = 0; e.evDone = 1; e.hp = Math.floor(e.maxHp * 0.5) + 1; e.phase2on = false; e.charge = -5; e.breathDone = [0.66, 0.33]; });   // any word takes him under half; a strong word must not start the 33 % breath instead (it made this check flaky)
   await playWord(page); await sleep(900);
-  // at the mark he first gathers strength (Game Director, 6 Dec 2026): 30 s on Malček, then the event opens
-  const gathering = await page.evaluate(() => { const Z = window.__ZG, e = Z.B.enemies[0]; return { gather: !!e.gather, hp: e.hp, mid: Z.evMid(e, 1), ring: !!document.querySelector('.enemies .gring') }; });
+  // at the mark he first gathers strength (Game Director, 6 Dec 2026): 30 s on Malček, then the event opens. His burns
+  // and poison are put aside here: running on, they may empty the bar and break the charge (that path: bosses.test.js)
+  const gathering = await page.evaluate(() => { const Z = window.__ZG, e = Z.B.enemies[0]; e.burn = null; e.bane = null; return { gather: !!e.gather, hp: e.hp, mid: Z.evMid(e, 1), ring: !!document.querySelector('.enemies .gring') }; });
   await page.evaluate(() => { const Z = window.__ZG; for (let i = 0; i < 302 && !Z.B.cw; i++) Z.battleTick(0.1); }); await sleep(300);
   const vihar = await page.evaluate(() => { const B = window.__ZG.B, C = B.cw, e = B.enemies[0]; return { cw: C && C.kind, title: C && C.D.title, hp: e.hp, mid: window.__ZG.evMid(e, 1), p2: e.phase2on }; });
-  check(gathering.gather && gathering.ring && gathering.hp <= gathering.mid && vihar.cw === 'boss' && vihar.title === 'Ognjeni vihar · 2/3' && vihar.hp <= vihar.mid && !vihar.p2,   // burns run on past the mark while he gathers
+  check(gathering.gather && gathering.ring && gathering.hp <= gathering.mid && vihar.cw === 'boss' && vihar.title === 'Ognjeni vihar · 2/3' && vihar.hp <= vihar.mid && !vihar.p2,
     'at half his health the mesh stops at the mark, he gathers strength under the gold ring, then his second event opens on the letter wheel', JSON.stringify({ gathering, vihar }));
   await shot('desktop-04-boss-event');
   check(await solveWheel(page), 'the event can be played on the keyboard: letters, then Enter');

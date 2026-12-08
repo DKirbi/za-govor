@@ -1,0 +1,61 @@
+/* ---------- Loading screen (markup: src/index.src.html #zgload) ----------
+   The whole game is one page of about 13 MB (the PC demo) that starts only when the last byte has arrived. This screen
+   is in the page's first bytes, so on a slow connection the party is already walking while the rest downloads.
+   - Art: the dusk road from tools/art_loader.py (src/art-loader.json); Kralj Matjaž, Martin Krpan and Kurent, the
+     kažipot and the wordmark come from the game's own art; build.py fills in the image placeholders (__L:name__).
+   - It fades in only after .45 s, so a page from the browser's cache never flashes it. src/game.js takes it away once
+     the first screen is drawn; an error while the game starts takes it away too (src/index.src.html).
+   - Everything moves by transform in percentages, one art pixel per step: the compositor keeps it moving while the
+     game's script starts, which blocks the page for a moment at the end.
+   - 192 x 80 art pixels at a whole-number scale --u (2 px; 3 px on a large screen); a narrow phone shows the middle. */
+.zgl { --u: 2px; position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: calc(5 * var(--u)); padding: 12px; background: #121318; color: #a7a194; text-align: center;
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  opacity: 0; animation: zglIn .4s ease-out .45s forwards; }
+@media (min-width: 900px) and (min-height: 640px) { .zgl { --u: 3px; } }
+.zgl i { display: block; }
+.zgl-logo, .zgl-scene i, .zgl-h i { image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; }
+.zgl-logo { width: calc(149 * var(--u)); height: calc(36 * var(--u)); background: url(/*__L:logo__*/) 0 0 / 100% 100% no-repeat;
+  animation: zglHover 3.2s steps(1) infinite; }
+
+/* the scene: a window onto the 192-pixel road, its edges fading into the page */
+.zgl-view { position: relative; width: min(calc(192 * var(--u)), 100%); height: calc(80 * var(--u)); overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+.zgl-scene { position: absolute; top: 0; left: 50%; width: calc(192 * var(--u)); height: 100%; margin-left: calc(-96 * var(--u)); }
+/* a tiling layer is a whole number of tiles wide, at least the scene plus one tile, and moves left by one tile */
+.zgl-l { position: absolute; top: 0; left: 0; height: 100%; background-repeat: repeat-x; background-position: 0 0; }
+.zgl-sky { width: 100%; background-image: url(/*__L:sky__*/); background-size: calc(192 * var(--u)) 100%; }
+.zgl-far { width: calc(512 * var(--u)); background-image: url(/*__L:far__*/); background-size: calc(256 * var(--u)) 100%;
+  animation: zglTile2 51.2s steps(256) infinite; }
+.zgl-near { width: calc(480 * var(--u)); background-image: url(/*__L:near__*/); background-size: calc(160 * var(--u)) 100%;
+  animation: zglTile3 16s steps(160) infinite; }
+.zgl-road { width: calc(288 * var(--u)); background-image: url(/*__L:road__*/); background-size: calc(96 * var(--u)) 100%;
+  animation: zglTile3 4.8s steps(96) infinite; }
+@keyframes zglTile2 { to { transform: translateX(-50%); } }
+@keyframes zglTile3 { to { transform: translateX(-33.3333%); } }
+
+/* a kažipot at the roadside passes now and then, at the road's speed (20 art px a second) */
+.zgl-pass { position: absolute; top: 0; left: 0; width: 100%; height: 100%; animation: zglPass 16s linear infinite; }
+.zgl-sign { position: absolute; left: 0; top: calc(27 * var(--u)); width: calc(32 * var(--u)); height: calc(32 * var(--u));
+  background: url(/*__L:kazipot__*/) 0 0 / 200% 100% no-repeat; }
+@keyframes zglPass { 0% { transform: translateX(100%); animation-timing-function: steps(224); } 70%, 100% { transform: translateX(-16.6667%); } }
+
+/* the party walks on the road: each hero bobs one pixel, as on the game's road while it walks */
+.zgl-h { position: absolute; top: calc(24 * var(--u)); width: calc(48 * var(--u)); height: calc(48 * var(--u)); }
+.zgl-h::before { content: ''; position: absolute; left: 22%; right: 22%; bottom: calc(-1 * var(--u)); height: calc(3 * var(--u));
+  border-radius: 50%; background: #000; opacity: .35; }
+.zgl-h i { position: absolute; inset: 0; background-size: 200% 100%; background-position: 0 0; background-repeat: no-repeat;
+  animation: zglBob .34s steps(1) infinite; }
+.zgl-h.h1 { left: calc(44 * var(--u)); } .zgl-h.h1 i { background-image: url(/*__L:hero1__*/); animation-delay: -.11s; }
+.zgl-h.h2 { left: calc(78 * var(--u)); } .zgl-h.h2 i { background-image: url(/*__L:hero2__*/); animation-delay: -.28s; }
+.zgl-h.h3 { left: calc(112 * var(--u)); } .zgl-h.h3 i { background-image: url(/*__L:hero3__*/); }
+
+.zgl-cap { margin: 0; letter-spacing: .02em; }
+.zgl-rule { width: 96px; height: 8px; opacity: .55;
+  background: linear-gradient(135deg, #e8b74a 25%, transparent 25%) -4px 0/8px 8px, linear-gradient(225deg, #ff7b4a 25%, transparent 25%) -4px 0/8px 8px; }
+
+@keyframes zglIn { to { opacity: 1; } }
+@keyframes zglHover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.7778%); } }
+@keyframes zglBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.0833%); } }
+@media (prefers-reduced-motion: reduce) { .zgl-logo, .zgl-l, .zgl-pass, .zgl-h i { animation: none; } }

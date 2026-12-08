@@ -71,7 +71,7 @@ function saveAtCheckpoint(stop) { return isCheckpoint(stop) && writeSave(); }
 // the next checkpoint still ahead on this journey (for the exit dialog before the first save)
 function nextCheckpoint() {
   const R = S.run, ids = checkpointIds(); if (!R) return null;
-  const reg = WORLD.regions.slice(R.ri, roadEnd() + 1).find(r => ids.includes(r.id));   // the demo: none after Bled
+  const reg = WORLD.regions.slice(R.ri, roadEnd() + 1).find(r => ids.includes(r.id));   // a cut demo: none after its last region
   return reg ? reg.name : null;
 }
 // what Izhod says: where the game last saved this journey

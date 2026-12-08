@@ -14,15 +14,16 @@ only, never `art/exports/`, `data/backgrounds.json`, `src/` or `dist/` (as in th
 | 1 | Three recomposed backgrounds: Ljubljanica (left bank, Tromostovje in the background), **Ljubljanski grad (inside the walls, in the courtyard)**, Predjama's karst mountain | 3 scenes | [`FOLK_PARALLAX_SCENES_SPEC.md`](FOLK_PARALLAX_SCENES_SPEC.md) (all questions answered 28 Nov) | stand-ins for Ljubljanica and Predjama; Ljubljanski grad still shows a far view of the castle |
 | 1a | ~~**Ptuj in winter**~~ — **DELIVERED 28 Nov** (PR #49, `docs/art-benchmarks/ptuj-winter-parallax/`), the folk Ptuj by default | 1 scene, 9 layers | §W below | done |
 | 2 | Corrections to the other seven folk backgrounds: bases under floating slices, passing trees, seamless edge trees, strips at their in-game shape | 7 packs | [`FOLK_PARALLAX_CORRECTIONS_SPEC.md`](FOLK_PARALLAX_CORRECTIONS_SPEC.md) | the export tool paints stand-ins |
-| 3 | Painted skill cards for Zeleni Jurij, Peter Klepec and the six gods | 24 cards | §A below (style: [`FOLK_SKILL_CARDS_SPEC.md`](FOLK_SKILL_CARDS_SPEC.md)) | an empty board with ??? |
+| 3 | Painted skill cards for ~~Zeleni Jurij~~ (delivered, PR #69; in the game since 0.39.0), Peter Klepec and the six gods | 21 cards | §A below (style: [`FOLK_SKILL_CARDS_SPEC.md`](FOLK_SKILL_CARDS_SPEC.md)) | an empty board with ??? |
 | 4 | Pixel sprites for five enemies that borrow another enemy's sprite in another colour | 5 sprites | §B below | Vešča is a recoloured Mora, Perkmandeljc a Škrat, Pesjan a Volkodlak, Zmajček and Zmajev mladič the Lintvern |
 | 5 | Final-battle story cards, one per hero and god | 15 cards | [`../achievement-art-spec.md`](../achievement-art-spec.md), "Final-battle story cards" | a letter in a circle |
+| 5a | **Folk hero cards**, one per hero and god (added 8 Dec 2026: the card that flashes in at a hero's first encounter and fronts the hero screen) | 15 cards | [`FOLK_HERO_CARDS_SPEC.md`](FOLK_HERO_CARDS_SPEC.md) | the prototype SVG board (`CardArt`) |
 | 6 | Achievement icons, including the new *Mojster veščine*; with their **platform exports** (Apple 1024, Google 512, Steam 256 in colour and grey; the Game Director, 28 Nov: native achievements everywhere, with our images) | 60 icons | [`../achievement-art-spec.md`](../achievement-art-spec.md), "Platform exports" | a letter in a circle |
 
 Items 1 and 2 change what the player sees all journey long. Items 3–6 fill collections that already show ??? or a
 letter.
 
-## A. Skill cards still missing (24)
+## A. Skill cards still missing (24; Zeleni Jurij's three delivered in PR #69, in the game since 0.39.0)
 
 Same format, size and painted-card style as the 21 existing cards (`art/manifests/folk-skill-cards.json`): one scene,
 1536 × 1024 master, the hero doing the skill. A card shows the skill, not the number. Names and effects are from the

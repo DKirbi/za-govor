@@ -101,7 +101,7 @@ function takePactNext() { const p = pactNext(); try { localStorage.removeItem(PA
 function startPact(R) {
   const p = takePactNext(); if (!p || isGod(R.starter) || HEROES.length >= PARTY_MAX) return;
   joinHero(p.god); unlock(p.god); R.achGod = true;
-  const ri = pick(RIVAL_BAL.regions.filter(i => i < WORLD.regions.length - 1 && inDemo(i)));   // the demo: Triglav or Bled
+  const ri = pick(RIVAL_BAL.regions.filter(i => i < WORLD.regions.length - 1 && inDemo(i)));   // a demo cut at Bled: Triglav or Bled
   R.pact = { god: p.god, rival: p.rival, ri, result: null };
   if (R.shrines) delete R.shrines[ri];
 }
@@ -144,7 +144,7 @@ const giftGoneLine = g => `Dar, ki ${GOD[g].f ? 'ti ga je posodila' : 'ti ga je 
 // ------------------------------------------------------------ where the shrines stand on this journey
 function planShrines(starterId) {
   // never in the last region: the god would come in the Lintvern's place (24 Nov)
-  // the PC demo plans them within its regions (inDemo, src/journey.js): its last region, Bled, keeps its shrine
+  // a cut PC demo plans them within its regions (inDemo, src/journey.js): its last region (Bled) keeps its shrine
   const slots = WORLD.regions.map((r, i) => r.stops.includes('god') && SHRINE_GODS[r.id] && i < WORLD.regions.length - 1 && inDemo(i) ? i : -1).filter(i => i >= 0);
   const at = shuffle(slots).slice(0, SHRINES_PER_RUN).sort((a, b) => a - b), used = new Set(), out = {};
   at.forEach(i => {

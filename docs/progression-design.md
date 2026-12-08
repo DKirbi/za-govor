@@ -1,10 +1,11 @@
-# Za govor — journey and progression design (updated 6 Dec 2026, v0.31.0)
+# Za govor — journey and progression design (updated 8 Dec 2026, v0.39.0)
 
 Prototype: https://claude.ai/artifact/NTdMnud7X8Um2p38G1fVnb
 
 This replaces the earlier "three starters and cursed-god bosses" proposal. Everything below is built in the browser prototype unless marked *not built*.
 
 ## Status at a glance
+- **8 Dec — v0.39.0, branch `feat/encounter-cards` (built, Game Director 8 Dec):** first encounters: a hero's card flashes in the first time the hero comes into the party, a skill's card the first time the skill fires in a journey battle, with the whole game held; Enter, a click beside the card or *Naprej* go on; once ever on a device. Zeleni Jurij's painted skill cards are in the game (§11.8). Codex's hero cards are still to be painted (`docs/art-workflow/FOLK_HERO_CARDS_SPEC.md`).
 - **6 Dec — v0.36.0, branch `feat/pc-layout` (built, Game Director 6 Dec, from the PC demo):** on a computer the scene is 430 px tall (330) and keeps more of it in a battle; Kolo črk puts the crossword large on the left and a smaller wheel on the right, keyboard first and the mouse still able (§11.4); far hills and mountains of the folk backgrounds no longer hover over the sky (`docs/art-benchmarks/background-parallax-roadmap.md`).
 - **6 Dec — v0.31.0, branch `feat/tap-last-letter-sends` (built, Game Director 6 Dec):** tapping the last picked letter again sends the word again in the mesh and Kolo črk; the first still clears, ⌫ takes the last letter off, Pošlji stays; the chest unchanged (§11.5).
 - **30 Nov — v0.29.0, branch `feat/god-pact-rivals` (built, Game Director 30 Nov):** after a won challenge the player keeps the god's gift or invites the god into the party; a god who joins comes along on the next journey, where their rival comes for Spopad bogov (three health bars); won: the god stays and a duel card; lost: the god leaves (§2b). Stacked on v0.27.0; the Veščine build v0.28.0 (PR #56) is on main and merged in too.
@@ -668,10 +669,27 @@ Built (v0.10.0): the rocks come from the region's rock words (`data/words.json`:
 - **Built (28 Nov, v0.24.0, Game Director):** a skill's card is won **when the skill is learned at a well or on a
   signpost** (a hero's first skill's card when the hero starts or joins a journey, PROPOSED) and **flashes in** at once;
   a tap turns it over, **✕ Zapri** on top closes it; the menu opens every card and every achievement the same way
-  without the effects. *Supersedes 25 Nov: "collected the first time the skill fires in a journey battle".* Achievement toasts come one at a time for three seconds (on a phone at
+  without the effects. *Supersedes 25 Nov: "collected the first time the skill fires in a journey battle".* **Superseded 8 Dec (below).** Achievement toasts come one at a time for three seconds (on a phone at
   the top, in the middle); the end of a journey, won or lost, lists everything it unlocked. In the shipping builds the platforms' native
   achievement pop-ups replace the toasts (Game Director, 28 Nov). Details in `docs/achievements-design.md` and
   `docs/achievements-platforms.md`.
+- **Built (8 Dec, v0.39.0, Game Director): first encounters.** *Supersedes 28 Nov (a skill's card when it is learned, the
+  first skill's card on starting or joining).*
+  - The first time a hero comes into the party (the starter as a journey begins, a hero who joins on the road or at a
+    shrine) the **hero's card** flashes in: the folk board in front (still the prototype `CardArt` board until Codex's
+    hero cards exist, `docs/art-workflow/FOLK_HERO_CARDS_SPEC.md`), the name, who they are and their three skills; the
+    story on the back. The kicker reads *Prvo srečanje*.
+  - A **skill's card** is collected the first time the skill fires in a journey battle, and flashes in a moment
+    (0.55 s) after the blow, so the strike is seen first. Learning a skill at a well brings no card.
+  - While a card is up **the whole game holds** (every clock, the delayed blows, the walk), and the puzzle is blurred as
+    in a pause.
+  - Every card, in a battle or in a menu, closes with **Enter**, a **click or tap beside the card**, or **✕ Zapri**; on a
+    computer a **Naprej** button with a nudging Enter key stands under the card's right edge (Esc still closes, but on a
+    computer it also leaves full screen, so it is not taught). Space or a click turns the card. A card that is still
+    landing ignores Enter and clicks beside it for 0.7 s, so the Enter that sent a word does not throw it away unseen.
+  - Each card flashes in **once on a device** (the profile `zg-dosezki`: `seen.hero`, and a skill's collected card);
+    *Ponastavi dosežke* shows them again. Test mode and practice battles show and record nothing.
+  - *Next:* enemies' cards on their first encounter in the same way (`seen.foe` is reserved), once their art exists.
 - **Built (25 Nov, v0.19.0):** **achievements** in *Dosežki in junaki* (59, groups, tiers, progress bars, secrets) and the **story cards** earned at the Lintvern win, from [achievements-design.md](achievements-design.md); the profile survives journeys.
 - *Not built:* **post-match screen** (the team, the **last damage dealer** in front, statistics on the others and on their cards); the story cards' pictures; achievement icons (Codex, `achievement-art-spec.md`).
 
@@ -765,7 +783,9 @@ Game Director, 24 Nov 2026; "implement bosses and minibosses (gods including) mu
     comes back: shorter charges, more boss health, a smaller open part of the bar.
   - *PROPOSED (built):* companions still strike during the charge (Povodni mož's vile, the Lintvern's wyverns); burns
     run on past the mark; the Lintvern's second phase waits for the end of the event or for the broken charge; a
-    broken charge shows a gold card *Napad prekinjen*.
+    broken charge shows a gold card *Napad prekinjen*; the word whose blow reaches the mark stops there (its other
+    heroes' blows and the gods' gifts too), so the window opens after it and one strong word cannot run through a
+    charge the player never sees (7 Dec 2026, v0.36.1).
 - **The difficulty stays as built** (28 Nov 2026, after the simulator table below: "the bosses should stay this hard"),
   the gods included.
 

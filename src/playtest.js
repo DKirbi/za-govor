@@ -1,8 +1,9 @@
 // ============================================================ playtest round 2: pause, puzzle intros, fullscreen, fit to screen
-// One hold switch for the whole game: while the player pauses or reads a puzzle intro, no clock runs
-// (battle, crossword, chest, rock slide, delayed attacks) and the puzzle itself is blurred.
-const G = { paused: false, tut: null, pauseEl: null, hadFocus: false };
-const held = () => G.paused || !!G.tut;
+// One hold switch for the whole game: while the player pauses, reads a puzzle intro or looks at a first-encounter card
+// (G.card, src/achievements.js), no clock runs (battle, crossword, chest, rock slide, delayed attacks, the walk) and the
+// puzzle itself is blurred.
+const G = { paused: false, tut: null, card: false, pauseEl: null, hadFocus: false };
+const held = () => G.paused || !!G.tut || G.card;
 
 // Delayed game actions run on the game clock, so they wait while the game is held.
 const LATER = [];
@@ -17,7 +18,7 @@ function runLater(dt) {
 
 const TIMED = { battle: 1, chest: 1, trap: 1, darts: 1 };
 function pausable() {
-  if (S.bagEl) return false;
+  if (S.bagEl || G.card) return false;
   if (S.screen === 'battle') return !!B && !B.over;
   if (S.screen === 'chest' || S.screen === 'trap' || S.screen === 'darts') return !!S.ev && !S.ev.done;
   return false;

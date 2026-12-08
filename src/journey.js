@@ -243,7 +243,7 @@ function planStops(kind, know = S.know) {
   const odds = CHANCE[kind] || {}, p = odds[know] != null ? odds[know] : 0.6;
   const at = slots.filter(() => Math.random() < p);
   if (kind === 'well') {
-    const half = (roadEnd() + 1) / 2;   // the halves of the road this build walks (the demo: Ptuj–Peca and Triglav–Bled)
+    const half = (roadEnd() + 1) / 2;   // the halves of the road this build walks (a demo cut at Bled: Ptuj–Peca and Triglav–Bled)
     [slots.filter(i => i < half), slots.filter(i => i >= half)].forEach(part => {
       if (part.length && !part.some(i => at.includes(i))) at.push(pick(part));
     });
@@ -266,18 +266,22 @@ function newRun(starterId) {
   S.run.heroAt = planHeroes(); S.run.shrines = planShrines(starterId); S.run.eventAt = planEvents(); S.run.wellAt = planWells();
   forgetNextGift();   // 24 Nov: a beaten god's gift no longer carries into the next journey (src/shrines.js)
   setParty([starterId]); S.meterBonus = 0;
-  achSkillLearned(starterId, 1);   // the first hero's first skill's card (src/achievements.js)
+  encHero(starterId);   // the first hero's card flashes in, the first time ever (src/achievements.js)
   startPact(S.run);   // a god invited on the last journey comes along, and their rival waits on this one (src/shrines.js)
   enterRegion(0);
 }
 // ------------------------------------------------------------ who blocks the road (balance D, data/world.json → balance)
 const BAL = WORLD.balance || {};
 const regionIndex = id => Math.max(0, WORLD.regions.findIndex(r => r.id === id));
-// The PC demo (EDITION.demo, data/world.json → demo): the same road and rules as the full game, but it ends after the
-// region `last` (Bled), at its signpost, with the demo's own ending. The heroes, shrines, wells and a pact's rival of a
-// journey are planned within the demo's regions, so a demo journey meets as much of the game as a full one.
-// DEMO_END is the index of that region, -1 in the full game; roadEnd() is the last region this build walks.
-const DEMO = WORLD.demo || {}, DEMO_END = EDITION.demo ? regionIndex(DEMO.last) : -1;
+// The PC demo (EDITION.demo, data/world.json → demo): the same road and rules as the full game. With `last` before the
+// final region (Bled until 8 Dec 2026) it ends after that region, at its signpost, with the demo's own ending, and the
+// heroes, shrines, wells and a pact's rival of a journey are planned within the demo's regions. With `last` the final
+// region (Ljubljanski grad, Game Director 8 Dec 2026) the demo walks the whole road and ends with the full game's
+// victory; it still keeps its own storage, hides test mode and marks its statistics izdaja=demo.
+// DEMO_END is the index of the region the demo is cut after, -1 when nothing is cut (the full game, or a whole-road
+// demo); roadEnd() is the last region this build walks.
+const DEMO = WORLD.demo || {}, DEMO_CUT = WORLD.regions.findIndex(r => r.id === DEMO.last);
+const DEMO_END = EDITION.demo && DEMO_CUT >= 0 && DEMO_CUT < WORLD.regions.length - 1 ? DEMO_CUT : -1;
 const inDemo = i => DEMO_END < 0 || i <= DEMO_END;
 const roadEnd = () => DEMO_END < 0 ? WORLD.regions.length - 1 : DEMO_END;
 // how much the enemies of region ri have grown (bosses and the dragon's wyverns ignore it: makeEnemy)
@@ -423,7 +427,7 @@ function renderTravel() {
       h('div', { class: 't' }, reg.name, h('small', {}, of)),
       // the header's second line on a phone, as in a battle: the region's number and the dots
       h('div', { class: 'meta' }, h('span', { class: 'regof' }, of),
-        // the demo shows the whole road: the regions after its last one are greyed out, "v polni igri"
+        // a cut demo shows the whole road: the regions after its last one are greyed out, "v polni igri"
         h('div', { class: 'regdots', title: 'Pot do Ljubljanskega gradu' }, WORLD.regions.map((r, i) => h('i', { class: i < R.ri ? 'done' : i === R.ri ? 'on' : inDemo(i) ? '' : 'locked',
           title: inDemo(i) ? r.name : `${r.name} (v polni igri)` })))),
       exitBtn('small')),

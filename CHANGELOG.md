@@ -36,9 +36,10 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
-## 0.37.0 — 8 Dec 2026 · zaprta alfa · one layout for the road and the battle; the puzzle intro opens under the scene
+## 0.40.0 — 8 Dec 2026 · zaprta alfa · one layout for the road and the battle; the puzzle intro opens under the scene
 
-Branch `feat/stage-layout`, from the Game Director's review (8 Dec 2026): "Whenever we are in the fight we have this
+Branch `feat/stage-layout` (PR #75). *Built as 0.37.0; renumbered 0.40.0 on merge, after #72 (0.37.0), #74 (0.38.0)
+and #73 (0.39.0).* From the Game Director's review (8 Dec 2026): "Whenever we are in the fight we have this
 smaller view, but when we are moving we get this full screen view. … So we always have the two parts of the screen
 separated, the animation part and the interaction part."
 
@@ -81,6 +82,93 @@ header and the scene, so the scene also started 22 px lower on the road than in 
 - The road's deck has room to spare on a computer (it is as tall as a battle's puzzle). Leave it calm, or use it, for
   example for the stops still ahead in the region?
 - The `via` wording, above.
+
+## 0.39.0 — 8 Dec 2026 · zaprta alfa · first encounters: a hero's card when they join, a skill's card at its first use
+
+Branch `feat/encounter-cards` (PR #73), from the Game Director's request of 8 Dec 2026. Branched from `main` (0.36.0).
+*Built as 0.37.0; renumbered 0.39.0 on merge, because the whole-road demo (PR #72) took 0.37.0 and the loading screen
+(PR #74) 0.38.0.*
+
+**First encounters** (supersedes 28 Nov: a skill's card when it is learned, the first skill's card on joining)
+- The first time a hero comes into the party, the starter as a journey begins or a hero who joins on the road or at a
+  shrine, **the hero's card** flashes in over the whole screen: the folk board, the name, who they are and their three
+  skills; the story on the back. It reads *Prvo srečanje*. Until Codex's hero cards exist the board is the prototype
+  one from the hero screen (`docs/art-workflow/FOLK_HERO_CARDS_SPEC.md`, new: what Codex should paint).
+- **A skill's card** is collected the first time the skill fires in a journey battle and flashes in 0.55 s after the
+  blow, so the strike is seen first. Learning a skill at a well brings no card any more.
+- While a card is up **the whole game holds**: every clock, the enemies' delayed blows and the walk, with the puzzle
+  blurred as in a pause. It goes on when the card is closed.
+- Each card flashes in **once on a device**; the profile (`zg-dosezki`) keeps the heroes met (`seen.hero`, with room
+  for enemies: `seen.foe`). *Ponastavi dosežke* shows them again. Test mode and practice battles show nothing.
+
+**Every card closes from the keyboard and from beside it**
+- **Enter**, a **click or tap beside the card**, or ✕ Zapri close any card, in a battle or in a menu. On a computer a
+  **Naprej** button with the **Enter key** drawn on it stands under the card's right edge; the key gives a small shake
+  every few seconds (it keeps still with *reduced motion*). A phone has no button: *Tapni ob karti, da nadaljuješ.*
+- **Space** or a click turns the card over (Enter used to). Esc still closes a card, but it is no longer taught: on a
+  computer Esc first leaves full screen.
+- A card that is still landing ignores Enter and clicks beside it for 0.7 s, so the Enter that sent a word, or a tap
+  meant for a letter, does not throw it away unseen.
+- The Android back button waits while a card is on its way.
+
+**Zeleni Jurij's painted skill cards are in the game**
+- *Popek*, *Brstenje* and *Jurjevo* (Codex, PR #69, approved) were in the repository but not exported:
+  `tools/art_skill_cards.py` now also reads `art/manifests/zeleni-jurij-skill-cards.json`. 24 skill cards in all
+  (+177 KB). Peter Klepec and the gods still show ??? in battle.
+
+## 0.38.0 — 8 Dec 2026 · zaprta alfa · a loading screen: the party walks while the page downloads
+
+Branch `feat/loading-screen`, on top of `feat/demo-whole-road` (#72). Game Director (8 Dec 2026): a simple loading
+screen in the game's theme, with an animation of the game's own sprites travelling along a simple road.
+
+- **Why:** the game is one page (13 MB for the demo, about 9 MB over the wire) that starts only when it has all
+  arrived; on a slow connection the screen stayed dark with nothing to say it was loading.
+- **What it shows:** the *Za govor!* wordmark (the title's own, hovering one pixel), a 192 × 80 pixel dusk scene and
+  the line *Junaki se odpravljajo na pot …* (PROPOSED copy) over the folk ornament. Kralj Matjaž, Martin Krpan and
+  Kurent walk to the right, bobbing like the party on the game's road, past three parallax layers (mountains with snow,
+  a spruce ridge, the dirt road with ruts and stones) and a kažipot that passes every 16 s. The scene's edges fade into
+  the page.
+- **How:** the markup is in `src/index.src.html` and its styles in `src/loader.css`, both in the page's first 200 KB,
+  ahead of the word list, the art and the script. The road layers are new (`tools/art_loader.py` → `src/art-loader.json`,
+  3.6 KB); the heroes, the kažipot and the wordmark are taken from the game's art by `build.py`, so they stay current.
+  Everything moves by `transform` in whole art pixels (2 px, 3 px on a large screen), so it keeps moving while the
+  game's script starts. Reduced motion shows the still picture.
+- **No flash:** it fades in only after 0.45 s, so a page from the cache, the Android app and the desktop app never show
+  it. `src/game.js` takes it away once the menu is drawn (a 0.35 s fade if it was showing); an error while the game
+  starts takes it away too, so the page is never left covered.
+- Tests: `tests/loader.test.js` (9 checks) serves the demo slowly from a local server.
+
+## 0.37.0 — 8 Dec 2026 · zaprta alfa · the PC demo walks the whole road
+
+Branch `feat/demo-whole-road`. Game Director (8 Dec 2026): unlock the demo to the end of the road.
+
+- **The PC demo goes from Ptuj to Ljubljanski grad** (`data/world.json → demo.last`: `grad`, was `bled`): all ten
+  regions, Povodni mož and the Lintvern, and the full game's victory ending, *Ljubljana je rešena!* Heroes, shrines,
+  wells and a pact's rival are planned on the whole road, as in the full game, and the region dots are no longer
+  greyed out after Bled.
+- What stays the demo's own: its browser storage (`zg-demo-…`), test mode hidden (`?razvoj` shows it), `izdaja=demo`
+  on statistics and word reports. A won demo journey is sent as `pot-rešena` and counts for the achievements.
+- Saves: the demo now has every checkpoint of the full game, so a Knjižni molj journey saves at Trnovski gozd (before,
+  it never saved in the demo).
+- The menu line is *Demo · pot od Ptuja do Ljubljanskega gradu*; *O igri* says what is on the road (PROPOSED copy).
+- The page is 13.0 MB (8.4 MB at Bled; the full build is 14.7 MB): it now carries every region's folk background.
+- The cut is kept: `src/journey.js` cuts the demo only when `demo.last` is before the final region, so setting it back
+  to `bled` brings back the demo's ending at Bled's signpost (*To je konec trenutne poti, pot do Ljubljane je še
+  dolga!*), `demo-konec` and the lighter page. `tests/demo.test.js` checks whichever is set; both were run.
+
+## 0.36.1 — 7 Dec 2026 · zaprta alfa · a boss's charge opens after the word that reached its mark
+
+Branch `fix/charge-word-stops-at-mark` (PR #71), from main after #61–#68 were merged. *Built as 0.35.1; renumbered 0.36.1
+on merge, because the computer layout (PR #70) took 0.36.0.*
+
+- **The word that reaches a boss's mark stops there.** A word fires its heroes one after another (and the gods' gifts
+  after them); before, the first blow stopped at the mark and started the charge, and the rest of that word's blows ran
+  on into the open bar, so a strong word could empty it at once and skip the event with a charge the player never
+  saw. Now all of that word's blows stop at the mark and the 30 / 20 / 15 s start after it (`wordBlows`,
+  `gather.word` in `src/bosses.js`). Burns and poison still run on during the charge. *PROPOSED, built.*
+- **Tests:** `bosses.test.js` checks the rule (28 checks). `desktop.test.js` was flaky on merged main: the Lintvern's
+  burns could break the charge before its event, and a strong word could cross 66 % and 33 % at once and queue a
+  second breath; both are now pinned in the test.
 
 ## 0.36.0 — 6 Dec 2026 · zaprta alfa · the computer layout: a taller scene, mountains on the ground, Kolo črk side by side
 

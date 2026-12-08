@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       edition:
-        description: 'demo = the PC demo, Ptuj to Bled; full = the whole journey'
+        description: 'demo = the PC demo (its own saves; the road in data/world.json → demo.last); full = the whole journey'
         type: choice
         options: [demo, full]
         default: demo
