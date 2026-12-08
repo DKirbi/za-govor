@@ -55,8 +55,9 @@ async function openGame({ phone = false, width = 1100, height = 1000, intros = f
   // Puzzle intros ("Kako se igra") hold every clock until dismissed; tests switch them off unless they ask for them.
   await page.waitForFunction(() => !!window.__ZG);
   if (!intros) await page.evaluate(() => { window.__ZG.S.tutOn = false; });
-  // A skill card won for the first time flashes in after the battle and waits for Zapri; tests switch that off unless
-  // they ask for it (the card is still collected and its toast still shows; src/achievements.js, S.revealOff).
+  // A first encounter (a hero's card, a skill's card at its first use) flashes in, holds the game and waits for Enter;
+  // tests switch that off unless they ask for it (it is still recorded and its toast still shows; src/achievements.js,
+  // S.revealOff).
   await page.evaluate(on => { try { if (on) localStorage.removeItem('zg-noreveal'); else localStorage.setItem('zg-noreveal', '1'); } catch (e) {} window.__ZG.S.revealOff = !on; }, reveals);   // survives a reload
   // chests and wells stand on a journey by chance (data/world.json → chance); tests that walk the road want every one there
   // (balance E: every event slot is then a chest; `traps` and `firstChest` are left alone)

@@ -266,7 +266,7 @@ function newRun(starterId) {
   S.run.heroAt = planHeroes(); S.run.shrines = planShrines(starterId); S.run.eventAt = planEvents(); S.run.wellAt = planWells();
   forgetNextGift();   // 24 Nov: a beaten god's gift no longer carries into the next journey (src/shrines.js)
   setParty([starterId]); S.meterBonus = 0;
-  achSkillLearned(starterId, 1);   // the first hero's first skill's card (src/achievements.js)
+  encHero(starterId);   // the first hero's card flashes in, the first time ever (src/achievements.js)
   startPact(S.run);   // a god invited on the last journey comes along, and their rival waits on this one (src/shrines.js)
   enterRegion(0);
 }

@@ -40,6 +40,7 @@ window.zgBack = () => {
     if (S.exitEl) { S.overlayKey(new KeyboardEvent('keydown', { key: 'Escape' })); return 'ok'; }
     if (G.tut) { closeTut(); return 'ok'; }
     if (G.paused) { setPause(false); return 'ok'; }
+    if (G.card && !S.overlayKey) return 'ok';   // a first-encounter card is on its way (src/achievements.js)
     if (S.overlayKey) { S.overlayKey(new KeyboardEvent('keydown', { key: 'Escape' })); return 'ok'; }
     if (pausable()) { setPause(true); return 'ok'; }
     if (S.screen === 'title') return 'exit';
