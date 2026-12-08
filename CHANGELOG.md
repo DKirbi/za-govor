@@ -36,6 +36,39 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.39.0 — 8 Dec 2026 · zaprta alfa · first encounters: a hero's card when they join, a skill's card at its first use
+
+Branch `feat/encounter-cards` (PR #73), from the Game Director's request of 8 Dec 2026. Branched from `main` (0.36.0).
+*Built as 0.37.0; renumbered 0.39.0 on merge, because the whole-road demo (PR #72) took 0.37.0 and the loading screen
+(PR #74) 0.38.0.*
+
+**First encounters** (supersedes 28 Nov: a skill's card when it is learned, the first skill's card on joining)
+- The first time a hero comes into the party, the starter as a journey begins or a hero who joins on the road or at a
+  shrine, **the hero's card** flashes in over the whole screen: the folk board, the name, who they are and their three
+  skills; the story on the back. It reads *Prvo srečanje*. Until Codex's hero cards exist the board is the prototype
+  one from the hero screen (`docs/art-workflow/FOLK_HERO_CARDS_SPEC.md`, new: what Codex should paint).
+- **A skill's card** is collected the first time the skill fires in a journey battle and flashes in 0.55 s after the
+  blow, so the strike is seen first. Learning a skill at a well brings no card any more.
+- While a card is up **the whole game holds**: every clock, the enemies' delayed blows and the walk, with the puzzle
+  blurred as in a pause. It goes on when the card is closed.
+- Each card flashes in **once on a device**; the profile (`zg-dosezki`) keeps the heroes met (`seen.hero`, with room
+  for enemies: `seen.foe`). *Ponastavi dosežke* shows them again. Test mode and practice battles show nothing.
+
+**Every card closes from the keyboard and from beside it**
+- **Enter**, a **click or tap beside the card**, or ✕ Zapri close any card, in a battle or in a menu. On a computer a
+  **Naprej** button with the **Enter key** drawn on it stands under the card's right edge; the key gives a small shake
+  every few seconds (it keeps still with *reduced motion*). A phone has no button: *Tapni ob karti, da nadaljuješ.*
+- **Space** or a click turns the card over (Enter used to). Esc still closes a card, but it is no longer taught: on a
+  computer Esc first leaves full screen.
+- A card that is still landing ignores Enter and clicks beside it for 0.7 s, so the Enter that sent a word, or a tap
+  meant for a letter, does not throw it away unseen.
+- The Android back button waits while a card is on its way.
+
+**Zeleni Jurij's painted skill cards are in the game**
+- *Popek*, *Brstenje* and *Jurjevo* (Codex, PR #69, approved) were in the repository but not exported:
+  `tools/art_skill_cards.py` now also reads `art/manifests/zeleni-jurij-skill-cards.json`. 24 skill cards in all
+  (+177 KB). Peter Klepec and the gods still show ??? in battle.
+
 ## 0.38.0 — 8 Dec 2026 · zaprta alfa · a loading screen: the party walks while the page downloads
 
 Branch `feat/loading-screen`, on top of `feat/demo-whole-road` (#72). Game Director (8 Dec 2026): a simple loading
