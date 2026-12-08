@@ -36,6 +36,52 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.37.0 — 8 Dec 2026 · zaprta alfa · one layout for the road and the battle; the puzzle intro opens under the scene
+
+Branch `feat/stage-layout`, from the Game Director's review (8 Dec 2026): "Whenever we are in the fight we have this
+smaller view, but when we are moving we get this full screen view. … So we always have the two parts of the screen
+separated, the animation part and the interaction part."
+
+**Why the road jumped** (measured on `main`): the road was the scene and two short rows under it, so in a window
+taller than that, or in fullscreen, `fitScreen` scaled it up to fill the screen. In fullscreen at 1920 × 1080 the
+road's scene was 1606 × 713 px (×1.66) and the battle's 968 × 430 (×1). In a window the region's line sat between the
+header and the scene, so the scene also started 22 px lower on the road than in a battle.
+
+**One skeleton** (CONFIRMED direction, IMPLEMENTED)
+- The road and the battle are now built the same: the header, the scene (the animation part) and under it the **deck**
+  (the interaction part). In a battle the deck holds the word bar, the puzzle with its side panel and the log; on the
+  road it holds the new line *Na poti skozi Ptuj*, the region's line (moved here from above the scene), the stop's
+  choices and the party.
+- The road's deck is as tall as a letter-mesh battle's, so both screens are the same height and `fitScreen` cuts and
+  scales them the same: the scene keeps its place, size and scale from the road into a fight and back. Measured with
+  `tests/split.test.js` at 1069 × 1132, 1440 × 800, 1280 × 720, fullscreen 1920 × 1080 and on a 390 × 844 phone.
+- How: every battle on the letter mesh notes its deck's height whenever it is fitted, with the key legend and without
+  it (a short window hides the legend), by layout, *Znanje*, party size and width, and keeps it in the browser
+  (`zg-deck`, at most 40 entries). The road takes the nearest noted height. Before the very first battle a typical
+  height stands in, so the first fight of a new browser can still move the scene by a few pixels (on a phone 2 px).
+- The road matches a battle on its letter mesh. A crossword that needs more room than the mesh is fitted as before, so
+  the scene can still give way while it is open.
+- On a phone the road is as tall as the screen, like a battle, and its header has the battle's two rows: the region
+  and *Izhod*, then *pokrajina n od 10* with the dots.
+- The deck's line: *Na poti* and where the road goes, `via` in `data/world.json` (PROPOSED wording): *skozi Ptuj, pod
+  Peco, čez Triglav, skozi Bled, skozi Trnovski gozd, čez Piranske soline, pod Predjamskim gradom, čez Ljubljansko
+  barje, ob Ljubljanici, na grajski grič*. Three small gold steps tick beside it while the party walks (with reduced
+  motion they stay lit).
+
+**The puzzle intro opens in the deck** (IMPLEMENTED)
+- *Kako se igra* in a battle (the letter mesh, the zagovor and lock crosswords, Kolo črk, a boss gathering strength) no
+  longer covers the screen: it fills the deck, over the puzzle it explains, and the scene stays in view above it. Only
+  its text scrolls; *Začni* stays at its foot. The clock waits as before.
+- Opened from *Premor*, the pause window steps aside while the intro is in the deck and comes back with *Nazaj*.
+- The chest, the rock slide and the darts have no scene yet, so their intro is still a window over the whole screen.
+
+**Open**
+- Should the chest, the rock slide and the darts get the skeleton too (the road's scene with the party at the stop
+  above, the puzzle in the deck)? Then every intro would open in a deck.
+- The road's deck has room to spare on a computer (it is as tall as a battle's puzzle). Leave it calm, or use it, for
+  example for the stops still ahead in the region?
+- The `via` wording, above.
+
 ## 0.36.0 — 6 Dec 2026 · zaprta alfa · the computer layout: a taller scene, mountains on the ground, Kolo črk side by side
 
 Branch `feat/pc-layout`, from the Game Director's review of the PC demo (6 Dec 2026). Numbered to follow #68 (0.35.0);
