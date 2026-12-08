@@ -3,11 +3,13 @@
     python3 build.py            # the full game  -> dist/index.html
     python3 build.py --demo     # the PC demo    -> dist-demo/index.html (GitHub Pages, .github/workflows/pages-demo.yml)
 
-The demo is the same game with EDITION.demo set (src/game.js): its road ends after data/world.json → demo.last (Bled),
-it keeps its own browser storage, and it carries only the background packs a demo player can see (the default pack of
-each region on its road), so the page is lighter to download.
+The demo is the same game with EDITION.demo set (src/game.js): its road goes to data/world.json → demo.last (since
+8 Dec 2026 the final region, so the whole road; Bled before), it keeps its own browser storage, and it carries only the
+background packs a demo player can see (the default pack of each region on its road, plus live A/B variants).
 
 Inputs:  src/index.src.html (template), src/game.css + src/title.css,
+         src/loader.css + src/art-loader.json (the loading screen in the page's first bytes, art from tools/art_loader.py;
+           its heroes, kažipot and wordmark are taken from src/game.js, src/art-extra.js and src/art-title.js),
          src/game.js (battles, crosswords, events) with generated/added parts spliced in:
            src/lexicon.js (reads the word list) at the top,
            src/art-extra.js (pixel art from tools/art_extra.py), src/journey.js (the road) and
@@ -251,7 +253,33 @@ if DEMO:
     demo_bg_keys()   # checks demo.last
     js = js.replace("/*__EDITION__*/ { demo: false }", json.dumps({'demo': True}))
 
-out = template.replace('/*__CSS__*/', read('src/game.css') + read('src/title.css'))
+# The loading screen (src/loader.css, #zgload in the template): its own road art, and the game's sprites for the party,
+# the kažipot and the wordmark, read from the generated JS files so it always shows the current art.
+LOADER_PARTY = ('matjaz', 'krpan', 'kurent')   # back to front: Kralj Matjaž, Martin Krpan, Kurent leading
+
+
+def js_object(rel, start):
+    """The JSON object on the line of a generated JS file that starts with `start` (e.g. 'const SPRITES = ')."""
+    line = next(l for l in read(rel).split('\n') if l.startswith(start))
+    return json.loads(line[line.index('{'):line.rindex('}') + 1])
+
+
+def loader_css():
+    art = json.loads(read('src/art-loader.json'))
+    spr = {**js_object('src/game.js', 'const SPRITES = '), **js_object('src/art-extra.js', 'Object.assign(SPRITES, ')}
+    imgs = {k: art[k] for k in ('sky', 'far', 'near', 'road')}
+    imgs.update({'kazipot': spr['kazipot'], 'logo': js_object('src/art-title.js', 'const TITLE_ART = ')['logo']})
+    imgs.update({f'hero{i + 1}': spr[k] for i, k in enumerate(LOADER_PARTY)})
+    css = read('src/loader.css')
+    for k, uri in imgs.items():
+        mark = f'/*__L:{k}__*/'
+        assert css.count(mark) == 1, f'{mark} must appear exactly once in src/loader.css'
+        css = css.replace(mark, uri)
+    assert '/*__L:' not in css, 'src/loader.css names an image build.py does not know'
+    return css
+
+
+out = template.replace('/*__LOADER_CSS__*/', loader_css()).replace('/*__CSS__*/', read('src/game.css') + read('src/title.css'))
 for mark, text in data.items():
     out = out.replace(mark, text)
 out = out.replace('/*__JS__*/', js)

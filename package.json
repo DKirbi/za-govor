@@ -1,6 +1,6 @@
 {
   "name": "za-govor",
-  "version": "0.37.0",
+  "version": "0.39.0",
   "config": {
     "stage": "zaprta alfa"
   },
@@ -11,6 +11,7 @@
     "build:demo": "python3 build.py --demo",
     "test": "node tests/run-all.js",
     "test:desktop": "node tests/desktop.test.js",
+    "test:loader": "node tests/loader.test.js",
     "test:phone": "node tests/phone.test.js",
     "test:crosswords": "node tests/crossword-generator.test.js",
     "test:keyword": "node tests/keyword.test.js",

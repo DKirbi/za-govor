@@ -1,7 +1,8 @@
-# Builds the PC demo (python3 build.py --demo: the road from Ptuj to Bled) and publishes it on GitHub Pages:
+# Builds the PC demo (python3 build.py --demo: the road set in data/world.json → demo.last, now the whole road) and
+# publishes it on GitHub Pages:
 #   https://dkirbi.github.io/za-govor/
 # The built page goes to the `gh-pages` branch as one fresh commit each time (the branch holds nothing else, so its
-# history never grows with 8 MB builds). One-time setup in the repository: Settings → Pages → Build and deployment →
+# history never grows with 8–15 MB builds). One-time setup in the repository: Settings → Pages → Build and deployment →
 # Source: "Deploy from a branch", branch `gh-pages`, folder `/ (root)`.
 name: PC demo on GitHub Pages
 
