@@ -36,19 +36,27 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
-## 0.40.1 — 8 Dec 2026 · zaprta alfa · the oak passes in front of the party (Ptuj, Peca)
+## 0.40.1 — 8 Dec 2026 · zaprta alfa · big trees on the near edge of the road (Ptuj, Peca)
 
-Branch `fix/oak-in-front`. From the Game Director (8 Dec): in Ptuj the heroes walked over the trees instead of past them.
+Branch `fix/oak-in-front`. From the Game Director (8 Dec): in Ptuj the heroes walked over the trees instead of past
+them. Big trees grow on either edge of the road, at the river bank or on the near edge, and the party always walks
+between them: a near tree starts at the very bottom of the scene and is out of focus, so the party stays sharp, as in
+Peca's and the other woods' near trees.
 
-- **Cause:** the folk packs' oak (Ptuj and Peca) is painted over the walking lane, with its roots below the heroes'
-  feet, and moves faster than the lane (1.1×), so it reads as nearer than the party. But it was an ordinary background
-  layer (`role: background`, no `front`), so it was drawn behind the heroes and enemies. On a wide computer scene the
-  crop puts its roots at the very bottom, which made it plain.
-- **Fix:** both oaks are now near trees the party walks past (`front` + `passing`, as the woods' passing trees since
-  27 Nov): in front of the party while it walks, faded back while it stands at a stop, and not shown in battle. Speed
-  unchanged (1.1). `data/backgrounds.json`, the two manifests and `tools/art_folk_parallax.py` (so a rerun keeps it).
-- **Test:** `tests/parallax.test.js` checks in every region that each layer painted over the walking lane stands in front
-  of the actors.
+- **Cause:** the folk packs' oak (Ptuj and Peca) stood with its roots at 72 % of the canvas, between the road's far edge
+  and the bottom of the scene, and was an ordinary background layer (`role: background`, no `front`). So it was drawn
+  behind the heroes while its roots lay below their feet: they walked over it. On a wide computer scene the crop put
+  its roots at the very bottom, which made it plain.
+- **Fix:** both oaks are near-edge trees, like the woods' passing trees (27 Nov):
+  - rooted at the scene's bottom edge on any screen (`root`, a new placement option in `src/backgrounds.js`: the tile's
+    bottom `root` canvas px under the scene's bottom edge; 24 for the oaks);
+  - out of focus (`blur: 5` in `tools/art_folk_parallax.py`, as the spruces; only the two `oak.webp` exports changed);
+  - in front of the party while it walks, faded while it stands at a stop, not shown in battle (`front` + `passing`);
+  - at the passing trees' speed, 1.35 (was 1.1).
+- **Tests** (`tests/parallax.test.js`, every region):
+  - each layer painted over the walking lane stands in front of the actors;
+  - the trees the party walks past are out of focus, and rooted at or below the scene's bottom edge, on a computer and
+    on a phone.
 - **Changed look:** the Ptuj and Peca battles no longer show the oak at the left edge, as the woods' battles already
   leave out their passing trees (a still battle must not hide a hero).
 

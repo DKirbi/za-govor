@@ -115,6 +115,10 @@ function bgPlace(M, camX, progress, now) {
     const F = L.stand != null && M.floor;
     let y = F ? Math.min(F.feet - L.stand * s, F.neck ?? Infinity, L.riseOnly ? oy + L.y * s : Infinity) : oy + L.y * s;
     if (L.below != null && M.floor) y = Math.max(y, M.floor.low + L.below * s);
+    // root: a big tree on the near edge of the road (Game Director, 8 Dec 2026: trees grow on either edge of the road,
+    // the party always walks between them, never over their roots): its tile's bottom sits `root` canvas pixels under
+    // the scene's bottom edge on any screen, so it is always nearer than the party
+    if (L.root != null) y = H - L.h * k * s + L.root * s;
     el.style.backgroundSize = `${tw}px ${Math.round(L.h * k * s)}px`;
     el.style.backgroundPosition = `${Math.round(x)}px ${Math.round(y)}px`;
     if (L.stand != null) { el.style.backgroundRepeat = 'repeat'; el.style.clipPath = `inset(${Math.max(0, Math.round(y))}px 0 0 0)`; }

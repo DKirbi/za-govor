@@ -175,9 +175,9 @@
       "order": 8,
       "file": "art/exports/environments/peca-ljudska/oak.webp",
       "width": 2490,
-      "height": 382,
-      "x": -771,
-      "y": 0,
+      "height": 402,
+      "x": -804,
+      "y": -11,
       "alpha": true,
       "tileX": true,
       "role": "foreground",
@@ -191,7 +191,8 @@
       ],
       "fit": "fill",
       "mirrored": "left side",
-      "period": 2.5
+      "period": 2.5,
+      "blur": 5
     },
     {
       "id": "passing-trees",

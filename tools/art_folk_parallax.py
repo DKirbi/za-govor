@@ -103,9 +103,10 @@ STUDIES = {
             ('drava-water', 'drava-water.png', (-35, 33.5, 170, 36.1), 'fill', {'tile': True}),
             ('glints', 'water-reflections.png', (-35, 33.5, 170, 36.1), 'fill', {'tile': True}),   # glints on the water, not a mirror image
             ('road', 'foreground-road.png', (-68, -36.7, 170, 136), 'fill', {'tile': True, 'stand': True}),
-            # the oak stands nearer than the lane (its roots below the actors' feet), so it passes in front of the party
-            # (Game Director, 8 Dec 2026: the heroes walked over it); `passing` in data/backgrounds.json
-            ('oak', 'foreground-oak.png', (0, 0, 92.8, 72.3), 'fill', {'tile': True, 'period': 2.5, 'front': True}),
+            # the oak grows on the near edge of the road (Game Director, 8 Dec 2026: big trees stand on either edge of the
+            # road, the party walks between them, never over their roots): rooted at the scene's bottom edge (`root`), out
+            # of focus and passing the party like the woods' near trees (`passing`, data/backgrounds.json)
+            ('oak', 'foreground-oak.png', (0, 0, 92.8, 72.3), 'fill', {'tile': True, 'period': 2.5, 'front': True, 'blur': 5}),
         ],
     },
     'peca': {
@@ -118,7 +119,7 @@ STUDIES = {
             ('forest', 'midground-forest.png', (0, 20.7, 100, 51), 'fill', {'tile': True, 'floor': 0.5}),
             ('cave-rock', 'cave-rock.png', (36.5, 29.8, 63.5, 44.6), 'fill', {'tile': True, 'period': 3}),
             ('ground', 'foreground-ground.png', (-35, 31, 170, 80), 'fill', {'tile': True, 'stand': True}),
-            ('oak', 'foreground-oak.png', (0, 0, 77.8, 69.1), 'fill', {'tile': True, 'period': 2.5, 'front': True}),   # as Ptuj's oak (8 Dec 2026)
+            ('oak', 'foreground-oak.png', (0, 0, 77.8, 69.1), 'fill', {'tile': True, 'period': 2.5, 'front': True, 'blur': 5}),   # as Ptuj's oak (8 Dec 2026)
             # passing trees, the same near trees as Triglav's (Game Director, 27 Nov 2026: woods get passing trees): Peca's autumn forest has the same spruces and larches as Triglav, so Triglav's
             # near trees, mirrored, stand in for Peca's own until Codex paints some
             ('passing-trees', 'foreground-spruces.png', (0, -39.5, 160, 160), 'fill', {'tile': True, 'period': 2.5, 'front': True, 'blur': 5, 'flip': True, 'study': 'triglav'}),

@@ -191,9 +191,9 @@
       "order": 9,
       "file": "art/exports/environments/ptuj-ljudska/oak.webp",
       "width": 2490,
-      "height": 405,
-      "x": -920,
-      "y": 0,
+      "height": 423,
+      "x": -951,
+      "y": -10,
       "alpha": true,
       "tileX": true,
       "role": "foreground",
@@ -207,7 +207,8 @@
       ],
       "fit": "fill",
       "mirrored": "left side",
-      "period": 2.5
+      "period": 2.5,
+      "blur": 5
     }
   ]
 }

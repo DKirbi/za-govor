@@ -363,11 +363,12 @@
           "riseOnly": true
         },
         "oak": {
-          "x": -920,
-          "y": 0,
-          "speed": 1.1,
+          "x": -951,
+          "y": -10,
+          "speed": 1.35,
           "front": true,
-          "passing": true
+          "passing": true,
+          "root": 24
         }
       }
     },
@@ -420,11 +421,12 @@
           "riseOnly": true
         },
         "oak": {
-          "x": -771,
-          "y": 0,
-          "speed": 1.1,
+          "x": -804,
+          "y": -11,
+          "speed": 1.35,
           "front": true,
-          "passing": true
+          "passing": true,
+          "root": 24
         },
         "passing-trees": {
           "x": -15,
