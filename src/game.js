@@ -1088,7 +1088,11 @@ const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
 // and sound (and fullscreen on a computer) is under Nastavitve.
-function mountShell() { document.body.classList.remove('belted'); app.innerHTML = ''; app.append(SCR = h('div', { id: 'screen' })); }
+function mountShell() {
+  // an intro in a deck (src/playtest.js, showTut) goes with the screen it explained
+  if (G.tut && G.tut.deck) { G.tut = null; if (G.pauseEl) G.pauseEl.hidden = false; applyHeld(); }
+  document.body.classList.remove('belted'); app.innerHTML = ''; app.append(SCR = h('div', { id: 'screen' }));
+}
 function go(screen, arg) {
   const prev = S.screen;
   S.screen = screen;
@@ -1360,7 +1364,10 @@ function buildBattleDom() {
     : h('div', { class: 'coach', ref: el => UI.coach = el });
   UI.send = UI.clr = null;
   let battle;
-  SCR.append(battle = h('div', { class: 'battle' },
+  // One skeleton for the road and the battle (Game Director, 8 Dec 2026): the header, the scene (the animation part)
+  // and under it the deck (the interaction part). The road builds the same three (src/journey.js, renderTravel), so the
+  // scene keeps its place and size from one screen to the other; a puzzle intro opens inside the deck (showTut).
+  SCR.append(battle = h('div', { class: 'battle split' },
     h('div', { class: 'bhead' },
       h('div', { class: 't' }, B.node.title, h('small', {}, B.node.sub)),
       h('div', { class: 'meta', ref: el => UI.meta = el }), pauseBtn()),
@@ -1371,6 +1378,7 @@ function buildBattleDom() {
       h('div', { class: 'enemies', ref: el => UI.enemies = el }),
       h('div', { class: 'cards', ref: el => UI.cards = el }),
       h('div', { class: 'floats', ref: el => UI.floats = el })),
+    h('div', { class: 'deck', ref: el => UI.deck = el },
     h('div', { class: 'wordbar' },
       h('div', { class: 'word', ref: el => UI.word = el }),
       // A dragged word sends itself when the finger lifts; a tapped word is sent with a second tap on its last letter
@@ -1387,7 +1395,7 @@ function buildBattleDom() {
     h('div', { class: 'board' },
       h('div', { class: 'puzzle', ref: el => UI.puzzle = el }),
       h('aside', { class: 'side', ref: el => UI.side = el })),
-    h('div', { class: 'log', ref: el => UI.log = el })));
+    h('div', { class: 'log', ref: el => UI.log = el }))));
   bgLayers(UI.scene, nodeBg(B.node), 'battle');   // a background being A/B tested (src/backgrounds.js); variant A leaves the scene as built
   // the phone layout sizes the battle to the space below the top bar (see .battle in game.css)
   battle.style.setProperty('--battle-top', Math.round(battle.getBoundingClientRect().top + scrollY) + 'px');
