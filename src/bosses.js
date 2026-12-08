@@ -17,7 +17,8 @@
 // Charging (Game Director, 6 Dec 2026, supersedes "damage outside the event stops at the middle"): the gold mark in the
 // middle of a bar is where the boss starts to gather strength for its event. A gold ring over it fills for GATHER.sec
 // seconds by Znanje (Mirni način: GATHER.words words); while it gathers it does not strike, and the player's blows run on
-// to the end of that bar. Emptying the bar breaks the charge and the event is skipped ("this is the player's chance to
+// to the end of that bar (the word whose blow reaches the mark stops there: the window opens after it, so one strong word
+// cannot run through a charge the player never sees, 7 Dec 2026). Emptying the bar breaks the charge and the event is skipped ("this is the player's chance to
 // skip the minigame"); otherwise, when the ring is full, the event opens and its words take what is left of the bar.
 // The rules are told once, before the duel (Kako se igra: naboj, src/playtest.js); in the fight only the ring, the gold
 // pulse and the striped open part of the bar show it. Companions (Povodni mož's vile, the wyverns) still strike.
@@ -35,10 +36,11 @@ const evMid = (e, i) => Math.round(e.maxHp - (i + 0.5) * barSize(e));    // wher
 const evEnd = (e, i) => Math.max(0, Math.round(e.maxHp - (i + 1) * barSize(e)));   // where its bar ends
 const inBossEvent = e => !!(B && B.cw && B.cw.kind === 'boss' && B.cw.enemy === e);
 // the lowest health that damage outside an event may leave: the mark in the middle of the next event's bar; while the
-// boss gathers strength, the end of that bar; once the ring is full and its event waits, where it stands
+// boss gathers strength, the end of that bar (but not for the rest of the word that started it); once the ring is full
+// and its event waits, where it stands
 const bossFloor = e => {
   if (!(e.bars > 1) || (e.evDone || 0) >= e.bars) return 0;
-  if (e.gather) return evEnd(e, e.gather.i);
+  if (e.gather) return e.gather.word && e.gather.word === B.actWord ? e.hp : evEnd(e, e.gather.i);
   if (e.eventDue) return e.hp;
   return evMid(e, e.evDone || 0);
 };
@@ -60,12 +62,14 @@ function bossAfterHit(e) {
 }
 function startGather(e, i) {
   const max = gatherMax();
-  e.gather = { i, left: max, max }; e.charge = 0;   // no blow builds while it gathers
+  e.gather = { i, left: max, max, word: B.actWord || 0 }; e.charge = 0;   // no blow builds while it gathers
   log(`${e.name} zbira moč za ${evName(e)} (${S.mode === 'real' ? max + ' s' : max + ' ' + wordsWord(max)}): ta čas ne napada.`);
   sfx('bad', { rate: .55 });
   renderEnemies();
   showTut('naboj');   // the first time on a journey, if the duel's intro was not shown (the clock stops)
 }
+// a word's own blows (heroAct, giftStrike from playWord in src/game.js) run under its number, for bossFloor
+function wordBlows(wn, fn) { const b = B; b.actWord = wn; try { fn(); } finally { b.actWord = 0; } }
 const wordsWord = n => n === 1 ? 'besedo' : n === 2 ? 'besedi' : n <= 4 ? 'besede' : 'besed';
 // real time (battleTick): the ring fills; full, the event is due
 function gatherTick(dt) {
