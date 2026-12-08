@@ -3,9 +3,9 @@
     python3 build.py            # the full game  -> dist/index.html
     python3 build.py --demo     # the PC demo    -> dist-demo/index.html (GitHub Pages, .github/workflows/pages-demo.yml)
 
-The demo is the same game with EDITION.demo set (src/game.js): its road ends after data/world.json → demo.last (Bled),
-it keeps its own browser storage, and it carries only the background packs a demo player can see (the default pack of
-each region on its road), so the page is lighter to download.
+The demo is the same game with EDITION.demo set (src/game.js): its road goes to data/world.json → demo.last (since
+8 Dec 2026 the final region, so the whole road; Bled before), it keeps its own browser storage, and it carries only the
+background packs a demo player can see (the default pack of each region on its road, plus live A/B variants).
 
 Inputs:  src/index.src.html (template), src/game.css + src/title.css,
          src/game.js (battles, crosswords, events) with generated/added parts spliced in:
