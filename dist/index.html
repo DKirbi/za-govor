@@ -726,10 +726,10 @@ body.mobile .choices.three { grid-template-columns: 1fr; }
    The battle is exactly as tall as the screen below its top, and only the scene gives way: it takes the
    spare height, and shrinks (to 170 px at least) when the word bar grows, so the letter grid never moves
    under a finger mid-drag. On shorter phones it stops at 170 px and the page scrolls as before. */
-body.mobile #app:has(.battle) { padding-bottom: 0; }
-body.mobile .battle { display: flex; flex-direction: column; height: calc(100dvh - var(--battle-top, 57px)); }
-body.mobile .battle > * { flex-shrink: 0; }
-body.mobile .battle > .scene { flex: 1 1 auto; min-height: 170px; }
+body.mobile #app:has(.split) { padding-bottom: 0; }
+body.mobile .split { display: flex; flex-direction: column; height: calc(100dvh - var(--battle-top, 57px)); }
+body.mobile .split > * { flex-shrink: 0; }
+body.mobile .split > .scene { flex: 1 1 auto; min-height: 170px; }
 /* the tip is a "?" button in the scene's top-left corner, over the sky; a tap opens it as a popover (27 Nov 2026).
    The strip itself lets taps through, only the button and the open popover take them. */
 .scene > .coach-tip { position: absolute; top: 6px; left: 6px; right: 6px; z-index: 2; pointer-events: none;
@@ -791,7 +791,7 @@ body.mobile .wordbar .chips { min-height: 24px; }
     1px 1px var(--ol), -1px 1px var(--ol), 1px -1px var(--ol), -1px -1px var(--ol), 0 0 3px rgb(0 0 0 / .6); }
 
 .travelwrap { display: grid; gap: 10px; }
-.tv-intro { margin: -4px 0 0; color: var(--dim); font-style: italic; }
+.tv-intro { margin: 0; color: var(--dim); font-style: italic; }
 .regdots { display: flex; gap: 5px; margin-left: auto; align-items: center; }
 .regdots i { width: 9px; height: 9px; border-radius: 50%; background: #3a3e4b; }
 .regdots i.done { background: var(--good); } .regdots i.on { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
@@ -2090,6 +2090,54 @@ body.mobile .dialog.bag .itemlist { gap: 8px; }
 body.mobile .dialog.bag .itemrow { grid-template-columns: 34px 1fr auto; gap: 10px; padding: 9px 10px; }
 body.mobile .dialog.bag .itemrow span { line-height: 1.35; }
 
+/* ---------- One skeleton for the road and the battle (Game Director, 8 Dec 2026) ----------
+   "So we always have the two parts of the screen separated, the animation part and the interaction part": the header,
+   the scene, and the deck under it, on the road as in a battle. The road's deck is as tall as a letter-mesh battle's
+   (--deck and, in a short window, --deck-tight: src/playtest.js, deckRef), so walking into a fight moves nothing. */
+.split > .bhead { min-height: 34px; }
+/* the road's header: the region and its number, the dots of the whole road, Izhod; on a phone two rows like a battle's */
+.travelwrap .bhead .meta { display: flex; align-items: center; gap: 8px; }
+.travelwrap .bhead .regof { display: none; }
+body.mobile .travelwrap > .bhead { flex-wrap: wrap; row-gap: 0; }
+body.mobile .travelwrap > .bhead .meta { order: 3; flex-basis: 100%; margin: -2px 0 0; }
+body.mobile .travelwrap > .bhead .regof { display: inline; }
+body.mobile .travelwrap > .bhead .regdots { margin-left: 0; }
+body.mobile .travelwrap > .bhead .exitbtn { margin-left: auto; }
+.split > .deck { position: relative; display: grid; gap: 10px; align-content: start; min-width: 0; }
+body.mobile .split { gap: 8px; }
+body.mobile .split > .deck { gap: 8px; }
+.deck.road { display: flex; flex-direction: column; gap: 12px; min-height: var(--deck, 0px);
+  background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+body.tight .deck.road { min-height: var(--deck-tight, var(--deck, 0px)); }
+.deck.road > .tv-status { margin-top: auto; }
+/* "Na poti skozi Ptuj": where the party is going; three gold steps tick while it walks */
+.tv-road { display: grid; gap: 3px; }
+.tv-way { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-size: 20px; line-height: 1.25; }
+.tv-way > span { color: var(--dim); font-weight: 500; }
+.tv-way > b { font-weight: 700; }
+.tv-way .steps { display: inline-flex; gap: 4px; margin-left: 2px; align-self: center; }
+.tv-way .steps i { width: 5px; height: 5px; background: var(--gold); opacity: .25; }
+.tv-way.walking .steps i { animation: tvStep 1.2s steps(1) infinite; }
+.tv-way.walking .steps i:nth-child(2) { animation-delay: .4s; }
+.tv-way.walking .steps i:nth-child(3) { animation-delay: .8s; }
+@keyframes tvStep { 0% { opacity: 1; } 34% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .tv-way.walking .steps i { animation: none; opacity: 1; } }
+body.mobile .deck.road { gap: 10px; padding: 10px 12px; }
+body.mobile .tv-way { font-size: 17px; }
+body.mobile .deck.road .tv-intro { font-size: 13px; line-height: 1.35; }
+/* A puzzle intro opens in the deck, over the puzzle it explains; the scene stays in view (src/playtest.js, showTut).
+   Its window scrolls inside the deck and keeps Začni at its foot. */
+.overlay.tut.indeck { position: absolute; inset: 0; z-index: 30; display: block; padding: 0; background: none; }
+body.mobile .overlay.tut.indeck { padding: 0; }
+.overlay[hidden] { display: none; }   /* the pause window, stepped aside while its Kako se igra is open in the deck */
+.overlay.tut.indeck > .tutdlg { width: 100%; height: 100%; max-height: none; display: flex; flex-direction: column; overflow: hidden;
+  padding-bottom: 0; border-color: color-mix(in srgb, var(--gold) 40%, var(--line)); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .45); }
+.overlay.tut.indeck .tut-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; padding-bottom: 14px; }
+/* Začni at the deck's foot, under the whole intro however long it is */
+.overlay.tut.indeck .tut-foot { position: static; flex: none; margin: 0 -22px; }
+body.mobile .overlay.tut.indeck .tut-foot { margin: 0 -14px; }
+.deck.tutting > :not(.overlay) { visibility: hidden; }   /* nothing of the puzzle shows round the intro's edges */
+
 /* ---------- Title scene: "Za govor!" over a dusk landscape (src/title.js, art from tools/art_title.py) ----------
    Sizes are in art pixels times --s, the whole-number scale; animations move one art pixel per step. */
 .sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -2208,17 +2256,18 @@ body.mobile .title-stage + .mainmenu { margin-top: -40px; }
   "balanceNote": "Balance E (20 Nov 2026), retuned for a party of three on 29 Nov 2026 (v0.27.0), from the road simulations of the real game (tools/sim, docs/progression-design.md §4c and §4e): soft first regions, a road that rises gently from Trnovski gozd to Ljubljansko barje, and the bosses untouched, so that a Malček player at a word every 10 s wins about half of the journeys. hp / atk: enemy health and attack by region, in travel order (bosses keep their own numbers, and so do the Lintvern's wyverns; the vile beside Povodni mož grow with the region). thirdFrom: from this region on a battle has a third enemy once the party has three or more heroes. single: at most one of these in one battle. strong: from this region on, in this share of battles one enemy is strong (Silni …, Silna …), with more health and harder hits. steep: by Znanje, how much more health and how much faster attacks ordinary enemies have by the last region, growing region by region. A region's `sizes` fixes how many enemies its battles have, in order. know (29 Nov 2026): by Znanje, a further health factor for ordinary enemies region by region (missing regions: 1); Učenjak and Knjižni molj met Ptuj and Peca with Malček's numbers, and the second half is set so that Učenjak is won more often than Knjižni molj. Bosses, gods and the Lintvern's wyverns ignore it, and the lists stop at Ljubljansko barje, so Ljubljanica (the vile beside Povodni mož too) and the castle are as before. Ptuj's health is otherwise Malček's on every Znanje, and a lost battle there never ends the journey. escort (Ljubljanica, Game Director 20 Nov 2026): in the boss battle the vile beside Povodni mož hit weaker (atk ×) and every third move (pattern) heal him for `heal` of his health while they and he stand.",
   "balance": { "hp": [ 1, 0.7, 1.0, 1.6, 1.25, 1.55, 1.75, 2.2, 3.65, 3.65 ], "atk": [ 1, 0.7, 0.95, 1.15, 1.15, 1.25, 1.4, 1.6, 2.0, 2.0 ], "know": { "ucenjak": [ 1.25, 1.35, 1.1, 0.8, 0.8, 0.8, 0.8, 0.8 ], "molj": [ 1.35, 1.15, 1.0, 1.25, 1.38, 1.38, 1.38, 1.38 ] }, "thirdFrom": "bled", "single": [ "pesjan" ],
     "strong": { "from": "gozd", "chance": 0.4, "hp": 1.6, "atk": 1.25 }, "steep": { "malcek": [ 0, 0 ], "ucenjak": [ 0, 0 ], "molj": [ 0.35, 0.18 ] } },
+  "viaNote": "A region's `via` finishes the line under the travel scene, Na poti … (Game Director, 8 Dec 2026: the road's deck says where the party is going): a preposition and the place in its case, Slovene. PROPOSED wording, waiting for the Game Director's review.",
   "regions": [
-    { "id": "ptuj", "name": "Ptuj", "bg": "ptuj", "intro": "Pustni čas na Ptuju. Kurenti z zvonci preganjajo zimo, a letos se noče umakniti.", "stops": [ "battle", "hero", "battle", "event", "battle", "well", "battle" ], "sizes": [ 1, 1, 2, 2 ], "pool": [ "skrat", "vesca" ] },
-    { "id": "peca", "name": "Peca", "bg": "peca", "intro": "Pod goro Peco spi kralj Matjaž s svojo vojsko. Nad votlino krožijo krokarji.", "stops": [ "battle", "god", "event", "battle", "hero", "well", "battle" ], "pool": [ "perkmandeljc", "skrat", "pesjan" ] },
-    { "id": "triglav", "name": "Triglav", "bg": "triglav", "intro": "Kraljestvo Zlatoroga. S Prisanka gleda v dolino okamnela Ajdovska deklica.", "stops": [ "battle", "god", "event", "hero", "battle", "shop", "well", "battle" ], "pool": [ "pesjan", "perkmandeljc", "vesca" ] },
-    { "id": "bled", "name": "Bled", "bg": "bled", "intro": "Otok sredi jezera. Po izročilu je na njem stalo svetišče boginje Žive.", "stops": [ "battle", "god", "event", "battle", "well", "battle" ], "pool": [ "vila", "vesca", "skrat" ] },
-    { "id": "gozd", "name": "Trnovski gozd", "bg": "gozd", "intro": "Temen gozd nad Vipavsko dolino. Po tej poti je Krpan tovoril sol; ponoči tod ne hodi nihče.", "stops": [ "battle", "god", "event", "hero", "battle", "well", "battle" ], "pool": [ "mora", "volkodlak", "vesca" ] },
-    { "id": "piran", "name": "Piranske soline", "bg": "piran", "intro": "Sol, morje in burja. Na obali Lepa Vida pere in gleda čez morje.", "stops": [ "battle", "god", "event", "shop", "hero", "battle", "well", "battle" ], "pool": [ "vila", "pesjan", "mora" ] },
-    { "id": "predjama", "name": "Predjamski grad", "bg": "predjama", "intro": "Grad v skalni steni. Erazem ga je branil leto in dan, hrano pa je dobival po skrivnem rovu.", "stops": [ "battle", "event", "hero", "battle", "well", "elite" ], "pool": [ "mladic", "perkmandeljc", "volkodlak" ] },
-    { "id": "barje", "name": "Ljubljansko barje", "bg": "barje", "intro": "Megla, kolišča in škrati. Do Ljubljane ni več daleč.", "stops": [ "battle", "god", "event", "hero", "battle", "shop", "well", "battle" ], "pool": [ "skrat", "mora", "volkodlak", "vila" ] },
-    { "id": "reka", "name": "Ljubljanica", "bg": "ljubljanica", "intro": "Reka sedmih imen. Pod Tromostovjem čaka Povodni mož.", "stops": [ "event", "battle", "hero", "battle", "well", "boss" ], "pool": [ "vila", "mora" ], "boss": [ "vila", "povodni", "vila" ], "escort": { "key": "vila", "of": "povodni", "atk": 0.75, "heal": 0.08, "pattern": [ "attack", "flood", "heal" ] } },
-    { "id": "grad", "name": "Ljubljanski grad", "bg": "grad", "intro": "Na grajskem griču gnezdi Lintvern, ljubljanski zmaj. Tu se pot konča.", "stops": [ "event", "shop", "well", "boss" ], "pool": [], "boss": [ "lintvern" ], "adds": { "key": "zmajcek", "max": 2 } }
+    { "id": "ptuj", "name": "Ptuj", "via": "skozi Ptuj", "bg": "ptuj", "intro": "Pustni čas na Ptuju. Kurenti z zvonci preganjajo zimo, a letos se noče umakniti.", "stops": [ "battle", "hero", "battle", "event", "battle", "well", "battle" ], "sizes": [ 1, 1, 2, 2 ], "pool": [ "skrat", "vesca" ] },
+    { "id": "peca", "name": "Peca", "via": "pod Peco", "bg": "peca", "intro": "Pod goro Peco spi kralj Matjaž s svojo vojsko. Nad votlino krožijo krokarji.", "stops": [ "battle", "god", "event", "battle", "hero", "well", "battle" ], "pool": [ "perkmandeljc", "skrat", "pesjan" ] },
+    { "id": "triglav", "name": "Triglav", "via": "čez Triglav", "bg": "triglav", "intro": "Kraljestvo Zlatoroga. S Prisanka gleda v dolino okamnela Ajdovska deklica.", "stops": [ "battle", "god", "event", "hero", "battle", "shop", "well", "battle" ], "pool": [ "pesjan", "perkmandeljc", "vesca" ] },
+    { "id": "bled", "name": "Bled", "via": "skozi Bled", "bg": "bled", "intro": "Otok sredi jezera. Po izročilu je na njem stalo svetišče boginje Žive.", "stops": [ "battle", "god", "event", "battle", "well", "battle" ], "pool": [ "vila", "vesca", "skrat" ] },
+    { "id": "gozd", "name": "Trnovski gozd", "via": "skozi Trnovski gozd", "bg": "gozd", "intro": "Temen gozd nad Vipavsko dolino. Po tej poti je Krpan tovoril sol; ponoči tod ne hodi nihče.", "stops": [ "battle", "god", "event", "hero", "battle", "well", "battle" ], "pool": [ "mora", "volkodlak", "vesca" ] },
+    { "id": "piran", "name": "Piranske soline", "via": "čez Piranske soline", "bg": "piran", "intro": "Sol, morje in burja. Na obali Lepa Vida pere in gleda čez morje.", "stops": [ "battle", "god", "event", "shop", "hero", "battle", "well", "battle" ], "pool": [ "vila", "pesjan", "mora" ] },
+    { "id": "predjama", "name": "Predjamski grad", "via": "pod Predjamskim gradom", "bg": "predjama", "intro": "Grad v skalni steni. Erazem ga je branil leto in dan, hrano pa je dobival po skrivnem rovu.", "stops": [ "battle", "event", "hero", "battle", "well", "elite" ], "pool": [ "mladic", "perkmandeljc", "volkodlak" ] },
+    { "id": "barje", "name": "Ljubljansko barje", "via": "čez Ljubljansko barje", "bg": "barje", "intro": "Megla, kolišča in škrati. Do Ljubljane ni več daleč.", "stops": [ "battle", "god", "event", "hero", "battle", "shop", "well", "battle" ], "pool": [ "skrat", "mora", "volkodlak", "vila" ] },
+    { "id": "reka", "name": "Ljubljanica", "via": "ob Ljubljanici", "bg": "ljubljanica", "intro": "Reka sedmih imen. Pod Tromostovjem čaka Povodni mož.", "stops": [ "event", "battle", "hero", "battle", "well", "boss" ], "pool": [ "vila", "mora" ], "boss": [ "vila", "povodni", "vila" ], "escort": { "key": "vila", "of": "povodni", "atk": 0.75, "heal": 0.08, "pattern": [ "attack", "flood", "heal" ] } },
+    { "id": "grad", "name": "Ljubljanski grad", "via": "na grajski grič", "bg": "grad", "intro": "Na grajskem griču gnezdi Lintvern, ljubljanski zmaj. Tu se pot konča.", "stops": [ "event", "shop", "well", "boss" ], "pool": [], "boss": [ "lintvern" ], "adds": { "key": "zmajcek", "max": 2 } }
   ],
   "items": [
     { "id": "perunova-sekira", "name": "Perunova sekira", "kind": "relic", "price": 60, "text": "Vsi udarci junakov +15 %.", "icon": [ "axe", "#c9ced8", "#8492a6" ] },
@@ -3606,12 +3655,16 @@ const xpNeed = () => 100 * S.level;
 const letterEq = (tile, typed) => tile === typed;
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.39.0", "stage": "zaprta alfa", "commit": ""};
+const BUILD = {"version": "0.40.0", "stage": "zaprta alfa", "commit": ""};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
 // and sound (and fullscreen on a computer) is under Nastavitve.
-function mountShell() { document.body.classList.remove('belted'); app.innerHTML = ''; app.append(SCR = h('div', { id: 'screen' })); }
+function mountShell() {
+  // an intro in a deck (src/playtest.js, showTut) goes with the screen it explained
+  if (G.tut && G.tut.deck) { G.tut = null; if (G.pauseEl) G.pauseEl.hidden = false; applyHeld(); }
+  document.body.classList.remove('belted'); app.innerHTML = ''; app.append(SCR = h('div', { id: 'screen' }));
+}
 function go(screen, arg) {
   const prev = S.screen;
   S.screen = screen;
@@ -3883,7 +3936,10 @@ function buildBattleDom() {
     : h('div', { class: 'coach', ref: el => UI.coach = el });
   UI.send = UI.clr = null;
   let battle;
-  SCR.append(battle = h('div', { class: 'battle' },
+  // One skeleton for the road and the battle (Game Director, 8 Dec 2026): the header, the scene (the animation part)
+  // and under it the deck (the interaction part). The road builds the same three (src/journey.js, renderTravel), so the
+  // scene keeps its place and size from one screen to the other; a puzzle intro opens inside the deck (showTut).
+  SCR.append(battle = h('div', { class: 'battle split' },
     h('div', { class: 'bhead' },
       h('div', { class: 't' }, B.node.title, h('small', {}, B.node.sub)),
       h('div', { class: 'meta', ref: el => UI.meta = el }), pauseBtn()),
@@ -3894,6 +3950,7 @@ function buildBattleDom() {
       h('div', { class: 'enemies', ref: el => UI.enemies = el }),
       h('div', { class: 'cards', ref: el => UI.cards = el }),
       h('div', { class: 'floats', ref: el => UI.floats = el })),
+    h('div', { class: 'deck', ref: el => UI.deck = el },
     h('div', { class: 'wordbar' },
       h('div', { class: 'word', ref: el => UI.word = el }),
       // A dragged word sends itself when the finger lifts; a tapped word is sent with a second tap on its last letter
@@ -3910,7 +3967,7 @@ function buildBattleDom() {
     h('div', { class: 'board' },
       h('div', { class: 'puzzle', ref: el => UI.puzzle = el }),
       h('aside', { class: 'side', ref: el => UI.side = el })),
-    h('div', { class: 'log', ref: el => UI.log = el })));
+    h('div', { class: 'log', ref: el => UI.log = el }))));
   bgLayers(UI.scene, nodeBg(B.node), 'battle');   // a background being A/B tested (src/backgrounds.js); variant A leaves the scene as built
   // the phone layout sizes the battle to the space below the top bar (see .battle in game.css)
   battle.style.setProperty('--battle-top', Math.round(battle.getBoundingClientRect().top + scrollY) + 'px');
@@ -6460,17 +6517,29 @@ function renderTravel() {
   if (R.ri < WORLD.regions.length - 1) { T.layer.append(sign); T.objs.push({ x: R.endX, el: sign }); }
   HEROES.forEach((hr, k) => { const st = S.heroes[k], el = spriteEl(hr.id, hr.c, st.down ? 'down' : ''); el.addEventListener('click', () => healTap(k)); T.party.append(el); });
 
-  SCR.append(h('div', { class: 'travelwrap' },
+  // The battle's skeleton (Game Director, 8 Dec 2026): header, scene, and under it the deck, the interaction part. The
+  // deck is as tall as a letter-mesh battle's (fitScreen sets it, src/playtest.js, deckRef), so walking into a fight moves
+  // nothing; on the road it says where the party is going and holds the stop's choices, and a puzzle intro opens in it.
+  const of = `pokrajina ${R.ri + 1} od ${WORLD.regions.length}`;
+  const wrap = h('div', { class: 'travelwrap split' },
     h('div', { class: 'bhead' },
-      h('div', { class: 't' }, reg.name, h('small', {}, `pokrajina ${R.ri + 1} od ${WORLD.regions.length}`)),
-      // a cut demo shows the whole road: the regions after its last one are greyed out, "v polni igri"
-      h('div', { class: 'regdots', title: 'Pot do Ljubljanskega gradu' }, WORLD.regions.map((r, i) => h('i', { class: i < R.ri ? 'done' : i === R.ri ? 'on' : inDemo(i) ? '' : 'locked',
-        title: inDemo(i) ? r.name : `${r.name} (v polni igri)` }))),
+      h('div', { class: 't' }, reg.name, h('small', {}, of)),
+      // the header's second line on a phone, as in a battle: the region's number and the dots
+      h('div', { class: 'meta' }, h('span', { class: 'regof' }, of),
+        // a cut demo shows the whole road: the regions after its last one are greyed out, "v polni igri"
+        h('div', { class: 'regdots', title: 'Pot do Ljubljanskega gradu' }, WORLD.regions.map((r, i) => h('i', { class: i < R.ri ? 'done' : i === R.ri ? 'on' : inDemo(i) ? '' : 'locked',
+          title: inDemo(i) ? r.name : `${r.name} (v polni igri)` })))),
       exitBtn('small')),
-    h('p', { class: 'tv-intro' }, reg.intro),
     scene,
-    h('div', { class: 'tv-prompt', ref: el => T.prompt = el }),
-    h('div', { class: 'tv-status', ref: el => T.status = el })));
+    h('div', { class: 'deck road', ref: el => T.deck = el },
+      h('div', { class: 'tv-road' },
+        h('div', { class: 'tv-way', ref: el => T.way = el }, h('span', {}, 'Na poti'), ' ', h('b', {}, reg.via || reg.name), h('i', { class: 'steps', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))),
+        h('p', { class: 'tv-intro' }, reg.intro)),
+      h('div', { class: 'tv-prompt', ref: el => T.prompt = el }),
+      h('div', { class: 'tv-status', ref: el => T.status = el })));
+  SCR.append(wrap);
+  // a phone sizes the road like its battle: as tall as the screen below its top, the scene taking what the deck leaves
+  wrap.style.setProperty('--battle-top', Math.round(wrap.getBoundingClientRect().top + scrollY) + 'px');
   if (!R.prompt) { const n = nextStop(); if (n && Math.abs(n.x - R.x) < 1) R.prompt = promptFor(n); else if (!n && R.x >= R.endX - 1) R.prompt = promptFor(null); }
   renderTravelPanel(); layoutTravel();
 }
@@ -6516,6 +6585,7 @@ function layoutTravel() {
   T.scene.style.backgroundPositionX = Math.round(-pan * clamp(R.x / R.endX, 0, 1)) + 'px';
   if (T.pbg) bgPlace(T.pbg, R.x * k, R.endX ? R.x / R.endX : 0, performance.now());   // the layers scroll with the road, each at its own speed
   T.scene.classList.toggle('walking', !!R.walking);
+  if (T.way) T.way.classList.toggle('walking', !!R.walking);
 }
 function travelTick(dt) {
   const R = S.run, T = UI.tv; if (!R || !T || !T.scene || !document.body.contains(T.scene) || S.bagEl) return;
@@ -7364,28 +7434,37 @@ function showTut(kind, force) {
   TUT_SEEN.add(kind); saveTutSeen();
   const T = TUT[kind](), fromPause = G.paused;
   if (!fromPause) dropFocus();
+  // A screen with the skeleton (battle, road) opens the intro in its deck, over the puzzle it explains, and the scene
+  // stays in view above it (Game Director, 8 Dec 2026). Asked from the pause window, that window steps aside until Nazaj.
+  // The chest, the rock slide and the darts have no scene yet: their intro is still a window over the whole screen.
+  const deck = SCR && SCR.querySelector('.split > .deck');
   let first;
-  const el = h('div', { class: 'overlay tut', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Kako se igra: ' + T.title }, h('div', { class: 'dialog tutdlg' },
-    h('div', { class: 'tut-k' }, 'Kako se igra', h('span', { class: 'stop' }, 'čas stoji')),
-    h('h2', {}, T.title),
-    h('p', { class: 'tut-lead' }, T.lead),
-    h('div', { class: 'tut-body' },
-      h('figure', { class: 'tut-fig' }, h('div', { class: 'tut-cap' }, T.cap || 'Primer rešene uganke'), T.fig),
-      h('div', {},
-        h('ol', { class: 'tut-steps' }, T.steps.filter(Boolean).map(s => h('li', {}, h('span', {}, s)))),
-        h('p', { class: 'tut-time' + (T.calm ? ' calm' : '') }, T.time))),
+  const el = h('div', { class: 'overlay tut' + (deck ? ' indeck' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Kako se igra: ' + T.title }, h('div', { class: 'dialog tutdlg' },
+    h('div', { class: 'tut-scroll' },   // in a deck only this part scrolls, Začni stays at the foot
+      h('div', { class: 'tut-k' }, 'Kako se igra', h('span', { class: 'stop' }, 'čas stoji')),
+      h('h2', {}, T.title),
+      h('p', { class: 'tut-lead' }, T.lead),
+      h('div', { class: 'tut-body' },
+        h('figure', { class: 'tut-fig' }, h('div', { class: 'tut-cap' }, T.cap || 'Primer rešene uganke'), T.fig),
+        h('div', {},
+          h('ol', { class: 'tut-steps' }, T.steps.filter(Boolean).map(s => h('li', {}, h('span', {}, s)))),
+          h('p', { class: 'tut-time' + (T.calm ? ' calm' : '') }, T.time)))),
     h('div', { class: 'tut-foot' },
       h('span', { class: 'muted' }, fromPause ? 'Čas stoji tudi v premoru.' : 'Čas steče šele, ko začneš. Razlaga je vedno na voljo v premoru.'),
       h('button', { class: 'btn primary', ref: b => first = b, onclick: closeTut }, fromPause ? 'Nazaj ' : 'Začni ', K('Enter')))));
-  document.body.append(el);
-  G.tut = { kind, el, fromPause };
+  (deck || document.body).append(el);
+  if (deck) deck.classList.add('tutting');
+  if (deck && fromPause && G.pauseEl) G.pauseEl.hidden = true;
+  G.tut = { kind, el, fromPause, deck };
   applyHeld();
-  first.focus();
+  first.focus({ preventScroll: true });
   return true;
 }
 function closeTut() {
   const T = G.tut; if (!T) return;
   T.el.remove(); G.tut = null;
+  if (T.deck) T.deck.classList.remove('tutting');
+  if (G.pauseEl) G.pauseEl.hidden = false;
   applyHeld();
   if (T.fromPause && G.pauseEl) { const b = $('.btn.primary', G.pauseEl); if (b) b.focus(); }
   else refocusPuzzle(true);
@@ -7431,14 +7510,48 @@ const FIT = { battle: 1, result: 1, chest: 1, trap: 1, darts: 1, travel: 1, hero
 // and only a short window takes the scene down to its old minimum.
 const SCENE_H = 430, SCENE_MIN = 240, FIT_ZOOM = 0.85, APP_W = 1000, APP_PAD = 32;
 let ZOOM = 1, fitRaf = 0;
+
+// One skeleton for the road and the battle (Game Director, 8 Dec 2026: "so we always have the two parts of the screen
+// separated, the animation part and the interaction part"): a header, the scene, and the deck under it. The road's deck
+// is as tall as a letter-mesh battle's, so the two screens need the same height, fitScreen cuts and scales them the same,
+// and walking into a fight moves nothing. Each battle measures its deck at every fit, with the key legend and without it
+// (body.tight), by layout, Znanje and party size, and the numbers are kept between visits. Until a battle has been
+// measured, the nearest measured one (or a typical one) stands in.
+const DECK_GUESS = { pc: [611, 566], phone: [510, 510] };
+const DECK = (() => { try { const d = JSON.parse(localStorage.getItem('zg-deck') || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } })();
+// layout | Znanje | heroes | the deck's width (text wraps by it), to 10 px
+const deckKey = deck => [S.mobile ? 'phone' : 'pc', S.know, HEROES.length, Math.round(deck.getBoundingClientRect().width / 10) * 10].join('|');
+function deckRef(deck) {
+  const k = deckKey(deck); if (DECK[k]) return DECK[k];
+  const [lay, know, n, w] = k.split('|'), d = x => Math.abs(x[2] - n) * 1e4 + Math.abs(x[3] - w);
+  const near = Object.keys(DECK).map(x => x.split('|')).filter(x => x[0] === lay && x[1] === know).sort((a, b) => d(a) - d(b))[0];
+  return near ? DECK[near.join('|')] : DECK_GUESS[lay];
+}
+// with the zoom reset (fitScreen): a battle on its letter mesh notes its deck, the road takes the nearest noted one
+function fitDeck() {
+  const deck = SCR.querySelector('.split > .deck'); if (!deck) return;
+  if (deck.classList.contains('road')) { const [full, tight] = deckRef(deck); deck.style.setProperty('--deck', full + 'px'); deck.style.setProperty('--deck-tight', tight + 'px'); return; }
+  if (S.screen !== 'battle' || !B || B.cw || B.over || !HEROES.length) return;
+  const hgt = () => Math.round(deck.getBoundingClientRect().height * 10) / 10;
+  const was = document.body.classList.contains('tight'), full = hgt();
+  document.body.classList.add('tight'); const tight = hgt();   // a phone has no key legend: the same
+  document.body.classList.toggle('tight', was);
+  const k = deckKey(deck), old = DECK[k];
+  if (full < 80 || (old && old[0] === full && old[1] === tight)) return;
+  DECK[k] = [full, tight];
+  const ks = Object.keys(DECK); if (ks.length > 40) delete DECK[ks[0]];   // a few windows' worth is plenty
+  try { localStorage.setItem('zg-deck', JSON.stringify(DECK)); } catch (e) { /* no storage */ }
+}
+
 function fitScreen() {
   if (!SCR) return;
   // a screen with fixed belts (src/menu.js, belts) scrolls its middle instead of shrinking to the window
   const on = !S.mobile && !!FIT[S.screen] && !document.body.classList.contains('belted'), fs = isFs();
-  const scene = SCR.querySelector('.battle > .scene');
+  const scene = SCR.querySelector('.split > .scene');   // the battle's and the road's (the same skeleton)
   SCR.style.zoom = ''; app.style.maxWidth = ''; if (scene) scene.style.height = '';
   document.body.classList.toggle('fit', on); document.body.classList.remove('tight');
   ZOOM = 1;
+  fitDeck();
   if (!on) return;
   const top = SCR.getBoundingClientRect().top + window.scrollY;
   const avail = window.innerHeight - top - 12;

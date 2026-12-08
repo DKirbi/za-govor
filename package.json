@@ -1,6 +1,6 @@
 {
   "name": "za-govor",
-  "version": "0.39.0",
+  "version": "0.40.0",
   "config": {
     "stage": "zaprta alfa"
   },
@@ -30,6 +30,7 @@
     "test:achievements": "node tests/achievements.test.js",
     "test:picker": "node tests/picker.test.js",
     "test:screens": "node tests/screens.test.js",
+    "test:split": "node tests/split.test.js",
     "test:wheel": "node tests/wheel.test.js",
     "test:demo": "node tests/demo.test.js",
     "screenshots": "node tools/readme-shots.js",

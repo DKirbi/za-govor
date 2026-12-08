@@ -272,28 +272,37 @@ function showTut(kind, force) {
   TUT_SEEN.add(kind); saveTutSeen();
   const T = TUT[kind](), fromPause = G.paused;
   if (!fromPause) dropFocus();
+  // A screen with the skeleton (battle, road) opens the intro in its deck, over the puzzle it explains, and the scene
+  // stays in view above it (Game Director, 8 Dec 2026). Asked from the pause window, that window steps aside until Nazaj.
+  // The chest, the rock slide and the darts have no scene yet: their intro is still a window over the whole screen.
+  const deck = SCR && SCR.querySelector('.split > .deck');
   let first;
-  const el = h('div', { class: 'overlay tut', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Kako se igra: ' + T.title }, h('div', { class: 'dialog tutdlg' },
-    h('div', { class: 'tut-k' }, 'Kako se igra', h('span', { class: 'stop' }, 'čas stoji')),
-    h('h2', {}, T.title),
-    h('p', { class: 'tut-lead' }, T.lead),
-    h('div', { class: 'tut-body' },
-      h('figure', { class: 'tut-fig' }, h('div', { class: 'tut-cap' }, T.cap || 'Primer rešene uganke'), T.fig),
-      h('div', {},
-        h('ol', { class: 'tut-steps' }, T.steps.filter(Boolean).map(s => h('li', {}, h('span', {}, s)))),
-        h('p', { class: 'tut-time' + (T.calm ? ' calm' : '') }, T.time))),
+  const el = h('div', { class: 'overlay tut' + (deck ? ' indeck' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Kako se igra: ' + T.title }, h('div', { class: 'dialog tutdlg' },
+    h('div', { class: 'tut-scroll' },   // in a deck only this part scrolls, Začni stays at the foot
+      h('div', { class: 'tut-k' }, 'Kako se igra', h('span', { class: 'stop' }, 'čas stoji')),
+      h('h2', {}, T.title),
+      h('p', { class: 'tut-lead' }, T.lead),
+      h('div', { class: 'tut-body' },
+        h('figure', { class: 'tut-fig' }, h('div', { class: 'tut-cap' }, T.cap || 'Primer rešene uganke'), T.fig),
+        h('div', {},
+          h('ol', { class: 'tut-steps' }, T.steps.filter(Boolean).map(s => h('li', {}, h('span', {}, s)))),
+          h('p', { class: 'tut-time' + (T.calm ? ' calm' : '') }, T.time)))),
     h('div', { class: 'tut-foot' },
       h('span', { class: 'muted' }, fromPause ? 'Čas stoji tudi v premoru.' : 'Čas steče šele, ko začneš. Razlaga je vedno na voljo v premoru.'),
       h('button', { class: 'btn primary', ref: b => first = b, onclick: closeTut }, fromPause ? 'Nazaj ' : 'Začni ', K('Enter')))));
-  document.body.append(el);
-  G.tut = { kind, el, fromPause };
+  (deck || document.body).append(el);
+  if (deck) deck.classList.add('tutting');
+  if (deck && fromPause && G.pauseEl) G.pauseEl.hidden = true;
+  G.tut = { kind, el, fromPause, deck };
   applyHeld();
-  first.focus();
+  first.focus({ preventScroll: true });
   return true;
 }
 function closeTut() {
   const T = G.tut; if (!T) return;
   T.el.remove(); G.tut = null;
+  if (T.deck) T.deck.classList.remove('tutting');
+  if (G.pauseEl) G.pauseEl.hidden = false;
   applyHeld();
   if (T.fromPause && G.pauseEl) { const b = $('.btn.primary', G.pauseEl); if (b) b.focus(); }
   else refocusPuzzle(true);
@@ -339,14 +348,48 @@ const FIT = { battle: 1, result: 1, chest: 1, trap: 1, darts: 1, travel: 1, hero
 // and only a short window takes the scene down to its old minimum.
 const SCENE_H = 430, SCENE_MIN = 240, FIT_ZOOM = 0.85, APP_W = 1000, APP_PAD = 32;
 let ZOOM = 1, fitRaf = 0;
+
+// One skeleton for the road and the battle (Game Director, 8 Dec 2026: "so we always have the two parts of the screen
+// separated, the animation part and the interaction part"): a header, the scene, and the deck under it. The road's deck
+// is as tall as a letter-mesh battle's, so the two screens need the same height, fitScreen cuts and scales them the same,
+// and walking into a fight moves nothing. Each battle measures its deck at every fit, with the key legend and without it
+// (body.tight), by layout, Znanje and party size, and the numbers are kept between visits. Until a battle has been
+// measured, the nearest measured one (or a typical one) stands in.
+const DECK_GUESS = { pc: [611, 566], phone: [510, 510] };
+const DECK = (() => { try { const d = JSON.parse(localStorage.getItem('zg-deck') || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } })();
+// layout | Znanje | heroes | the deck's width (text wraps by it), to 10 px
+const deckKey = deck => [S.mobile ? 'phone' : 'pc', S.know, HEROES.length, Math.round(deck.getBoundingClientRect().width / 10) * 10].join('|');
+function deckRef(deck) {
+  const k = deckKey(deck); if (DECK[k]) return DECK[k];
+  const [lay, know, n, w] = k.split('|'), d = x => Math.abs(x[2] - n) * 1e4 + Math.abs(x[3] - w);
+  const near = Object.keys(DECK).map(x => x.split('|')).filter(x => x[0] === lay && x[1] === know).sort((a, b) => d(a) - d(b))[0];
+  return near ? DECK[near.join('|')] : DECK_GUESS[lay];
+}
+// with the zoom reset (fitScreen): a battle on its letter mesh notes its deck, the road takes the nearest noted one
+function fitDeck() {
+  const deck = SCR.querySelector('.split > .deck'); if (!deck) return;
+  if (deck.classList.contains('road')) { const [full, tight] = deckRef(deck); deck.style.setProperty('--deck', full + 'px'); deck.style.setProperty('--deck-tight', tight + 'px'); return; }
+  if (S.screen !== 'battle' || !B || B.cw || B.over || !HEROES.length) return;
+  const hgt = () => Math.round(deck.getBoundingClientRect().height * 10) / 10;
+  const was = document.body.classList.contains('tight'), full = hgt();
+  document.body.classList.add('tight'); const tight = hgt();   // a phone has no key legend: the same
+  document.body.classList.toggle('tight', was);
+  const k = deckKey(deck), old = DECK[k];
+  if (full < 80 || (old && old[0] === full && old[1] === tight)) return;
+  DECK[k] = [full, tight];
+  const ks = Object.keys(DECK); if (ks.length > 40) delete DECK[ks[0]];   // a few windows' worth is plenty
+  try { localStorage.setItem('zg-deck', JSON.stringify(DECK)); } catch (e) { /* no storage */ }
+}
+
 function fitScreen() {
   if (!SCR) return;
   // a screen with fixed belts (src/menu.js, belts) scrolls its middle instead of shrinking to the window
   const on = !S.mobile && !!FIT[S.screen] && !document.body.classList.contains('belted'), fs = isFs();
-  const scene = SCR.querySelector('.battle > .scene');
+  const scene = SCR.querySelector('.split > .scene');   // the battle's and the road's (the same skeleton)
   SCR.style.zoom = ''; app.style.maxWidth = ''; if (scene) scene.style.height = '';
   document.body.classList.toggle('fit', on); document.body.classList.remove('tight');
   ZOOM = 1;
+  fitDeck();
   if (!on) return;
   const top = SCR.getBoundingClientRect().top + window.scrollY;
   const avail = window.innerHeight - top - 12;

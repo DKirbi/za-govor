@@ -418,17 +418,29 @@ function renderTravel() {
   if (R.ri < WORLD.regions.length - 1) { T.layer.append(sign); T.objs.push({ x: R.endX, el: sign }); }
   HEROES.forEach((hr, k) => { const st = S.heroes[k], el = spriteEl(hr.id, hr.c, st.down ? 'down' : ''); el.addEventListener('click', () => healTap(k)); T.party.append(el); });
 
-  SCR.append(h('div', { class: 'travelwrap' },
+  // The battle's skeleton (Game Director, 8 Dec 2026): header, scene, and under it the deck, the interaction part. The
+  // deck is as tall as a letter-mesh battle's (fitScreen sets it, src/playtest.js, deckRef), so walking into a fight moves
+  // nothing; on the road it says where the party is going and holds the stop's choices, and a puzzle intro opens in it.
+  const of = `pokrajina ${R.ri + 1} od ${WORLD.regions.length}`;
+  const wrap = h('div', { class: 'travelwrap split' },
     h('div', { class: 'bhead' },
-      h('div', { class: 't' }, reg.name, h('small', {}, `pokrajina ${R.ri + 1} od ${WORLD.regions.length}`)),
-      // a cut demo shows the whole road: the regions after its last one are greyed out, "v polni igri"
-      h('div', { class: 'regdots', title: 'Pot do Ljubljanskega gradu' }, WORLD.regions.map((r, i) => h('i', { class: i < R.ri ? 'done' : i === R.ri ? 'on' : inDemo(i) ? '' : 'locked',
-        title: inDemo(i) ? r.name : `${r.name} (v polni igri)` }))),
+      h('div', { class: 't' }, reg.name, h('small', {}, of)),
+      // the header's second line on a phone, as in a battle: the region's number and the dots
+      h('div', { class: 'meta' }, h('span', { class: 'regof' }, of),
+        // a cut demo shows the whole road: the regions after its last one are greyed out, "v polni igri"
+        h('div', { class: 'regdots', title: 'Pot do Ljubljanskega gradu' }, WORLD.regions.map((r, i) => h('i', { class: i < R.ri ? 'done' : i === R.ri ? 'on' : inDemo(i) ? '' : 'locked',
+          title: inDemo(i) ? r.name : `${r.name} (v polni igri)` })))),
       exitBtn('small')),
-    h('p', { class: 'tv-intro' }, reg.intro),
     scene,
-    h('div', { class: 'tv-prompt', ref: el => T.prompt = el }),
-    h('div', { class: 'tv-status', ref: el => T.status = el })));
+    h('div', { class: 'deck road', ref: el => T.deck = el },
+      h('div', { class: 'tv-road' },
+        h('div', { class: 'tv-way', ref: el => T.way = el }, h('span', {}, 'Na poti'), ' ', h('b', {}, reg.via || reg.name), h('i', { class: 'steps', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))),
+        h('p', { class: 'tv-intro' }, reg.intro)),
+      h('div', { class: 'tv-prompt', ref: el => T.prompt = el }),
+      h('div', { class: 'tv-status', ref: el => T.status = el })));
+  SCR.append(wrap);
+  // a phone sizes the road like its battle: as tall as the screen below its top, the scene taking what the deck leaves
+  wrap.style.setProperty('--battle-top', Math.round(wrap.getBoundingClientRect().top + scrollY) + 'px');
   if (!R.prompt) { const n = nextStop(); if (n && Math.abs(n.x - R.x) < 1) R.prompt = promptFor(n); else if (!n && R.x >= R.endX - 1) R.prompt = promptFor(null); }
   renderTravelPanel(); layoutTravel();
 }
@@ -474,6 +486,7 @@ function layoutTravel() {
   T.scene.style.backgroundPositionX = Math.round(-pan * clamp(R.x / R.endX, 0, 1)) + 'px';
   if (T.pbg) bgPlace(T.pbg, R.x * k, R.endX ? R.x / R.endX : 0, performance.now());   // the layers scroll with the road, each at its own speed
   T.scene.classList.toggle('walking', !!R.walking);
+  if (T.way) T.way.classList.toggle('walking', !!R.walking);
 }
 function travelTick(dt) {
   const R = S.run, T = UI.tv; if (!R || !T || !T.scene || !document.body.contains(T.scene) || S.bagEl) return;

@@ -657,10 +657,10 @@ body.mobile .choices.three { grid-template-columns: 1fr; }
    The battle is exactly as tall as the screen below its top, and only the scene gives way: it takes the
    spare height, and shrinks (to 170 px at least) when the word bar grows, so the letter grid never moves
    under a finger mid-drag. On shorter phones it stops at 170 px and the page scrolls as before. */
-body.mobile #app:has(.battle) { padding-bottom: 0; }
-body.mobile .battle { display: flex; flex-direction: column; height: calc(100dvh - var(--battle-top, 57px)); }
-body.mobile .battle > * { flex-shrink: 0; }
-body.mobile .battle > .scene { flex: 1 1 auto; min-height: 170px; }
+body.mobile #app:has(.split) { padding-bottom: 0; }
+body.mobile .split { display: flex; flex-direction: column; height: calc(100dvh - var(--battle-top, 57px)); }
+body.mobile .split > * { flex-shrink: 0; }
+body.mobile .split > .scene { flex: 1 1 auto; min-height: 170px; }
 /* the tip is a "?" button in the scene's top-left corner, over the sky; a tap opens it as a popover (27 Nov 2026).
    The strip itself lets taps through, only the button and the open popover take them. */
 .scene > .coach-tip { position: absolute; top: 6px; left: 6px; right: 6px; z-index: 2; pointer-events: none;
@@ -722,7 +722,7 @@ body.mobile .wordbar .chips { min-height: 24px; }
     1px 1px var(--ol), -1px 1px var(--ol), 1px -1px var(--ol), -1px -1px var(--ol), 0 0 3px rgb(0 0 0 / .6); }
 
 .travelwrap { display: grid; gap: 10px; }
-.tv-intro { margin: -4px 0 0; color: var(--dim); font-style: italic; }
+.tv-intro { margin: 0; color: var(--dim); font-style: italic; }
 .regdots { display: flex; gap: 5px; margin-left: auto; align-items: center; }
 .regdots i { width: 9px; height: 9px; border-radius: 50%; background: #3a3e4b; }
 .regdots i.done { background: var(--good); } .regdots i.on { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
@@ -2020,3 +2020,51 @@ body.mobile .shophead > .obj.spr { --px: 2px; }
 body.mobile .dialog.bag .itemlist { gap: 8px; }
 body.mobile .dialog.bag .itemrow { grid-template-columns: 34px 1fr auto; gap: 10px; padding: 9px 10px; }
 body.mobile .dialog.bag .itemrow span { line-height: 1.35; }
+
+/* ---------- One skeleton for the road and the battle (Game Director, 8 Dec 2026) ----------
+   "So we always have the two parts of the screen separated, the animation part and the interaction part": the header,
+   the scene, and the deck under it, on the road as in a battle. The road's deck is as tall as a letter-mesh battle's
+   (--deck and, in a short window, --deck-tight: src/playtest.js, deckRef), so walking into a fight moves nothing. */
+.split > .bhead { min-height: 34px; }
+/* the road's header: the region and its number, the dots of the whole road, Izhod; on a phone two rows like a battle's */
+.travelwrap .bhead .meta { display: flex; align-items: center; gap: 8px; }
+.travelwrap .bhead .regof { display: none; }
+body.mobile .travelwrap > .bhead { flex-wrap: wrap; row-gap: 0; }
+body.mobile .travelwrap > .bhead .meta { order: 3; flex-basis: 100%; margin: -2px 0 0; }
+body.mobile .travelwrap > .bhead .regof { display: inline; }
+body.mobile .travelwrap > .bhead .regdots { margin-left: 0; }
+body.mobile .travelwrap > .bhead .exitbtn { margin-left: auto; }
+.split > .deck { position: relative; display: grid; gap: 10px; align-content: start; min-width: 0; }
+body.mobile .split { gap: 8px; }
+body.mobile .split > .deck { gap: 8px; }
+.deck.road { display: flex; flex-direction: column; gap: 12px; min-height: var(--deck, 0px);
+  background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+body.tight .deck.road { min-height: var(--deck-tight, var(--deck, 0px)); }
+.deck.road > .tv-status { margin-top: auto; }
+/* "Na poti skozi Ptuj": where the party is going; three gold steps tick while it walks */
+.tv-road { display: grid; gap: 3px; }
+.tv-way { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-size: 20px; line-height: 1.25; }
+.tv-way > span { color: var(--dim); font-weight: 500; }
+.tv-way > b { font-weight: 700; }
+.tv-way .steps { display: inline-flex; gap: 4px; margin-left: 2px; align-self: center; }
+.tv-way .steps i { width: 5px; height: 5px; background: var(--gold); opacity: .25; }
+.tv-way.walking .steps i { animation: tvStep 1.2s steps(1) infinite; }
+.tv-way.walking .steps i:nth-child(2) { animation-delay: .4s; }
+.tv-way.walking .steps i:nth-child(3) { animation-delay: .8s; }
+@keyframes tvStep { 0% { opacity: 1; } 34% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .tv-way.walking .steps i { animation: none; opacity: 1; } }
+body.mobile .deck.road { gap: 10px; padding: 10px 12px; }
+body.mobile .tv-way { font-size: 17px; }
+body.mobile .deck.road .tv-intro { font-size: 13px; line-height: 1.35; }
+/* A puzzle intro opens in the deck, over the puzzle it explains; the scene stays in view (src/playtest.js, showTut).
+   Its window scrolls inside the deck and keeps Začni at its foot. */
+.overlay.tut.indeck { position: absolute; inset: 0; z-index: 30; display: block; padding: 0; background: none; }
+body.mobile .overlay.tut.indeck { padding: 0; }
+.overlay[hidden] { display: none; }   /* the pause window, stepped aside while its Kako se igra is open in the deck */
+.overlay.tut.indeck > .tutdlg { width: 100%; height: 100%; max-height: none; display: flex; flex-direction: column; overflow: hidden;
+  padding-bottom: 0; border-color: color-mix(in srgb, var(--gold) 40%, var(--line)); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .45); }
+.overlay.tut.indeck .tut-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; padding-bottom: 14px; }
+/* Začni at the deck's foot, under the whole intro however long it is */
+.overlay.tut.indeck .tut-foot { position: static; flex: none; margin: 0 -22px; }
+body.mobile .overlay.tut.indeck .tut-foot { margin: 0 -14px; }
+.deck.tutting > :not(.overlay) { visibility: hidden; }   /* nothing of the puzzle shows round the intro's edges */
