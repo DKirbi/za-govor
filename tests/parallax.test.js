@@ -138,6 +138,11 @@ run(async () => {
         const breaks = moving.slice(1).filter((l, i) => l.speed + 1e-9 < moving[i].speed).map(l => l.id);
         check(!breaks.length, `${key}: speeds never decrease from back to front`, moving.map(l => `${l.id} ${l.speed}`).join(', '));
         check(L.filter(l => l.front).every(l => l.speed >= 1), `${key}: front layers move at least as fast as the lane`, JSON.stringify(L.filter(l => l.front)));
+        // painted over the lane = nearer than the lane = in front of the actors (Game Director, 8 Dec 2026: the heroes walked
+        // over Ptuj's oak, whose roots lie below their feet, because it was drawn behind them)
+        const overLane = L.slice(L.findIndex(l => l.stand != null) + 1);
+        check(overLane.every(l => l.front), `${key}: every layer painted over the walking lane stands in front of the actors`,
+          overLane.map(l => `${l.id}${l.front ? ' front' : ' BEHIND'}`).join(', ') || 'none');
         check(L.filter(l => l.tileX && l.speed >= 0.2).length === L.filter(l => l.speed >= 0.2).length, `${key}: every layer at 0.2 or faster tiles, so it really scrolls with the walk`);
         (GLUED[key] || []).forEach(([a, b]) => { const A = L.find(l => l.id === a), Bl = L.find(l => l.id === b);
           check(A && Bl && A.speed === Bl.speed, `${key}: ${a} stands on ${b} and moves with it`, A && Bl ? `${A.speed} and ${Bl.speed}` : 'missing'); });

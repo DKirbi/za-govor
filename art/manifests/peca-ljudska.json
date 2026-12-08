@@ -180,7 +180,7 @@
       "y": 0,
       "alpha": true,
       "tileX": true,
-      "role": "background",
+      "role": "foreground",
       "source": "docs/art-benchmarks/peca-parallax/layers/foreground-oak.png",
       "sourceSha1": "f60cd03c3945056f2ba8beff0ce55fb60c3562fa",
       "previewBox": [

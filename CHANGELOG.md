@@ -36,6 +36,22 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.40.1 — 8 Dec 2026 · zaprta alfa · the oak passes in front of the party (Ptuj, Peca)
+
+Branch `fix/oak-in-front`. From the Game Director (8 Dec): in Ptuj the heroes walked over the trees instead of past them.
+
+- **Cause:** the folk packs' oak (Ptuj and Peca) is painted over the walking lane, with its roots below the heroes'
+  feet, and moves faster than the lane (1.1×), so it reads as nearer than the party. But it was an ordinary background
+  layer (`role: background`, no `front`), so it was drawn behind the heroes and enemies. On a wide computer scene the
+  crop puts its roots at the very bottom, which made it plain.
+- **Fix:** both oaks are now near trees the party walks past (`front` + `passing`, as the woods' passing trees since
+  27 Nov): in front of the party while it walks, faded back while it stands at a stop, and not shown in battle. Speed
+  unchanged (1.1). `data/backgrounds.json`, the two manifests and `tools/art_folk_parallax.py` (so a rerun keeps it).
+- **Test:** `tests/parallax.test.js` checks in every region that each layer painted over the walking lane stands in front
+  of the actors.
+- **Changed look:** the Ptuj and Peca battles no longer show the oak at the left edge, as the woods' battles already
+  leave out their passing trees (a still battle must not hide a hero).
+
 ## 0.40.0 — 8 Dec 2026 · zaprta alfa · one layout for the road and the battle; the puzzle intro opens under the scene
 
 Branch `feat/stage-layout` (PR #75). *Built as 0.37.0; renumbered 0.40.0 on merge, after #72 (0.37.0), #74 (0.38.0)

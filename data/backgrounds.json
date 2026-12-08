@@ -365,7 +365,9 @@
         "oak": {
           "x": -920,
           "y": 0,
-          "speed": 1.1
+          "speed": 1.1,
+          "front": true,
+          "passing": true
         }
       }
     },
@@ -420,7 +422,9 @@
         "oak": {
           "x": -771,
           "y": 0,
-          "speed": 1.1
+          "speed": 1.1,
+          "front": true,
+          "passing": true
         },
         "passing-trees": {
           "x": -15,

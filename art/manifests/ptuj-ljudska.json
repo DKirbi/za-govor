@@ -196,7 +196,7 @@
       "y": 0,
       "alpha": true,
       "tileX": true,
-      "role": "background",
+      "role": "foreground",
       "source": "docs/art-benchmarks/ptuj-winter-parallax/layers/foreground-oak.png",
       "sourceSha1": "ee7e33507d232ad9b94e0852c1c523e7ed40afbd",
       "previewBox": [
