@@ -2094,8 +2094,8 @@ body.mobile .title-stage + .mainmenu { margin-top: -40px; }
 <script id="worlddata" type="application/json">{
   "note": "Journey data shared by the browser prototype and, later, the Godot game: regions in travel order, items, shop sizes. Text is Slovene. Edit by hand, then run tools/art_extra.py (item icons) and build.py. Potions and poisons are used automatically; `when` names the trigger (start of a battle, a hurt hero, a fallen hero, locked letters).",
   "stopGap": 620,
-  "demoNote": "The PC demo (python3 build.py --demo, GitHub Pages): the same road and rules, but it ends at the signpost of `last`, with its own ending. A demo journey plans its heroes, shrines, wells and a pact's rival within these regions (src/journey.js, DEMO_END). span: the line under the menu; about: O igri; end (the ending's heading, Game Director 6 Dec 2026), done and more: the ending; link: null, or { \"url\": …, \"label\": … } for a button on the ending to where the full game can be had (Steam or another store, later). Player-facing text is Slovene.",
-  "demo": { "last": "bled", "span": "pot od Ptuja do Bleda", "end": "To je konec trenutne poti, pot do Ljubljane je še dolga!", "link": null, "about": "Pot vodi od Ptuja čez Peco in Triglav do Bleda. Na njej te čakajo bitke z mrežo črk, zagovori, skrinje in pasti, vodnjaki, krošnjar, svetišča bogov in novi junaki. Polna igra se nadaljuje do Ljubljanskega gradu.", "done": "Prehodil si pot od Ptuja do Bleda.", "more": "V polni igri se pot nadaljuje skozi Trnovski gozd, Piranske soline, Predjamski grad in Ljubljansko barje ter ob Ljubljanici do Ljubljanskega gradu, kjer gnezdi Lintvern." },
+  "demoNote": "The PC demo (python3 build.py --demo, GitHub Pages): the same road and rules as the full game, with its own storage (zg-demo-…), test mode hidden (?razvoj shows it) and izdaja=demo in its statistics (src/journey.js, DEMO_END). last: the region the demo walks to. Since 8 Dec 2026 (Game Director) it is the final region, grad: the demo walks the whole road and ends with the full game's victory, and end, done and more are not shown. Set last to an earlier region (it was bled, 6–8 Dec 2026) to cut the demo there again: it then ends at that region's signpost with its own ending (end, the heading, Game Director 6 Dec 2026; done and more, written for a cut at Bled), plans its heroes, shrines, wells and a pact's rival within those regions, and carries only their background packs. span: the line under the menu; about: O igri; link: null, or { \"url\": …, \"label\": … } for a button on a cut demo's ending to where the full game can be had (Steam or another store, later). Player-facing text is Slovene.",
+  "demo": { "last": "grad", "span": "pot od Ptuja do Ljubljanskega gradu", "end": "To je konec trenutne poti, pot do Ljubljane je še dolga!", "link": null, "about": "Vsa pot od Ptuja do Ljubljanskega gradu. Na njej te čakajo bitke z mrežo črk, zagovori, skrinje in pasti, vodnjaki, krošnjar, svetišča bogov in novi junaki, ob Ljubljanici Povodni mož, na koncu pa Lintvern.", "done": "Prehodil si pot od Ptuja do Bleda.", "more": "V polni igri se pot nadaljuje skozi Trnovski gozd, Piranske soline, Predjamski grad in Ljubljansko barje ter ob Ljubljanici do Ljubljanskega gradu, kjer gnezdi Lintvern." },
   "checkpointsNote": "Where the journey is saved, by Znanje: after the last battle of these regions. Malček every quarter of the road, Učenjak every third, Knjižni molj once, at the half (after the shrines at Bled). Counted in battles (19 on the road), rounded to the nearest region end.",
   "chanceNote": "Every region has one event slot (`event` in its stops): a chest or a trap, never both (Game Director, 20 Nov 2026). When a journey starts, each slot becomes a chest with the chance `chest` by Znanje, else a trap: a rock slide or a wall of spikes, half and half (`traps`). Ptuj's is always a chest (`firstChest`). Wells are there by chance (`well`): a journey always keeps at least one well in each half of the road.",
   "chance": { "chest": { "malcek": 0.6, "ucenjak": 0.45, "molj": 0.3 }, "traps": [ "trap", "darts" ], "firstChest": true, "well": { "malcek": 0.75, "ucenjak": 0.55, "molj": 0.4 } },
@@ -3501,7 +3501,7 @@ const xpNeed = () => 100 * S.level;
 const letterEq = (tile, typed) => tile === typed;
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.36.0", "stage": "zaprta alfa", "commit": ""};
+const BUILD = {"version": "0.37.0", "stage": "zaprta alfa", "commit": ""};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
@@ -6178,7 +6178,7 @@ function planStops(kind, know = S.know) {
   const odds = CHANCE[kind] || {}, p = odds[know] != null ? odds[know] : 0.6;
   const at = slots.filter(() => Math.random() < p);
   if (kind === 'well') {
-    const half = (roadEnd() + 1) / 2;   // the halves of the road this build walks (the demo: Ptuj–Peca and Triglav–Bled)
+    const half = (roadEnd() + 1) / 2;   // the halves of the road this build walks (a demo cut at Bled: Ptuj–Peca and Triglav–Bled)
     [slots.filter(i => i < half), slots.filter(i => i >= half)].forEach(part => {
       if (part.length && !part.some(i => at.includes(i))) at.push(pick(part));
     });
@@ -6208,11 +6208,15 @@ function newRun(starterId) {
 // ------------------------------------------------------------ who blocks the road (balance D, data/world.json → balance)
 const BAL = WORLD.balance || {};
 const regionIndex = id => Math.max(0, WORLD.regions.findIndex(r => r.id === id));
-// The PC demo (EDITION.demo, data/world.json → demo): the same road and rules as the full game, but it ends after the
-// region `last` (Bled), at its signpost, with the demo's own ending. The heroes, shrines, wells and a pact's rival of a
-// journey are planned within the demo's regions, so a demo journey meets as much of the game as a full one.
-// DEMO_END is the index of that region, -1 in the full game; roadEnd() is the last region this build walks.
-const DEMO = WORLD.demo || {}, DEMO_END = EDITION.demo ? regionIndex(DEMO.last) : -1;
+// The PC demo (EDITION.demo, data/world.json → demo): the same road and rules as the full game. With `last` before the
+// final region (Bled until 8 Dec 2026) it ends after that region, at its signpost, with the demo's own ending, and the
+// heroes, shrines, wells and a pact's rival of a journey are planned within the demo's regions. With `last` the final
+// region (Ljubljanski grad, Game Director 8 Dec 2026) the demo walks the whole road and ends with the full game's
+// victory; it still keeps its own storage, hides test mode and marks its statistics izdaja=demo.
+// DEMO_END is the index of the region the demo is cut after, -1 when nothing is cut (the full game, or a whole-road
+// demo); roadEnd() is the last region this build walks.
+const DEMO = WORLD.demo || {}, DEMO_CUT = WORLD.regions.findIndex(r => r.id === DEMO.last);
+const DEMO_END = EDITION.demo && DEMO_CUT >= 0 && DEMO_CUT < WORLD.regions.length - 1 ? DEMO_CUT : -1;
 const inDemo = i => DEMO_END < 0 || i <= DEMO_END;
 const roadEnd = () => DEMO_END < 0 ? WORLD.regions.length - 1 : DEMO_END;
 // how much the enemies of region ri have grown (bosses and the dragon's wyverns ignore it: makeEnemy)
@@ -6352,7 +6356,7 @@ function renderTravel() {
   SCR.append(h('div', { class: 'travelwrap' },
     h('div', { class: 'bhead' },
       h('div', { class: 't' }, reg.name, h('small', {}, `pokrajina ${R.ri + 1} od ${WORLD.regions.length}`)),
-      // the demo shows the whole road: the regions after its last one are greyed out, "v polni igri"
+      // a cut demo shows the whole road: the regions after its last one are greyed out, "v polni igri"
       h('div', { class: 'regdots', title: 'Pot do Ljubljanskega gradu' }, WORLD.regions.map((r, i) => h('i', { class: i < R.ri ? 'done' : i === R.ri ? 'on' : inDemo(i) ? '' : 'locked',
         title: inDemo(i) ? r.name : `${r.name} (v polni igri)` }))),
       exitBtn('small')),
@@ -9082,7 +9086,7 @@ function takePactNext() { const p = pactNext(); try { localStorage.removeItem(PA
 function startPact(R) {
   const p = takePactNext(); if (!p || isGod(R.starter) || HEROES.length >= PARTY_MAX) return;
   joinHero(p.god); unlock(p.god); R.achGod = true;
-  const ri = pick(RIVAL_BAL.regions.filter(i => i < WORLD.regions.length - 1 && inDemo(i)));   // the demo: Triglav or Bled
+  const ri = pick(RIVAL_BAL.regions.filter(i => i < WORLD.regions.length - 1 && inDemo(i)));   // a demo cut at Bled: Triglav or Bled
   R.pact = { god: p.god, rival: p.rival, ri, result: null };
   if (R.shrines) delete R.shrines[ri];
 }
@@ -9125,7 +9129,7 @@ const giftGoneLine = g => `Dar, ki ${GOD[g].f ? 'ti ga je posodila' : 'ti ga je 
 // ------------------------------------------------------------ where the shrines stand on this journey
 function planShrines(starterId) {
   // never in the last region: the god would come in the Lintvern's place (24 Nov)
-  // the PC demo plans them within its regions (inDemo, src/journey.js): its last region, Bled, keeps its shrine
+  // a cut PC demo plans them within its regions (inDemo, src/journey.js): its last region (Bled) keeps its shrine
   const slots = WORLD.regions.map((r, i) => r.stops.includes('god') && SHRINE_GODS[r.id] && i < WORLD.regions.length - 1 && inDemo(i) ? i : -1).filter(i => i >= 0);
   const at = shuffle(slots).slice(0, SHRINES_PER_RUN).sort((a, b) => a - b), used = new Set(), out = {};
   at.forEach(i => {
@@ -9505,7 +9509,7 @@ function saveAtCheckpoint(stop) { return isCheckpoint(stop) && writeSave(); }
 // the next checkpoint still ahead on this journey (for the exit dialog before the first save)
 function nextCheckpoint() {
   const R = S.run, ids = checkpointIds(); if (!R) return null;
-  const reg = WORLD.regions.slice(R.ri, roadEnd() + 1).find(r => ids.includes(r.id));   // the demo: none after Bled
+  const reg = WORLD.regions.slice(R.ri, roadEnd() + 1).find(r => ids.includes(r.id));   // a cut demo: none after its last region
   return reg ? reg.name : null;
 }
 // what Izhod says: where the game last saved this journey

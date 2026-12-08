@@ -36,6 +36,24 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.37.0 — 8 Dec 2026 · zaprta alfa · the PC demo walks the whole road
+
+Branch `feat/demo-whole-road`. Game Director (8 Dec 2026): unlock the demo to the end of the road.
+
+- **The PC demo goes from Ptuj to Ljubljanski grad** (`data/world.json → demo.last`: `grad`, was `bled`): all ten
+  regions, Povodni mož and the Lintvern, and the full game's victory ending, *Ljubljana je rešena!* Heroes, shrines,
+  wells and a pact's rival are planned on the whole road, as in the full game, and the region dots are no longer
+  greyed out after Bled.
+- What stays the demo's own: its browser storage (`zg-demo-…`), test mode hidden (`?razvoj` shows it), `izdaja=demo`
+  on statistics and word reports. A won demo journey is sent as `pot-rešena` and counts for the achievements.
+- Saves: the demo now has every checkpoint of the full game, so a Knjižni molj journey saves at Trnovski gozd (before,
+  it never saved in the demo).
+- The menu line is *Demo · pot od Ptuja do Ljubljanskega gradu*; *O igri* says what is on the road (PROPOSED copy).
+- The page is 13.0 MB (8.4 MB at Bled; the full build is 14.7 MB): it now carries every region's folk background.
+- The cut is kept: `src/journey.js` cuts the demo only when `demo.last` is before the final region, so setting it back
+  to `bled` brings back the demo's ending at Bled's signpost (*To je konec trenutne poti, pot do Ljubljane je še
+  dolga!*), `demo-konec` and the lighter page. `tests/demo.test.js` checks whichever is set; both were run.
+
 ## 0.36.0 — 6 Dec 2026 · zaprta alfa · the computer layout: a taller scene, mountains on the ground, Kolo črk side by side
 
 Branch `feat/pc-layout`, from the Game Director's review of the PC demo (6 Dec 2026). Numbered to follow #68 (0.35.0);

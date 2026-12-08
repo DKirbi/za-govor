@@ -11,7 +11,8 @@ that fastest. Host it (GitHub Pages or itch.io) and make it an installable web a
 manifest + service worker) so testers can add it to phone and tablet home screens and
 play offline.
 
-**Done 6 Dec 2026 (v0.32.0):** the **PC demo** — the road from Ptuj to Bled — is built with `python3 build.py --demo`
+**Done 6 Dec 2026 (v0.32.0):** the **PC demo** — the road from Ptuj to Bled, **the whole road since 8 Dec 2026
+(v0.37.0, Game Director)** — is built with `python3 build.py --demo`
 and published on GitHub Pages at **https://dkirbi.github.io/za-govor/** by `.github/workflows/pages-demo.yml`
 (README → *The PC demo*). The installable web app (manifest + service worker) is still open. A **macOS test build**
 (`desktop/`, Electron around the same page, `.github/workflows/mac-dmg.yml`) gives `.dmg` files for testing on a Mac;
