@@ -2,7 +2,9 @@
 """Game exports of Codex's folk skill cards (PR #38).
 
 The masters are art/source/characters/<hero>/folk-art/skills/<skill>/skill-card-concept.png (1536x1024, listed in
-art/manifests/folk-skill-cards.json and folk-skill-cards-additional.json). They are never changed. This tool only
+art/manifests/folk-skill-cards.json and folk-skill-cards-additional.json; Zeleni Jurij's, PR #69, are
+skill-card-concept-v2.png in art/manifests/zeleni-jurij-skill-cards.json, whose entries name the hero id and skill
+number instead of the character folder). They are never changed. This tool only
 resizes each into one lossy WebP, art/exports/characters/<hero>/folk-art/skills/<skill>/card.webp, 768x512: enough for
 the battle card (the largest is 240 CSS px wide, .card.folk.t3, x2 for DPR) and for the card opened full screen on a
 phone; one size instead of two keeps the single-file build small (a larger one can come with a PC build).
@@ -17,13 +19,13 @@ import hashlib, io, json, pathlib, re, sys, unicodedata
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MANIFESTS = ['art/manifests/folk-skill-cards.json', 'art/manifests/folk-skill-cards-additional.json']
+MANIFESTS = ['art/manifests/folk-skill-cards.json', 'art/manifests/folk-skill-cards-additional.json', 'art/manifests/zeleni-jurij-skill-cards.json']
 INDEX = 'art/exports/characters/skill-cards.json'
 SIZES = {'card': (768, 512)}
 QUALITY = {'card': 80}
 # character folders (docs/characters, art/source/characters) -> hero ids in the game
 HERO_ID = {'martin-krpan': 'krpan', 'ajdovska-deklica': 'ajda', 'erazem-predjamski': 'erazem', 'kralj-matjaz': 'matjaz',
-           'lepa-vida': 'vida', 'kurent': 'kurent', 'kresnik': 'kresnik'}
+           'lepa-vida': 'vida', 'kurent': 'kurent', 'kresnik': 'kresnik', 'zeleni-jurij': 'jurij'}
 # card folders whose name is not the skill's name in the game (Codex named Erazem's first card after his sword)
 ALIAS = {('erazem', 'mec'): 'Zamah z mečem'}
 
@@ -50,6 +52,10 @@ def cards():
     moves = game_moves()
     for mrel in MANIFESTS:
         for a in json.loads((ROOT / mrel).read_text(encoding='utf-8'))['assets']:
+            if 'character' not in a:   # the Jurij manifest's form: hero id and skill name; the folders come from the path
+                parts = pathlib.PurePosixPath(a['file']).parts   # art/source/characters/<character>/folk-art/skills/<card>/...
+                a = {**a, 'character': parts[3], 'skill': parts[6]}
+                assert HERO_ID[a['character']] == a['hero'], f"{a['file']}: folder {a['character']} is not hero {a['hero']}"
             hid = HERO_ID[a['character']]
             name = ALIAS.get((hid, a['skill'])) or next((m for m in moves[hid] if slug(m) == a['skill']), None)
             assert name, f"{a['file']}: no skill of {hid} is called {a['skill']} (moves: {moves[hid]})"

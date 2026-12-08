@@ -47,6 +47,30 @@
   "sourceSha1": "a0acf88bf99c7ce919477f0d63bd3e1c9a10ef38",
   "card": "art/exports/characters/erazem-predjamski/folk-art/skills/skrivni-rov/card.webp"
  },
+ "jurij:1": {
+  "hero": "jurij",
+  "tier": 1,
+  "skill": "Popek",
+  "source": "art/source/characters/zeleni-jurij/folk-art/skills/popek/skill-card-concept-v2.png",
+  "sourceSha1": "52503f2d4299a3b24abe22622d28f19a336a3e8b",
+  "card": "art/exports/characters/zeleni-jurij/folk-art/skills/popek/card.webp"
+ },
+ "jurij:2": {
+  "hero": "jurij",
+  "tier": 2,
+  "skill": "Brstenje",
+  "source": "art/source/characters/zeleni-jurij/folk-art/skills/brstenje/skill-card-concept-v2.png",
+  "sourceSha1": "3c748436ce20adc05108718a930637a17d451fea",
+  "card": "art/exports/characters/zeleni-jurij/folk-art/skills/brstenje/card.webp"
+ },
+ "jurij:3": {
+  "hero": "jurij",
+  "tier": 3,
+  "skill": "Jurjevo",
+  "source": "art/source/characters/zeleni-jurij/folk-art/skills/jurjevo/skill-card-concept-v2.png",
+  "sourceSha1": "dcef506f85e0b2fee5a1bd72b1b87b45bc9a4e27",
+  "card": "art/exports/characters/zeleni-jurij/folk-art/skills/jurjevo/card.webp"
+ },
  "kresnik:1": {
   "hero": "kresnik",
   "tier": 1,
