@@ -1,0 +1,349 @@
+{
+  "pack": "gods-folk-skill-cards",
+  "status": "Standalone source art for review",
+  "visualApproval": "submitted-for-review",
+  "assets": [
+    {
+      "hero": "perun",
+      "tier": 1,
+      "skill": "Blisk",
+      "scene": "One lightning flash beside Perun's upright axe.",
+      "file": "art/source/characters/perun/folk-art/skills/blisk/skill-card-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "submitted-for-review"
+    },
+    {
+      "hero": "perun",
+      "tier": 2,
+      "skill": "Grom",
+      "scene": "Perun raises his axe above a cloud bank as an oak bends in the wind.",
+      "file": "art/source/characters/perun/folk-art/skills/grom/skill-card-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "submitted-for-review"
+    },
+    {
+      "hero": "perun",
+      "tier": 3,
+      "skill": "Nevihta",
+      "scene": "Perun directs a branching bolt over Triglav.",
+      "file": "art/source/characters/perun/folk-art/skills/nevihta/skill-card-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "submitted-for-review"
+    },
+    {
+      "hero": "svarog",
+      "tier": 1,
+      "skill": "Kladivo",
+      "scene": "Svarog drives his hammer onto hot iron on the anvil.",
+      "file": "art/source/characters/svarog/folk-art/skills/kladivo/skill-card-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "submitted-for-review"
+    },
+    {
+      "hero": "svarog",
+      "tier": 2,
+      "skill": "Kovani ščit",
+      "scene": "Svarog lifts his newly forged shield beside the anvil.",
+      "file": "art/source/characters/svarog/folk-art/skills/kovani-scit/skill-card-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "submitted-for-review"
+    },
+    {
+      "hero": "svarog",
+      "tier": 3,
+      "skill": "Nebeška kovačnica",
+      "scene": "Svarog forges a sun disk as sparks become stars.",
+      "file": "art/source/characters/svarog/folk-art/skills/nebeska-kovacnica/skill-card-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "submitted-for-review"
+    },
+    {
+      "hero": "mokos",
+      "tier": 1,
+      "skill": "Kapljica",
+      "scene": "Mokoš cups her hand beneath a single water droplet.",
+      "file": "art/source/characters/mokos/folk-art/skills/kapljica/skill-card-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "submitted-for-review"
+    },
+    {
+      "hero": "mokos",
+      "tier": 2,
+      "skill": "Vir",
+      "scene": "Mokoš guides a clear stream from a rocky spring.",
+      "file": "art/source/characters/mokos/folk-art/skills/vir/skill-card-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "submitted-for-review"
+    },
+    {
+      "hero": "mokos",
+      "tier": 3,
+      "skill": "Materina roka",
+      "scene": "Mokoš mends a thread beneath a rainbow.",
+      "file": "art/source/characters/mokos/folk-art/skills/materina-roka/skill-card-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "submitted-for-review"
+    },
+    {
+      "hero": "dazbog",
+      "tier": 1,
+      "skill": "Žarek",
+      "scene": "Dažbog sends one ray across a field of wheat.",
+      "file": "art/source/characters/dazbog/folk-art/skills/zarek/skill-card-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "submitted-for-review"
+    },
+    {
+      "hero": "dazbog",
+      "tier": 2,
+      "skill": "Jutranja zarja",
+      "scene": "Dažbog opens his hand as dawn breaks over the mountains.",
+      "file": "art/source/characters/dazbog/folk-art/skills/jutranja-zarja/skill-card-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "submitted-for-review"
+    },
+    {
+      "hero": "dazbog",
+      "tier": 3,
+      "skill": "Sončni voz",
+      "scene": "Dažbog drives his sun chariot above the clouds.",
+      "file": "art/source/characters/dazbog/folk-art/skills/soncni-voz/skill-card-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "submitted-for-review"
+    },
+    {
+      "hero": "stribog",
+      "tier": 1,
+      "skill": "Sapica",
+      "scene": "Stribog sends a small breeze through a few leaves.",
+      "file": "art/source/characters/stribog/folk-art/skills/sapica/skill-card-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "submitted-for-review"
+    },
+    {
+      "hero": "stribog",
+      "tier": 2,
+      "skill": "Burja",
+      "scene": "Stribog calls a crosswind past a pine and a stone-weighted roof.",
+      "file": "art/source/characters/stribog/folk-art/skills/burja/skill-card-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "submitted-for-review"
+    },
+    {
+      "hero": "stribog",
+      "tier": 3,
+      "skill": "Vihar",
+      "scene": "Stribog lowers his horn and sends a gale across the waves with his open palm.",
+      "file": "art/source/characters/stribog/folk-art/skills/vihar/skill-card-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "submitted-for-review"
+    },
+    {
+      "hero": "veles",
+      "tier": 1,
+      "skill": "Kačji pik",
+      "scene": "The serpent on Veles’s staff darts forward.",
+      "file": "art/source/characters/veles/folk-art/skills/kacji-pik/skill-card-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "submitted-for-review"
+    },
+    {
+      "hero": "veles",
+      "tier": 2,
+      "skill": "Medvedja šapa",
+      "scene": "Veles calls a bear from the woods.",
+      "file": "art/source/characters/veles/folk-art/skills/medvedja-sapa/skill-card-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "submitted-for-review"
+    },
+    {
+      "hero": "veles",
+      "tier": 3,
+      "skill": "Korenine sveta",
+      "scene": "Veles plants his snake staff beneath the world tree as the roots spread around him.",
+      "file": "art/source/characters/veles/folk-art/skills/korenine-sveta/skill-card-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "tileable": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "processing": "none",
+      "intendedUse": "Painted battle card and skill showcase",
+      "approvalState": "submitted-for-review"
+    }
+  ]
+}
