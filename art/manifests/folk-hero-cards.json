@@ -1,0 +1,32 @@
+{
+  "pack": "folk-hero-cards",
+  "status": "Approved encounter artwork",
+  "assets": [
+    {
+      "hero": "klepec",
+      "file": "art/source/characters/peter-klepec/folk-art/hero-card/hero-card-concept.png",
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG",
+      "colorMode": "RGB",
+      "alpha": false,
+      "scene": "Peter stands with his shepherd’s crook in an Upper Kolpa meadow, with one sheep nearby.",
+      "folkloreNotes": "Klepec is a shepherd in the traditions of the Upper Kolpa and Čabranka valleys. The quiet meadow pose and clothing colors are the game’s visual interpretation.",
+      "approvalState": "approved-game-director",
+      "generationTool": "ImageGen"
+    },
+    {
+      "hero": "krpan",
+      "file": "art/source/characters/martin-krpan/folk-art/hero-card/hero-card-concept.png",
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG",
+      "colorMode": "RGB",
+      "alpha": false,
+      "scene": "Krpan stands by a smithy with his limewood cudgel and salt-laden mare. The hammer rests on the anvil and the Mesarica lies on the worktable.",
+      "folkloreNotes": "Levstik’s tale describes Krpan carrying salt and forging the cleaver-like Mesarica with a heavy hammer in the emperor’s smithy. The encounter painting combines these motifs in an imagined roadside smithy.",
+      "approvalState": "approved-game-director",
+      "generationTool": "ImageGen"
+    }
+  ]
+}
