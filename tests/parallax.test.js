@@ -138,6 +138,17 @@ run(async () => {
         const breaks = moving.slice(1).filter((l, i) => l.speed + 1e-9 < moving[i].speed).map(l => l.id);
         check(!breaks.length, `${key}: speeds never decrease from back to front`, moving.map(l => `${l.id} ${l.speed}`).join(', '));
         check(L.filter(l => l.front).every(l => l.speed >= 1), `${key}: front layers move at least as fast as the lane`, JSON.stringify(L.filter(l => l.front)));
+        // the trees the party walks past are out of focus (blurred in tools/art_folk_parallax.py), so the party is the sharp
+        // thing on the road (Game Director, 8 Dec 2026)
+        const tune = JSON.parse(require('fs').readFileSync(require('path').resolve(__dirname, '../data/backgrounds.json'), 'utf8')).packs[pid].layers;
+        const man = JSON.parse(require('fs').readFileSync(require('path').resolve(__dirname, `../art/manifests/${pid}.json`), 'utf8')).layers;
+        const passing = man.filter(l => tune[l.id] && tune[l.id].passing);
+        if (passing.length) check(passing.every(l => l.blur > 0), `${key}: the trees the party walks past are out of focus`, passing.map(l => `${l.id} blur ${l.blur || 0}`).join(', '));
+        // painted over the lane = nearer than the lane = in front of the actors (Game Director, 8 Dec 2026: the heroes walked
+        // over Ptuj's oak, whose roots lie below their feet, because it was drawn behind them)
+        const overLane = L.slice(L.findIndex(l => l.stand != null) + 1);
+        check(overLane.every(l => l.front), `${key}: every layer painted over the walking lane stands in front of the actors`,
+          overLane.map(l => `${l.id}${l.front ? ' front' : ' BEHIND'}`).join(', ') || 'none');
         check(L.filter(l => l.tileX && l.speed >= 0.2).length === L.filter(l => l.speed >= 0.2).length, `${key}: every layer at 0.2 or faster tiles, so it really scrolls with the walk`);
         (GLUED[key] || []).forEach(([a, b]) => { const A = L.find(l => l.id === a), Bl = L.find(l => l.id === b);
           check(A && Bl && A.speed === Bl.speed, `${key}: ${a} stands on ${b} and moves with it`, A && Bl ? `${A.speed} and ${Bl.speed}` : 'missing'); });
@@ -187,9 +198,14 @@ run(async () => {
         const was = R.stops.map(st => st.passed); R.stops.forEach(st => { st.passed = true; }); R.x = 0; R.prompt = null;   // a clear stretch of road
         R.walking = true; await new Promise(r => setTimeout(r, 160)); const walking = op(); R.walking = false;
         R.stops.forEach((st, i) => { st.passed = was[i]; });
-        return { z: els.map(e => +getComputedStyle(e).zIndex), party, still, walking }; });
+        // where each one's picture ends at the bottom, in scene px (Game Director, 8 Dec 2026: a big near tree grows on the
+        // near edge of the road, its roots at or below the scene's bottom edge, never between the party's feet and the edge)
+        const H = sc.clientHeight, roots = els.map(e => Math.round(parseFloat(e.style.backgroundPositionY) + parseFloat(e.style.backgroundSize.split(' ')[1]) - H));
+        return { z: els.map(e => +getComputedStyle(e).zIndex), party, still, walking, roots, ids: els.map(e => e.dataset.layer) }; });
       if (pass) check(pass.z.every(z => z > pass.party) && pass.walking.every(o => o === 1) && pass.still.every(o => o < 0.5),
         `${key} (${dev}): the trees the party walks past stand in front of it while it walks, and fade while it stands`, JSON.stringify(pass));
+      if (pass) check(pass.roots.every(r => r >= 0), `${key} (${dev}): the trees the party walks past are rooted at or below the scene's bottom edge`,
+        pass.ids.map((id, i) => `${id} ${pass.roots[i]} px`).join(', '));
       await Promise.all(shots.splice(0));
       // battle: the actors stand on the painted lane; front layers stay under the lowest feet
       await ev(() => { const Z = window.__ZG; Z.stopBattle(Z.S.run.stops.find(s => s.kind === 'battle' || s.kind === 'boss')); Z.B.enemies.forEach(e => { e.charge = -99; }); });
