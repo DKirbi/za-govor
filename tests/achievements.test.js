@@ -210,6 +210,22 @@ run(async () => {
     p.click(); await wait(60); out.phone.closed = !document.querySelector('.cv2'); Z.setLayout(false); return out; });
   check(menuCard.kicker === 'Karta junaka · Martin Krpan' && !menuCard.reveal && menuCard.closed && !menuCard.phone.next && /Tapni ob karti/.test(menuCard.phone.hint) && menuCard.phone.closed,
     'a card opened from a menu closes with Enter at once; on a phone there is no Naprej button and a tap beside the card goes on', JSON.stringify(menuCard));
+
+  // painted hero cards (PR #78): Krpan and Klepec show Codex's painting, whole, over the plate; a hero without one keeps
+  // the prototype board. The same picture fronts the hero screen's card.
+  const painted = await ev(async () => { const Z = window.__ZG, wait = ms => new Promise(r => setTimeout(r, ms)), out = {};
+    for (const id of ['krpan', 'klepec', 'jurij']) {
+      Z.openHeroCard(id); await wait(80); const v = document.querySelector('.cv2'), art = v.querySelector('.cv-front .cv-board'), img = art.querySelector('img'), plate = v.querySelector('.cv-heroplate');
+      const a = art.getBoundingClientRect(), p = plate.getBoundingClientRect(), c = v.querySelector('.cv-card').getBoundingClientRect();
+      out[id] = { img: !!img && img.naturalWidth === 768, svg: !!art.querySelector('svg'), whole: Math.abs(a.width / a.height - 1.5) < .02 && p.top >= a.bottom - 1 && p.bottom <= c.bottom + 4 };
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await wait(60);
+      Z.go('hero', { kind: 'codex', ids: [id], crumb: 'Nazaj na junake', next: () => Z.go('heroes') }); await wait(120);
+      out[id].screen = !!document.querySelector('.face.front .cv-board ' + (img ? 'img' : 'svg'));
+    }
+    Z.go('heroes'); return out; });
+  check(['krpan', 'klepec'].every(id => painted[id].img && !painted[id].svg && painted[id].whole && painted[id].screen),
+    'Martin Krpan and Peter Klepec: the painted hero card, uncovered, on the encounter card and on the hero screen', JSON.stringify(painted));
+  check(painted.jurij.svg && !painted.jurij.img && painted.jurij.screen, 'a hero without a painting keeps the prototype board in both places', JSON.stringify(painted.jurij));
   await ev(() => { const Z = window.__ZG; Z.S.revealOff = true; Z.go('title'); }); await sleep(200);
 
   // ---------------------------------------------------------------- the end of a journey shows all it unlocked

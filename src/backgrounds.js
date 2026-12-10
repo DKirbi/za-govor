@@ -11,7 +11,7 @@
 // slik is gone. The pictures A (tools/art_extra.py) stay in the repository and the build, for ?ozadje=A and as the
 // fallback of a region without a pack.
 // The variant goes into the tester statistics (src/stats.js), so the rows of A and B can be compared.
-const BGX = (() => { try { const v = JSON.parse($('#bgdata').textContent); return { tests: v.tests || {}, packs: v.packs || {}, cards: v.cards || {} }; } catch (e) { return { tests: {}, packs: {}, cards: {} }; } })();
+const BGX = (() => { try { const v = JSON.parse($('#bgdata').textContent); return { tests: v.tests || {}, packs: v.packs || {}, cards: v.cards || {}, heroCards: v.heroCards || {} }; } catch (e) { return { tests: {}, packs: {}, cards: {}, heroCards: {} }; } })();
 const AB_KEY = 'zg-ab';
 const AB = (() => { try { const v = JSON.parse(localStorage.getItem(AB_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } })();
 let bgForce = (() => { try { const v = (new URLSearchParams(location.search).get('ozadje') || '').toUpperCase(); return /^[A-Z]$/.test(v) ? v : null; } catch (e) { return null; } })();

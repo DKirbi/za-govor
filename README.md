@@ -664,6 +664,7 @@ za-govor/
 │   ├── art_loader.py         # draws the loading screen's dusk road in four parallax layers (needs Pillow)
 │   ├── art_folk_parallax.py  # game layers (WebP) of Codex's ten folk parallax studies, their manifests and placement
 │   ├── art_skill_cards.py    # game exports (WebP) of Codex's 24 painted skill cards (Zeleni Jurij's since 0.39.0)
+│   ├── art_hero_cards.py     # game exports (WebP) of Codex's painted hero cards (Martin Krpan, Peter Klepec so far)
 │   ├── art_ptuj_parallax.py  # draws variant C of the Ptuj background: ten pixel-art parallax layers and their manifest (needs Pillow)
 │   ├── readme-shots.js       # regenerates docs/images/
 │   └── sim/                  # balance simulator: a bot plays whole journeys inside dist/index.html (node tools/sim/run.js tools/sim/plan.json)

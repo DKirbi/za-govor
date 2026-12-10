@@ -600,7 +600,8 @@ body.mobile .gbg { grid-template-columns: 1fr; }
 .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 8px; overflow: hidden; border: 2px solid #2a1a12;
   box-shadow: 0 2px 0 #1c110b, 0 12px 26px rgba(0,0,0,.5); font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
 .face.front { position: relative; inset: auto; background: var(--paper); color: var(--paper-ink); display: grid; grid-template-rows: auto auto; }
-.face.front svg { display: block; width: 100%; height: auto; }
+.face.front .cv-board { display: block; }
+.face.front .cv-board svg, .face.front .cv-board img { display: block; width: 100%; height: auto; }
 .face.front .plate { padding: 10px 14px 13px; display: grid; gap: 8px; align-content: start; border-top: 2px solid #2a1a12; }
 .face.front .plate b { font-size: 21px; line-height: 1.15; }
 .face.front .mv { display: flex; gap: 6px; flex-wrap: wrap; font-family: system-ui, sans-serif; font-size: 12px; }
@@ -1813,7 +1814,24 @@ body.mobile .cv2 .cv-foot { justify-content: center; text-align: center; }
 /* a hero's card (openHeroCard): the folk board on top, a paper plate with the name, who they are and the three skills */
 .cv2 .cv-hero { display: grid; grid-template-rows: auto 1fr; height: 100%; background: var(--paper); color: var(--paper-ink); text-align: left; }
 .cv2 .cv-board { display: block; }
-.cv2 .cv-board svg { display: block; width: 100%; height: auto; }
+.cv2 .cv-board svg, .cv2 .cv-board img { display: block; width: 100%; height: auto; }
+/* a painted hero's card: the whole 3:2 painting with the plate under it, so the card is taller than a skill card
+   (--plate) and narrows when the window is low */
+.cardview.cv2.hero-cv.painted { --plate: clamp(120px, 17vh, 160px); --cvw: min(94vw, 860px, calc((100vh - 200px - var(--plate)) * 1.5)); }
+body.mobile .cardview.cv2.hero-cv.painted { --cvw: min(94vw, 860px, calc((100vh - 170px - var(--plate)) * 1.5)); }
+@supports (height: 100dvh) {
+  .cardview.cv2.hero-cv.painted { --plate: clamp(120px, 17dvh, 160px); --cvw: min(94vw, 860px, calc((100dvh - 200px - var(--plate)) * 1.5)); }
+  body.mobile .cardview.cv2.hero-cv.painted { --cvw: min(94vw, 860px, calc((100dvh - 170px - var(--plate)) * 1.5)); } }
+.cv2.hero-cv.painted .cv-card { aspect-ratio: auto; height: calc(var(--cvw) * 2 / 3 + var(--plate)); }
+/* a low landscape window (a phone on its side): there the plate stands beside the painting */
+@media (orientation: landscape) and (max-height: 520px) {
+  .cardview.cv2.hero-cv.painted, body.mobile .cardview.cv2.hero-cv.painted { --side: 220px; --cvw: min(94vw, calc((100vh - 170px) * 1.5 + var(--side))); }
+  @supports (height: 100dvh) { .cardview.cv2.hero-cv.painted, body.mobile .cardview.cv2.hero-cv.painted { --cvw: min(94vw, calc((100dvh - 170px) * 1.5 + var(--side))); } }
+  .cv2.hero-cv.painted .cv-card { height: calc((var(--cvw) - var(--side)) * 2 / 3); }
+  .cv2.hero-cv.painted .cv-hero { grid-template-columns: calc(var(--cvw) - var(--side)) var(--side); grid-template-rows: 100%; }
+  .cv2.hero-cv.painted .cv-heroplate { border-top: 0; border-left: 3px solid #2a1a12; padding: 8px 12px; gap: 5px; overflow: auto; }
+  .cv2.hero-cv.painted .cv-heroplate > b { font-size: 20px; }
+}
 .cv2 .cv-heroplate { display: grid; align-content: center; gap: clamp(4px, 1.1cqw, 10px); padding: clamp(10px, 2.4cqw, 24px) clamp(14px, 3cqw, 30px); border-top: 3px solid #2a1a12; }
 .cv2 .cv-heroplate > b { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: clamp(22px, 5cqw, 44px); line-height: 1.05; }
 .cv2 .cv-heroplate > small { font-style: italic; color: #4a3220; font-size: clamp(12px, 2cqw, 18px); }

@@ -389,13 +389,19 @@ function openSkillCard(id, t, opt = {}) {
       h('ul', { class: 'cv-ranks' }, ranks), h('small', { class: 'cv-when' }, got ? 'Zbrana ' + new Date(got).toLocaleDateString('sl-SI') : 'Še ni zbrana')) });
 }
 // a hero's card: the hero's folk card in front (name, who they are, their three skills), their story on the back.
-// The front is still the prototype board (CardArt, the same as on the hero screen) until Codex's character cards exist
-// (docs/art-workflow/FOLK_HERO_CARDS_SPEC.md); then only heroCardArt changes.
-const heroCardArt = id => { const s = h('span', { class: 'cv-board' }); s.innerHTML = CardArt.svg(id, 1); return s; };
+// The front's picture is Codex's painting of the hero (docs/art-workflow/FOLK_HERO_CARDS_SPEC.md; the same on the hero
+// screen). A hero whose painting is still to come keeps the prototype board (CardArt).
+function heroCardArt(id) {
+  const P = BGX.heroCards[id], ch = CHARS.find(c => c.id === id);
+  const s = h('span', { class: 'cv-board' + (P ? ' painted' : '') });
+  if (P) s.append(h('img', { src: P.src, width: P.w, height: P.h, alt: ch.name, draggable: 'false' }));
+  else s.innerHTML = CardArt.svg(id, 1);
+  return s;
+}
 function openHeroCard(id, opt = {}) {
   const ch = CHARS.find(c => c.id === id), L = LORE[id] || {}, met = ACHP.seen.hero[id];
   const what = isGod(id) ? (heroF(id) ? 'boginja' : 'bog') : heroF(id) ? 'junakinja' : 'junak';
-  return cardViewer({ label: ch.name, reveal: !!opt.reveal, beat: opt.beat || 0, onClose: opt.onClose, tone: 'hero-cv', kicker: opt.reveal ? `Prvo srečanje · ${what}` : `Karta junaka · ${ch.name}`,
+  return cardViewer({ label: ch.name, reveal: !!opt.reveal, beat: opt.beat || 0, onClose: opt.onClose, tone: 'hero-cv' + (BGX.heroCards[id] ? ' painted' : ''), kicker: opt.reveal ? `Prvo srečanje · ${what}` : `Karta junaka · ${ch.name}`,
     front: h('span', { class: 'cv-hero', style: { '--c': ch.c } }, heroCardArt(id),
       h('span', { class: 'cv-heroplate' }, h('b', {}, ch.name), h('small', {}, ch.sub),
         h('span', { class: 'cv-moves' }, ch.moves.map((m, i) => h('em', {}, h('i', { 'aria-hidden': 'true' }, '●'.repeat(i + 1)), m))))),
