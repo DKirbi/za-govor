@@ -1,0 +1,12 @@
+{
+ "klepec": {
+  "source": "art/source/characters/peter-klepec/folk-art/hero-card/hero-card-concept.png",
+  "sourceSha1": "4e6c1ca83710e83293481464cfa78fa337dba44d",
+  "card": "art/exports/characters/peter-klepec/folk-art/hero-card/card.webp"
+ },
+ "krpan": {
+  "source": "art/source/characters/martin-krpan/folk-art/hero-card/hero-card-concept.png",
+  "sourceSha1": "bbbbd6e3e38413e13759c645bfed6f9073eb83af",
+  "card": "art/exports/characters/martin-krpan/folk-art/hero-card/card.webp"
+ }
+}

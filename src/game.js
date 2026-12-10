@@ -1195,7 +1195,7 @@ function renderHeroMoment(arg) {
     S.run && kind !== 'codex' ? null : h('button', { class: 'btn small skillbtn', onclick: () => openSkillInfo(id, sst) },
       h('span', { class: 'i', 'aria-hidden': 'true' }, 'i'), 'Veščine'));
   const flip = h('div', { class: 'flip' });
-  const front = h('div', { class: 'face front' }); front.innerHTML = CardArt.svg(id, 1);
+  const front = h('div', { class: 'face front' }, heroCardArt(id));
   // the front: the name and the skills only (27 Nov 2026), filled when known, outlined when not yet; a star for stopnja 2,
   // two for stopnja 3. The rest of the hero (who they are, their story) is on the back.
   front.append(h('div', { class: 'plate' }, h('b', {}, ch.name), h('div', { class: 'mv' }, ch.moves.map((m, i) => {

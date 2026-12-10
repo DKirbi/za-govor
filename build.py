@@ -217,9 +217,32 @@ def skill_cards():
     return out, notes
 
 
+def hero_cards():
+    """Codex's painted hero cards (art/exports/characters/hero-cards.json, tools/art_hero_cards.py): one WebP per hero id.
+    A hero without one keeps the prototype board; a card whose master changed since its export is still built in, with a
+    note to export it again."""
+    rel = 'art/exports/characters/hero-cards.json'
+    if not (root / rel).is_file():
+        return {}, [f'hero cards: {rel} missing, the SVG boards only — run python3 tools/art_hero_cards.py']
+    out, notes, size = {}, [], 0
+    for hero, e in json.loads(read(rel)).items():
+        if not (root / e['card']).is_file():
+            notes.append(f"hero card {hero}: {e['card']} missing, left out"); continue
+        if (root / e['source']).is_file() and hashlib.sha1((root / e['source']).read_bytes()).hexdigest() != e['sourceSha1']:
+            notes.append(f"hero card {hero}: its master changed — run python3 tools/art_hero_cards.py")
+        raw = (root / e['card']).read_bytes()
+        w, h, _ = webp_info(raw, e['card'])
+        out[hero] = {'w': w, 'h': h, 'src': 'data:image/webp;base64,' + base64.b64encode(raw).decode('ascii')}
+        size += len(raw)
+    notes.append(f'hero cards: {len(out)} paintings, {size // 1024} KB WebP')
+    return out, notes
+
+
 bgdata, bgnotes = background_packs()
 cards, cardnotes = skill_cards()
 bgdata['cards'] = cards; bgnotes += cardnotes
+bgdata['heroCards'], heronotes = hero_cards()
+bgnotes += heronotes
 template = read('src/index.src.html')
 data = {'/*__LEX__*/': base64.b64encode((root / 'data/lexicon.bin').read_bytes()).decode('ascii'),
         '/*__CLUES__*/': read('data/clues.json'), '/*__WORLD__*/': read('data/world.json'), '/*__WORDS__*/': read('data/words.json'), '/*__MEANINGS__*/': read('data/meanings.json'),

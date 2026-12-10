@@ -1,12 +1,16 @@
 # Folk hero cards: art spec for Codex
 
-**Status:** OPEN — written by Claude (Lead Developer) on 8 Dec 2026 for the Game Director to brief Codex. The game is
+**Status:** PARTLY DELIVERED — written by Claude (Lead Developer) on 8 Dec 2026 for the Game Director to brief Codex. The game is
 ready for the art; no hero card painting exists in the repository yet (checked on `main` and every branch on 8 Dec 2026:
 only skill cards and Krpan's mare-lift illustration). Format choices below are **PROPOSED** until the Game Director
 approves them.
 
 **Art:** Codex. **Export, wiring and tests:** Claude. Codex commits masters and a manifest only, never `art/exports/`,
 `src/` or `dist/` (as in the other art specs).
+
+**Update 10 Dec 2026 (v0.41.0):** 2 of 15 delivered, approved and in the game: Martin Krpan and Peter Klepec (PR #78).
+Export: `tools/art_hero_cards.py`. On the full-screen card the plate stands under the painting, not over it. The text
+below is the original brief.
 
 ## Why the game needs them
 

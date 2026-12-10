@@ -36,6 +36,20 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.41.0 — 10 Dec 2026 · zaprta alfa · painted hero cards for Martin Krpan and Peter Klepec
+
+Branch `codex/folk-hero-cards-peter-krpan` (PR #78). Codex's first two hero cards, approved by the Game Director,
+replace the prototype board for these two heroes.
+
+- **Where:** the card that flashes in at a hero's first encounter (also opened from the menus) and the front of the
+  hero screen's flip card. The other 13 heroes and gods keep the prototype board until their paintings arrive.
+- **Layout:** the whole 3:2 painting, with the name, subtitle and skills on the plate under it, so the plate covers no
+  part of the figure. A painted hero's card is therefore taller than a skill card. In a low landscape window (a phone
+  on its side) the plate stands beside the painting.
+- **Build:** `tools/art_hero_cards.py` exports 768 × 512 WebP (107 KB for the two; `dist/index.html` grew by about
+  150 KB). A new painting needs a manifest entry, that tool and a build; no code.
+- **Test:** `tests/achievements.test.js` checks both places, painted and not.
+
 ## 0.40.1 — 8 Dec 2026 · zaprta alfa · big trees on the near edge of the road (Ptuj, Peca)
 
 Branch `fix/oak-in-front`. From the Game Director (8 Dec): in Ptuj the heroes walked over the trees instead of past
