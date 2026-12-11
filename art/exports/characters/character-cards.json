@@ -1,0 +1,122 @@
+{
+ "ajda": {
+  "hero": "ajda",
+  "title": "Ajdovska deklica prophesies Zlatorog",
+  "alt": "The giantess Ajdovska deklica gives a prophecy beside a sleeping newborn in an Alpine cottage; a white chamois with golden horns appears beyond the window.",
+  "source": "art/source/characters/ajdovska-deklica/folk-art/character-card/prophecy-zlatorog-concept.png",
+  "sourceSha1": "b7f761f6e790a0d236837b297e4748f8b614890a",
+  "card": "art/exports/characters/ajdovska-deklica/folk-art/character-card/card.webp"
+ },
+ "dazbog": {
+  "hero": "dazbog",
+  "title": "Dažbog brings dawn to the village",
+  "alt": "Gold-haired Dažbog raises his sun-tipped staff above villagers and cottages as the sun rises behind the hills.",
+  "source": "art/source/characters/dazbog/folk-art/character-card/dazbog-dawn-over-village-concept.png",
+  "sourceSha1": "d2d299b6930fbd064baa49706663a66b8c61c94a",
+  "card": "art/exports/characters/dazbog/folk-art/character-card/card.webp"
+ },
+ "erazem": {
+  "hero": "erazem",
+  "title": "Erazem holds Predjama during the siege",
+  "alt": "Erazem Predjamski watches the besieging camp from Predjama Castle, built into a limestone cliff above the valley.",
+  "source": "art/source/characters/erazem-predjamski/folk-art/character-card/predjama-siege-concept.png",
+  "sourceSha1": "ee62a675c32b34b92797214006bef5512d8d0441",
+  "card": "art/exports/characters/erazem-predjamski/folk-art/character-card/card.webp"
+ },
+ "jurij": {
+  "hero": "jurij",
+  "title": "Zeleni Jurij arrives on a white horse",
+  "alt": "A youthful Zeleni Jurij in birch greenery rides a white horse into a Bela krajina village, carrying a birch sapling across his shoulder.",
+  "source": "art/source/characters/zeleni-jurij/folk-art/character-card/white-horse-birch-adlesici-vinica-concept.png",
+  "sourceSha1": "24852a5136bc301e93eb5765a38a09e2f446d4d3",
+  "card": "art/exports/characters/zeleni-jurij/folk-art/character-card/card.webp"
+ },
+ "klepec": {
+  "hero": "klepec",
+  "title": "Peter shields the sleeping vila",
+  "alt": "The young shepherd Peter Klepec holds a leafy branch over a sleeping mountain vila to shade her from the sun; she wakes and offers him a blessing.",
+  "source": "art/source/characters/peter-klepec/folk-art/character-card/vila-shade-strength-concept.png",
+  "sourceSha1": "9dde839290c11dc5ff52db82d943e6fb003545c0",
+  "card": "art/exports/characters/peter-klepec/folk-art/character-card/card.webp"
+ },
+ "kresnik": {
+  "hero": "kresnik",
+  "title": "Kresnik chains the serpent at Vurberk",
+  "alt": "Kresnik stands beside the deep castle well at Vurberk with a chain leading to the subdued serpent below; the Drava valley and a few falling golden wheat kernels fill the background.",
+  "source": "art/source/characters/kresnik/folk-art/character-card/vurberk-serpent-well-concept.png",
+  "sourceSha1": "9f283189805e82f8cc2a2691c475c73f9c546496",
+  "card": "art/exports/characters/kresnik/folk-art/character-card/card.webp"
+ },
+ "krpan": {
+  "hero": "krpan",
+  "title": "Krpan lifts his salt-laden mare",
+  "alt": "Martin Krpan lifts his mare and salt load aside on a snowy road as the imperial carriage approaches.",
+  "source": "art/source/characters/martin-krpan/folk-art/character-card/mare-lift-salt-load-concept.png",
+  "sourceSha1": "76590b2504102546689f39e38aff04683250769e",
+  "card": "art/exports/characters/martin-krpan/folk-art/character-card/card.webp"
+ },
+ "kurent": {
+  "hero": "kurent",
+  "title": "Kurent visits a Ptuj village at Shrovetide",
+  "alt": "A masked Kurent jumps in a village courtyard as his cowbells swing and a householder offers a kerchief for his ježevka; two other Kurenti approach behind him.",
+  "source": "art/source/characters/kurent/folk-art/character-card/kurentija-door-to-door-round-concept.png",
+  "sourceSha1": "a6d4077e482b12e4ec905e197c687d30d9e19469",
+  "card": "art/exports/characters/kurent/folk-art/character-card/card.webp"
+ },
+ "matjaz": {
+  "hero": "matjaz",
+  "title": "Kralj Matjaž sleeps beneath Peca",
+  "alt": "Kralj Matjaž sleeps at a stone table in the cave beneath Peca, his long white beard looped around the table pedestal; his soldiers sleep nearby.",
+  "source": "art/source/characters/kralj-matjaz/folk-art/character-card/sleeping-king-stone-table-concept.png",
+  "sourceSha1": "9184925c03e597342bc5fbab30190f6b836b1a6f",
+  "card": "art/exports/characters/kralj-matjaz/folk-art/character-card/card.webp"
+ },
+ "mokos": {
+  "hero": "mokos",
+  "title": "Mokoška's castle sinks into the marsh",
+  "alt": "Mokoška in a white peča and wheat wreath stands at her green-garden castle as the building begins to sink into the marsh beside the Ložnica on a stormy night.",
+  "source": "art/source/characters/mokos/folk-art/character-card/mokoska-sinking-castle-concept.png",
+  "sourceSha1": "9610c5279d03e5ebc9f198bd6347733543ff3745",
+  "card": "art/exports/characters/mokos/folk-art/character-card/card.webp"
+ },
+ "perun": {
+  "hero": "perun",
+  "title": "Perun's idol watches the oath on Kyiv hill",
+  "alt": "A carved wooden Perun idol with a silver head and golden moustache stands on a Kyiv hill while three envoys raise their hands in oath beneath oak branches and a storm cloud.",
+  "source": "art/source/characters/perun/folk-art/character-card/kiev-idol-oath-concept.png",
+  "sourceSha1": "b05a5b5358f1f02624a5f6bf9fff483604f1a57f",
+  "card": "art/exports/characters/perun/folk-art/character-card/card.webp"
+ },
+ "stribog": {
+  "hero": "stribog",
+  "title": "Stribog's winds blow toward Igor's warriors",
+  "alt": "White-bearded Stribog sends arrow-shaped winds from the sea across a ridge toward Igor's scarlet-bannered warriors.",
+  "source": "art/source/characters/stribog/folk-art/character-card/stribog-winds-of-igor-concept.png",
+  "sourceSha1": "bd6dd3ded86e669d4d911da1166f5005b6dd668c",
+  "card": "art/exports/characters/stribog/folk-art/character-card/card.webp"
+ },
+ "svarog": {
+  "hero": "svarog",
+  "title": "Svarog reaches for the tongs falling from heaven",
+  "alt": "Red-bearded Svarog reaches for iron tongs falling from a cloud above a small forge while villagers wait with wooden clubs.",
+  "source": "art/source/characters/svarog/folk-art/character-card/svarog-first-tongs-concept.png",
+  "sourceSha1": "f20ef362654d8b7fac81553d95ef2da212f6355b",
+  "card": "art/exports/characters/svarog/folk-art/character-card/card.webp"
+ },
+ "veles": {
+  "hero": "veles",
+  "title": "Veles listens as Boyan sings",
+  "alt": "Horned Veles in a bear-fur mantle stands beside Boyan playing the gusli, an artistic visualization of the poem's epithet that calls Boyan Veles' grandson.",
+  "source": "art/source/characters/veles/folk-art/character-card/veles-and-boyan-concept.png",
+  "sourceSha1": "b253b34bdd1700fcac21d19c9de05cc637fe389e",
+  "card": "art/exports/characters/veles/folk-art/character-card/card.webp"
+ },
+ "vida": {
+  "hero": "vida",
+  "title": "Lepa Vida follows the sun home",
+  "alt": "Lepa Vida stands on the deck of a small ship, looking toward her distant coast as the sun lays a golden path across the water.",
+  "source": "art/source/characters/lepa-vida/folk-art/character-card/sun-guided-return-kropa-concept.png",
+  "sourceSha1": "7443fbe48b0d367bb058381608e4fee6e7c95b15",
+  "card": "art/exports/characters/lepa-vida/folk-art/character-card/card.webp"
+ }
+}
