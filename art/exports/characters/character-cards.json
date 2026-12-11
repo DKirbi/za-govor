@@ -1,0 +1,26 @@
+{
+ "ajda": {
+  "hero": "ajda",
+  "title": "Ajdovska deklica prophesies Zlatorog",
+  "alt": "The giantess Ajdovska deklica gives a prophecy beside a sleeping newborn in an Alpine cottage; a white chamois with golden horns appears beyond the window.",
+  "source": "art/source/characters/ajdovska-deklica/folk-art/character-card/prophecy-zlatorog-concept.png",
+  "sourceSha1": "485a7fcda11b6e7898a14b98a0fa1bd2da3ce5b9",
+  "card": "art/exports/characters/ajdovska-deklica/folk-art/character-card/card.webp"
+ },
+ "erazem": {
+  "hero": "erazem",
+  "title": "Erazem holds Predjama during the siege",
+  "alt": "Erazem Predjamski watches the besieging camp from Predjama Castle, built into a limestone cliff above the valley.",
+  "source": "art/source/characters/erazem-predjamski/folk-art/character-card/predjama-siege-concept.png",
+  "sourceSha1": "5d1db3209612688549807fd77b73c09a3b0a55d6",
+  "card": "art/exports/characters/erazem-predjamski/folk-art/character-card/card.webp"
+ },
+ "krpan": {
+  "hero": "krpan",
+  "title": "Krpan lifts his salt-laden mare",
+  "alt": "Martin Krpan lifts his mare and salt load aside on a snowy road as the imperial carriage approaches.",
+  "source": "art/source/characters/martin-krpan/folk-art/character-card/mare-lift-salt-load-concept.png",
+  "sourceSha1": "7167878f20d2a9d7adfbc2e2a7cdaf0bc3476609",
+  "card": "art/exports/characters/martin-krpan/folk-art/character-card/card.webp"
+ }
+}

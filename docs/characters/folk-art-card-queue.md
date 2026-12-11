@@ -1,0 +1,49 @@
+# Folk-art character-card queue
+
+This is the review queue for painted character cards shown when a player selects a hero to inspect or upgrade. It covers all 15 character designs in `CHARS`: 14 are in the journey/skill-upgrade roster today, and Veles is currently gallery-only. Enemies are outside this queue because they cannot be selected for skill upgrades.
+
+The scene anchors below come from the current prototype notes and character briefs. They are starting points, not folklore approvals. Research the selected character's sources and check regional or textual variants before generating each card. Characters without a painted entry still use the legacy prototype card until their new art is ready. Skill-card paintings are not character-card illustrations and do not count as a completed character card.
+
+## Inventory
+
+| Order | Character | Story-scene anchor to research | Separate painted story art in repository | State |
+|---:|---|---|---|---|
+| 1 | Martin Krpan | Lifts his salt-laden mare aside for the emperor's carriage | Existing separate mare-lifting illustration at `art/source/characters/martin-krpan/folk-art/mare-lift.png`; new 3:2 painted card concept at `art/source/characters/martin-krpan/folk-art/character-card/mare-lift-salt-load-concept.png` | In prototype; card and story text ready for individual review |
+| 2 | Ajdovska deklica | The soothsayer's prophecy over a newborn, foretelling the hunt for Zlatorog; keep the later curse and the separate snow-guide episode out of this scene | New 3:2 prophecy concept at `art/source/characters/ajdovska-deklica/folk-art/character-card/prophecy-zlatorog-concept.png`. Three skill paintings also exist, including the separate snow-guide scene. | In prototype; card and story text ready for individual review |
+| 3 | Erazem Predjamski | Stands defiant at Predjama during the siege; avoid repeating the cherry and secret-passage episodes already shown in his skill paintings | New 3:2 siege concept at `art/source/characters/erazem-predjamski/folk-art/character-card/predjama-siege-concept.png`; three separate skill paintings remain unchanged. | In prototype; card and story text ready for individual review |
+| 4 | Kralj Matjaž | Sleeps with his warriors beneath Peca, his beard wound around the stone table | No separate story image; a story-scene brief exists, but its own status says artwork has not been made. Three skill paintings exist. | Needs source review and generation |
+| 5 | Kresnik | The prototype points to the midsummer bonfire, rolling fire wheel and fern flower | No separate story image; three skill paintings exist. | Needs source review and generation |
+| 6 | Kurent | The masked, bell-covered Kurent and the custom of driving winter away | No separate story image; three skill paintings exist. | Needs source review and generation |
+| 7 | Lepa Vida | The folk-ballad heroine at the coast and her departure by sea; choose a specific ballad version before fixing the moment | No separate story image; three skill paintings exist. | Needs source review and generation |
+| 8 | Peter Klepec | His legendary strength, with the uprooted tree as the prototype's clearest visual | No separate story image. Three proposed skill paintings exist, excluded from runtime; the character brief leaves the source of his strength open. | Needs source review and generation |
+| 9 | Zeleni Jurij | A spring greenery procession; keep regional details unresolved, especially the horse motif | No separate story image. Three proposed skill paintings exist, excluded from runtime. | Needs source review and generation |
+| 10 | Perun | Thunder god with axe and lightning, as described in the prototype | No separate painted story image. The legacy prototype character card remains in the game. | Needs source review and generation |
+| 11 | Svarog | The heavenly smith at his forge; the prototype shows the sun being forged | No separate painted story image. The legacy prototype character card remains in the game. | Needs source review and generation |
+| 12 | Mokoš | Spinner, water and harvest motifs from the prototype; settle on one grounded scene | No separate painted story image. The legacy prototype character card remains in the game. | Needs source review and generation |
+| 13 | Veles | Cattle, serpent and underworld motifs; check the evidence and avoid inventing a fixed scene from the Perun rivalry | No separate painted story image. The legacy prototype card remains in the gallery; Veles is not in the skill-upgrade roster yet. | Needs source review and generation |
+| 14 | Dažbog | The solar giver and sun-chariot scene shown in the prototype | No separate painted story image. The legacy prototype character card remains in the game. | Needs source review and generation |
+| 15 | Stribog | The wind grandfather and storm imagery shown in the prototype | No separate painted story image. The legacy prototype character card remains in the game. | Needs source review and generation |
+
+## Art already present
+
+- The old Martin Krpan mare-lifting illustration remains intact as source art. The new card concept is a separate file; it does not overwrite that original.
+- Martin Krpan, Ajdovska deklica and Erazem Predjamski are the first three painted character-card assets in the new runtime index; all remain pending individual art review.
+- Existing folk-art skill cards cover Martin Krpan, Kresnik, Kurent, Kralj Matjaž, Lepa Vida and Erazem Predjamski. The six Zeleni Jurij and Peter Klepec skill images are proposed source concepts and are not runtime cards.
+- Ajdovska deklica's existing *Varstvo popotnikov* skill painting already depicts the snow-guide episode; the new character-card concept depicts her separate prophecy scene and leaves that skill art unchanged.
+- Ajdovska deklica's other story-card subjects remain separate briefs. Her card concept does not replace the proposed snow-guide or special stone-face story cards.
+- Erazem Predjamski's existing *Zamah z mečem*, *Češnje* and *Skrivni rov* skill paintings remain unchanged; his character card shows the wider siege context instead of repeating any of those moments.
+- Kralj Matjaž also has a sleeping-king story-scene brief, but no character-card painting.
+
+## Shared card treatment
+
+- Paint one full-bleed 3:2 story scene in the newer skill-card painting style. Keep text and decorative folk-art borders out of the image.
+- Use the game's gold interface frame and restrained moving shine around the card.
+- The back lists the hero's three skill descriptions first, then sourced trivia on a light, high-contrast background.
+- Keep each generated image separate from existing source artwork. Mark concepts as pending review until approved individually.
+
+## Next steps
+
+1. Review Martin Krpan's lifting-the-mare concept.
+2. Review Ajdovska deklica's prophecy concept.
+3. Review Erazem Predjamski's Predjama siege concept.
+4. Continue with Kralj Matjaž, one character at a time.

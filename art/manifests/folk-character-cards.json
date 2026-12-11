@@ -1,0 +1,110 @@
+{
+  "pack": "folk-character-cards",
+  "status": "IN PROGRESS — concept drafts pending individual review",
+  "visualApproval": "pending-individual-game-director-review",
+  "styleReferences": [
+    "docs/images/battle-desktop.png",
+    "art/source/characters/martin-krpan/folk-art/skills/lipov-kij/skill-card-concept.png"
+  ],
+  "presentation": {
+    "illustration": "Independent landscape scene in the newer painted skill-card style; no decorative folk-art frame in the image.",
+    "cardFrame": "Gold interface frame and one restrained moving shine, supplied by the UI.",
+    "cardBack": "Light, solid, high-contrast background with the three skill descriptions followed by story trivia."
+  },
+  "assets": [
+    {
+      "hero": "krpan",
+      "character": "martin-krpan",
+      "title": "Krpan lifts his salt-laden mare",
+      "alt": "Martin Krpan lifts his mare and salt load aside on a snowy road as the imperial carriage approaches.",
+      "file": "art/source/characters/martin-krpan/folk-art/character-card/mare-lift-salt-load-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "tileable": false,
+      "processing": "Downscaled to 768×512 and encoded as WebP q80 for the single-file game build; source master is unchanged.",
+      "intendedUse": "Martin Krpan hero/trivia card front; the hero card reverse presents all three skills and sourced story trivia.",
+      "folkloreSources": [
+        "https://sl.wikisource.org/wiki/Martin_Krpan_z_Vrha",
+        "https://www.gov.si/assets/vladne-sluzbe/UKOM/Promocija-Slovenije/Sinfo/Sinfo-arhiv/Sinfo-12-2013.pdf"
+      ],
+      "approvalState": "generated concept draft; in the character-card prototype; pending individual art review",
+      "gameExport": {
+        "file": "art/exports/characters/martin-krpan/folk-art/character-card/card.webp",
+        "size": [
+          768,
+          512
+        ],
+        "format": "WebP q80"
+      }
+    },
+    {
+      "hero": "ajda",
+      "character": "ajdovska-deklica",
+      "title": "Ajdovska deklica prophesies Zlatorog",
+      "alt": "The giantess Ajdovska deklica gives a prophecy beside a sleeping newborn in an Alpine cottage; a white chamois with golden horns appears beyond the window.",
+      "file": "art/source/characters/ajdovska-deklica/folk-art/character-card/prophecy-zlatorog-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "tileable": false,
+      "processing": "Downscaled to 768×512 and encoded as WebP q80 for the single-file game build; source master is unchanged. The existing snow-guiding skill painting remains separate and unchanged.",
+      "intendedUse": "Ajdovska deklica hero/trivia card front, depicting the prophecy episode; the hero card reverse presents all three skills and sourced story trivia.",
+      "folkloreSources": [
+        "https://www.tnp.si/sl/park/narava-in-kultura/miti-in-legende/",
+        "https://kranjska-gora.si/znamenitosti/ajdovska-deklica"
+      ],
+      "approvalState": "generated concept draft; in the character-card prototype; pending individual art review",
+      "gameExport": {
+        "file": "art/exports/characters/ajdovska-deklica/folk-art/character-card/card.webp",
+        "size": [
+          768,
+          512
+        ],
+        "format": "WebP q80"
+      }
+    },
+    {
+      "hero": "erazem",
+      "character": "erazem-predjamski",
+      "title": "Erazem holds Predjama during the siege",
+      "alt": "Erazem Predjamski watches the besieging camp from Predjama Castle, built into a limestone cliff above the valley.",
+      "file": "art/source/characters/erazem-predjamski/folk-art/character-card/predjama-siege-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "tileable": false,
+      "processing": "Downscaled to 768×512 and encoded as WebP q80 for the single-file game build; source master is unchanged. Existing sword, cherries and secret-passage skill paintings remain separate and unchanged.",
+      "intendedUse": "Erazem Predjamski hero/trivia card front, depicting the legendary siege context without repeating a skill-card moment; the reverse presents all three skills and sourced story trivia.",
+      "folkloreSources": [
+        "https://www.slovenska-biografija.si/oseba/sbi922140/",
+        "https://culture.gov.si/en/Predjama_Castle",
+        "https://zgodovinazavse.si/zv/sl/article/view/4664"
+      ],
+      "approvalState": "generated concept draft; in the character-card prototype; pending individual art review",
+      "gameExport": {
+        "file": "art/exports/characters/erazem-predjamski/folk-art/character-card/card.webp",
+        "size": [
+          768,
+          512
+        ],
+        "format": "WebP q80"
+      }
+    }
+  ]
+}

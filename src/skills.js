@@ -129,6 +129,7 @@ function renderTrain(arg) {
   arg = arg || S.trainArg; S.trainArg = arg;
   if (arg.sel == null) arg.sel = Math.max(0, S.heroes.findIndex(st => canGrow(st)));
   const k = clamp(arg.sel, 0, HEROES.length - 1), hr = HEROES[k], st = S.heroes[k];
+  const characterCard = BGX.characterCards[hr.id];
   const train = t => { if (spendPoint(k, t)) { sfx('heal', { rate: 1.1, vol: .7 }); mountShell(); renderTrain(arg); } };
   SCR.append(h('div', { class: 'page train' },
     crumb('Nazaj na pot', () => arg.back()),
@@ -139,8 +140,10 @@ function renderTrain(arg) {
       onclick: () => { arg.sel = i; mountShell(); renderTrain(arg); } },
       h('i', { style: { 'background-image': `url(${SPRITES[x.id]})` } }), x.name, canGrow(S.heroes[i]) ? h('span', { class: 'ptsbadge', 'aria-label': 'lahko napreduje' }, '+') : null))) : null,
     h('div', { class: 'train-hero', style: { '--c': hr.c } },
-      h('div', { class: 'spirit small' }, spriteEl(hr.id, hr.c)),
-      // the skills with their stopnje, then the hero's skill cards: painted when collected, ??? when not (src/achievements.js)
+      characterCard ? h('div', { class: 'train-character-card', role: 'group', 'aria-label': `Pripovedna karta: ${hr.name}` },
+        h('div', { class: 'character-card-art' }, h('img', { src: characterCard.src, alt: characterCard.alt, draggable: 'false' })),
+        h('div', { class: 'train-card-caption' }, h('b', {}, hr.name), h('span', {}, 'Pripovedna karta')))
+        : h('div', { class: 'spirit small' }, spriteEl(hr.id, hr.c)),
       h('div', { class: 'train-main' }, skillPanel(hr.id, st, { train }), skillCardsView(hr.id, st, { compact: true })))));
   focusPage();
 }

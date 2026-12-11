@@ -1146,8 +1146,30 @@ function setLayout(mobile) {
 // ============================================================ hero moments: backstories, greetings, thanks
 // story = back of the card; meet = said when the hero joins; after = said after a won battle; thanks = said by a god when the curse lifts.
 const LORE = {
-  krpan: { story: ['Martin Krpan z Vrha pri Sveti Trojici je silak iz povesti Frana Levstika (1858). S kobilico je tovoril angleško sol, kar je bilo prepovedano.', 'Ko mu je naproti pripeljala cesarska kočija, je kobilico prijel in jo prestavil s ceste. Na Dunaju je z lipovim kijem in mesarico premagal velikana Brdavsa — za plačilo pa je hotel le pismo, da sme sol nositi brez strahu.'],
+  krpan: { story: ['Martin Krpan z Vrha pri Sveti Trojici je silak iz povesti Frana Levstika (1858). S kobilico je tovoril angleško sol, kar je bilo pa že tistikrat ostro prepovedano.', 'Ko mu na ozki zasneženi poti naproti pripelje cesarska kočija, prenese kobilo skupaj z njenim tovorom na stran. Pozneje z lipovim kijem premaga velikana Brdavsa in si izbori dovoljenje za prevoz soli.'],
+    skills: [
+      { name: 'Lipov kij', text: 'Z močnim udarcem z lipovim kijem poškoduje enega nasprotnika.' },
+      { name: 'Kmečka moč', text: 'Po stopnjah: dva udarca s pestjo, vreči soli, nato balvan, ki lahko zadene še enega nasprotnika.' },
+      { name: 'Mesarica', text: 'Natančen udarec z mečem povzroči tudi krvavitev.' },
+    ],
+    trivia: ['Levstikova pripoved je bila prvič objavljena leta 1858.', 'Krpan tihotapi angleško sol z morja. Ob srečanju s cesarjevo kočijo prenese kobilo skupaj s tovorom na stran.', 'Pozneje premaga Brdavsa in si izbori dovoljenje za prevoz soli.'],
     meet: 'Sol nosim, pa tudi kij znam zavihteti. Pokažite pot.', after: 'No, to je šlo hitreje kot pri Brdavsu.' },
+  ajda: { story: ['Ajdovska deklica je živela pod Prisankom in vodila popotnike skozi snežne zamete prek Vršiča v Trento.', 'Kot sojenica je obiskovala mlade matere in prerokovala novorojenčkom. Ko je napovedala, da bo lovec ubil Zlatoroga, so jo sestre preklele; vrnila se je pod Prisojnik in okamnela.'],
+    skills: [
+      { name: 'Metanje skal', text: 'Zaluča skalo v enega nasprotnika; z višjo stopnjo lahko zadene tudi vse nasprotnike.' },
+      { name: 'Varstvo popotnikov', text: 'Prestreže napad na druščino in utrpi le polovico preusmerjene škode; višje stopnje prestrežejo več napadov.' },
+      { name: 'Okamnitev', text: 'Okameni nasprotnika, da izpusti napad; višje stopnje zajamejo več nasprotnikov ali napadov.' },
+    ],
+    trivia: ['Po pripovedi Triglavskega narodnega parka je vodila popotnike skozi snežne zamete čez Vršič v Trento.', 'Obiskovala je tudi mlade matere in prerokovala novorojenčkom.', 'V izročilu o Prisanku prerokba o Zlatorogu razjezi njene sestre, ki jo prekolnejo; Ajdovska deklica se vrne pod Prisojnik in okameni.'],
+    meet: 'V metežu pot izgine; jaz jo še vidim.', after: 'Varno ste mimo.' },
+  erazem: { story: ['Erazem Lueger, imenovan tudi Jamski ali Predjamski, je bil plemič iz 15. stoletja, povezan z gradom Jama, današnjo Predjamo.', 'Ljudsko izročilo ga prikazuje, kako se iz gradu v skalni steni upira oblegovalcem. Skrivni rovi, češnje in njegova smrt na stranišču so legendarni motivi; zgodovinski zapisi ne potrjujejo vseh podrobnosti.'],
+    skills: [
+      { name: 'Zamah z mečem', text: 'Z mečem udari enega nasprotnika.' },
+      { name: 'Češnje', text: 'Zaluča češnje v nasprotnika in malo pozdravi sosednje sopotnike. Zdravljenje je izvirna fikcija igre.' },
+      { name: 'Skrivni rov', text: 'Izmakne se naslednjemu napadu; na višji stopnji vrne močnejši udarec in lahko pomaga tudi sosednjemu sopotniku.' },
+    ],
+    trivia: ['Erazem Lueger je bil plemič iz 15. stoletja, umrl je leta 1484 v gradu Jama.', 'Pripoved o obleganju pravi, da je bil grad oskrbovan po podzemnem rovu; znani grad je zgrajen ob kraškem jamskem sistemu.', 'Češnje in izdajalska smrt na stranišču sodijo v ljudsko legendo. Zgodovinarji ločujejo med izpričanimi podatki in poznejšimi pripovedmi.'],
+    meet: 'Dobrodošli v Predjami. Z mečem ali zvijačo bo pot naša.', after: 'Obleganja se ne dobi zlahka.' },
   jurij: { story: ['Zeleni Jurij pride na jurjevo, ko ozeleni breza. V Beli krajini fanta od glave do peta ovijejo v brezovo zelenje in ga vodijo od hiše do hiše, da prinese pomlad.', 'Raziskovalci v njem vidijo spomin na starega boga pomladi in rodovitnosti. Kjer stopi, požene trava, zima pa se umakne.'],
     meet: 'Prinašam zeleno vejo. Kjer hodim jaz, rane hitreje celijo.', after: 'Še malo, pa bo spet vse zeleno.' },
   kurent: { story: ['Kurent ali korant je pustni lik s Ptujskega in Dravskega polja: ovčji kožuh, zvonci za pasom, maska z dolgim rdečim jezikom in ježevka v roki.', 'S hrupom zvoncev preganja zimo in kliče pomlad. Obhodi kurentov so vpisani na Unescov seznam nesnovne kulturne dediščine.'],
@@ -1194,14 +1216,20 @@ function renderHeroMoment(arg) {
     // balance E: on a journey the skills are only shown at wells and signposts (src/skills.js); the codex shows them
     S.run && kind !== 'codex' ? null : h('button', { class: 'btn small skillbtn', onclick: () => openSkillInfo(id, sst) },
       h('span', { class: 'i', 'aria-hidden': 'true' }, 'i'), 'Veščine'));
-  const flip = h('div', { class: 'flip' });
-  const front = h('div', { class: 'face front' }); front.innerHTML = CardArt.svg(id, 1);
-  // the front: the name and the skills only (27 Nov 2026), filled when known, outlined when not yet; a star for stopnja 2,
-  // two for stopnja 3. The rest of the hero (who they are, their story) is on the back.
+  const characterCard = BGX.characterCards[id];
+  const flip = h('div', { class: 'flip' + (characterCard ? ' folk-card-rework' : '') });
+  const front = h('div', { class: 'face front' + (characterCard ? ' folk-card-front' : '') });
+  if (characterCard) front.append(h('div', { class: 'character-card-art' }, h('img', { src: characterCard.src, alt: characterCard.alt, draggable: 'false' })));
+  else front.innerHTML = CardArt.svg(id, 1);
+  // The hero name and skills stay on the front; narrative skills and trivia live on the readable reverse.
   front.append(h('div', { class: 'plate' }, h('b', {}, ch.name), h('div', { class: 'mv' }, ch.moves.map((m, i) => {
     const on = !sst || !S.run || knows(sst, i + 1), ups = sst && S.run ? upsOf(sst, i + 1) : 0;
     return h('em', { class: on ? 'on' : 'off', title: on ? `stopnja ${ups + 1} od ${MAX_RANK}` : 'še ni znana' }, m, ups ? h('i', {}, '★'.repeat(ups)) : null); }))));
-  const rear = h('div', { class: 'face rear' }, h('h4', {}, ch.name, h('small', {}, ST_LABEL[CHAR_ST[id]][0].split(' · ')[0])), h('p', { class: 'rsub' }, ch.sub), L.story.map(p => h('p', {}, p)));
+  const rear = h('div', { class: 'face rear' }, h('h4', {}, ch.name, h('small', {}, ST_LABEL[CHAR_ST[id]][0].split(' · ')[0])), h('p', { class: 'rsub' }, ch.sub));
+  if (L.skills && L.skills.length) rear.append(h('section', { class: 'card-back-section card-back-skills' },
+    h('h5', {}, 'Veščine'), ...L.skills.map(s => h('div', { class: 'card-back-skill' }, h('b', {}, s.name), h('p', {}, s.text)))));
+  rear.append(h('section', { class: 'card-back-section card-back-trivia' }, h('h5', {}, L.trivia ? 'Zanimivosti' : 'Zgodba'),
+    (L.trivia || L.story || []).map(p => h('p', {}, p))));
   flip.append(h('div', { class: 'flip-in' }, front, rear));
   const flipBtn = h('button', { class: 'btn', 'aria-pressed': 'false', onclick: () => { const b = flip.classList.toggle('back'); flipBtn.setAttribute('aria-pressed', b ? 'true' : 'false'); flipBtn.lastChild.textContent = b ? ' Pokaži sliko' : ' Obrni karto'; sfx('sel', { rate: b ? .8 : 1.2 }); } }, '↻', ' Obrni karto');
   flip.addEventListener('click', () => flipBtn.click());
