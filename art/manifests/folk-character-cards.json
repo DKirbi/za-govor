@@ -6,6 +6,8 @@
     "docs/art-workflow/FOLK_CHARACTER_CARDS_SPEC.md",
     "docs/images/battle-desktop.png",
     "art/source/characters/perun/folk-art/skills/blisk/skill-card-concept.png",
+    "art/source/characters/kurent/folk-art/skills/pregon-zime/skill-card-concept.png",
+    "art/source/characters/lepa-vida/folk-art/skills/pesem-z-obale/skill-card-concept.png",
     "art/source/characters/martin-krpan/folk-art/skills/lipov-kij/skill-card-concept.png",
     "art/source/characters/ajdovska-deklica/folk-art/skills/varstvo-popotnikov/skill-card-concept.png",
     "art/source/characters/erazem-predjamski/folk-art/skills/mec/skill-card-concept.png",
@@ -169,6 +171,69 @@
       "approvalState": "generated concept draft; in the character-card prototype; pending individual art review",
       "gameExport": {
         "file": "art/exports/characters/kresnik/folk-art/character-card/card.webp",
+        "size": [
+          768,
+          512
+        ],
+        "format": "WebP q80"
+      }
+    },
+    {
+      "hero": "kurent",
+      "character": "kurent",
+      "title": "Kurent visits a Ptuj village at Shrovetide",
+      "alt": "A masked Kurent jumps in a village courtyard as his cowbells swing and a householder offers a kerchief for his ježevka; two other Kurenti approach behind him.",
+      "file": "art/source/characters/kurent/folk-art/character-card/kurentija-door-to-door-round-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "tileable": false,
+      "processing": "Downscaled to 768×512 and encoded as WebP q80 for the single-file game build; source master is unchanged. The headpiece follows the existing game design, while the image remains a stylized scene rather than a reconstruction of one regional costume type.",
+      "intendedUse": "Kurent hero/trivia card front, depicting a household visit during the living Shrovetide custom; the reverse presents all three skills and sourced cultural trivia.",
+      "folkloreSources": [
+        "https://etno-muzej.si/sl/obhodi-kurentov",
+        "https://ich.unesco.org/en/Decisions/12.COM/11.b.30",
+        "https://www.etno-muzej.si/en/node/1165"
+      ],
+      "approvalState": "generated concept draft; in the character-card prototype; pending individual art review",
+      "gameExport": {
+        "file": "art/exports/characters/kurent/folk-art/character-card/card.webp",
+        "size": [
+          768,
+          512
+        ],
+        "format": "WebP q80"
+      }
+    },
+    {
+      "hero": "vida",
+      "character": "lepa-vida",
+      "title": "Lepa Vida follows the sun home",
+      "alt": "Lepa Vida stands on the deck of a small ship, looking toward her distant coast as the sun lays a golden path across the water.",
+      "file": "art/source/characters/lepa-vida/folk-art/character-card/sun-guided-return-kropa-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "tileable": false,
+      "processing": "Downscaled to 768×512 and encoded as WebP q80 for the single-file game build; source master is unchanged. The sunlit route visualizes the Kropa variant's brief return line without inventing Vida's life after she reaches home. Existing skill paintings remain separate.",
+      "intendedUse": "Lepa Vida hero/trivia card front, depicting the sun-guided return in one Kropa ballad variant; the reverse presents all three skills and variant-aware trivia.",
+      "folkloreSources": [
+        "https://dlib.si/stream/URN%3ANBN%3ASI%3ADOC-M968QSO7/622dd758-ac19-4f1d-956c-683b949b8f5a/PDF",
+        "https://dlib.si/stream/URN%3ANBN%3ASI%3ADOC-N7J1ATFM/09233416-0beb-4195-94d9-48e28fb05e77/PDF"
+      ],
+      "approvalState": "generated concept draft; in the character-card prototype; pending individual art review",
+      "gameExport": {
+        "file": "art/exports/characters/lepa-vida/folk-art/character-card/card.webp",
         "size": [
           768,
           512

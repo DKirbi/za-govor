@@ -13,8 +13,8 @@ The scene anchors below come from the current prototype notes and character brie
 | 3 | Erazem Predjamski | Stands defiant at Predjama during the siege; avoid repeating the cherry and secret-passage episodes already shown in his skill paintings | New 3:2 siege concept at `art/source/characters/erazem-predjamski/folk-art/character-card/predjama-siege-concept.png`; three separate skill paintings remain unchanged. | In prototype; card and story text ready for individual review |
 | 4 | Kralj Matjaž | Sleeps with his warriors beneath Peca, his beard wound around the stone table | New 3:2 sleeping-king concept at `art/source/characters/kralj-matjaz/folk-art/character-card/sleeping-king-stone-table-concept.png`; three skill paintings remain unchanged. | In prototype; card and story text ready for individual review |
 | 5 | Kresnik | Aftermath of the Vurberk serpent-well legend; golden wheat is limited to one recorded variant | New 3:2 Vurberk well concept at `art/source/characters/kresnik/folk-art/character-card/vurberk-serpent-well-concept.png`; three skill paintings remain unchanged. | In prototype; card and story text ready for individual review |
-| 6 | Kurent | The masked, bell-covered Kurent and the custom of driving winter away | No separate story image; three skill paintings exist. | Needs source review and generation |
-| 7 | Lepa Vida | The folk-ballad heroine at the coast and her departure by sea; choose a specific ballad version before fixing the moment | No separate story image; three skill paintings exist. | Needs source review and generation |
+| 6 | Kurent | A household visit during the Ptuj-area Shrovetide rounds; show the bells, ježevka and a kerchief gift without treating the living custom as fantasy | New 3:2 courtyard-visit concept at `art/source/characters/kurent/folk-art/character-card/kurentija-door-to-door-round-concept.png`; three skill paintings remain unchanged. | In prototype; card and cultural notes ready for individual review |
+| 7 | Lepa Vida | The sun-guided return in Poznik's Kropa ballad variant; leave her life after the return unstated | New 3:2 return-by-sun concept at `art/source/characters/lepa-vida/folk-art/character-card/sun-guided-return-kropa-concept.png`; three skill paintings remain unchanged. | In prototype; card and variant notes ready for individual review |
 | 8 | Peter Klepec | His legendary strength, with the uprooted tree as the prototype's clearest visual | No separate story image. Three proposed skill paintings exist, excluded from runtime; the character brief leaves the source of his strength open. | Needs source review and generation |
 | 9 | Zeleni Jurij | A spring greenery procession; keep regional details unresolved, especially the horse motif | No separate story image. Three proposed skill paintings exist, excluded from runtime. | Needs source review and generation |
 | 10 | Perun | Thunder god with axe and lightning, as described in the prototype | No separate painted story image. The legacy prototype character card remains in the game. | Needs source review and generation |
@@ -34,7 +34,9 @@ The scene anchors below come from the current prototype notes and character brie
 - Erazem Predjamski's existing *Zamah z mečem*, *Češnje* and *Skrivni rov* skill paintings remain unchanged; his character card shows the wider siege context instead of repeating any of those moments.
 - Kralj Matjaž's character card depicts the sleeping-king tradition, without fixing a variable beard count or repeating the awakening/linden motif from *Prebujenje*.
 - Kresnik's character card uses a sourced Vurberk serpent-well variant and keeps clear of the sword-versus-serpent moment in *Ognjeni meč*. Its wheat detail belongs to one recorded variant.
-- The first five character-card fronts now use the same flat folk illustration language as the committed skill-card art; all remain pending individual review.
+- Kurent's character card depicts a household visit during the living Shrovetide rounds, following the game's existing stylized headpiece without claiming a precise local costume type.
+- Lepa Vida's card follows the Poznik Kropa version in which the sun brings her home, without inventing what happens after her return or merging the ballad's different endings.
+- All seven character-card fronts now use the same flat folk illustration language as the committed skill-card art; all remain pending individual review.
 
 ## Shared card treatment
 
@@ -50,4 +52,6 @@ The scene anchors below come from the current prototype notes and character brie
 3. Review Erazem Predjamski's Predjama siege concept.
 4. Review Kralj Matjaž's sleeping-king concept.
 5. Review Kresnik's Vurberk serpent-well concept.
-6. Continue with Kurent, researching one character at a time.
+6. Review Kurent's Shrovetide household-visit concept.
+7. Review Lepa Vida's sun-guided return concept.
+8. Continue with Peter Klepec, researching one character at a time.

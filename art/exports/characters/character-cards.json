@@ -31,6 +31,14 @@
   "sourceSha1": "76590b2504102546689f39e38aff04683250769e",
   "card": "art/exports/characters/martin-krpan/folk-art/character-card/card.webp"
  },
+ "kurent": {
+  "hero": "kurent",
+  "title": "Kurent visits a Ptuj village at Shrovetide",
+  "alt": "A masked Kurent jumps in a village courtyard as his cowbells swing and a householder offers a kerchief for his ježevka; two other Kurenti approach behind him.",
+  "source": "art/source/characters/kurent/folk-art/character-card/kurentija-door-to-door-round-concept.png",
+  "sourceSha1": "a6d4077e482b12e4ec905e197c687d30d9e19469",
+  "card": "art/exports/characters/kurent/folk-art/character-card/card.webp"
+ },
  "matjaz": {
   "hero": "matjaz",
   "title": "Kralj Matjaž sleeps beneath Peca",
@@ -38,5 +46,13 @@
   "source": "art/source/characters/kralj-matjaz/folk-art/character-card/sleeping-king-stone-table-concept.png",
   "sourceSha1": "9184925c03e597342bc5fbab30190f6b836b1a6f",
   "card": "art/exports/characters/kralj-matjaz/folk-art/character-card/card.webp"
+ },
+ "vida": {
+  "hero": "vida",
+  "title": "Lepa Vida follows the sun home",
+  "alt": "Lepa Vida stands on the deck of a small ship, looking toward her distant coast as the sun lays a golden path across the water.",
+  "source": "art/source/characters/lepa-vida/folk-art/character-card/sun-guided-return-kropa-concept.png",
+  "sourceSha1": "7443fbe48b0d367bb058381608e4fee6e7c95b15",
+  "card": "art/exports/characters/lepa-vida/folk-art/character-card/card.webp"
  }
 }

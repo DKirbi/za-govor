@@ -1,6 +1,6 @@
 # Folk character-card art spec
 
-**Status:** Revised visual direction; five current story-card fronts are concept drafts pending individual review.
+**Status:** Revised visual direction; seven current story-card fronts are concept drafts pending individual review.
 
 ## Goal
 
@@ -11,8 +11,9 @@ Create a separate, source-grounded story scene for each character card while kee
 Use the established folk-card illustrations in [`battle-desktop.png`](../images/battle-desktop.png) and the committed skill art as the style reference:
 
 - [Perun — Blisk](../../art/source/characters/perun/folk-art/skills/blisk/skill-card-concept.png) for the gods' bold graphic figure and shapes.
+- [Kurent — Pregon zime](../../art/source/characters/kurent/folk-art/skills/pregon-zime/skill-card-concept.png) for the mask, bells and sheepskin silhouette.
 - [Martin Krpan — Lipov kij](../../art/source/characters/martin-krpan/folk-art/skills/lipov-kij/skill-card-concept.png) for the heroes' simplified silhouette and palette.
-- [Ajdovska deklica — Varstvo popotnikov](../../art/source/characters/ajdovska-deklica/folk-art/skills/varstvo-popotnikov/skill-card-concept.png), [Erazem — Meč](../../art/source/characters/erazem-predjamski/folk-art/skills/mec/skill-card-concept.png), [Kralj Matjaž — Prebujenje](../../art/source/characters/kralj-matjaz/folk-art/skills/prebujenje/skill-card-concept.png) and [Kresnik — Ognjeni meč](../../art/source/characters/kresnik/folk-art/skills/ognjeni-mec/skill-card-concept.png) for each hero's established appearance and treatment.
+- [Lepa Vida — Pesem z obale](../../art/source/characters/lepa-vida/folk-art/skills/pesem-z-obale/skill-card-concept.png), [Ajdovska deklica — Varstvo popotnikov](../../art/source/characters/ajdovska-deklica/folk-art/skills/varstvo-popotnikov/skill-card-concept.png), [Erazem — Meč](../../art/source/characters/erazem-predjamski/folk-art/skills/mec/skill-card-concept.png), [Kralj Matjaž — Prebujenje](../../art/source/characters/kralj-matjaz/folk-art/skills/prebujenje/skill-card-concept.png) and [Kresnik — Ognjeni meč](../../art/source/characters/kresnik/folk-art/skills/ognjeni-mec/skill-card-concept.png) for each hero's established appearance and treatment.
 
 ## Required visual language
 
@@ -39,4 +40,4 @@ Use the established folk-card illustrations in [`battle-desktop.png`](../images/
 
 ## Review note
 
-The first five character-card concepts used a softer, more naturalistic storybook rendering than the committed skill art. Their current source masters have been restyled to this specification; all five remain unapproved concepts until reviewed individually.
+The first five character-card concepts used a softer, more naturalistic storybook rendering than the committed skill art. Their current source masters have been restyled to this specification. Kurent and Lepa Vida were generated in the same direction. All seven remain unapproved concepts until reviewed individually.

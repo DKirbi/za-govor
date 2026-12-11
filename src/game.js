@@ -1173,6 +1173,12 @@ const LORE = {
   jurij: { story: ['Zeleni Jurij pride na jurjevo, ko ozeleni breza. V Beli krajini fanta od glave do peta ovijejo v brezovo zelenje in ga vodijo od hiše do hiše, da prinese pomlad.', 'Raziskovalci v njem vidijo spomin na starega boga pomladi in rodovitnosti. Kjer stopi, požene trava, zima pa se umakne.'],
     meet: 'Prinašam zeleno vejo. Kjer hodim jaz, rane hitreje celijo.', after: 'Še malo, pa bo spet vse zeleno.' },
   kurent: { story: ['Kurent ali korant je pustni lik s Ptujskega in Dravskega polja: ovčji kožuh, zvonci za pasom, maska z dolgim rdečim jezikom in ježevka v roki.', 'S hrupom zvoncev preganja zimo in kliče pomlad. Obhodi kurentov so vpisani na Unescov seznam nesnovne kulturne dediščine.'],
+    skills: [
+      { name: 'Ježevka', text: 'Z ježevko udari enega nasprotnika in za kratek čas zadrži njegov naslednji napad.' },
+      { name: 'Zvonci', text: 'Z glasnim zvonjenjem za kratek čas oslabi napade izbranih nasprotnikov.' },
+      { name: 'Pregon zime', text: 'Odloži naslednji napad vseh nasprotnikov; na višji stopnji tisti, povezani z vetrom, mrazom ali duhovi, utrpijo še škodo od lastnega napada.' },
+    ],
+    trivia: ['Obhodi kurentov so pustna šega na Ptujskem in Dravskem polju, v Halozah in Slovenskih goricah; skupine hodijo od hiše do hiše.', 'Kurentija vključuje ovčji kožuh, verigo z velikimi kravjimi zvonci in ježevko. Pokrivala so lahko pernata ali rogata.', 'Domačini kurentom podarijo robčke, ki jih privežejo na ježevko ali verigo. Po ljudskem verovanju glasno zvonjenje odganja slabo in prinaša srečo.'],
     meet: 'Slišiš zvonce? Zima naj se kar pobere.', after: 'Tako se preganja mraz!' },
   kresnik: { story: ['Kresnik je junak slovenskega izročila, povezan s soncem, ognjem in kresno nočjo. Pripovedke pravijo, da ima zlate lase in da živi na zlati gori.', 'Bojuje se z zmajem in z lažnim kresnikom, da ljudem vrne dež, žito in živino. Ko gorijo kresovi, je njegova moč največja.'],
     skills: [
@@ -1202,6 +1208,14 @@ const LORE = {
     meet: 'Kjer sem jaz, je dan. Naj se vidi vsaka črka.', after: 'Jutro je vedno pametnejše.', thanks: 'Tema mi je padla z oči. Hvala vam. Ko se naslednjič srečamo, vam bom svetil na pot.' },
   veles: { story: ['Veles je gospodar živine, bogastva in spodnjega sveta. Pri njem in pri Perunu so stari Slovani prisegali.', 'S Perunom se večno prepirata: Veles se skriva pod koreninami svetovnega drevesa, v vodi in v volni. Je tudi zavetnik pevcev in čarovnih besed.'],
     meet: 'Besede so moja čreda. Pazi, kako jih paseš.', after: 'Vsak dolg se enkrat poplača.', thanks: 'Dolgo sem bil zaklet v lastni temi. Hvala vam. Ko se naslednjič srečamo, vam posodim moč spodnjega sveta.' },
+  vida: { story: ['Lepa Vida je junakinja slovenske ljudske balade. Mnoge različice se začnejo ob morju, vendar se njena pot in konec razlikujeta.', 'V eni kroparski različici jo Sonce pripelje domov; pesem ne pove, kaj jo čaka po vrnitvi. Ta karta sledi tej različici.'],
+    skills: [
+      { name: 'Hrepenenje', text: 'Pesem zadene enega nasprotnika; na višji stopnji oslabi njegov naslednji napad.' },
+      { name: 'Morska pena', text: 'Morska pena zadene in zadrži naslednji napad enega nasprotnika.' },
+      { name: 'Pesem z obale', text: 'Pesem rahlo poškoduje vse nasprotnike in oslabi njihove naslednje napade.' },
+    ],
+    trivia: ['V Poznikovi kroparski različici se Vida vrne domov s pomočjo Sonca, vendar pesem njenega življenja po vrnitvi ne opiše.', 'Mnoge različice se začnejo z Vido, ki na morski obali pere perilo, in ladjo, ki se približa; njen konec se razlikuje.', 'Lepa Vida je junakinja ljudske balade, ne zgodovinsko potrjena oseba. Prešernova *Od lepe Vide* je ena od poznejših literarnih predelav.'],
+    meet: 'Morda mi bo Sonce pokazalo pot domov.', after: 'Valovi so utihnili, hrepenenje še ostaja.' },
 };
 const HM_KIND = { after: 'Po bitki', meet: 'Srečanje na poti', freed: 'Urok je zlomljen', codex: 'Junak' };
 function renderHeroMoment(arg) {
