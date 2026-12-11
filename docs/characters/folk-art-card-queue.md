@@ -34,11 +34,12 @@ The scene anchors below come from the current prototype notes and character brie
 - Erazem Predjamski's existing *Zamah z mečem*, *Češnje* and *Skrivni rov* skill paintings remain unchanged; his character card shows the wider siege context instead of repeating any of those moments.
 - Kralj Matjaž's character card depicts the sleeping-king tradition, without fixing a variable beard count or repeating the awakening/linden motif from *Prebujenje*.
 - Kresnik's character card uses a sourced Vurberk serpent-well variant and keeps clear of the sword-versus-serpent moment in *Ognjeni meč*. Its wheat detail belongs to one recorded variant.
+- The first five character-card fronts now use the same flat folk illustration language as the committed skill-card art; all remain pending individual review.
 
 ## Shared card treatment
 
-- Paint one full-bleed 3:2 story scene in the newer skill-card painting style. Keep text and decorative folk-art borders out of the image.
-- Use the game's gold interface frame and restrained moving shine around the card.
+- Paint one full-bleed 3:2 story scene in the same graphic folk illustration language as the committed skill cards: flat color areas, simplified silhouettes, confident dark contours, compact warm palette and light paper-grain texture. Follow [the character-card art spec](../art-workflow/FOLK_CHARACTER_CARDS_SPEC.md); avoid naturalistic gallery painting and cinematic detail.
+- Keep text, borders and frames out of the image. The UI supplies the gold frame and restrained moving shine.
 - The back lists the hero's three skill descriptions first, then sourced trivia on a light, high-contrast background.
 - Keep each generated image separate from existing source artwork. Mark concepts as pending review until approved individually.
 

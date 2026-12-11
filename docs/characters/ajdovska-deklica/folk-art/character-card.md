@@ -1,6 +1,6 @@
 # Ajdovska deklica — narrative character card
 
-**Status:** First full-bleed character-card concept; individual art review pending.
+**Status:** Restyled full-bleed character-card concept; individual art review pending.
 
 ## Folklore grounding and scene choice
 
@@ -13,7 +13,7 @@ This card follows the Prisank/Vršič story. It does not merge in other local gi
 ## Art and card treatment
 
 - Keep Ajdovska deklica's established long pale braid, white alpine flowers, cream blouse, green mantle and red woven skirt as design cues from the game prototype and skill art.
-- Match the newer skill-card painting language: simple readable silhouettes, warm restrained colors, strong dark contours and modest painted texture.
+- Follow the shared [character-card art spec](../../../art-workflow/FOLK_CHARACTER_CARDS_SPEC.md) and Ajdovska deklica's skill-art reference: flat folk shapes, simplified silhouettes, confident dark outlines and light paper-grain texture.
 - Keep the illustration full-bleed, landscape at 3:2, with no text or decorative folk-art frame. The UI provides the gold frame and shine.
 - The back lists all three game skill descriptions before brief, sourced trivia on the light, high-contrast background.
 - Keep the existing skill-card masters unchanged.

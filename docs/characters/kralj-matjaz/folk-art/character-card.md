@@ -11,7 +11,7 @@ The image chooses the quiet scene beneath Peca: the king and soldiers sleep in t
 ## Art and card treatment
 
 - Use the sleeping king, his resting warriors and the stone table as the scene's readable focal points.
-- Match the newer skill-card painting language: warm restrained colors, strong dark contours and modest painted texture.
+- Follow the shared [character-card art spec](../../../art-workflow/FOLK_CHARACTER_CARDS_SPEC.md) and the *Prebujenje* skill-art reference: flat folk shapes, simplified silhouettes, confident dark outlines and light paper-grain texture.
 - Keep the illustration full-bleed, landscape at 3:2, with no text or decorative folk-art frame. The UI provides the gold frame and shine.
 - The back lists all three game skill descriptions before brief, sourced trivia on the light, high-contrast background.
 - Keep the existing skill-card masters unchanged.

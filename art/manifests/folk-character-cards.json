@@ -3,14 +3,18 @@
   "status": "IN PROGRESS — concept drafts pending individual review",
   "visualApproval": "pending-individual-game-director-review",
   "styleReferences": [
+    "docs/art-workflow/FOLK_CHARACTER_CARDS_SPEC.md",
     "docs/images/battle-desktop.png",
+    "art/source/characters/perun/folk-art/skills/blisk/skill-card-concept.png",
     "art/source/characters/martin-krpan/folk-art/skills/lipov-kij/skill-card-concept.png",
+    "art/source/characters/ajdovska-deklica/folk-art/skills/varstvo-popotnikov/skill-card-concept.png",
+    "art/source/characters/erazem-predjamski/folk-art/skills/mec/skill-card-concept.png",
     "art/source/characters/kralj-matjaz/folk-art/skills/prebujenje/skill-card-concept.png",
     "art/source/characters/kresnik/folk-art/skills/ognjeni-mec/skill-card-concept.png"
   ],
   "presentation": {
-    "illustration": "Independent landscape scene in the newer painted skill-card style; no decorative folk-art frame in the image.",
-    "cardFrame": "Gold interface frame and one restrained moving shine, supplied by the UI.",
+    "illustration": "Independent full-bleed 3:2 story scene in the established folk skill-card language: flat color areas, simplified forms, confident dark contours, light paper-grain texture and compact folk palette. Avoid naturalistic, cinematic or detailed gallery-painting rendering. No image frame.",
+    "cardFrame": "Gold interface frame and one restrained moving shine are supplied by the UI; illustration remains borderless.",
     "cardBack": "Light, solid, high-contrast background with the three skill descriptions followed by story trivia."
   },
   "assets": [
@@ -144,7 +148,7 @@
       "hero": "kresnik",
       "character": "kresnik",
       "title": "Kresnik chains the serpent at Vurberk",
-      "alt": "Kresnik stands beside the deep castle well at Vurberk with a chain leading to the subdued serpent below; golden wheat falls over the Drava valley as a storm clears.",
+      "alt": "Kresnik stands beside the deep castle well at Vurberk with a chain leading to the subdued serpent below; the Drava valley and a few falling golden wheat kernels fill the background.",
       "file": "art/source/characters/kresnik/folk-art/character-card/vurberk-serpent-well-concept.png",
       "format": "PNG",
       "width": 1536,

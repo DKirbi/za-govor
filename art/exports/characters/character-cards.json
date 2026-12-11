@@ -4,7 +4,7 @@
   "title": "Ajdovska deklica prophesies Zlatorog",
   "alt": "The giantess Ajdovska deklica gives a prophecy beside a sleeping newborn in an Alpine cottage; a white chamois with golden horns appears beyond the window.",
   "source": "art/source/characters/ajdovska-deklica/folk-art/character-card/prophecy-zlatorog-concept.png",
-  "sourceSha1": "485a7fcda11b6e7898a14b98a0fa1bd2da3ce5b9",
+  "sourceSha1": "b7f761f6e790a0d236837b297e4748f8b614890a",
   "card": "art/exports/characters/ajdovska-deklica/folk-art/character-card/card.webp"
  },
  "erazem": {
@@ -12,15 +12,15 @@
   "title": "Erazem holds Predjama during the siege",
   "alt": "Erazem Predjamski watches the besieging camp from Predjama Castle, built into a limestone cliff above the valley.",
   "source": "art/source/characters/erazem-predjamski/folk-art/character-card/predjama-siege-concept.png",
-  "sourceSha1": "5d1db3209612688549807fd77b73c09a3b0a55d6",
+  "sourceSha1": "ee62a675c32b34b92797214006bef5512d8d0441",
   "card": "art/exports/characters/erazem-predjamski/folk-art/character-card/card.webp"
  },
  "kresnik": {
   "hero": "kresnik",
   "title": "Kresnik chains the serpent at Vurberk",
-  "alt": "Kresnik stands beside the deep castle well at Vurberk with a chain leading to the subdued serpent below; golden wheat falls over the Drava valley as a storm clears.",
+  "alt": "Kresnik stands beside the deep castle well at Vurberk with a chain leading to the subdued serpent below; the Drava valley and a few falling golden wheat kernels fill the background.",
   "source": "art/source/characters/kresnik/folk-art/character-card/vurberk-serpent-well-concept.png",
-  "sourceSha1": "eea8481dc4249139da8720c93deddf8a06e60a7f",
+  "sourceSha1": "9f283189805e82f8cc2a2691c475c73f9c546496",
   "card": "art/exports/characters/kresnik/folk-art/character-card/card.webp"
  },
  "krpan": {
@@ -28,7 +28,7 @@
   "title": "Krpan lifts his salt-laden mare",
   "alt": "Martin Krpan lifts his mare and salt load aside on a snowy road as the imperial carriage approaches.",
   "source": "art/source/characters/martin-krpan/folk-art/character-card/mare-lift-salt-load-concept.png",
-  "sourceSha1": "7167878f20d2a9d7adfbc2e2a7cdaf0bc3476609",
+  "sourceSha1": "76590b2504102546689f39e38aff04683250769e",
   "card": "art/exports/characters/martin-krpan/folk-art/character-card/card.webp"
  },
  "matjaz": {
@@ -36,7 +36,7 @@
   "title": "Kralj Matjaž sleeps beneath Peca",
   "alt": "Kralj Matjaž sleeps at a stone table in the cave beneath Peca, his long white beard looped around the table pedestal; his soldiers sleep nearby.",
   "source": "art/source/characters/kralj-matjaz/folk-art/character-card/sleeping-king-stone-table-concept.png",
-  "sourceSha1": "bdb39b0cc20c370abcdb923e2aa490f733dd3695",
+  "sourceSha1": "9184925c03e597342bc5fbab30190f6b836b1a6f",
   "card": "art/exports/characters/kralj-matjaz/folk-art/character-card/card.webp"
  }
 }

@@ -1,6 +1,6 @@
 # Erazem Predjamski — narrative character card
 
-**Status:** First full-bleed character-card concept; individual art review pending.
+**Status:** Restyled full-bleed character-card concept; individual art review pending.
 
 ## Historical and folklore grounding
 
@@ -17,7 +17,7 @@ The siege is a narrative illustration based on local tradition, not a reconstruc
 ## Art and card treatment
 
 - Keep Erazem's short beard and moustache, dark cap, red cloak and late-medieval clothing as design cues from his existing prototype and skill art.
-- Match the newer skill-card painting language: simple readable silhouettes, warm restrained colors, strong dark contours and modest painted texture.
+- Follow the shared [character-card art spec](../../../art-workflow/FOLK_CHARACTER_CARDS_SPEC.md) and Erazem's *Meč* skill-art reference: flat folk shapes, simplified silhouettes, confident dark outlines and light paper-grain texture.
 - Keep the illustration full-bleed, landscape at 3:2, with no text or decorative folk-art frame. The UI provides the gold frame and shine.
 - The back lists all three game skill descriptions before brief trivia that separates history from legend, on a light, high-contrast background.
 - Keep the existing skill-card masters unchanged.

@@ -1,6 +1,6 @@
 # Martin Krpan — narrative character card
 
-**Status:** First full-bleed character-card concept; individual art review pending.
+**Status:** Restyled full-bleed character-card concept; individual art review pending.
 
 ## Story evidence and visual subject
 
@@ -11,7 +11,7 @@ The illustration keeps this as the character's defining image: Krpan lifts the m
 ## Art and card treatment
 
 - Preserve Krpan's established broad moustache, wide-brim hat, cream shirt, dark-red vest, red sash and work clothes.
-- Match the newer skill-card painting style: simple readable silhouettes, warm restrained colors, strong dark contours and modest painted texture.
+- Follow the shared [character-card art spec](../../../art-workflow/FOLK_CHARACTER_CARDS_SPEC.md) and the *Lipov kij* skill-art reference: flat folk shapes, simplified silhouettes, confident dark outlines and light paper-grain texture.
 - Keep the illustration full-bleed and landscape at 3:2. Do not put a decorative folk-art frame or lettering in the image.
 - The UI supplies the gold card frame and a restrained shine. The reverse uses a light solid background for readable text.
 - The reverse lists all three current skills, followed by short story trivia.
