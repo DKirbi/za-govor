@@ -1,6 +1,6 @@
 {
   "pack": "folk-character-cards",
-  "status": "IN PROGRESS — concept drafts pending individual review",
+  "status": "15/15 concept fronts are in the prototype; pending individual review",
   "visualApproval": "pending-individual-game-director-review",
   "styleReferences": [
     "docs/art-workflow/FOLK_CHARACTER_CARDS_SPEC.md",
@@ -329,6 +329,163 @@
       "approvalState": "generated concept draft; in the character-card prototype; pending individual art review",
       "gameExport": {
         "file": "art/exports/characters/perun/folk-art/character-card/card.webp",
+        "size": [
+          768,
+          512
+        ],
+        "format": "WebP q80"
+      }
+    },
+    {
+      "hero": "svarog",
+      "character": "svarog",
+      "title": "Svarog reaches for the tongs falling from heaven",
+      "alt": "Red-bearded Svarog reaches for iron tongs falling from a cloud above a small forge while villagers wait with wooden clubs.",
+      "file": "art/source/characters/svarog/folk-art/character-card/svarog-first-tongs-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "tileable": false,
+      "processing": "Downscaled to 768×512 and encoded as WebP q80 for the single-file game build; source master is unchanged. The falling tongs and first weapon visualize the Chronograph passage preserved under 1114 in the Primary Chronicle; the villagers and forge staging are illustrative.",
+      "intendedUse": "Svarog hero/trivia card front, depicting the specific medieval chronicle passage; the reverse presents all three game skills and sourced context.",
+      "folkloreSources": [
+        "https://en.mouseia.org/texts/primary-chronicle/chapter-45",
+        "https://en.mouseia.org/texts/primary-chronicle/chapter-12"
+      ],
+      "approvalState": "generated concept draft; in the character-card prototype; pending individual art review",
+      "gameExport": {
+        "file": "art/exports/characters/svarog/folk-art/character-card/card.webp",
+        "size": [
+          768,
+          512
+        ],
+        "format": "WebP q80"
+      }
+    },
+    {
+      "hero": "mokos",
+      "character": "mokos",
+      "title": "Mokoška's castle sinks into the marsh",
+      "alt": "Mokoška in a white peča and wheat wreath stands at her green-garden castle as the building begins to sink into the marsh beside the Ložnica on a stormy night.",
+      "file": "art/source/characters/mokos/folk-art/character-card/mokoska-sinking-castle-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "tileable": false,
+      "processing": "Downscaled to 768×512 and encoded as WebP q80 for the single-file game build; source master is unchanged. The castle and marsh follow a later Slovene Mokoška tale recorded by Trstenjak in 1855 and connected to Mokoš; the game's costume design is carried over for continuity.",
+      "intendedUse": "Mokoš hero/trivia card front, depicting a named local Mokoška tale rather than a universal goddess biography; the reverse presents all three game skills and sourced context.",
+      "folkloreSources": [
+        "https://en.mouseia.org/texts/primary-chronicle/chapter-12",
+        "https://unglueit-files.s3.amazonaws.com/ebf/5a181678330d408f8c1cc2df75ff0f24.pdf#page=50"
+      ],
+      "approvalState": "generated concept draft; in the character-card prototype; pending individual art review",
+      "gameExport": {
+        "file": "art/exports/characters/mokos/folk-art/character-card/card.webp",
+        "size": [
+          768,
+          512
+        ],
+        "format": "WebP q80"
+      }
+    },
+    {
+      "hero": "veles",
+      "character": "veles",
+      "title": "Veles listens as Boyan sings",
+      "alt": "Horned Veles in a bear-fur mantle stands beside Boyan playing the gusli, an artistic visualization of the poem's epithet that calls Boyan Veles' grandson.",
+      "file": "art/source/characters/veles/folk-art/character-card/veles-and-boyan-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "tileable": false,
+      "processing": "Downscaled to 768×512 and encoded as WebP q80 for the single-file game build; source master is unchanged. Boyan as Veles' grandson follows the poem; showing them together is a symbolic visualization, not an attested meeting.",
+      "intendedUse": "Veles gallery/trivia card front, based on a poetic epithet rather than an invented underworld episode; the reverse presents all three game skills and sourced context.",
+      "folkloreSources": [
+        "https://faculty.washington.edu/dwaugh/rus/texts/igortxt2.htm",
+        "https://katholikon.org/nestor-the-chronicler/primary-chronicle/3",
+        "https://www.journals.vu.lt/respectus-philologicus/en/article/view/15481"
+      ],
+      "approvalState": "generated concept draft; in the character-card prototype; pending individual art review",
+      "gameExport": {
+        "file": "art/exports/characters/veles/folk-art/character-card/card.webp",
+        "size": [
+          768,
+          512
+        ],
+        "format": "WebP q80"
+      }
+    },
+    {
+      "hero": "dazbog",
+      "character": "dazbog",
+      "title": "Dažbog brings dawn to the village",
+      "alt": "Gold-haired Dažbog raises his sun-tipped staff above villagers and cottages as the sun rises behind the hills.",
+      "file": "art/source/characters/dazbog/folk-art/character-card/dazbog-dawn-over-village-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "tileable": false,
+      "processing": "Downscaled to 768×512 and encoded as WebP q80 for the single-file game build; source master is unchanged. The sunrise and village interpret the Chronicle's identification of Dažbog with the Sun; a chariot is omitted to keep the scene distinct from the existing skill art.",
+      "intendedUse": "Dažbog hero/trivia card front, an iconographic interpretation of the Chronicle's solar identity; the reverse presents all three game skills and sourced context.",
+      "folkloreSources": [
+        "https://en.mouseia.org/texts/primary-chronicle/chapter-45",
+        "https://en.mouseia.org/texts/primary-chronicle/chapter-12",
+        "https://faculty.washington.edu/dwaugh/rus/texts/igortxt2.htm"
+      ],
+      "approvalState": "generated concept draft; in the character-card prototype; pending individual art review",
+      "gameExport": {
+        "file": "art/exports/characters/dazbog/folk-art/character-card/card.webp",
+        "size": [
+          768,
+          512
+        ],
+        "format": "WebP q80"
+      }
+    },
+    {
+      "hero": "stribog",
+      "character": "stribog",
+      "title": "Stribog's winds blow toward Igor's warriors",
+      "alt": "White-bearded Stribog sends arrow-shaped winds from the sea across a ridge toward Igor's scarlet-bannered warriors.",
+      "file": "art/source/characters/stribog/folk-art/character-card/stribog-winds-of-igor-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "tileable": false,
+      "processing": "Downscaled to 768×512 and encoded as WebP q80 for the single-file game build; source master is unchanged. The sea-to-land arrow-like gusts and Igor's warriors visualize the specific passage in The Tale of Igor's Campaign.",
+      "intendedUse": "Stribog hero/trivia card front, depicting the epic's arrow-wind image; the reverse presents all three game skills and sourced context.",
+      "folkloreSources": [
+        "https://en.mouseia.org/texts/primary-chronicle/chapter-12",
+        "https://faculty.washington.edu/dwaugh/rus/texts/igortxt2.htm"
+      ],
+      "approvalState": "generated concept draft; in the character-card prototype; pending individual art review",
+      "gameExport": {
+        "file": "art/exports/characters/stribog/folk-art/character-card/card.webp",
         "size": [
           768,
           512

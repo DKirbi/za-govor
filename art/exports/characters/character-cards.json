@@ -7,6 +7,14 @@
   "sourceSha1": "b7f761f6e790a0d236837b297e4748f8b614890a",
   "card": "art/exports/characters/ajdovska-deklica/folk-art/character-card/card.webp"
  },
+ "dazbog": {
+  "hero": "dazbog",
+  "title": "Dažbog brings dawn to the village",
+  "alt": "Gold-haired Dažbog raises his sun-tipped staff above villagers and cottages as the sun rises behind the hills.",
+  "source": "art/source/characters/dazbog/folk-art/character-card/dazbog-dawn-over-village-concept.png",
+  "sourceSha1": "d2d299b6930fbd064baa49706663a66b8c61c94a",
+  "card": "art/exports/characters/dazbog/folk-art/character-card/card.webp"
+ },
  "erazem": {
   "hero": "erazem",
   "title": "Erazem holds Predjama during the siege",
@@ -63,6 +71,14 @@
   "sourceSha1": "9184925c03e597342bc5fbab30190f6b836b1a6f",
   "card": "art/exports/characters/kralj-matjaz/folk-art/character-card/card.webp"
  },
+ "mokos": {
+  "hero": "mokos",
+  "title": "Mokoška's castle sinks into the marsh",
+  "alt": "Mokoška in a white peča and wheat wreath stands at her green-garden castle as the building begins to sink into the marsh beside the Ložnica on a stormy night.",
+  "source": "art/source/characters/mokos/folk-art/character-card/mokoska-sinking-castle-concept.png",
+  "sourceSha1": "9610c5279d03e5ebc9f198bd6347733543ff3745",
+  "card": "art/exports/characters/mokos/folk-art/character-card/card.webp"
+ },
  "perun": {
   "hero": "perun",
   "title": "Perun's idol watches the oath on Kyiv hill",
@@ -70,6 +86,30 @@
   "source": "art/source/characters/perun/folk-art/character-card/kiev-idol-oath-concept.png",
   "sourceSha1": "b05a5b5358f1f02624a5f6bf9fff483604f1a57f",
   "card": "art/exports/characters/perun/folk-art/character-card/card.webp"
+ },
+ "stribog": {
+  "hero": "stribog",
+  "title": "Stribog's winds blow toward Igor's warriors",
+  "alt": "White-bearded Stribog sends arrow-shaped winds from the sea across a ridge toward Igor's scarlet-bannered warriors.",
+  "source": "art/source/characters/stribog/folk-art/character-card/stribog-winds-of-igor-concept.png",
+  "sourceSha1": "bd6dd3ded86e669d4d911da1166f5005b6dd668c",
+  "card": "art/exports/characters/stribog/folk-art/character-card/card.webp"
+ },
+ "svarog": {
+  "hero": "svarog",
+  "title": "Svarog reaches for the tongs falling from heaven",
+  "alt": "Red-bearded Svarog reaches for iron tongs falling from a cloud above a small forge while villagers wait with wooden clubs.",
+  "source": "art/source/characters/svarog/folk-art/character-card/svarog-first-tongs-concept.png",
+  "sourceSha1": "f20ef362654d8b7fac81553d95ef2da212f6355b",
+  "card": "art/exports/characters/svarog/folk-art/character-card/card.webp"
+ },
+ "veles": {
+  "hero": "veles",
+  "title": "Veles listens as Boyan sings",
+  "alt": "Horned Veles in a bear-fur mantle stands beside Boyan playing the gusli, an artistic visualization of the poem's epithet that calls Boyan Veles' grandson.",
+  "source": "art/source/characters/veles/folk-art/character-card/veles-and-boyan-concept.png",
+  "sourceSha1": "b253b34bdd1700fcac21d19c9de05cc637fe389e",
+  "card": "art/exports/characters/veles/folk-art/character-card/card.webp"
  },
  "vida": {
   "hero": "vida",

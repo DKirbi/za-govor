@@ -2,7 +2,7 @@
 
 This is the review queue for painted character cards shown when a player selects a hero to inspect or upgrade. It covers all 15 character designs in `CHARS`: 14 are in the journey/skill-upgrade roster today, and Veles is currently gallery-only. Enemies are outside this queue because they cannot be selected for skill upgrades.
 
-The scene anchors below come from the current prototype notes and character briefs. They are starting points, not folklore approvals. Research the selected character's sources and check regional or textual variants before generating each card. Characters without a painted entry still use the legacy prototype card until their new art is ready. Skill-card paintings are not character-card illustrations and do not count as a completed character card.
+The scene anchors below record the researched subject chosen for each concept. They distinguish direct text, later local tales and visual interpretation; they are not folklore approvals. All 15 characters now have a separate full-bleed card concept in the prototype index. Veles remains gallery-only. Skill-card paintings are separate source assets and do not count as character-card fronts.
 
 ## Inventory
 
@@ -18,16 +18,16 @@ The scene anchors below come from the current prototype notes and character brie
 | 8 | Peter Klepec | In the Osilnica vila-gift variant, the small shepherd shades a sleeping vila with branches; do not merge this with the God-given strength version | New 3:2 vila-shading concept at `art/source/characters/peter-klepec/folk-art/character-card/vila-shade-strength-concept.png`; separate from the uprooted-tree skill painting. | Generated; card and variant notes ready for individual review |
 | 9 | Zeleni Jurij | The Adlešiči / Vinica form: rides a white horse and carries a birch across his shoulder; do not generalize it to every jurjevanje custom | New 3:2 white-horse and birch concept at `art/source/characters/zeleni-jurij/folk-art/character-card/white-horse-birch-adlesici-vinica-concept.png`; separate from the region-neutral procession skill painting. | Generated; card and regional notes ready for individual review |
 | 10 | Perun | Chronicle-inspired Kyiv idol and oath scene; avoid depicting the reconstructed Perun–Veles conflict as a recorded myth | New 3:2 Kyiv idol and oath concept at `art/source/characters/perun/folk-art/character-card/kiev-idol-oath-concept.png`; the axe follows the game's design cue while the silver head and golden moustache follow the Chronicle. | Generated; card and source notes ready for individual review |
-| 11 | Svarog | The heavenly smith at his forge; the prototype shows the sun being forged | No separate painted story image. The legacy prototype character card remains in the game. | Needs source review and generation |
-| 12 | Mokoš | Spinner, water and harvest motifs from the prototype; settle on one grounded scene | No separate painted story image. The legacy prototype character card remains in the game. | Needs source review and generation |
-| 13 | Veles | Cattle, serpent and underworld motifs; check the evidence and avoid inventing a fixed scene from the Perun rivalry | No separate painted story image. The legacy prototype card remains in the gallery; Veles is not in the skill-upgrade roster yet. | Needs source review and generation |
-| 14 | Dažbog | The solar giver and sun-chariot scene shown in the prototype | No separate painted story image. The legacy prototype character card remains in the game. | Needs source review and generation |
-| 15 | Stribog | The wind grandfather and storm imagery shown in the prototype | No separate painted story image. The legacy prototype character card remains in the game. | Needs source review and generation |
+| 11 | Svarog | The *Primary Chronicle*'s 1114 Chronograph passage: tongs fall from heaven and Feost begins forging weapons; the passage then names him Svarog | New 3:2 falling-tongs concept at `art/source/characters/svarog/folk-art/character-card/svarog-first-tongs-concept.png`; separate from the hammer and shield skill paintings. | In prototype; source notes and card back ready for individual review |
+| 12 | Mokoš | Later Slovene Mokoška tale recorded in 1855: a castle and green gardens sink into the marsh during a storm; label it as a local tale, not a universal goddess biography | New 3:2 sinking-castle concept at `art/source/characters/mokos/folk-art/character-card/mokoska-sinking-castle-concept.png`; separate from the spinning and healing skill paintings. | In prototype; source notes and card back ready for individual review |
+| 13 | Veles | *The Tale of Igor's Campaign* calls singer Boyan Veles' grandson; visualize the literary epithet without presenting a literal meeting | New 3:2 Veles-and-Boyan concept at `art/source/characters/veles/folk-art/character-card/veles-and-boyan-concept.png`; gallery-only, separate from the serpent, bear and roots skill paintings. | In gallery prototype; source notes and card back ready for individual review |
+| 14 | Dažbog | The *Primary Chronicle*'s 1114 passage identifies Dažbog with the Sun and calls him Svarog's son; sunrise over a village is a visual interpretation | New 3:2 dawn concept at `art/source/characters/dazbog/folk-art/character-card/dazbog-dawn-over-village-concept.png`; separate from the sun-chariot skill painting. | In prototype; source notes and card back ready for individual review |
+| 15 | Stribog | *The Tale of Igor's Campaign*: Stribog's winds blow like arrows from the sea toward Igor's warriors | New 3:2 arrow-wind concept at `art/source/characters/stribog/folk-art/character-card/stribog-winds-of-igor-concept.png`; separate from the general sea-wind skill paintings. | In prototype; source notes and card back ready for individual review |
 
 ## Art already present
 
 - The old Martin Krpan mare-lifting illustration remains intact as source art. The new card concept is a separate file; it does not overwrite that original.
-- Martin Krpan, Ajdovska deklica and Erazem Predjamski are the first three painted character-card assets in the new runtime index; all remain pending individual art review.
+- All 15 painted character-card assets are in the runtime index; each remains a concept pending individual art review.
 - Existing folk-art skill cards cover Martin Krpan, Kresnik, Kurent, Kralj Matjaž, Lepa Vida and Erazem Predjamski. The six Zeleni Jurij and Peter Klepec skill images are proposed source concepts and are not runtime cards.
 - Ajdovska deklica's existing *Varstvo popotnikov* skill painting already depicts the snow-guide episode; the new character-card concept depicts her separate prophecy scene and leaves that skill art unchanged.
 - Ajdovska deklica's other story-card subjects remain separate briefs. Her card concept does not replace the proposed snow-guide or special stone-face story cards.
@@ -39,7 +39,12 @@ The scene anchors below come from the current prototype notes and character brie
 - Peter Klepec's card selects the Osilnica vila-shading version, without merging it with the separate God-given strength version or repeating the uprooted-tree skill scene.
 - Zeleni Jurij's card selects the Adlešiči / Vinica white-horse form; it does not combine it with the Črnomelj procession or claim this is the only form of jurjevanje.
 - Perun's card shows the Kyiv idol and oath tradition described in the chronicles. Its axe is retained as a game-design motif, and it avoids treating the Perun–Veles reconstruction as a directly recorded myth.
-- All ten character-card fronts now use the same flat folk illustration language as the committed skill-card art; all remain pending individual review.
+- Svarog's card visualizes the Chronograph story preserved under 1114 in the *Primary Chronicle*; it does not claim that passage is an independent ancient Slavic ritual account.
+- Mokoš's card selects the later local Mokoška castle tale recorded by Trstenjak in 1855; the costume follows the game design and is not claimed as the tale's original description.
+- Veles's card visualizes the poem's “Veles' grandson” epithet through a singer scene. It does not show a recorded meeting or turn the reconstructed Perun–Veles conflict into a source narrative.
+- Dažbog's card interprets the chronicle's solar identification with a village dawn and leaves the sun chariot to its separate skill art.
+- Stribog's card follows the poem's sea-to-land arrow-wind image and the warriors it names.
+- All fifteen character-card fronts use the shared folk illustration direction; all remain pending individual review.
 
 ## Shared card treatment
 
@@ -60,4 +65,8 @@ The scene anchors below come from the current prototype notes and character brie
 8. Review Peter Klepec's vila-shading concept.
 9. Review Zeleni Jurij's Adlešiči / Vinica white-horse concept.
 10. Review Perun's chronicle-inspired Kyiv idol concept.
-11. Continue with Svarog, researching one character at a time.
+11. Review Svarog's chronicle-inspired falling-tongs concept.
+12. Review Mokoš's local Mokoška castle-tale concept.
+13. Review Veles's symbolic Boyan scene and decide whether the gallery-only card belongs in the final set.
+14. Review Dažbog's dawn-over-village interpretation.
+15. Review Stribog's arrow-winds passage from *The Tale of Igor's Campaign*.
