@@ -1,6 +1,6 @@
 # Folk-art character-card queue
 
-This is the review queue for painted character cards shown when a player selects a hero to inspect or upgrade. It covers all 15 character designs in `CHARS`: 14 are in the journey/skill-upgrade roster today, and Veles is currently gallery-only. Enemies are outside this queue because they cannot be selected for skill upgrades.
+This is the review queue for painted character cards shown when a player selects a hero to inspect or upgrade. The same front and reverse also appear on first meeting and in the earned story-card collection. It covers all 15 character designs in `CHARS`: 14 are in the journey/skill-upgrade roster today, and Veles is currently gallery-only. Enemies are outside this queue because they cannot be selected for skill upgrades.
 
 The scene anchors below record the researched subject chosen for each concept. They distinguish direct text, later local tales and visual interpretation; they are not folklore approvals. All 15 characters now have a separate full-bleed card concept in the prototype index. Veles remains gallery-only. Skill-card paintings are separate source assets and do not count as character-card fronts.
 

@@ -1899,13 +1899,18 @@ body.mobile .cv2 .cv-foot { justify-content: center; text-align: center; }
 .cv2 .ach-bar { display: block; }
 .achlist .ach { cursor: pointer; }
 .achlist .ach:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-/* a hero's card (openHeroCard): the folk board on top, a paper plate with the name, who they are and the three skills */
-.cv2 .cv-hero { display: grid; grid-template-rows: auto 1fr; height: 100%; background: var(--paper); color: var(--paper-ink); text-align: left; }
-.cv2 .cv-board { display: block; }
-.cv2 .cv-board svg { display: block; width: 100%; height: auto; }
-.cv2 .cv-heroplate { display: grid; align-content: center; gap: clamp(4px, 1.1cqw, 10px); padding: clamp(10px, 2.4cqw, 24px) clamp(14px, 3cqw, 30px); border-top: 3px solid #2a1a12; }
-.cv2 .cv-heroplate > b { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: clamp(22px, 5cqw, 44px); line-height: 1.05; }
-.cv2 .cv-heroplate > small { font-style: italic; color: #4a3220; font-size: clamp(12px, 2cqw, 18px); }
+/* A hero's shared folk card: full-bleed art, the gold interface frame and a readable trivia reverse. */
+.cv2.hero-cv .cv-front { border: 3px solid #d3a33a; box-shadow: 0 0 0 1px #fff0b0, 0 0 18px rgba(239,190,64,.55), 0 12px 26px rgba(0,0,0,.7); }
+.cv2 .cv-hero { position: relative; display: block; height: 100%; overflow: hidden; background: #f7edda; color: #f6efdc; text-align: left; }
+.cv2 .cv-board { position: absolute; inset: 0; display: block; }
+.cv2 .cv-board svg, .cv2 .cv-board img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cv2 .cv-heroplate { position: absolute; right: 0; bottom: 0; left: 0; display: grid; align-content: center; gap: clamp(4px, 1.1cqw, 10px);
+  padding: clamp(28px, 5cqw, 54px) clamp(14px, 3cqw, 30px) clamp(12px, 2.4cqw, 24px); background: linear-gradient(transparent, rgba(20,13,9,.9)); }
+.cv2 .cv-heroplate > b { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; color: #f4c552; font-size: clamp(22px, 5cqw, 44px); line-height: 1.05; text-shadow: 0 2px 4px #160e08; }
+.cv2 .cv-heroplate > small { font-style: italic; color: #fff8e9; font-size: clamp(12px, 2cqw, 18px); text-shadow: 0 1px 3px #160e08; }
+.cv2 .cv-hero-sheet { border-color: #d3a33a; background: #fffaf0; color: #271d15; }
+.cv2 .cv-hero-sheet > small { color: #6d5b44; }
+.cv2 .cv-hero-sheet .cv-text { display: block; margin: 0 0 7px; }
 .cv2 .cv-moves { display: flex; flex-wrap: wrap; gap: clamp(5px, 1cqw, 10px); font-family: system-ui, sans-serif; font-size: clamp(11px, 1.8cqw, 16px); }
 .cv2 .cv-moves em { font-style: normal; display: inline-flex; align-items: center; gap: .5em; background: #2a1a12; color: #f6efdc; border-radius: 99px; padding: .3em .95em; }
 .cv2 .cv-moves em i { font-style: normal; color: var(--c); font-size: .75em; letter-spacing: -1px; }
@@ -10299,10 +10304,12 @@ function openSkillCard(id, t, opt = {}) {
     back: h('span', { class: 'cv-sheet', style: { '--c': ch.c } }, h('small', {}, `${ch.name} · veščina ${t}`), h('b', { class: 'cv-name' }, name),
       h('ul', { class: 'cv-ranks' }, ranks), h('small', { class: 'cv-when' }, got ? 'Zbrana ' + new Date(got).toLocaleDateString('sl-SI') : 'Še ni zbrana')) });
 }
-// a hero's card: the hero's folk card in front (name, who they are, their three skills), their story on the back.
-// The front is still the prototype board (CardArt, the same as on the hero screen) until Codex's character cards exist
-// (docs/art-workflow/FOLK_HERO_CARDS_SPEC.md); then only heroCardArt changes.
-const heroCardArt = id => { const s = h('span', { class: 'cv-board' }); s.innerHTML = CardArt.svg(id, 1); return s; };
+// A hero's shared folk card: the story painting in front, with skill descriptions and sourced trivia on the back.
+const heroCardArt = id => {
+  const P = BGX.characterCards[id];
+  if (P) return h('span', { class: 'cv-board' }, h('img', { src: P.src, alt: P.alt, draggable: 'false' }));
+  const s = h('span', { class: 'cv-board' }); s.innerHTML = CardArt.svg(id, 1); return s;
+};
 function openHeroCard(id, opt = {}) {
   const ch = CHARS.find(c => c.id === id), L = LORE[id] || {}, met = ACHP.seen.hero[id];
   const what = isGod(id) ? (heroF(id) ? 'boginja' : 'bog') : heroF(id) ? 'junakinja' : 'junak';
@@ -10310,8 +10317,11 @@ function openHeroCard(id, opt = {}) {
     front: h('span', { class: 'cv-hero', style: { '--c': ch.c } }, heroCardArt(id),
       h('span', { class: 'cv-heroplate' }, h('b', {}, ch.name), h('small', {}, ch.sub),
         h('span', { class: 'cv-moves' }, ch.moves.map((m, i) => h('em', {}, h('i', { 'aria-hidden': 'true' }, '●'.repeat(i + 1)), m))))),
-    back: h('span', { class: 'cv-sheet cv-story', style: { '--c': ch.c } }, h('small', {}, `${ch.name} · ${ch.sub}`), h('b', { class: 'cv-name' }, ch.name),
-      (L.story || []).map(p => h('span', { class: 'cv-text' }, p)),
+    back: h('span', { class: 'cv-sheet cv-story cv-hero-sheet', style: { '--c': ch.c } }, h('small', {}, `${ch.name} · ${ch.sub}`), h('b', { class: 'cv-name' }, ch.name),
+      L.skills && L.skills.length ? h('section', { class: 'card-back-section card-back-skills' }, h('h5', {}, 'Veščine'),
+        ...L.skills.map(s => h('div', { class: 'card-back-skill' }, h('b', {}, s.name), h('p', {}, s.text)))) : null,
+      h('section', { class: 'card-back-section card-back-trivia' }, h('h5', {}, L.trivia ? 'Zanimivosti' : 'Zgodba'),
+        (L.trivia || L.story || []).map(p => h('p', { class: 'cv-text' }, p))),
       met ? h('small', { class: 'cv-when' }, 'Prvo srečanje: ' + new Date(met).toLocaleDateString('sl-SI')) : null) });
 }
 // an achievement (or a story card) as a card: its medal in front, what it asks and how far you are on the back

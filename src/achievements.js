@@ -388,10 +388,12 @@ function openSkillCard(id, t, opt = {}) {
     back: h('span', { class: 'cv-sheet', style: { '--c': ch.c } }, h('small', {}, `${ch.name} · veščina ${t}`), h('b', { class: 'cv-name' }, name),
       h('ul', { class: 'cv-ranks' }, ranks), h('small', { class: 'cv-when' }, got ? 'Zbrana ' + new Date(got).toLocaleDateString('sl-SI') : 'Še ni zbrana')) });
 }
-// a hero's card: the hero's folk card in front (name, who they are, their three skills), their story on the back.
-// The front is still the prototype board (CardArt, the same as on the hero screen) until Codex's character cards exist
-// (docs/art-workflow/FOLK_HERO_CARDS_SPEC.md); then only heroCardArt changes.
-const heroCardArt = id => { const s = h('span', { class: 'cv-board' }); s.innerHTML = CardArt.svg(id, 1); return s; };
+// A hero's shared folk card: the story painting in front, with skill descriptions and sourced trivia on the back.
+const heroCardArt = id => {
+  const P = BGX.characterCards[id];
+  if (P) return h('span', { class: 'cv-board' }, h('img', { src: P.src, alt: P.alt, draggable: 'false' }));
+  const s = h('span', { class: 'cv-board' }); s.innerHTML = CardArt.svg(id, 1); return s;
+};
 function openHeroCard(id, opt = {}) {
   const ch = CHARS.find(c => c.id === id), L = LORE[id] || {}, met = ACHP.seen.hero[id];
   const what = isGod(id) ? (heroF(id) ? 'boginja' : 'bog') : heroF(id) ? 'junakinja' : 'junak';
@@ -399,8 +401,11 @@ function openHeroCard(id, opt = {}) {
     front: h('span', { class: 'cv-hero', style: { '--c': ch.c } }, heroCardArt(id),
       h('span', { class: 'cv-heroplate' }, h('b', {}, ch.name), h('small', {}, ch.sub),
         h('span', { class: 'cv-moves' }, ch.moves.map((m, i) => h('em', {}, h('i', { 'aria-hidden': 'true' }, '●'.repeat(i + 1)), m))))),
-    back: h('span', { class: 'cv-sheet cv-story', style: { '--c': ch.c } }, h('small', {}, `${ch.name} · ${ch.sub}`), h('b', { class: 'cv-name' }, ch.name),
-      (L.story || []).map(p => h('span', { class: 'cv-text' }, p)),
+    back: h('span', { class: 'cv-sheet cv-story cv-hero-sheet', style: { '--c': ch.c } }, h('small', {}, `${ch.name} · ${ch.sub}`), h('b', { class: 'cv-name' }, ch.name),
+      L.skills && L.skills.length ? h('section', { class: 'card-back-section card-back-skills' }, h('h5', {}, 'Veščine'),
+        ...L.skills.map(s => h('div', { class: 'card-back-skill' }, h('b', {}, s.name), h('p', {}, s.text)))) : null,
+      h('section', { class: 'card-back-section card-back-trivia' }, h('h5', {}, L.trivia ? 'Zanimivosti' : 'Zgodba'),
+        (L.trivia || L.story || []).map(p => h('p', { class: 'cv-text' }, p))),
       met ? h('small', { class: 'cv-when' }, 'Prvo srečanje: ' + new Date(met).toLocaleDateString('sl-SI')) : null) });
 }
 // an achievement (or a story card) as a card: its medal in front, what it asks and how far you are on the back
