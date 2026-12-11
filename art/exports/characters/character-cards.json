@@ -15,6 +15,22 @@
   "sourceSha1": "ee62a675c32b34b92797214006bef5512d8d0441",
   "card": "art/exports/characters/erazem-predjamski/folk-art/character-card/card.webp"
  },
+ "jurij": {
+  "hero": "jurij",
+  "title": "Zeleni Jurij arrives on a white horse",
+  "alt": "A youthful Zeleni Jurij in birch greenery rides a white horse into a Bela krajina village, carrying a birch sapling across his shoulder.",
+  "source": "art/source/characters/zeleni-jurij/folk-art/character-card/white-horse-birch-adlesici-vinica-concept.png",
+  "sourceSha1": "24852a5136bc301e93eb5765a38a09e2f446d4d3",
+  "card": "art/exports/characters/zeleni-jurij/folk-art/character-card/card.webp"
+ },
+ "klepec": {
+  "hero": "klepec",
+  "title": "Peter shields the sleeping vila",
+  "alt": "The young shepherd Peter Klepec holds a leafy branch over a sleeping mountain vila to shade her from the sun; she wakes and offers him a blessing.",
+  "source": "art/source/characters/peter-klepec/folk-art/character-card/vila-shade-strength-concept.png",
+  "sourceSha1": "9dde839290c11dc5ff52db82d943e6fb003545c0",
+  "card": "art/exports/characters/peter-klepec/folk-art/character-card/card.webp"
+ },
  "kresnik": {
   "hero": "kresnik",
   "title": "Kresnik chains the serpent at Vurberk",
@@ -46,6 +62,14 @@
   "source": "art/source/characters/kralj-matjaz/folk-art/character-card/sleeping-king-stone-table-concept.png",
   "sourceSha1": "9184925c03e597342bc5fbab30190f6b836b1a6f",
   "card": "art/exports/characters/kralj-matjaz/folk-art/character-card/card.webp"
+ },
+ "perun": {
+  "hero": "perun",
+  "title": "Perun's idol watches the oath on Kyiv hill",
+  "alt": "A carved wooden Perun idol with a silver head and golden moustache stands on a Kyiv hill while three envoys raise their hands in oath beneath oak branches and a storm cloud.",
+  "source": "art/source/characters/perun/folk-art/character-card/kiev-idol-oath-concept.png",
+  "sourceSha1": "b05a5b5358f1f02624a5f6bf9fff483604f1a57f",
+  "card": "art/exports/characters/perun/folk-art/character-card/card.webp"
  },
  "vida": {
   "hero": "vida",

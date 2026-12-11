@@ -240,6 +240,101 @@
         ],
         "format": "WebP q80"
       }
+    },
+    {
+      "hero": "klepec",
+      "character": "peter-klepec",
+      "title": "Peter shields the sleeping vila",
+      "alt": "The young shepherd Peter Klepec holds a leafy branch over a sleeping mountain vila to shade her from the sun; she wakes and offers him a blessing.",
+      "file": "art/source/characters/peter-klepec/folk-art/character-card/vila-shade-strength-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "tileable": false,
+      "processing": "Downscaled to 768×512 and encoded as WebP q80 for the single-file game build; source master is unchanged. The shading scene follows one Osilnica variant in which the vila grants Peter strength; it remains separate from the existing uprooted-tree skill art.",
+      "intendedUse": "Peter Klepec hero/trivia card front, following the Osilnica vila-gift variant; the reverse presents all three game skills and sourced, variant-aware trivia.",
+      "folkloreSources": [
+        "https://osilnica.si/peter-klepec/",
+        "https://hrcak.srce.hr/en/file/298943",
+        "https://doi.org/10.15176/vol55no108"
+      ],
+      "approvalState": "generated concept draft; in the character-card prototype; pending individual art review",
+      "gameExport": {
+        "file": "art/exports/characters/peter-klepec/folk-art/character-card/card.webp",
+        "size": [
+          768,
+          512
+        ],
+        "format": "WebP q80"
+      }
+    },
+    {
+      "hero": "jurij",
+      "character": "zeleni-jurij",
+      "title": "Zeleni Jurij arrives on a white horse",
+      "alt": "A youthful Zeleni Jurij in birch greenery rides a white horse into a Bela krajina village, carrying a birch sapling across his shoulder.",
+      "file": "art/source/characters/zeleni-jurij/folk-art/character-card/white-horse-birch-adlesici-vinica-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "tileable": false,
+      "processing": "Downscaled to 768×512 and encoded as WebP q80 for the single-file game build; source master is unchanged. The white horse and birch across the shoulder follow the specific Adlešiči / Vinica form, not every Jurjevanje custom; the existing region-neutral procession skill art remains separate.",
+      "intendedUse": "Zeleni Jurij hero/trivia card front, depicting the documented Adlešiči / Vinica form; the reverse presents all three game skills and sourced cultural trivia.",
+      "folkloreSources": [
+        "https://vsakdanjik.zrc-sazu.si/jurjevanje/",
+        "https://dirros.openscience.si/Dokument.php?id=52847&lang=slv"
+      ],
+      "approvalState": "generated concept draft; in the character-card prototype; pending individual art review",
+      "gameExport": {
+        "file": "art/exports/characters/zeleni-jurij/folk-art/character-card/card.webp",
+        "size": [
+          768,
+          512
+        ],
+        "format": "WebP q80"
+      }
+    },
+    {
+      "hero": "perun",
+      "character": "perun",
+      "title": "Perun's idol watches the oath on Kyiv hill",
+      "alt": "A carved wooden Perun idol with a silver head and golden moustache stands on a Kyiv hill while three envoys raise their hands in oath beneath oak branches and a storm cloud.",
+      "file": "art/source/characters/perun/folk-art/character-card/kiev-idol-oath-concept.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "layerOrder": [
+        "flattened full-frame illustration"
+      ],
+      "tileable": false,
+      "processing": "Downscaled to 768×512 and encoded as WebP q80 for the single-file game build; source master is unchanged. The silver head and golden moustache follow the Primary Chronicle's idol description; the red cloak and axe carry over the game's character design. Oath-taking is based on the chronicle's treaty accounts.",
+      "intendedUse": "Perun hero/trivia card front, a chronicle-inspired scene of the Kyiv idol and oath tradition; the reverse presents all three game skills and sourced historical context.",
+      "folkloreSources": [
+        "https://en.mouseia.org/texts/primary-chronicle/chapter-12",
+        "https://en.mouseia.org/texts/primary-chronicle/chapter-19",
+        "https://www.encyclopediaofukraine.com/display.asp?linkpath=pages%5CP%5CE%5CPerun.htm"
+      ],
+      "approvalState": "generated concept draft; in the character-card prototype; pending individual art review",
+      "gameExport": {
+        "file": "art/exports/characters/perun/folk-art/character-card/card.webp",
+        "size": [
+          768,
+          512
+        ],
+        "format": "WebP q80"
+      }
     }
   ]
 }

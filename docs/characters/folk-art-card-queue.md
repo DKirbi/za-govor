@@ -15,9 +15,9 @@ The scene anchors below come from the current prototype notes and character brie
 | 5 | Kresnik | Aftermath of the Vurberk serpent-well legend; golden wheat is limited to one recorded variant | New 3:2 Vurberk well concept at `art/source/characters/kresnik/folk-art/character-card/vurberk-serpent-well-concept.png`; three skill paintings remain unchanged. | In prototype; card and story text ready for individual review |
 | 6 | Kurent | A household visit during the Ptuj-area Shrovetide rounds; show the bells, ježevka and a kerchief gift without treating the living custom as fantasy | New 3:2 courtyard-visit concept at `art/source/characters/kurent/folk-art/character-card/kurentija-door-to-door-round-concept.png`; three skill paintings remain unchanged. | In prototype; card and cultural notes ready for individual review |
 | 7 | Lepa Vida | The sun-guided return in Poznik's Kropa ballad variant; leave her life after the return unstated | New 3:2 return-by-sun concept at `art/source/characters/lepa-vida/folk-art/character-card/sun-guided-return-kropa-concept.png`; three skill paintings remain unchanged. | In prototype; card and variant notes ready for individual review |
-| 8 | Peter Klepec | His legendary strength, with the uprooted tree as the prototype's clearest visual | No separate story image. Three proposed skill paintings exist, excluded from runtime; the character brief leaves the source of his strength open. | Needs source review and generation |
-| 9 | Zeleni Jurij | A spring greenery procession; keep regional details unresolved, especially the horse motif | No separate story image. Three proposed skill paintings exist, excluded from runtime. | Needs source review and generation |
-| 10 | Perun | Thunder god with axe and lightning, as described in the prototype | No separate painted story image. The legacy prototype character card remains in the game. | Needs source review and generation |
+| 8 | Peter Klepec | In the Osilnica vila-gift variant, the small shepherd shades a sleeping vila with branches; do not merge this with the God-given strength version | New 3:2 vila-shading concept at `art/source/characters/peter-klepec/folk-art/character-card/vila-shade-strength-concept.png`; separate from the uprooted-tree skill painting. | Generated; card and variant notes ready for individual review |
+| 9 | Zeleni Jurij | The Adlešiči / Vinica form: rides a white horse and carries a birch across his shoulder; do not generalize it to every jurjevanje custom | New 3:2 white-horse and birch concept at `art/source/characters/zeleni-jurij/folk-art/character-card/white-horse-birch-adlesici-vinica-concept.png`; separate from the region-neutral procession skill painting. | Generated; card and regional notes ready for individual review |
+| 10 | Perun | Chronicle-inspired Kyiv idol and oath scene; avoid depicting the reconstructed Perun–Veles conflict as a recorded myth | New 3:2 Kyiv idol and oath concept at `art/source/characters/perun/folk-art/character-card/kiev-idol-oath-concept.png`; the axe follows the game's design cue while the silver head and golden moustache follow the Chronicle. | Generated; card and source notes ready for individual review |
 | 11 | Svarog | The heavenly smith at his forge; the prototype shows the sun being forged | No separate painted story image. The legacy prototype character card remains in the game. | Needs source review and generation |
 | 12 | Mokoš | Spinner, water and harvest motifs from the prototype; settle on one grounded scene | No separate painted story image. The legacy prototype character card remains in the game. | Needs source review and generation |
 | 13 | Veles | Cattle, serpent and underworld motifs; check the evidence and avoid inventing a fixed scene from the Perun rivalry | No separate painted story image. The legacy prototype card remains in the gallery; Veles is not in the skill-upgrade roster yet. | Needs source review and generation |
@@ -36,7 +36,10 @@ The scene anchors below come from the current prototype notes and character brie
 - Kresnik's character card uses a sourced Vurberk serpent-well variant and keeps clear of the sword-versus-serpent moment in *Ognjeni meč*. Its wheat detail belongs to one recorded variant.
 - Kurent's character card depicts a household visit during the living Shrovetide rounds, following the game's existing stylized headpiece without claiming a precise local costume type.
 - Lepa Vida's card follows the Poznik Kropa version in which the sun brings her home, without inventing what happens after her return or merging the ballad's different endings.
-- All seven character-card fronts now use the same flat folk illustration language as the committed skill-card art; all remain pending individual review.
+- Peter Klepec's card selects the Osilnica vila-shading version, without merging it with the separate God-given strength version or repeating the uprooted-tree skill scene.
+- Zeleni Jurij's card selects the Adlešiči / Vinica white-horse form; it does not combine it with the Črnomelj procession or claim this is the only form of jurjevanje.
+- Perun's card shows the Kyiv idol and oath tradition described in the chronicles. Its axe is retained as a game-design motif, and it avoids treating the Perun–Veles reconstruction as a directly recorded myth.
+- All ten character-card fronts now use the same flat folk illustration language as the committed skill-card art; all remain pending individual review.
 
 ## Shared card treatment
 
@@ -54,4 +57,7 @@ The scene anchors below come from the current prototype notes and character brie
 5. Review Kresnik's Vurberk serpent-well concept.
 6. Review Kurent's Shrovetide household-visit concept.
 7. Review Lepa Vida's sun-guided return concept.
-8. Continue with Peter Klepec, researching one character at a time.
+8. Review Peter Klepec's vila-shading concept.
+9. Review Zeleni Jurij's Adlešiči / Vinica white-horse concept.
+10. Review Perun's chronicle-inspired Kyiv idol concept.
+11. Continue with Svarog, researching one character at a time.

@@ -1,6 +1,6 @@
 # Folk character-card art spec
 
-**Status:** Revised visual direction; seven current story-card fronts are concept drafts pending individual review.
+**Status:** Revised visual direction; ten current story-card fronts are concept drafts pending individual review.
 
 ## Goal
 
@@ -40,4 +40,4 @@ Use the established folk-card illustrations in [`battle-desktop.png`](../images/
 
 ## Review note
 
-The first five character-card concepts used a softer, more naturalistic storybook rendering than the committed skill art. Their current source masters have been restyled to this specification. Kurent and Lepa Vida were generated in the same direction. All seven remain unapproved concepts until reviewed individually.
+The first five character-card concepts used a softer, more naturalistic storybook rendering than the committed skill art. Their current source masters have been restyled to this specification. Kurent and Lepa Vida were generated in the same direction. Peter Klepec, Zeleni Jurij and Perun continue the same treatment, with scenes grounded in distinct sources or named regional variants. All ten remain pending individual review.
