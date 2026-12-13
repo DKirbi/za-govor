@@ -1,0 +1,105 @@
+{
+  "pack": "gods-folk-portraits-and-shrines",
+  "assets": [
+    {
+      "god": "perun",
+      "slot": "portrait-collectible-and-hero-entry",
+      "file": "art/source/characters/perun/folk-art/portrait-card-living.png",
+      "width": 1024,
+      "height": 1536,
+      "format": "PNG",
+      "colorMode": "RGB",
+      "alpha": false,
+      "runtime": {
+        "file": "art/exports/characters/perun/folk-art/portrait-card-living.jpg",
+        "width": 1024,
+        "height": 1536,
+        "format": "JPEG"
+      },
+      "scene": "Perun stands beneath an oak with his axe lowered, greeting a golden eagle while lightning breaks over the mountains.",
+      "folkloreNotes": "The oak and thunder motifs follow Perun’s folkloric domain. The golden moustache recalls the description of the idol in the Primary Chronicle. The eagle, costume and axe follow the game’s character art.",
+      "sources": [
+        "https://en.mouseia.org/texts/primary-chronicle/chapter-12",
+        "https://ojs.zrc-sazu.si/sms/article/download/1844/1591/4809#page=23"
+      ],
+      "approvalState": "pending-game-director-review",
+      "generationTool": "ImageGen",
+      "generationPrompt": "Use case: illustration-story. Paint a fully opaque 2:3 vertical scene, target 1024 × 1536. Frame a single primary subject with clean space around the silhouette and safe margins for all essential features. Paint the scene to all four edges.\nCreate an illustration for a Slovenian folk-tale game card, in the collection's consistent panjske-končnice-inspired folk-art style, matching the simplified tempera treatment of the game's battle-card paintings. Use clean, stylized flat color shapes, rounded folk figures, consistent dark umber outlines, limited modest shading, and one subtle, even horizontal wood-grain / wear treatment. Keep detail level and texture restrained and uniform. Preserve the supplied character design, costume colors, signature props, and folklore constraints. Use a shared base of ochre, cream, dark umber, brick red, leaf green, and lake / sky blue, with restrained scene-specific accents. No lettering, logos, UI, or card frame in the painting layer. Avoid painterly realism, photorealism, 3D, generic clip-art, sticker figures, anime, pixel art, glossy gradients, and heavy texture.\nReference 1 is the battle screenshot for its small painted cards. Reference 2 is the approved Brstenje card, the direct rendering match for clean silhouettes, simple faces, consistent contour weight and faint painted wood grain. Reference 3 supplies this god's identity and iconography. Copy its design cues into the new composition.\nScene — A living full-figure portrait of Perun alone under an old oak on a grassy ridge overlooking blue-grey Slovenian mountains. Match his mature friendly face, windblown silver-white hair, gold moustache, cream tunic embroidered with red, red cloak fastened by a round ochre brooch, ochre trousers and brown boots. Make him unmistakably a living figure with warm skin, relaxed arms, natural weight on one foot, supple embroidered cloth and a calm three-quarter gaze. One hand rests on the long upright wooden haft of his simple broad axe with its head safely lowered to the ground. His free arm is relaxed, slightly extended toward a single eagle perched on a low branch at the side. One distant small cream lightning stroke breaks through layered slate-blue clouds. Keep the two faces, axe and hands safely inside the central area, with the oak and eagle secondary. No altar, no plinth. The living Perun is the only person.\n\nRefinement applied to the generated art:\nImage 1 is the edit target. Image 2 is the shared approved folk-art style reference. Create an illustration for a Slovenian folk-tale game card, in the collection's consistent panjske-končnice-inspired folk-art style, matching the simplified tempera treatment of the game's battle-card paintings. Use clean, stylized flat color shapes, rounded folk figures, consistent dark umber outlines, limited modest shading, and one subtle, even horizontal wood-grain / wear treatment. Keep detail level and texture restrained and uniform. Preserve the supplied character design, costume colors, signature props, and folklore constraints. Use a shared base of ochre, cream, dark umber, brick red, leaf green, and lake / sky blue, with restrained scene-specific accents. No lettering, logos, UI, or card frame in the painting layer. Avoid painterly realism, photorealism, 3D, generic clip-art, sticker figures, anime, pixel art, glossy gradients, and heavy texture.\nRedraw only the perched eagle's plumage as a native European golden eagle. Give it a warm brown head and face, a muted golden-brown nape, a naturally dark-tipped beak and mostly deep brown wings. Remove the white head. Keep the existing eagle pose, simple outline and size. Preserve the rest of the living Perun portrait and the 2:3 composition."
+    },
+    {
+      "god": "perun",
+      "slot": "shrine-interaction",
+      "file": "art/source/characters/perun/folk-art/shrine-card.png",
+      "width": 1024,
+      "height": 1536,
+      "format": "PNG",
+      "colorMode": "RGB",
+      "alpha": false,
+      "runtime": {
+        "file": "art/exports/characters/perun/folk-art/shrine-card.jpg",
+        "width": 768,
+        "height": 1152,
+        "format": "JPEG"
+      },
+      "scene": "A wooden idol with a silver head and gold moustache beneath an oak.",
+      "folkloreNotes": "The wood, silver head and gold moustache come from the chronicle’s 980 entry. An oak reflects Perun’s wider folkloric association. The stone footing, carved axe and thunder rosette follow game iconography.",
+      "sources": [
+        "https://en.mouseia.org/texts/primary-chronicle/chapter-12",
+        "https://ojs.zrc-sazu.si/sms/article/download/1844/1591/4809#page=23"
+      ],
+      "approvalState": "pending-game-director-review",
+      "generationTool": "ImageGen",
+      "generationPrompt": "Use case: illustration-story. Paint a fully opaque 2:3 vertical scene, target 1024 × 1536. Frame a single primary subject with clean space around the silhouette and safe margins for all essential features. Paint the scene to all four edges.\nCreate an illustration for a Slovenian folk-tale game card, in the collection's consistent panjske-končnice-inspired folk-art style, matching the simplified tempera treatment of the game's battle-card paintings. Use clean, stylized flat color shapes, rounded folk figures, consistent dark umber outlines, limited modest shading, and one subtle, even horizontal wood-grain / wear treatment. Keep detail level and texture restrained and uniform. Preserve the supplied character design, costume colors, signature props, and folklore constraints. Use a shared base of ochre, cream, dark umber, brick red, leaf green, and lake / sky blue, with restrained scene-specific accents. No lettering, logos, UI, or card frame in the painting layer. Avoid painterly realism, photorealism, 3D, generic clip-art, sticker figures, anime, pixel art, glossy gradients, and heavy texture.\nReference 1 is the battle screenshot for its small painted cards. Reference 2 is the approved Brstenje card, the direct rendering match for clean silhouettes, simple faces, consistent contour weight and faint painted wood grain. Reference 3 supplies this god's identity and iconography. Copy its design cues into the new composition.\nScene — A shrine visitor's view of one fixed carved idol of Perun beneath an old oak. A broad vertical honey-brown timber makes up the body and square base. A softly grey-silver head and an ochre-gold moustache cap the carving, echoing the chronicle. Translate the expressive face in reference 3 into shallow, geometric chiselled features and leave the hands and clothing carved in relief within the rectangular post. Incise one small six-petal thunder rosette on the upper chest. A few dark wood cuts and a modest stone footing make the sculpted material unmistakable. Oak lobes and a few acorns are clear above it, with a quiet blue-grey ridge behind and unobtrusive mossy earth. The idol is still, with neither flesh nor realistic eyes. No live human figure. Show the entire post and its stone footing with ample margins.\n\nRefinement applied to the generated art:\nImage 1 is the edit target. Image 2 is the shared approved folk-art style reference. Create an illustration for a Slovenian folk-tale game card, in the collection's consistent panjske-končnice-inspired folk-art style, matching the simplified tempera treatment of the game's battle-card paintings. Use clean, stylized flat color shapes, rounded folk figures, consistent dark umber outlines, limited modest shading, and one subtle, even horizontal wood-grain / wear treatment. Keep detail level and texture restrained and uniform. Preserve the supplied character design, costume colors, signature props, and folklore constraints. Use a shared base of ochre, cream, dark umber, brick red, leaf green, and lake / sky blue, with restrained scene-specific accents. No lettering, logos, UI, or card frame in the painting layer. Avoid painterly realism, photorealism, 3D, generic clip-art, sticker figures, anime, pixel art, glossy gradients, and heavy texture.\nMake the idol's entire carved head and face cool matte silver-grey, including the brow, nose, cheeks, hair and beard, with simple flat shade planes. Retain the one gold moustache as the only warm accent on the head. All parts below the head remain timber including the painted cloak and thunder rosette. Preserve the existing post silhouette, squared wooden base, carved expression, oak, grassy setting, and 2:3 composition."
+    },
+    {
+      "god": "svarog",
+      "slot": "shrine-interaction",
+      "file": "art/source/characters/svarog/folk-art/shrine-card.png",
+      "width": 1024,
+      "height": 1536,
+      "format": "PNG",
+      "colorMode": "RGB",
+      "alpha": false,
+      "runtime": {
+        "file": "art/exports/characters/svarog/folk-art/shrine-card.jpg",
+        "width": 768,
+        "height": 1152,
+        "format": "JPEG"
+      },
+      "scene": "A stone smith above an anvil and a small altar fire.",
+      "folkloreNotes": "Svarog’s link with smithing comes from the comparison with Hephaestus in the Slavonic Malalas. The stone idol, anvil and forge altar are shaped by the game’s smith and pixel shrine.",
+      "sources": [
+        "https://ojs.zrc-sazu.si/sms/article/download/1844/1591/4809#page=5"
+      ],
+      "approvalState": "pending-game-director-review",
+      "generationTool": "ImageGen",
+      "generationPrompt": "Use case: illustration-story. Paint a fully opaque 2:3 vertical scene, target 1024 × 1536. Frame a single primary subject with clean space around the silhouette and safe margins for all essential features. Paint the scene to all four edges.\nCreate an illustration for a Slovenian folk-tale game card, in the collection's consistent panjske-končnice-inspired folk-art style, matching the simplified tempera treatment of the game's battle-card paintings. Use clean, stylized flat color shapes, rounded folk figures, consistent dark umber outlines, limited modest shading, and one subtle, even horizontal wood-grain / wear treatment. Keep detail level and texture restrained and uniform. Preserve the supplied character design, costume colors, signature props, and folklore constraints. Use a shared base of ochre, cream, dark umber, brick red, leaf green, and lake / sky blue, with restrained scene-specific accents. No lettering, logos, UI, or card frame in the painting layer. Avoid painterly realism, photorealism, 3D, generic clip-art, sticker figures, anime, pixel art, glossy gradients, and heavy texture.\nReference 1 is the battle screenshot for its small painted cards. Reference 2 is the approved Brstenje card, the direct rendering match for clean silhouettes, simple faces, consistent contour weight and faint painted wood grain. Reference 3 supplies this god's identity and iconography. Copy its design cues into the new composition.\nScene — A shrine visitor's view of one fixed pale grey-brown stone carving of Svarog, set against a few muted ochre rock shapes at the foot of Peca. A broad square-backed bust with a simple headband, blocky beard, closed chiselled mouth and carved apron recalls the smith in reference 3. His low-relief hands are joined to the stone. One carved hammer rests low against the base; in front of the bust an indigo-grey anvil sits fixed atop a squared stone altar. Show a small steady orange ember flame in a dark square niche low in that altar, as on the established pixel shrine. Distinguish hammer from anvil with open silhouettes. Sparse mountain plants and quiet rock recesses frame the carving. Keep his hair and clothing stone, carved in broad planes. No live human figure. Show the entire idol, anvil and altar with ample margins."
+    },
+    {
+      "god": "mokos",
+      "slot": "shrine-interaction",
+      "file": "art/source/characters/mokos/folk-art/shrine-card.png",
+      "width": 1024,
+      "height": 1536,
+      "format": "PNG",
+      "colorMode": "RGB",
+      "alpha": false,
+      "runtime": {
+        "file": "art/exports/characters/mokos/folk-art/shrine-card.jpg",
+        "width": 768,
+        "height": 1152,
+        "format": "JPEG"
+      },
+      "scene": "A wooden Mokoš with a spindle beside a stone-ringed spring.",
+      "folkloreNotes": "Mokoš is named in the Primary Chronicle, and spinning comes from later East Slavic folk evidence. The statue’s shape, embroidery and spring are game designs.",
+      "sources": [
+        "https://en.mouseia.org/texts/primary-chronicle/chapter-12",
+        "https://ojs.zrc-sazu.si/sms/article/download/1844/1591/4809#page=20",
+        "https://ojs.zrc-sazu.si/sms/article/view/6619"
+      ],
+      "approvalState": "pending-game-director-review",
+      "generationTool": "ImageGen",
+      "generationPrompt": "Use case: illustration-story. Paint a fully opaque 2:3 vertical scene, target 1024 × 1536. Frame a single primary subject with clean space around the silhouette and safe margins for all essential features. Paint the scene to all four edges.\nCreate an illustration for a Slovenian folk-tale game card, in the collection's consistent panjske-končnice-inspired folk-art style, matching the simplified tempera treatment of the game's battle-card paintings. Use clean, stylized flat color shapes, rounded folk figures, consistent dark umber outlines, limited modest shading, and one subtle, even horizontal wood-grain / wear treatment. Keep detail level and texture restrained and uniform. Preserve the supplied character design, costume colors, signature props, and folklore constraints. Use a shared base of ochre, cream, dark umber, brick red, leaf green, and lake / sky blue, with restrained scene-specific accents. No lettering, logos, UI, or card frame in the painting layer. Avoid painterly realism, photorealism, 3D, generic clip-art, sticker figures, anime, pixel art, glossy gradients, and heavy texture.\nReference 1 is the battle screenshot for its small painted cards. Reference 2 is the approved Brstenje card, the direct rendering match for clean silhouettes, simple faces, consistent contour weight and faint painted wood grain. Reference 3 supplies this god's identity and iconography. Copy its design cues into the new composition.\nScene — A shrine visitor's view of a single still wooden statue of Mokoš beside a ring of low slate stones around a small blue spring. A compact honey-brown carved figure with square base, full-length headcloth, modest band of carved embroidery and a long tapered skirt echoes reference 3. A large spindle with its round whorl and a few carved thread ridges is held upright in shallow relief on her front. All features, hands and garments belong to the same carved wood, with simple incision marks and no human skin. Keep a little depth between the figure and the well ring in front. Let a few ferns grow away from the pool with gentle wooded green hills behind. This is a quiet rural shrine in daylight. No live human figure. Show the entire fixed statue and stone spring ring with ample margins."
+    }
+  ]
+}
