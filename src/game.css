@@ -595,12 +595,21 @@ body.mobile .gbg { grid-template-columns: 1fr; }
 /* the hero's card: the front sizes to its painting and plate (the name always sits on the plate, under the painting);
    the back lies over it and scrolls when the story is longer (Game Director, 27 Nov 2026) */
 .flip { perspective: 1100px; width: 100%; max-width: 400px; justify-self: center; }
+.flip.folk-card-rework { max-width: 460px; height: 400px; }
+.flip.folk-card-rework .flip-in { height: 100%; }
 .flip-in { position: relative; width: 100%; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3, 1.3, .5, 1); }
 .flip.back .flip-in { transform: rotateY(180deg); }
 .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 8px; overflow: hidden; border: 2px solid #2a1a12;
   box-shadow: 0 2px 0 #1c110b, 0 12px 26px rgba(0,0,0,.5); font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
 .face.front { position: relative; inset: auto; background: var(--paper); color: var(--paper-ink); display: grid; grid-template-rows: auto auto; }
 .face.front svg { display: block; width: 100%; height: auto; }
+.flip.folk-card-rework .face { border: 3px solid #d3a33a; border-radius: 11px; box-shadow: 0 0 0 1px #fff0b0, 0 0 18px rgba(239,190,64,.55), 0 12px 26px rgba(0,0,0,.5); }
+.face.front.folk-card-front { background: #f7edda; }
+.character-card-art { position: relative; margin: 8px 8px 0; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 5px; background: #e8dfd0; }
+.character-card-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.character-card-art::after { content: ''; position: absolute; top: -30%; bottom: -30%; left: -45%; width: 28%; transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.62), transparent); pointer-events: none; animation: characterCardShine 3.4s ease-out .45s 1 both; }
+@keyframes characterCardShine { 0% { left: -45%; opacity: 0 } 12% { opacity: .8 } 78%,100% { left: 130%; opacity: 0 } }
 .face.front .plate { padding: 10px 14px 13px; display: grid; gap: 8px; align-content: start; border-top: 2px solid #2a1a12; }
 .face.front .plate b { font-size: 21px; line-height: 1.15; }
 .face.front .mv { display: flex; gap: 6px; flex-wrap: wrap; font-family: system-ui, sans-serif; font-size: 12px; }
@@ -609,17 +618,21 @@ body.mobile .gbg { grid-template-columns: 1fr; }
 .face.front .mv em.on { background: #2a1a12; color: #f6efdc; }
 .face.front .mv em.off { background: transparent; color: #6b5a3e; border-style: dashed; border-color: #8a7658; }
 .face.front .mv em i { font-style: normal; color: #f4c552; margin-left: 4px; font-size: .85em; letter-spacing: -1px; }
-.face.rear { transform: rotateY(180deg); padding: 14px 16px; overflow: auto; color: #2a1a12;
-  background: repeating-linear-gradient(0deg, #d9b98a 0 3px, #d3b282 3px 4px, #dcbd90 4px 9px), #d9b98a; }
-.face.rear h4 { font-size: 16px; margin: 0 0 6px; border-bottom: 2px solid #7d1f25; padding-bottom: 4px; display: flex; justify-content: space-between; align-items: baseline; }
-.face.rear h4 small { font-size: 11px; font-weight: 500; font-family: system-ui, sans-serif; }
+.face.rear { transform: rotateY(180deg); padding: 14px 16px; overflow: auto; color: #271d15; background: #fffaf0; }
+.face.rear h4 { font-size: 17px; margin: 0 0 8px; border-bottom: 2px solid #d7b86b; padding-bottom: 6px; display: flex; justify-content: space-between; align-items: baseline; }
+.face.rear h4 small { font-size: 11.5px; font-weight: 500; font-family: system-ui, sans-serif; }
 .face.rear .rsub { font-style: italic; color: #4a3220; }
-.face.rear p { margin: 0 0 6px; font-size: 13.5px; line-height: 1.45; }
+.face.rear h5 { margin: 7px 0 3px; color: #755316; font-family: system-ui, sans-serif; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; }
+.face.rear p { margin: 0 0 7px; font-size: 14px; line-height: 1.48; }
+.card-back-skill { padding: 5px 0; border-top: 1px solid #e8ddc4; }
+.card-back-skill b { font-family: system-ui, sans-serif; font-size: 13px; }
+.card-back-skill p { margin: 2px 0 0 !important; }
+.card-back-trivia { margin-top: 8px; padding-top: 3px; border-top: 1px solid #d9c89f; }
 .hm-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-@media (max-width: 760px) { .hm-body { grid-template-columns: 1fr; } .spirit { height: 210px; } .spirit .hero.spr { --px: 3px; } .spirit::before { width: 150px; height: 150px; margin-left: -75px; } }
+@media (max-width: 760px) { .hm-body { grid-template-columns: 1fr; } .spirit { height: 210px; } .spirit .hero.spr { --px: 3px; } .spirit::before { width: 150px; height: 150px; margin-left: -75px; } .flip.folk-card-rework { height: 390px; } }
 body.mobile .hm-body { grid-template-columns: 1fr; padding: 12px; } body.mobile .spirit { height: 200px; } body.mobile .spirit .hero.spr { --px: 3px; }
 body.mobile .spirit::before { width: 150px; height: 150px; margin-left: -75px; } body.mobile .hm h2 { font-size: 22px; }
-@media (prefers-reduced-motion: reduce) { .spirit .sp, .spirit::before, .spirit .mote, .spirit.cursed .hero.spr { animation: none !important; } .spirit.cursed .hero.spr { filter: none; } .flip-in { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .spirit .sp, .spirit::before, .spirit .mote, .spirit.cursed .hero.spr, .character-card-art::after { animation: none !important; } .spirit.cursed .hero.spr { filter: none; } .flip-in { transition: none; } }
 
 /* ---------- Per-hero health, levels, fallen heroes ---------- */
 .herowrap { display: grid; justify-items: center; gap: 3px; position: relative; }
@@ -1326,14 +1339,21 @@ body.mobile .fxb { font-size: 9.5px; } body.mobile .fxb img.fxi { height: 15px; 
 .sk-where { font-size: 12.5px; margin: 10px 0 0; }
 /* Veščine */
 .train-hero { display: grid; grid-template-columns: 180px 1fr; gap: 16px; align-items: start; margin-top: 12px; }
+.train-character-card { width: 100%; max-width: 180px; padding: 5px; border: 3px solid #d3a33a; border-radius: 11px; background: #f7edda;
+  box-shadow: 0 0 0 1px #fff0b0, 0 0 18px rgba(239,190,64,.45), 0 12px 26px rgba(0,0,0,.35); }
+.train-character-card .character-card-art { margin: 0; }
+.train-card-caption { display: grid; gap: 1px; padding: 6px 5px 2px; color: #271d15; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+.train-card-caption b { font-size: 15px; line-height: 1.15; }
+.train-card-caption span { color: #755316; font: 10px system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; }
 .spirit.small { height: 190px; }
 .spirit.small .hero.spr { --px: 3px; }
 .spirit.small::before { width: 140px; height: 140px; margin-left: -70px; }
 .hm-tabs .btn .ptsbadge { margin-left: 2px; }
 body.mobile .train-hero { grid-template-columns: 1fr; gap: 10px; }
+body.mobile .train-character-card { max-width: 320px; justify-self: center; }
 body.mobile .spirit.small { height: 150px; }
 body.mobile .spirit.small .hero.spr { --px: 2px; }
-@media (max-width: 640px) { .train-hero { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .train-hero { grid-template-columns: 1fr; } .train-character-card { max-width: 320px; justify-self: center; } }
 .page .skills section.sk { margin-top: 0; }
 
 /* ------------------------------------------------------------ skill points: a hero with a point to spend glows */
@@ -1810,13 +1830,18 @@ body.mobile .cv2 .cv-foot { justify-content: center; text-align: center; }
 .cv2 .ach-bar { display: block; }
 .achlist .ach { cursor: pointer; }
 .achlist .ach:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-/* a hero's card (openHeroCard): the folk board on top, a paper plate with the name, who they are and the three skills */
-.cv2 .cv-hero { display: grid; grid-template-rows: auto 1fr; height: 100%; background: var(--paper); color: var(--paper-ink); text-align: left; }
-.cv2 .cv-board { display: block; }
-.cv2 .cv-board svg { display: block; width: 100%; height: auto; }
-.cv2 .cv-heroplate { display: grid; align-content: center; gap: clamp(4px, 1.1cqw, 10px); padding: clamp(10px, 2.4cqw, 24px) clamp(14px, 3cqw, 30px); border-top: 3px solid #2a1a12; }
-.cv2 .cv-heroplate > b { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: clamp(22px, 5cqw, 44px); line-height: 1.05; }
-.cv2 .cv-heroplate > small { font-style: italic; color: #4a3220; font-size: clamp(12px, 2cqw, 18px); }
+/* A hero's shared folk card: full-bleed art, the gold interface frame and a readable trivia reverse. */
+.cv2.hero-cv .cv-front { border: 3px solid #d3a33a; box-shadow: 0 0 0 1px #fff0b0, 0 0 18px rgba(239,190,64,.55), 0 12px 26px rgba(0,0,0,.7); }
+.cv2 .cv-hero { position: relative; display: block; height: 100%; overflow: hidden; background: #f7edda; color: #f6efdc; text-align: left; }
+.cv2 .cv-board { position: absolute; inset: 0; display: block; }
+.cv2 .cv-board svg, .cv2 .cv-board img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cv2 .cv-heroplate { position: absolute; right: 0; bottom: 0; left: 0; display: grid; align-content: center; gap: clamp(4px, 1.1cqw, 10px);
+  padding: clamp(28px, 5cqw, 54px) clamp(14px, 3cqw, 30px) clamp(12px, 2.4cqw, 24px); background: linear-gradient(transparent, rgba(20,13,9,.9)); }
+.cv2 .cv-heroplate > b { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; color: #f4c552; font-size: clamp(22px, 5cqw, 44px); line-height: 1.05; text-shadow: 0 2px 4px #160e08; }
+.cv2 .cv-heroplate > small { font-style: italic; color: #fff8e9; font-size: clamp(12px, 2cqw, 18px); text-shadow: 0 1px 3px #160e08; }
+.cv2 .cv-hero-sheet { border-color: #d3a33a; background: #fffaf0; color: #271d15; }
+.cv2 .cv-hero-sheet > small { color: #6d5b44; }
+.cv2 .cv-hero-sheet .cv-text { display: block; margin: 0 0 7px; }
 .cv2 .cv-moves { display: flex; flex-wrap: wrap; gap: clamp(5px, 1cqw, 10px); font-family: system-ui, sans-serif; font-size: clamp(11px, 1.8cqw, 16px); }
 .cv2 .cv-moves em { font-style: normal; display: inline-flex; align-items: center; gap: .5em; background: #2a1a12; color: #f6efdc; border-radius: 99px; padding: .3em .95em; }
 .cv2 .cv-moves em i { font-style: normal; color: var(--c); font-size: .75em; letter-spacing: -1px; }

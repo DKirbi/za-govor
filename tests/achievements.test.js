@@ -153,7 +153,8 @@ run(async () => {
   await ev(() => { const Z = window.__ZG; Z.go('title'); Z.achReset(); Z.resetRun(); Z.S.revealOff = false; Z.S.tutOn = false; Z.S.testMode = false; Z.S.mode = 'real'; });
   const h1 = await ev(async () => { const Z = window.__ZG; Z.newRun('kurent'); Z.go('travel'); await new Promise(r => setTimeout(r, 250)); const v = document.querySelector('.cv2');
     return v && { hero: v.classList.contains('hero-cv'), reveal: v.classList.contains('reveal'), kicker: v.querySelector('.cv-kicker').textContent, name: (v.querySelector('.cv-heroplate b') || {}).textContent,
-      board: !!v.querySelector('.cv-front .cv-board svg'), moves: [...v.querySelectorAll('.cv-moves em')].map(e => e.textContent.replace(/●/g, '')), story: v.querySelectorAll('.cv-back .cv-text').length,
+      board: !!v.querySelector('.cv-front .cv-board img'), moves: [...v.querySelectorAll('.cv-moves em')].map(e => e.textContent.replace(/●/g, '')),
+      skillDescriptions: v.querySelectorAll('.cv-back .card-back-skill').length, story: v.querySelectorAll('.cv-back .cv-text').length,
       held: Z.G.card && document.body.classList.contains('held'), next: !!v.querySelector('.cv-foot .cv-next .cv-key svg'), nextText: (v.querySelector('.cv-next') || {}).textContent,
       seen: !!Z.ACHP.seen.hero.kurent, skills: Object.keys(Z.ACHP.cards.skill) }; });
   await page.keyboard.press('Enter'); await sleep(100);
@@ -162,8 +163,8 @@ run(async () => {
   const spun = await ev(() => !!document.querySelector('.cv2.turned'));
   await page.keyboard.press('Enter'); await sleep(150);
   const after1 = await ev(() => ({ open: !!document.querySelector('.cv2'), card: window.__ZG.G.card, held: document.body.classList.contains('held'), bag: !!window.__ZG.S.bagEl }));
-  check(h1 && h1.hero && h1.reveal && h1.kicker === 'Prvo srečanje · junak' && h1.name === 'Kurent' && h1.board && h1.moves.join() === 'Ježevka,Zvonci,Pregon zime' && h1.story >= 1 && h1.seen && !h1.skills.length,
-    'a journey begins: the starter\'s card flashes in (Prvo srečanje), the folk board in front, the story behind; no skill card yet', JSON.stringify(h1));
+  check(h1 && h1.hero && h1.reveal && h1.kicker === 'Prvo srečanje · junak' && h1.name === 'Kurent' && h1.board && h1.moves.join() === 'Ježevka,Zvonci,Pregon zime' && h1.skillDescriptions === 3 && h1.story >= 1 && h1.seen && !h1.skills.length,
+    'a journey begins: the starter\'s card flashes in with painted folk art, three skill descriptions and sourced trivia; no skill card yet', JSON.stringify(h1));
   check(h1 && h1.held && h1.next && h1.nextText === 'Naprej', 'while a card is up the game holds; on a computer Naprej with the Enter key stands under it', JSON.stringify(h1));
   check(early && spun && !after1.open && !after1.card && !after1.held && !after1.bag, 'Enter does not throw away a card that is still landing; Space turns it; then Enter goes on and the game runs again', JSON.stringify({ early, spun, after1 }));
   // a hero who joins: their card; a click beside the card goes on, a click on it turns it

@@ -35,6 +35,7 @@ Inputs:  src/index.src.html (template), src/game.css + src/title.css,
          data/backgrounds.json (background A/B tests) and, for each pack it names, art/manifests/<pack>.json
            with the layer PNGs it lists (art/exports/...), inlined as base64 — a pack is left out until all are committed
          art/exports/characters/skill-cards.json (Codex's painted skill cards, tools/art_skill_cards.py), inlined the same way
+         art/exports/characters/character-cards.json (folk narrative character cards, tools/art_character_cards.py), inlined the same way
 Output:  dist/index.html — open it in any modern browser, no server needed.
 """
 import base64, hashlib, json, pathlib, struct, subprocess, sys
@@ -217,9 +218,31 @@ def skill_cards():
     return out, notes
 
 
+def character_cards():
+    """Folk narrative character-card illustrations, keyed by game hero id."""
+    rel = 'art/exports/characters/character-cards.json'
+    if not (root / rel).is_file():
+        return {}, [f'character cards: {rel} missing — prototype SVG cards only']
+    out, notes, size = {}, [], 0
+    for hero, e in json.loads(read(rel)).items():
+        if not (root / e['card']).is_file():
+            notes.append(f"character card {hero}: {e['card']} missing, left out"); continue
+        if (root / e['source']).is_file() and hashlib.sha1((root / e['source']).read_bytes()).hexdigest() != e['sourceSha1']:
+            notes.append(f"character card {hero}: its master changed — run python3 tools/art_character_cards.py")
+        raw = (root / e['card']).read_bytes()
+        w, h, _ = webp_info(raw, e['card'])
+        out[hero] = {'title': e['title'], 'alt': e['alt'], 'w': w, 'h': h,
+                     'src': 'data:image/webp;base64,' + base64.b64encode(raw).decode('ascii')}
+        size += len(raw)
+    notes.append(f'character cards: {len(out)} paintings, {size // 1024} KB WebP')
+    return out, notes
+
+
 bgdata, bgnotes = background_packs()
 cards, cardnotes = skill_cards()
 bgdata['cards'] = cards; bgnotes += cardnotes
+character_art, character_art_notes = character_cards()
+bgdata['characterCards'] = character_art; bgnotes += character_art_notes
 template = read('src/index.src.html')
 data = {'/*__LEX__*/': base64.b64encode((root / 'data/lexicon.bin').read_bytes()).decode('ascii'),
         '/*__CLUES__*/': read('data/clues.json'), '/*__WORLD__*/': read('data/world.json'), '/*__WORDS__*/': read('data/words.json'), '/*__MEANINGS__*/': read('data/meanings.json'),
