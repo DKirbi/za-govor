@@ -1,5 +1,5 @@
 {
-  "pack": "Za govor! - first encounter enemy concepts",
+  "pack": "Za govor! - folk enemy concepts",
   "status": "concepts-pending-review",
   "runtimeStatus": "source-art-only-not-wired",
   "spriteFormat": {
@@ -54,13 +54,90 @@
       "cardFront": "art/source/enemies/crni-pes/folk-art/first-boss-encounter-card-concept.png",
       "folkloreBasis": "A large black hound draws on Slovenian belief-tale motifs and the Istrian black-dog account.",
       "gameFiction": "The single named boss and its command of the common pack are game-created."
+    },
+    {
+      "id": "rabolj",
+      "name": "Rabolj",
+      "role": "mini-boss",
+      "proposedRegion": "ptuj",
+      "proposedEncounter": "last-road-battle",
+      "sprite": "art/source/enemies/rabolj/sprite-sheet.png",
+      "spriteFormat": {
+        "canvas": [128, 64],
+        "frameSize": [64, 64],
+        "frames": ["idle", "attack"],
+        "scaleIntent": "hero-height boss exception"
+      },
+      "cardFront": "art/source/enemies/rabolj/folk-art/first-boss-encounter-card-concept.png",
+      "cardBackTrivia": {
+        "en": "In the Ptuj area’s Jürek custom, Rabolj represents winter and wears a shaggy sheepskin costume. Jürek, dressed in green branches, represents spring. Their staged duel ends with spring’s victory.",
+        "sl": "V šegi Jüreka s Ptujskega Rabolj predstavlja zimo in nosi kosmat ovčji kožuh. Jürek, odet v zelenje, predstavlja pomlad. V obrednem dvoboju zmaga pomlad."
+      },
+      "folkloreBasis": "A winter figure in Jürek seasonal customs recorded in the Ptuj area, Slovenske gorice and Haloze; the local costume description uses sheepskin.",
+      "gameFiction": "The mini-boss fight is placed at the end of the Ptuj chapter; the game art's face, frost accents and exact costume details are interpretations."
+    },
+    {
+      "id": "trdoglav",
+      "name": "Trdoglav",
+      "role": "boss",
+      "proposedRegion": "predjama",
+      "proposedEncounter": "final-elite-battle",
+      "sprite": "art/source/enemies/trdoglav/sprite-sheet.png",
+      "spriteFormat": {
+        "canvas": [128, 64],
+        "frameSize": [64, 64],
+        "frames": ["idle", "attack"],
+        "scaleIntent": "hero-height boss exception"
+      },
+      "cardFront": "art/source/enemies/trdoglav/folk-art/first-boss-encounter-card-concept.png",
+      "cardBackTrivia": {
+        "en": "In the Slovenian ballad “Trdoglav and Marjetica,” Trdoglav keeps Marjetica in a desolate castle. Folklorist Monika Kropej notes that he personifies the devil in this version. The ballad does not name Predjama; that setting is our game choice.",
+        "sl": "V slovenski ljudski baladi »Trdoglav in Marjetica« Trdoglav zadržuje Marjetico v pustem gradu. Folkloristka Monika Kropej navaja, da v tej različici pooseblja hudiča. Balada ne omenja Predjamskega gradu; to prizorišče je izbrano za igro."
+      },
+      "folkloreBasis": "A devil figure who holds Marjetica in a desolate castle in the Slovenian ballad “Trdoglav and Marjetica.”",
+      "gameFiction": "Predjama is a proposed game setting, not a location named in the ballad; the horns, cloak and boss encounter are art and game interpretations."
+    },
+    {
+      "id": "vedomec",
+      "name": "Vedomec",
+      "role": "storm-elite",
+      "proposedRegion": "ptuj",
+      "proposedEncounter": "rare-storm-encounter",
+      "sprite": "art/source/enemies/vedomec/sprite-sheet.png",
+      "cardFront": "art/source/enemies/vedomec/folk-art/first-elite-encounter-card-concept.png",
+      "cardBackTrivia": {
+        "en": "Some accounts describe vedomci and kresniki fighting in storms over the harvest. Their animal forms can appear as a red-and-black bull pair or a black-and-white dog pair. Our single storm bull is one game interpretation of these variants.",
+        "sl": "Po nekaterih slovenskih pripovedih se vedomci in kresniki med nevihtami bojujejo za letino. Prikažejo se lahko kot par rdečega in črnega bika ali črnega in belega psa. Črni nevihtni bik je naša igrana različica."
+      },
+      "folkloreBasis": "Some Slovenian accounts link vedomci with Kresnik, storms, threatened harvests, animal transformations, crossroads and trees; forms and interpretations vary.",
+      "gameFiction": "The source does not establish a specific Ptuj story or one fixed Vedomec appearance; a single black storm bull as a rare Ptuj encounter is a game choice."
+    },
+    {
+      "id": "krivopeta",
+      "name": "Krivopeta",
+      "role": "ambivalent-cave-encounter",
+      "proposedRegion": "triglav",
+      "proposedEncounter": "optional-cave-elite",
+      "sprite": "art/source/enemies/krivopeta/sprite-sheet.png",
+      "cardFront": "art/source/enemies/krivopeta/folk-art/first-encounter-card-concept.png",
+      "cardBackTrivia": {
+        "en": "Krivopeta traditions are local to northwest Slovenia, including Trenta, Breginj, Livško and the Natisone valleys. Their backward-facing feet are the telltale feature. Stories vary: krivopete might kidnap people, teach skills or advise farmers.",
+        "sl": "Izročilo o krivopetah je značilno za severozahodno Slovenijo, med drugim za Trento, Breginjski kot, Livško in Nadiške doline. Njihovo znamenje so nazaj obrnjena stopala. V zgodbah ugrabljajo ljudi, učijo spretnosti ali svetujejo kmetom."
+      },
+      "folkloreBasis": "A localized northwest Slovenian wild-woman tradition; backward-facing feet, mountain shelters, caves, streams and ravines recur, while stories portray both harmful and helpful actions.",
+      "gameFiction": "The optional Triglav cave encounter is a proposed placement. It treats an ambivalent figure as a territorial challenge, not a uniformly evil monster."
     }
   ],
   "research": "docs/enemies/first-encounters-research.md",
+  "additionalResearch": "docs/enemies/additional-folklore-villains.md",
   "sources": [
     "https://doi.org/10.4312/ars.9.1.227-243",
     "https://ojs.zrc-sazu.si/sms/article/download/1646/1391/4336#page=5",
     "https://en.wikisource.org/wiki/Russian_Folk-Tales_(Magnus_1916)/Vasil%C3%ADsa_the_Fair",
-    "https://witcher.fandom.com/wiki/Barghest"
+    "https://witcher.fandom.com/wiki/Barghest",
+    "https://www.kamra.si/digitalne-zbirke/juerek-ali-zeleni-jurij/",
+    "https://ojs.zrc-sazu.si/sms/article/download/1780/1525",
+    "https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1",
+    "https://ojs.zrc-sazu.si/sms/article/download/6620/6279/16562"
   ]
 }

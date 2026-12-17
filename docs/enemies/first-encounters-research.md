@@ -44,6 +44,8 @@ Jaga baba and Črni psi use transparent 96 x 48 sheets with two 48 x 48 frames (
 
 The masters are concept art pending visual and encounter review. The repository art workflow keeps source art separate from runtime exports and wiring; these files have not been added to the live enemy roster.
 
+Research, proposed encounters and English/Slovenian card-back trivia for four more folklore concepts are in [`additional-folklore-villains.md`](./additional-folklore-villains.md).
+
 ## Sources
 
 - Kovačič, Tanja. 2015. "How to Know whether a Dog is Dangerous: Myth, Superstition and its Influence on the Human-dog Relationship." *Ars & Humanitas* 9(1): 227-243. [DOI: 10.4312/ars.9.1.227-243](https://doi.org/10.4312/ars.9.1.227-243).
