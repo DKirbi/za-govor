@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proposed villains · Za govor!</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #f5eedc; color: #382417; font: 16px/1.4 system-ui, sans-serif }
+main { width: min(996px, 96%); margin: clamp(14px, 3vw, 36px) auto }
+header, form, footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+h1 { margin: 0; font: bold clamp(32px, 5vw, 52px)/1.1 Georgia, serif; letter-spacing: -.025em }
+small, label { font: 650 11px/1.4 system-ui; letter-spacing: .12em; color: #924227; text-transform: uppercase }
+select { background: #fffaf0; color: #382417; border: 1px solid #bca47d; border-radius: 5px;
+  padding: 7px; font: 600 15px system-ui; margin-top: 4px; display: block; width: 100% }
+form { margin: 16px 0 12px }
+label { flex: 1 }
+form label:last-child { flex: 1.6 }
+header > div { flex: 1 1 360px }
+header > label { flex: 0 1 202px }
+input { width: 100%; margin: 4px 0 0; height: 36px; accent-color: #963d24; display: block }
+#stage { position: relative; overflow: hidden; width: 100%; aspect-ratio: 996/560; background: #b6b7a4;
+  outline: 1px solid #79502f; border-radius: 5px }
+#stage i { position: absolute; inset: 0; background-repeat: repeat-x }
+#actors { position: absolute; inset: auto 0 13.2%; display: flex; justify-content: center; gap: var(--gap); z-index: 1 }
+#actors.compare b.pixel { margin-right: calc(-1 * var(--gap)) }
+b { flex: none; width: var(--size); aspect-ratio: 1; background: left top / 200% 100% no-repeat; position: relative }
+b::before { content: ''; position: absolute; inset: 94% 12% -3%; background: #2416094d; border-radius: 50%; z-index: -1 }
+b.pixel { image-rendering: pixelated }
+b.attack { background-position: right top }
+b.rival { transform: scaleX(-1) }
+footer { margin-top: 14px; padding-top: 12px; border-top: 1px solid #cdb993; font-size: 14px }
+a { color: #82341d; text-underline-offset: 3px }
+@media (max-width: 660px) {
+  label, form label:last-child { flex: 1 1 42%; min-width: 0 }
+  select { font-size: 14px }
+  header > label { flex: 1 1 42% }
+  header > div { flex-basis: 100% }
+}
+#actors { align-items: flex-end }
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px 0 }
+nav a { text-decoration: none; font-size: 14px; padding: 5px 10px; border: 1px solid #cdb993; border-radius: 20px }
+nav a:hover, nav a[aria-current] { background: #82341d; color: #fffaf0 }
+header > label { flex-basis: 225px; min-width: 0 }
+@media (max-width: 660px) { header > label { flex-basis: 42% } }
+</style>
+<main>
+<header>
+  <div><small>Za govor! &nbsp; / &nbsp; Folk art study</small><h1>Proposed villains</h1></div>
+  <label>Browse<select id="hero"></select></label>
+  <label>Location<select id="region" lang="sl">
+    <option value="ptuj">Ptuj</option>
+    <option value="peca">Peca</option>
+    <option value="triglav">Triglav</option>
+    <option value="bled">Bled</option>
+    <option value="gozd" selected>Trnovski gozd</option>
+    <option value="piran">Piranske soline</option>
+    <option value="predjama">Predjamski grad</option>
+    <option value="barje">Ljubljansko barje</option>
+    <option value="ljubljanica">Ljubljanica</option>
+    <option value="grad">Ljubljanski grad</option>
+  </select></label>
+</header>
+<form>
+  <label>Artwork<select id="style">
+    <option value="folk">Painted</option><option value="pixel">Original</option><option value="compare">Compare</option>
+  </select></label>
+  <label>Frame<select id="pose">
+    <option value="idle">Idle</option><option value="attack">Action</option><option value="both">Both frames</option>
+  </select></label>
+  <label>Scale<select id="size">
+    <option value="auto" selected>Fit group</option>
+    <option value="1">1× · Phone</option><option value="2">2× · Desktop</option>
+    <option value="3">3× · Gallery</option><option value="5">5× · Detail</option>
+  </select></label>
+  <label>Pan landscape<input type="range" min="0" max="2000" value="0" id="pan"></label>
+</form>
+<div id="stage" role="img"><div id="actors"></div></div>
+<nav id="choices" aria-label="Inspect individual paintings"></nav>
+<footer>
+  <output id="caption" aria-live="polite"></output>
+  <a id="painting">Full painting</a>
+  <a href="concepts.png">Action lineup</a>
+</footer>
+</main>
+<script>
+// Offline study of the ten variant B scenes at main 7ef8378. Geometry from art/manifests/*-ljudska.json
+// and data/backgrounds.json. Each row gives the layer, width, x, y, travel speed and optional foreground flag.
+// Keep the road clear as in a battle, with passing trees hidden and near details below the boots.
+const scenes = {
+  ptuj: [
+    ["sky",2302,-78,-45,0.02],
+    ["clouds",1948,0,17,0.025],
+    ["distant-hills",996,0,208,0.17],
+    ["castle-hill",1992,0,100,0.25],
+    ["town",1992,0,82,0.33],
+    ["drava-water",3378,-347,277,0.55],
+    ["glints",1693,-349,277,0.58],
+    ["road",3378,-675,317,1]
+  ],
+  peca: [
+    ["sky",2302,-78,-45,0.02],
+    ["clouds",1962,0,16,0.025],
+    ["distant-hills",1986,-990,220,0.16],
+    ["mountain",1992,0,130,0.28],
+    ["forest",1986,0,159,0.36],
+    ["cave-rock",2988,364,175,0.44],
+    ["ground",3378,-347,334,1]
+  ],
+  triglav: [
+    ["sky",996,0,0,0],
+    ["clouds",996,0,0,0.025],
+    ["distant-foothills",1984,2,156,0.12],
+    ["distant-peaks",1992,0,70,0.16],
+    ["zlatorog",1992,199,210,0.16],
+    ["midground-forest",2824,-209,174,0.34],
+    ["grass-lane",3896,-476,325,1],
+    ["flowers",1295,-149,490,1.15,1]
+  ],
+  bled: [
+    ["sky",996,0,0,0],
+    ["clouds",1295,-149,-5,0.025],
+    ["distant-mountains",1988,0,159,0.12],
+    ["forested-shoreline",1984,2,181,0.2],
+    ["castle-cliff",2490,0,81,0.3],
+    ["lake-water",1984,2,283,0.36],
+    ["reflections",2490,0,293,0.34],
+    ["island-church",2490,224,88,0.36],
+    ["grass-lane",1984,2,424,1]
+  ],
+  gozd: [
+    ["sky",996,0,0,0],
+    ["moon",86,691,20,0],
+    ["clouds",996,0,66,0.025],
+    ["distant-karst-ridge",1978,0,174,0.12],
+    ["doline-forest",1984,2,181,0.28],
+    ["framing-trees",1984,2,0,0.62],
+    ["grass-lane",1984,2,374,1],
+    ["near-rocks-grass",1988,-992,490,1.25,1]
+  ],
+  piran: [
+    ["sky",2064,-18,-11,0.02],
+    ["sun",1992,0,153,0.02],
+    ["clouds",996,0,27,0.025],
+    ["hills",1988,-992,260,0.12],
+    ["sea",1984,2,213,0.2],
+    ["far-shore",1984,2,224,0.28],
+    ["house",1992,0,135,0.28],
+    ["water",1984,2,254,0.5],
+    ["embankments",1984,2,236,0.5],
+    ["reflections",996,0,221,0.54],
+    ["grass-lane",2004,-3,355,1],
+    ["near-grass",1964,7,494,1.25,1]
+  ],
+  predjama: [
+    ["sky",2064,-18,-11,0.02],
+    ["clouds",996,0,10,0.025],
+    ["mountains",1984,2,117,0.06],
+    ["ridge",1984,2,241,0.12],
+    ["hill",1992,-289,42,0.38],
+    ["castle-cliff",1992,0,4,0.38],
+    ["stream",1992,0,365,0.38],
+    ["grass-lane",2004,-3,386,1],
+    ["near-foreground",996,0,490,1.25,1]
+  ],
+  barje: [
+    ["sky",1984,2,0,0.02],
+    ["clouds",1988,0,7,0.025],
+    ["ridge",1984,2,177,0.12],
+    ["far-meadow",1984,2,218,0.2],
+    ["channels",865,0,223,0.46],
+    ["landmarks",1992,-992,7,0.46],
+    ["reflections",996,0,256,0.48],
+    ["grass-lane",1984,2,348,1],
+    ["near-foreground",1984,-988,490,1.22,1]
+  ],
+  ljubljanica: [
+    ["sky-hills",2302,-78,-45,0.1],
+    ["clouds",1275,-80,32,0.1],
+    ["town-castle",1077,-50,69,0.22],
+    ["quay",1864,2,352,0.22],
+    ["bridge",2988,80,268,0.22],
+    ["river",2880,-347,386,0.5],
+    ["glints",1394,-139,381,0.5],
+    ["road",3378,-675,446,1]
+  ],
+  grad: [
+    ["sky",1984,2,0,0.02],
+    ["clouds",996,0,16,0.025],
+    ["distant-basin-hills",1984,2,310,0.12],
+    ["ljubljana-old-town",1992,0,245,0.22],
+    ["castle-hill-and-fortress",1992,0,83,0.38],
+    ["near-foreground-tree-frame",1984,2,0,1],
+    ["foreground-grass-lane",1984,2,365,1],
+    ["near-foreground-flowers",1984,2,490,1.22,1]
+  ]
+};
+const byId = id => document.getElementById(id);
+const stage = byId('stage'), actors = byId('actors'), region = byId('region'), pan = byId('pan');
+function landscape() {
+  stage.replaceChildren(actors);
+  for (const [name, width, , , speed, front] of scenes[region.value]) {
+    const layer = document.createElement('i');
+    layer.style.backgroundImage = 'url(../../../art/exports/environments/' + region.value + '-ljudska/' + name + '.webp)';
+    layer.style.backgroundSize = (100 * width / 996) + '% auto';
+    if (!speed) layer.style.backgroundRepeat = 'no-repeat';
+    if (front) layer.style.zIndex = '2';
+    stage.append(layer);
+  }
+  position();
+}
+function position() {
+  const scale = stage.clientWidth / 996;
+  scenes[region.value].forEach(([, , x, y, speed], i) => {
+    stage.children[i + 1].style.backgroundPosition = (x - pan.value * speed) * scale + 'px ' + y * scale + 'px';
+  });
+}
+const hero = byId('hero'), pose = byId('pose'), painting = byId('painting'), caption = byId('caption');
+const ids = ["crni-pes","crni-psi","jaga-baba","krivopeta","vedomec","rabolj","trdoglav"];
+const drawings = {
+  "crni-pes": ["Črni Pes",64,"Idle","Lunge","hounds.png"],
+  "crni-psi": ["Črni psi",48,"Idle","Leap","hounds.png"],
+  "jaga-baba": ["Jaga baba",48,"Idle","Strike","forest-women.png"],
+  "krivopeta": ["Krivopeta",48,"Idle","Reach","forest-women.png"],
+  "vedomec": ["Vedomec",48,"Idle","Charge","vedomec.png"],
+  "rabolj": ["Rabolj",64,"Idle","Stomp","horned-bosses.png"],
+  "trdoglav": ["Trdoglav",64,"Idle","Trident","horned-bosses.png"]
+};
+const figures = {};
+hero.append(new Option('All seven', 'concepts'));
+for (const id of ids) {
+  const [name, side, idle, attack, master] = drawings[id];
+  const path = '../../../art/source/enemies/';
+  figures[id] = {
+    name, side, idle, attack,
+    pixel: path + id + '/sprite-sheet.png',
+    folk: '../../../art/exports/enemies/' + id + '/folk-art/gameplay/idle-attack.webp',
+    master: path + 'folk-art/gameplay/' + master
+  };
+  hero.append(new Option(name, id));
+}
+function draw() {
+  const visible = hero.value === 'concepts' ? ids : [hero.value];
+  const mode = byId('style').value;
+  const styles = mode === 'compare' ? ['pixel', 'folk'] : [mode];
+  const poses = pose.value === 'both' ? ['idle', 'attack'] : [pose.value];
+  const sets = visible.length * poses.length;
+  const width = stage.clientWidth;
+  const sides = visible.map(id => figures[id].side);
+  const preset = byId('size').value;
+  const room = (width * .98 - (sets - 1) * 2) / (sides.reduce((a,b) => a+b) * styles.length * poses.length);
+  const scale = Math.min(preset === 'auto' ? 5 : Number(preset), room, width * .42 / Math.max(...sides));
+  const size = id => Math.max(1, Math.floor(figures[id].side * scale));
+  const total = visible.reduce((n,id) => n + size(id), 0) * styles.length * poses.length;
+  actors.style.setProperty('--gap', Math.min(width * .06, (width * .98 - total) / Math.max(1,sets-1)) + 'px');
+  actors.classList.toggle('compare', mode === 'compare');
+  actors.replaceChildren();
+  const labels = [];
+  for (const id of visible) for (const p of poses) for (const s of styles) {
+    const actor = document.createElement('b'), f = figures[id];
+    actor.className = s + ' ' + p;
+    actor.dataset.id = id;
+    actor.style.setProperty('--size', size(id) + 'px');
+    actor.style.backgroundImage = 'url("' + f[s] + '")';
+    actor.title = f.name + ' · ' + (s === 'pixel' ? 'Original' : 'Painted') + ' · ' + f[p] + ' · ' + size(id) + ' px';
+    labels.push(actor.title);
+    actors.append(actor);
+  }
+  const key = mode === 'compare' ? 'Original on the left of each pair' : byId('style').selectedOptions[0].text;
+  const sizes = [...new Set(visible.map(size))].sort((a,b) => a-b).join(' / ');
+  caption.textContent = key + ' · ' + pose.selectedOptions[0].text + ' · ' + sizes + ' px' +
+    (preset !== 'auto' && scale < +preset ? ' · Scaled to fit' : '');
+  stage.setAttribute('aria-label', region.selectedOptions[0].text + '. ' + labels.join(', '));
+}
+function selectArt() {
+  const id = location.hash.slice(1);
+  hero.value = ids.includes(id) ? id : 'concepts';
+  const f = figures[hero.value], title = f ? f.name : 'Proposed villains';
+  document.querySelector('h1').textContent = title;
+  document.title = title + ' · Za govor!';
+  pose.options[0].text = f?.idle || 'Idle';
+  pose.options[1].text = f?.attack || 'Action';
+  pose.options[2].disabled = !f;
+  pose.value = f ? 'both' : 'idle';
+  painting.hidden = !f;
+  if (f) painting.href = f.master;
+  byId('choices').replaceChildren(...['concepts',...ids].map(key => {
+    const a = document.createElement('a');
+    a.textContent = key === 'concepts' ? 'All seven' : figures[key].name;
+    if (key === hero.value) a.setAttribute('aria-current','page');
+    a.href = '#' + key;
+    return a;
+  }));
+  draw();
+}
+hero.onchange = () => { location.hash = hero.value; };
+window.onhashchange = selectArt;
+region.onchange = () => { pan.value = 0; landscape(); draw(); };
+pan.oninput = position;
+document.querySelector('form').onchange = e => { if (e.target !== pan) draw(); };
+landscape();
+selectArt();
+new ResizeObserver(() => { position(); draw(); }).observe(stage);
+</script>
+</html>

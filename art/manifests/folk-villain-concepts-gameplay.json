@@ -1,0 +1,195 @@
+{
+  "pack": "Seven proposed villains — painted gameplay study",
+  "version": "0.1.0",
+  "status": "PROPOSED",
+  "baseline": "a5b5e81e610c4257b2a35f09b13cbfa8aa867b62",
+  "implementation": "Art only. Placement, encounter design and difficulty tuning are pending.",
+  "preview": "docs/art-benchmarks/folk-villain-concepts/preview.html",
+  "format": "Transparent PNG masters and WebP exports at 5x logical size. Frame columns run left to right.",
+  "packing": "logicalFrame is the square side in game pixels or [width, height] for combat symbols. Bounds are [left, top, right, bottom] at alpha >= 128, right and bottom exclusive. Original bounds use game pixels. Bounds in the source and packed bounds in the exported frame use actual pixels. Map source bounds to destination [x, y, width, height] in the export frame, include 7 px of source bleed and clip to that frame. High-quality canvas smoothing, WebP quality 0.94.",
+  "render": "Use image-rendering auto. Keep existing CSS sizes, transforms, tints and shadows. For two-frame strips use background size 200% 100% and position 0 or 100% horizontally.",
+  "assets": {
+    "crni-pes": {
+      "name": "Črni Pes",
+      "type": "concept",
+      "original": "art/source/enemies/crni-pes/sprite-sheet.png",
+      "source": "art/source/enemies/folk-art/gameplay/hounds.png",
+      "sourceDimensions": [1536, 1024],
+      "export": "art/exports/enemies/crni-pes/folk-art/gameplay/idle-attack.webp",
+      "exportDimensions": [640, 320],
+      "logicalFrame": 64,
+      "frames": [
+        {
+          "pose": "Idle",
+          "bounds": [89, 30, 628, 519],
+          "originalBounds": [6, 17, 60, 63],
+          "destination": [33.24, 85, 253.52, 230],
+          "packedBounds": [34, 85, 287, 315]
+        },
+        {
+          "pose": "Lunge",
+          "bounds": [749, 138, 1481, 525],
+          "originalBounds": [3, 30, 61, 63],
+          "destination": [3.95, 150, 312.09, 165],
+          "packedBounds": [4, 150, 316, 315]
+        }
+      ]
+    },
+    "crni-psi": {
+      "name": "Črni psi",
+      "type": "concept",
+      "original": "art/source/enemies/crni-psi/sprite-sheet.png",
+      "source": "art/source/enemies/folk-art/gameplay/hounds.png",
+      "sourceDimensions": [1536, 1024],
+      "export": "art/exports/enemies/crni-psi/folk-art/gameplay/idle-attack.webp",
+      "exportDimensions": [480, 240],
+      "logicalFrame": 48,
+      "frames": [
+        {
+          "pose": "Idle",
+          "bounds": [107, 602, 579, 982],
+          "originalBounds": [5, 22, 43, 46],
+          "destination": [45.47, 110, 149.05, 120],
+          "packedBounds": [46, 110, 194, 230]
+        },
+        {
+          "pose": "Leap",
+          "bounds": [784, 625, 1432, 974],
+          "originalBounds": [5, 25, 43, 46],
+          "destination": [22.52, 125, 194.96, 105],
+          "packedBounds": [22, 125, 217, 230]
+        }
+      ]
+    },
+    "vedomec": {
+      "name": "Vedomec",
+      "type": "concept",
+      "original": "art/source/enemies/vedomec/sprite-sheet.png",
+      "source": "art/source/enemies/folk-art/gameplay/vedomec.png",
+      "sourceDimensions": [1122, 1402],
+      "export": "art/exports/enemies/vedomec/folk-art/gameplay/idle-attack.webp",
+      "exportDimensions": [480, 240],
+      "logicalFrame": 48,
+      "frames": [
+        {
+          "pose": "Idle",
+          "bounds": [172, 49, 944, 647],
+          "originalBounds": [2, 14, 46, 47],
+          "destination": [13.49, 70, 213.01, 165],
+          "packedBounds": [13, 70, 226, 235]
+        },
+        {
+          "pose": "Charge",
+          "bounds": [192, 850, 899, 1285],
+          "originalBounds": [2, 22, 46, 47],
+          "destination": [18.42, 110, 203.16, 125],
+          "packedBounds": [18, 110, 222, 235]
+        }
+      ]
+    },
+    "jaga-baba": {
+      "name": "Jaga baba",
+      "type": "concept",
+      "original": "art/source/enemies/jaga-baba/sprite-sheet.png",
+      "source": "art/source/enemies/folk-art/gameplay/forest-women.png",
+      "sourceDimensions": [1254, 1254],
+      "export": "art/exports/enemies/jaga-baba/folk-art/gameplay/idle-attack.webp",
+      "exportDimensions": [480, 240],
+      "logicalFrame": 48,
+      "frames": [
+        {
+          "pose": "Idle",
+          "bounds": [120, 33, 528, 556],
+          "originalBounds": [2, 4, 45, 48],
+          "destination": [44.48, 20, 171.63, 220],
+          "packedBounds": [44, 20, 216, 240]
+        },
+        {
+          "pose": "Strike",
+          "bounds": [634, 50, 1177, 556],
+          "originalBounds": [2, 4, 46, 48],
+          "destination": [1, 20, 236.09, 220],
+          "packedBounds": [1, 20, 237, 240]
+        }
+      ]
+    },
+    "krivopeta": {
+      "name": "Krivopeta",
+      "type": "concept",
+      "original": "art/source/enemies/krivopeta/sprite-sheet.png",
+      "source": "art/source/enemies/folk-art/gameplay/forest-women.png",
+      "sourceDimensions": [1254, 1254],
+      "export": "art/exports/enemies/krivopeta/folk-art/gameplay/idle-attack.webp",
+      "exportDimensions": [480, 240],
+      "logicalFrame": 48,
+      "frames": [
+        {
+          "pose": "Idle",
+          "bounds": [144, 629, 489, 1191],
+          "originalBounds": [11, 3, 37, 47],
+          "destination": [55.17, 15, 135.05, 220],
+          "packedBounds": [55, 15, 190, 235]
+        },
+        {
+          "pose": "Reach",
+          "bounds": [636, 626, 1188, 1192],
+          "originalBounds": [5, 3, 42, 47],
+          "destination": [1, 15, 214.56, 220],
+          "packedBounds": [1, 15, 216, 235]
+        }
+      ]
+    },
+    "rabolj": {
+      "name": "Rabolj",
+      "type": "concept",
+      "original": "art/source/enemies/rabolj/sprite-sheet.png",
+      "source": "art/source/enemies/folk-art/gameplay/horned-bosses.png",
+      "sourceDimensions": [1254, 1254],
+      "export": "art/exports/enemies/rabolj/folk-art/gameplay/idle-attack.webp",
+      "exportDimensions": [640, 320],
+      "logicalFrame": 64,
+      "frames": [
+        {
+          "pose": "Idle",
+          "bounds": [72, 25, 515, 554],
+          "originalBounds": [12, 3, 52, 63],
+          "destination": [14.29, 15, 251.23, 300],
+          "packedBounds": [14, 15, 265, 315]
+        },
+        {
+          "pose": "Stomp",
+          "bounds": [687, 12, 1125, 554],
+          "originalBounds": [3, 3, 61, 63],
+          "destination": [16.96, 15, 242.44, 300],
+          "packedBounds": [17, 15, 259, 315]
+        }
+      ]
+    },
+    "trdoglav": {
+      "name": "Trdoglav",
+      "type": "concept",
+      "original": "art/source/enemies/trdoglav/sprite-sheet.png",
+      "source": "art/source/enemies/folk-art/gameplay/horned-bosses.png",
+      "sourceDimensions": [1254, 1254],
+      "export": "art/exports/enemies/trdoglav/folk-art/gameplay/idle-attack.webp",
+      "exportDimensions": [640, 320],
+      "logicalFrame": 64,
+      "frames": [
+        {
+          "pose": "Idle",
+          "bounds": [96, 606, 557, 1215],
+          "originalBounds": [10, 3, 54, 63],
+          "destination": [60.08, 15, 227.09, 300],
+          "packedBounds": [60, 15, 287, 315]
+        },
+        {
+          "pose": "Trident",
+          "bounds": [687, 605, 1137, 1216],
+          "originalBounds": [2, 5, 62, 63],
+          "destination": [55.34, 25, 213.58, 290],
+          "packedBounds": [56, 25, 269, 315]
+        }
+      ]
+    }
+  }
+}
