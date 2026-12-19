@@ -1,0 +1,55 @@
+{
+  "pack": "Knowledge levels — painted gameplay study",
+  "version": "0.1.0",
+  "status": "PROPOSED",
+  "baseline": "7ef8378c52492fe2c3ab729fd13c3f1c038de07a",
+  "implementation": "Review only. Original game art is unchanged.",
+  "preview": "docs/art-benchmarks/folk-world/preview.html#readers",
+  "format": "Transparent PNG masters and WebP exports at 5x logical size. Frame columns run left to right.",
+  "packing": "logicalFrame is the square side in game pixels or [width, height] for combat symbols. Bounds are [left, top, right, bottom] at alpha >= 128, right and bottom exclusive. Original bounds use game pixels. Bounds in the source and packed bounds in the exported frame use actual pixels. Map source bounds to destination [x, y, width, height] in the export frame, include 7 px of source bleed and clip to that frame. High-quality canvas smoothing, WebP quality 0.94.",
+  "render": "Use image-rendering auto. Keep existing CSS sizes, transforms, tints and shadows. For two-frame strips use background size 200% 100% and position 0 or 100% horizontally.",
+  "assets": {
+    "lv-malcek": {
+      "name": "Malček",
+      "type": "reader",
+      "original": "docs/art-benchmarks/folk-world/originals/lv-malcek.png",
+      "source": "art/source/characters/knowledge/folk-art/gameplay/readers.png",
+      "sourceDimensions": [1024,1536],
+      "export": "art/exports/characters/knowledge/folk-art/gameplay/lv-malcek.webp",
+      "exportDimensions": [480,240],
+      "logicalFrame": 48,
+      "frames": [
+        {"pose":"Idle","bounds":[149,44,467,494],"originalBounds":[10,0,46,47],"destination":[53.57,0,166.07,235],"packedBounds":[54,0,220,235]},
+        {"pose":"Lift slate","bounds":[619,43,863,493],"originalBounds":[3,0,48,47],"destination":[56.29,0,127.42,235],"packedBounds":[56,0,184,235]}
+      ]
+    },
+    "lv-ucenjak": {
+      "name": "Učenjak",
+      "type": "reader",
+      "original": "docs/art-benchmarks/folk-world/originals/lv-ucenjak.png",
+      "source": "art/source/characters/knowledge/folk-art/gameplay/readers.png",
+      "sourceDimensions": [1024,1536],
+      "export": "art/exports/characters/knowledge/folk-art/gameplay/lv-ucenjak.webp",
+      "exportDimensions": [480,240],
+      "logicalFrame": 48,
+      "frames": [
+        {"pose":"Idle","bounds":[122,543,442,996],"originalBounds":[2,0,44,48],"destination":[33.54,0,169.54,240],"packedBounds":[34,0,203,240]},
+        {"pose":"Raise quill","bounds":[558,538,931,995],"originalBounds":[2,0,48,48],"destination":[31.85,0,195.89,240],"packedBounds":[32,0,228,240]}
+      ]
+    },
+    "lv-molj": {
+      "name": "Knjižni molj",
+      "type": "reader",
+      "original": "docs/art-benchmarks/folk-world/originals/lv-molj.png",
+      "source": "art/source/characters/knowledge/folk-art/gameplay/readers.png",
+      "sourceDimensions": [1024,1536],
+      "export": "art/exports/characters/knowledge/folk-art/gameplay/lv-molj.webp",
+      "exportDimensions": [480,240],
+      "logicalFrame": 48,
+      "frames": [
+        {"pose":"Idle","bounds":[100,1066,437,1498],"originalBounds":[3,5,45,47],"destination":[38.09,25,163.82,210],"packedBounds":[38,25,202,235]},
+        {"pose":"Read","bounds":[557,1064,904,1498],"originalBounds":[3,1,47,47],"destination":[28.05,5,183.89,230],"packedBounds":[28,5,212,235]}
+      ]
+    }
+  }
+}

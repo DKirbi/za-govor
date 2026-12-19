@@ -1,0 +1,22 @@
+{
+  "pack": "Zeleni Jurij — painted gameplay study",
+  "version": "0.1.0",
+  "status": "PROPOSED",
+  "implementation": "Review only. The game still uses SPRITES.jurij.",
+  "baseline": "7ef8378c52492fe2c3ab729fd13c3f1c038de07a",
+  "preview": "docs/art-benchmarks/folk-starters/preview.html#jurij",
+  "original": "docs/art-benchmarks/folk-starters/jurij-main.png",
+  "source": "art/source/characters/zeleni-jurij/folk-art/gameplay/idle-attack.png",
+  "sourceDimensions": [1774, 887],
+  "export": "art/exports/characters/zeleni-jurij/folk-art/gameplay/idle-attack.webp",
+  "exportDimensions": [480, 240],
+  "format": "RGBA PNG master, transparent WebP strip, sRGB",
+  "logicalFrame": [48, 48],
+  "facing": "right",
+  "frames": [
+    { "column": 0, "pose": "idle", "action": null, "bounds": [188, 33, 667, 865], "centerX": 399 },
+    { "column": 1, "pose": "attack", "action": "Popek", "bounds": [939, 31, 1605, 864], "centerX": 1198 }
+  ],
+  "packing": "Bounds are left, top, right and bottom at alpha >= 128 in the master. Right and bottom are exclusive. Include 10 px of bleed around the bounds. Map centerX to 120 and the top and bottom to 1 and 236 in each 240 px square. Scale uniformly, leaving the outer pixel transparent. High-quality canvas smoothing, WebP quality 0.94.",
+  "render": "One figure layer above the ground shadow and behind the foreground. Use 200% 100% background size, left then right, with image-rendering auto. No tiling or baked shadow."
+}

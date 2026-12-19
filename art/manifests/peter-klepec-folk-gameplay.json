@@ -1,0 +1,22 @@
+{
+  "pack": "Peter Klepec — painted gameplay study",
+  "version": "0.1.0",
+  "status": "PROPOSED",
+  "implementation": "Review only. The game still uses SPRITES.klepec.",
+  "baseline": "7ef8378c52492fe2c3ab729fd13c3f1c038de07a",
+  "preview": "docs/art-benchmarks/folk-heroes/preview.html#klepec",
+  "original": "docs/art-benchmarks/folk-heroes/klepec-main.png",
+  "source": "art/source/characters/peter-klepec/folk-art/gameplay/idle-attack.png",
+  "sourceDimensions": [1774, 887],
+  "export": "art/exports/characters/peter-klepec/folk-art/gameplay/idle-attack.webp",
+  "exportDimensions": [480, 240],
+  "format": "RGBA PNG master, transparent WebP strip, sRGB",
+  "logicalFrame": [48, 48],
+  "facing": "right",
+  "frames": [
+    {"column": 0, "pose": "idle", "action": null, "bounds": [150, 9, 711, 864], "centerX": 367, "logicalHeight": 47},
+    {"column": 1, "pose": "attack", "action": "Izruvano drevo", "bounds": [929, 56, 1534, 861], "centerX": 1150, "logicalHeight": 47}
+  ],
+  "packing": "Bounds are left, top, right and bottom at alpha >= 128 in the master. Right and bottom are exclusive. Include 10 px of bleed around the bounds. Map centerX to 120 and the bottom to 235 in each 240 px square. Scale uniformly to five times logicalHeight. High-quality canvas smoothing, WebP quality 0.94.",
+  "render": "One figure layer above the ground shadow and behind the foreground. Use 200% 100% background size, left then right, with image-rendering auto. No tiling or baked shadow."
+}

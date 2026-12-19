@@ -1,0 +1,905 @@
+{
+  "pack": "Objects, shrines and inventory — painted gameplay study",
+  "version": "0.1.0",
+  "status": "PROPOSED",
+  "baseline": "7ef8378c52492fe2c3ab729fd13c3f1c038de07a",
+  "implementation": "Review only. Original game art is unchanged.",
+  "preview": "docs/art-benchmarks/folk-world/preview.html#road",
+  "format": "Transparent PNG masters and WebP exports at 5x logical size. Frame columns run left to right.",
+  "packing": "logicalFrame is the square side in game pixels or [width, height] for combat symbols. Bounds are [left, top, right, bottom] at alpha >= 128, right and bottom exclusive. Original bounds use game pixels. Bounds in the source and packed bounds in the exported frame use actual pixels. Map source bounds to destination [x, y, width, height] in the export frame, include 7 px of source bleed and clip to that frame. High-quality canvas smoothing, WebP quality 0.94.",
+  "render": "Use image-rendering auto. Keep existing CSS sizes, transforms, tints and shadows. For two-frame strips use background size 200% 100% and position 0 or 100% horizontally.",
+  "itemPreview": "docs/art-benchmarks/folk-world/items.html",
+  "assets": {
+    "skrinja": {
+      "name": "Skrinja",
+      "type": "object",
+      "original": "docs/art-benchmarks/folk-world/originals/skrinja.png",
+      "source": "art/source/objects/folk-art/gameplay/road-rewards.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/skrinja.webp",
+      "exportDimensions": [320,160],
+      "logicalFrame": 32,
+      "frames": [
+        {"pose":"Closed","bounds":[85,165,559,521],"originalBounds":[3,8,29,30],"destination":[15,40,130,110],"packedBounds":[15,40,145,150]},
+        {"pose":"Open","bounds":[704,64,1168,521],"originalBounds":[3,2,29,30],"destination":[15,10,130,140],"packedBounds":[15,10,145,150]}
+      ]
+    },
+    "vodnjak": {
+      "name": "Vodnjak",
+      "type": "object",
+      "original": "docs/art-benchmarks/folk-world/originals/vodnjak.png",
+      "source": "art/source/objects/folk-art/gameplay/road-rewards.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/vodnjak.webp",
+      "exportDimensions": [480,240],
+      "logicalFrame": 48,
+      "frames": [
+        {"pose":"Bucket down","bounds":[73,632,553,1232],"originalBounds":[3,1,45,47],"destination":[15,5,210,230],"packedBounds":[15,5,225,235]},
+        {"pose":"Bucket raised","bounds":[700,632,1181,1232],"originalBounds":[3,1,45,47],"destination":[15,5,210,230],"packedBounds":[15,5,225,235]}
+      ]
+    },
+    "plaz": {
+      "name": "Plaz kamenja",
+      "type": "object",
+      "original": "docs/art-benchmarks/folk-world/originals/plaz.png",
+      "source": "art/source/objects/folk-art/gameplay/road-traps.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/plaz.webp",
+      "exportDimensions": [480,240],
+      "logicalFrame": 48,
+      "frames": [
+        {"pose":"Falling rock","bounds":[48,68,578,576],"originalBounds":[0,3,47,47],"destination":[0,15,235,220],"packedBounds":[0,15,235,235]},
+        {"pose":"Impact","bounds":[676,87,1205,576],"originalBounds":[0,3,47,47],"destination":[0,15,235,220],"packedBounds":[0,15,235,235]}
+      ]
+    },
+    "puscice": {
+      "name": "Konice",
+      "type": "object",
+      "original": "docs/art-benchmarks/folk-world/originals/puscice.png",
+      "source": "art/source/objects/folk-art/gameplay/road-traps.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/puscice.webp",
+      "exportDimensions": [480,240],
+      "logicalFrame": 48,
+      "frames": [
+        {"pose":"Extended","bounds":[184,685,443,1209],"originalBounds":[21,5,47,47],"destination":[105,25,130,210],"packedBounds":[105,25,235,235]},
+        {"pose":"Retracted","bounds":[811,685,1070,1210],"originalBounds":[21,5,47,47],"destination":[105,25,130,210],"packedBounds":[105,25,235,235]}
+      ]
+    },
+    "svetisce": {
+      "name": "Svetišče",
+      "type": "object",
+      "original": "docs/art-benchmarks/folk-world/originals/svetisce.png",
+      "source": "art/source/objects/folk-art/gameplay/road-markers.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/svetisce.webp",
+      "exportDimensions": [480,240],
+      "logicalFrame": 48,
+      "frames": [
+        {"pose":"Idle","bounds":[114,10,533,579],"originalBounds":[7,0,42,47],"destination":[35,0,175,235],"packedBounds":[35,0,210,235]},
+        {"pose":"Candle flames","bounds":[718,10,1139,579],"originalBounds":[7,0,42,47],"destination":[35,0,175,235],"packedBounds":[35,0,210,235]}
+      ]
+    },
+    "dummy": {
+      "name": "Training dummy",
+      "type": "object",
+      "original": "docs/art-benchmarks/folk-world/originals/dummy.png",
+      "source": "art/source/objects/folk-art/gameplay/road-markers.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/dummy.webp",
+      "exportDimensions": [480,240],
+      "logicalFrame": 48,
+      "frames": [
+        {"pose":"Fixed","bounds":[122,651,536,1214],"originalBounds":[10,4,38,47],"destination":[50,20,140,215],"packedBounds":[50,20,190,235]},
+        {"pose":"Fixed","bounds":[122,651,536,1214],"originalBounds":[10,4,38,47],"destination":[50,20,140,215],"packedBounds":[50,20,190,235]}
+      ]
+    },
+    "kazipot": {
+      "name": "Kažipot",
+      "type": "object",
+      "original": "docs/art-benchmarks/folk-world/originals/kazipot.png",
+      "source": "art/source/objects/folk-art/gameplay/road-markers.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/kazipot.webp",
+      "exportDimensions": [320,160],
+      "logicalFrame": 32,
+      "frames": [
+        {"pose":"Fixed","bounds":[720,658,1147,1211],"originalBounds":[5,5,30,32],"destination":[25,25,125,135],"packedBounds":[25,25,150,160]},
+        {"pose":"Fixed","bounds":[720,658,1147,1211],"originalBounds":[5,5,30,32],"destination":[25,25,125,135],"packedBounds":[25,25,150,160]}
+      ]
+    },
+    "krosnjar": {
+      "name": "Krošnjar",
+      "type": "object",
+      "original": "docs/art-benchmarks/folk-world/originals/krosnjar.png",
+      "source": "art/source/objects/folk-art/gameplay/krosnjar.png",
+      "sourceDimensions": [1774,887],
+      "export": "art/exports/objects/folk-art/gameplay/krosnjar.webp",
+      "exportDimensions": [480,240],
+      "logicalFrame": 48,
+      "frames": [
+        {"pose":"Idle","bounds":[151,56,695,847],"originalBounds":[1,0,38,47],"destination":[39.19,0,161.62,235],"packedBounds":[39,0,201,235]},
+        {"pose":"Offer coin","bounds":[971,56,1556,846],"originalBounds":[1,0,47,47],"destination":[40.82,0,174.02,235],"packedBounds":[41,0,215,235]}
+      ]
+    },
+    "svetisce-perun": {
+      "name": "Perun · Svetišče",
+      "type": "object",
+      "original": "docs/art-benchmarks/folk-world/originals/svetisce-perun.png",
+      "source": "art/source/objects/folk-art/gameplay/shrines-thunder-forge.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/svetisce-perun.webp",
+      "exportDimensions": [480,240],
+      "logicalFrame": 48,
+      "frames": [
+        {"pose":"Idle","bounds":[102,35,558,586],"originalBounds":[1,0,43,47],"destination":[5,0,210,235],"packedBounds":[5,0,215,235]},
+        {"pose":"Lightning","bounds":[691,35,1145,586],"originalBounds":[1,0,43,47],"destination":[5,0,210,235],"packedBounds":[5,0,215,235]}
+      ]
+    },
+    "svetisce-svarog": {
+      "name": "Svarog · Svetišče",
+      "type": "object",
+      "original": "docs/art-benchmarks/folk-world/originals/svetisce-svarog.png",
+      "source": "art/source/objects/folk-art/gameplay/shrines-thunder-forge.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/svetisce-svarog.webp",
+      "exportDimensions": [480,240],
+      "logicalFrame": 48,
+      "frames": [
+        {"pose":"Idle","bounds":[77,671,568,1215],"originalBounds":[5,1,43,47],"destination":[25,5,190,230],"packedBounds":[25,5,215,235]},
+        {"pose":"Sparks","bounds":[679,664,1177,1216],"originalBounds":[5,1,43,47],"destination":[25,5,190,230],"packedBounds":[25,5,215,235]}
+      ]
+    },
+    "svetisce-mokos": {
+      "name": "Mokoš · Svetišče",
+      "type": "object",
+      "original": "docs/art-benchmarks/folk-world/originals/svetisce-mokos.png",
+      "source": "art/source/objects/folk-art/gameplay/shrines-spring-sun.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/svetisce-mokos.webp",
+      "exportDimensions": [480,240],
+      "logicalFrame": 48,
+      "frames": [
+        {"pose":"Idle","bounds":[115,42,543,596],"originalBounds":[2,0,44,47],"destination":[10,0,210,235],"packedBounds":[10,0,220,235]},
+        {"pose":"Splash","bounds":[705,42,1138,596],"originalBounds":[2,0,44,47],"destination":[10,0,210,235],"packedBounds":[10,0,220,235]}
+      ]
+    },
+    "svetisce-dazbog": {
+      "name": "Dažbog · Svetišče",
+      "type": "object",
+      "original": "docs/art-benchmarks/folk-world/originals/svetisce-dazbog.png",
+      "source": "art/source/objects/folk-art/gameplay/shrines-spring-sun.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/svetisce-dazbog.webp",
+      "exportDimensions": [480,240],
+      "logicalFrame": 48,
+      "frames": [
+        {"pose":"Idle","bounds":[134,654,524,1207],"originalBounds":[5,0,43,47],"destination":[25,0,190,235],"packedBounds":[25,0,215,235]},
+        {"pose":"Shine","bounds":[724,652,1117,1207],"originalBounds":[5,0,43,47],"destination":[25,0,190,235],"packedBounds":[25,0,215,235]}
+      ]
+    },
+    "svetisce-stribog": {
+      "name": "Stribog · Svetišče",
+      "type": "object",
+      "original": "docs/art-benchmarks/folk-world/originals/svetisce-stribog.png",
+      "source": "art/source/objects/folk-art/gameplay/shrines-wind-roots.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/svetisce-stribog.webp",
+      "exportDimensions": [480,240],
+      "logicalFrame": 48,
+      "frames": [
+        {"pose":"Idle","bounds":[71,71,561,608],"originalBounds":[3,0,47,47],"destination":[15,0,220,235],"packedBounds":[15,0,235,235]},
+        {"pose":"Gust","bounds":[696,28,1181,608],"originalBounds":[5,0,48,47],"destination":[23.5,0,218,235],"packedBounds":[25,0,240,235]}
+      ]
+    },
+    "svetisce-veles": {
+      "name": "Veles · Svetišče",
+      "type": "object",
+      "original": "docs/art-benchmarks/folk-world/originals/svetisce-veles.png",
+      "source": "art/source/objects/folk-art/gameplay/shrines-wind-roots.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/svetisce-veles.webp",
+      "exportDimensions": [480,240],
+      "logicalFrame": 48,
+      "frames": [
+        {"pose":"Idle","bounds":[78,650,545,1222],"originalBounds":[4,3,45,47],"destination":[20,15,205,220],"packedBounds":[20,15,225,235]},
+        {"pose":"Serpent","bounds":[708,652,1175,1222],"originalBounds":[4,3,45,47],"destination":[20,15,205,220],"packedBounds":[20,15,225,235]}
+      ]
+    },
+    "perunova-sekira": {
+      "name": "Perunova sekira",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/perunova-sekira.png",
+      "source": "art/source/objects/folk-art/gameplay/heirlooms.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/perunova-sekira.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[67,37,397,403],"originalBounds":[1,0,14,15],"destination":[5,0,65,75],"packedBounds":[5,0,70,75]}
+      ]
+    },
+    "svarogovo-kladivo": {
+      "name": "Svarogovo kladivo",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/svarogovo-kladivo.png",
+      "source": "art/source/objects/folk-art/gameplay/heirlooms.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/svarogovo-kladivo.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[484,46,770,403],"originalBounds":[2,1,14,15],"destination":[10,5,60,70],"packedBounds":[10,5,70,75]}
+      ]
+    },
+    "velesov-rog": {
+      "name": "Velesov rog",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/velesov-rog.png",
+      "source": "art/source/objects/folk-art/gameplay/heirlooms.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/velesov-rog.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[852,68,1207,361],"originalBounds":[1,1,14,14],"destination":[5,5,65,65],"packedBounds":[5,5,70,70]}
+      ]
+    },
+    "mokosino-vreteno": {
+      "name": "Mokošino vreteno",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/mokosino-vreteno.png",
+      "source": "art/source/objects/folk-art/gameplay/heirlooms.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/mokosino-vreteno.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[106,431,336,819],"originalBounds":[3,0,13,15],"destination":[15,0,50,75],"packedBounds":[15,0,65,75]}
+      ]
+    },
+    "stribogova-piscal": {
+      "name": "Stribogova piščal",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/stribogova-piscal.png",
+      "source": "art/source/objects/folk-art/gameplay/heirlooms.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/stribogova-piscal.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[448,453,785,796],"originalBounds":[1,1,16,15],"destination":[5,5,75,70],"packedBounds":[5,5,80,75]}
+      ]
+    },
+    "dazbogov-kolut": {
+      "name": "Dažbogov kolut",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/dazbogov-kolut.png",
+      "source": "art/source/objects/folk-art/gameplay/heirlooms.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/dazbogov-kolut.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[850,438,1220,798],"originalBounds":[0,0,16,15],"destination":[0,0,80,75],"packedBounds":[0,0,80,75]}
+      ]
+    },
+    "zlatorogova-roza": {
+      "name": "Zlatorogova roža",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/zlatorogova-roza.png",
+      "source": "art/source/objects/folk-art/gameplay/heirlooms.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/zlatorogova-roza.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[81,851,362,1217],"originalBounds":[0,0,14,15],"destination":[0,0,70,75],"packedBounds":[0,0,70,75]}
+      ]
+    },
+    "alatir": {
+      "name": "Kamen Alatir",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/alatir.png",
+      "source": "art/source/objects/folk-art/gameplay/heirlooms.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/alatir.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[452,863,786,1197],"originalBounds":[0,2,15,15],"destination":[0,10,75,65],"packedBounds":[0,10,75,75]}
+      ]
+    },
+    "kurentov-zvonec": {
+      "name": "Kurentov zvonec",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/kurentov-zvonec.png",
+      "source": "art/source/objects/folk-art/gameplay/heirlooms.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/kurentov-zvonec.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[859,837,1194,1211],"originalBounds":[1,0,13,15],"destination":[5,0,60,75],"packedBounds":[5,0,65,75]}
+      ]
+    },
+    "krpanova-sol": {
+      "name": "Krpanova sol",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/krpanova-sol.png",
+      "source": "art/source/objects/folk-art/gameplay/keepsakes.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/krpanova-sol.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[57,43,377,413],"originalBounds":[1,1,13,14],"destination":[5,5,60,65],"packedBounds":[5,5,65,70]}
+      ]
+    },
+    "idrijska-cipka": {
+      "name": "Idrijska čipka",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/idrijska-cipka.png",
+      "source": "art/source/objects/folk-art/gameplay/keepsakes.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/idrijska-cipka.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[437,42,813,410],"originalBounds":[1,2,14,13],"destination":[5,10,65,55],"packedBounds":[5,10,70,65]}
+      ]
+    },
+    "praprotno-seme": {
+      "name": "Praprotno seme",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/praprotno-seme.png",
+      "source": "art/source/objects/folk-art/gameplay/keepsakes.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/praprotno-seme.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[870,47,1189,411],"originalBounds":[1,1,13,14],"destination":[5,5,60,65],"packedBounds":[5,5,65,70]}
+      ]
+    },
+    "pisanica": {
+      "name": "Belokranjska pisanica",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/pisanica.png",
+      "source": "art/source/objects/folk-art/gameplay/keepsakes.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/pisanica.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[84,466,357,814],"originalBounds":[2,1,14,15],"destination":[10,5,60,70],"packedBounds":[10,5,70,75]}
+      ]
+    },
+    "ziva-voda": {
+      "name": "Živa voda",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/ziva-voda.png",
+      "source": "art/source/objects/folk-art/gameplay/keepsakes.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/ziva-voda.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[481,442,763,815],"originalBounds":[1,1,13,15],"destination":[5,5,60,70],"packedBounds":[5,5,65,75]}
+      ]
+    },
+    "mrtva-voda": {
+      "name": "Mrtva voda",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/mrtva-voda.png",
+      "source": "art/source/objects/folk-art/gameplay/keepsakes.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/mrtva-voda.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[884,442,1169,817],"originalBounds":[1,1,13,15],"destination":[5,5,60,70],"packedBounds":[5,5,65,75]}
+      ]
+    },
+    "perunova-medica": {
+      "name": "Perunova medica",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/perunova-medica.png",
+      "source": "art/source/objects/folk-art/gameplay/keepsakes.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/perunova-medica.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[42,852,412,1225],"originalBounds":[1,1,15,14],"destination":[5,5,70,65],"packedBounds":[5,5,75,70]}
+      ]
+    },
+    "triglavov-napoj": {
+      "name": "Triglavov napoj",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/triglavov-napoj.png",
+      "source": "art/source/objects/folk-art/gameplay/keepsakes.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/triglavov-napoj.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[476,848,767,1226],"originalBounds":[1,1,13,15],"destination":[5,5,60,70],"packedBounds":[5,5,65,75]}
+      ]
+    },
+    "vesnin-venec": {
+      "name": "Vesnin venec",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/vesnin-venec.png",
+      "source": "art/source/objects/folk-art/gameplay/keepsakes.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/vesnin-venec.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[833,848,1219,1224],"originalBounds":[0,1,15,14],"destination":[0,5,75,65],"packedBounds":[0,5,75,70]}
+      ]
+    },
+    "rusalkina-solza": {
+      "name": "Rusalkina solza",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/rusalkina-solza.png",
+      "source": "art/source/objects/folk-art/gameplay/provisions.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/rusalkina-solza.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[108,55,348,406],"originalBounds":[3,1,12,14],"destination":[15,5,45,65],"packedBounds":[15,5,60,70]}
+      ]
+    },
+    "velesov-strup": {
+      "name": "Velesov strup",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/velesov-strup.png",
+      "source": "art/source/objects/folk-art/gameplay/provisions.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/velesov-strup.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[521,44,734,406],"originalBounds":[3,1,11,14],"destination":[15,5,40,65],"packedBounds":[15,5,55,70]}
+      ]
+    },
+    "volcja-jagoda": {
+      "name": "Volčja jagoda",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/volcja-jagoda.png",
+      "source": "art/source/objects/folk-art/gameplay/provisions.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/volcja-jagoda.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[880,80,1185,388],"originalBounds":[1,2,13,14],"destination":[5,10,60,60],"packedBounds":[5,10,65,70]}
+      ]
+    },
+    "morin-prah": {
+      "name": "Morin prah",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/morin-prah.png",
+      "source": "art/source/objects/folk-art/gameplay/provisions.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/morin-prah.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[44,446,387,802],"originalBounds":[1,1,13,14],"destination":[5,5,60,65],"packedBounds":[5,5,65,70]}
+      ]
+    },
+    "kresna-zerjavica": {
+      "name": "Kresna žerjavica",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/kresna-zerjavica.png",
+      "source": "art/source/objects/folk-art/gameplay/provisions.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/kresna-zerjavica.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[465,443,773,806],"originalBounds":[1,1,14,14],"destination":[5,5,65,65],"packedBounds":[5,5,70,70]}
+      ]
+    },
+    "zeliscni-caj": {
+      "name": "Zeliščni čaj",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/zeliscni-caj.png",
+      "source": "art/source/objects/folk-art/gameplay/provisions.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/zeliscni-caj.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[855,475,1230,791],"originalBounds":[1,1,15,14],"destination":[5,5,70,65],"packedBounds":[5,5,75,70]}
+      ]
+    },
+    "arnikino-mazilo": {
+      "name": "Arnikino mazilo",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/arnikino-mazilo.png",
+      "source": "art/source/objects/folk-art/gameplay/provisions.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/arnikino-mazilo.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[116,849,327,1229],"originalBounds":[3,1,11,14],"destination":[15,5,40,65],"packedBounds":[15,5,55,70]}
+      ]
+    },
+    "skala": {
+      "name": "Skala",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/skala.png",
+      "source": "art/source/objects/folk-art/gameplay/provisions.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/skala.webp",
+      "exportDimensions": [120,120],
+      "logicalFrame": 24,
+      "frames": [
+        {"pose":"Icon","bounds":[447,871,784,1214],"originalBounds":[1,2,23,23],"destination":[5,10,110,105],"packedBounds":[5,10,115,115]}
+      ]
+    },
+    "zlatnik": {
+      "name": "Zlatnik",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/zlatnik.png",
+      "source": "art/source/objects/folk-art/gameplay/provisions.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/zlatnik.webp",
+      "exportDimensions": [60,60],
+      "logicalFrame": 12,
+      "frames": [
+        {"pose":"Icon","bounds":[858,871,1198,1217],"originalBounds":[0,0,12,12],"destination":[0,0,60,60],"packedBounds":[0,0,60,60]}
+      ]
+    },
+    "znak-perun": {
+      "name": "Perun",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/znak-perun.png",
+      "source": "art/source/objects/folk-art/gameplay/god-signs.png",
+      "sourceDimensions": [1536,1024],
+      "export": "art/exports/objects/folk-art/gameplay/znak-perun.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[143,40,438,486],"originalBounds":[2,0,15,16],"destination":[10,0,65,80],"packedBounds":[10,0,75,80]}
+      ]
+    },
+    "znak-svarog": {
+      "name": "Svarog",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/znak-svarog.png",
+      "source": "art/source/objects/folk-art/gameplay/god-signs.png",
+      "sourceDimensions": [1536,1024],
+      "export": "art/exports/objects/folk-art/gameplay/znak-svarog.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[544,43,991,451],"originalBounds":[0,1,15,15],"destination":[0,5,75,70],"packedBounds":[0,5,75,75]}
+      ]
+    },
+    "znak-mokos": {
+      "name": "Mokoš",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/znak-mokos.png",
+      "source": "art/source/objects/folk-art/gameplay/god-signs.png",
+      "sourceDimensions": [1536,1024],
+      "export": "art/exports/objects/folk-art/gameplay/znak-mokos.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[1165,19,1446,502],"originalBounds":[2,0,14,16],"destination":[10,0,60,80],"packedBounds":[10,0,70,80]}
+      ]
+    },
+    "znak-dazbog": {
+      "name": "Dažbog",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/znak-dazbog.png",
+      "source": "art/source/objects/folk-art/gameplay/god-signs.png",
+      "sourceDimensions": [1536,1024],
+      "export": "art/exports/objects/folk-art/gameplay/znak-dazbog.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[26,531,504,995],"originalBounds":[0,0,16,16],"destination":[0,0,80,80],"packedBounds":[0,0,80,80]}
+      ]
+    },
+    "znak-stribog": {
+      "name": "Stribog",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/znak-stribog.png",
+      "source": "art/source/objects/folk-art/gameplay/god-signs.png",
+      "sourceDimensions": [1536,1024],
+      "export": "art/exports/objects/folk-art/gameplay/znak-stribog.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[549,564,999,960],"originalBounds":[0,0,16,16],"destination":[0,0,80,80],"packedBounds":[0,0,80,80]}
+      ]
+    },
+    "znak-veles": {
+      "name": "Veles",
+      "type": "icon",
+      "original": "docs/art-benchmarks/folk-world/originals/znak-veles.png",
+      "source": "art/source/objects/folk-art/gameplay/god-signs.png",
+      "sourceDimensions": [1536,1024],
+      "export": "art/exports/objects/folk-art/gameplay/znak-veles.webp",
+      "exportDimensions": [80,80],
+      "logicalFrame": 16,
+      "frames": [
+        {"pose":"Icon","bounds":[1032,549,1512,975],"originalBounds":[0,0,16,16],"destination":[0,0,80,80],"packedBounds":[0,0,80,80]}
+      ]
+    },
+    "heart": {
+      "name": "Heart",
+      "type": "icon",
+      "token": "heart",
+      "original": "docs/art-benchmarks/folk-world/originals/heart.svg",
+      "source": "art/source/objects/folk-art/gameplay/battle-effects.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/heart.webp",
+      "exportDimensions": [65,60],
+      "logicalFrame": [13,12],
+      "frames": [
+        {"pose":"Icon","bounds":[65,79,391,380],"originalBounds":[0,0,13,12],"destination":[0,0,65,60],"packedBounds":[0,0,65,60]}
+      ]
+    },
+    "heal": {
+      "name": "Healing",
+      "type": "icon",
+      "token": "heal",
+      "original": "docs/art-benchmarks/folk-world/originals/heal.svg",
+      "source": "art/source/objects/folk-art/gameplay/battle-effects.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/heal.webp",
+      "exportDimensions": [65,60],
+      "logicalFrame": [13,12],
+      "frames": [
+        {"pose":"Icon","bounds":[463,80,789,375],"originalBounds":[0,0,13,12],"destination":[0,0,65,60],"packedBounds":[0,0,65,60]}
+      ]
+    },
+    "bleed": {
+      "name": "Bleeding",
+      "type": "icon",
+      "token": "bleed",
+      "original": "docs/art-benchmarks/folk-world/originals/bleed.svg",
+      "source": "art/source/objects/folk-art/gameplay/battle-effects.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/bleed.webp",
+      "exportDimensions": [50,65],
+      "logicalFrame": [10,13],
+      "frames": [
+        {"pose":"Icon","bounds":[919,67,1131,379],"originalBounds":[1,0,10,13],"destination":[5,0,45,65],"packedBounds":[5,0,50,65]}
+      ]
+    },
+    "poison": {
+      "name": "Poison",
+      "type": "icon",
+      "token": "poison",
+      "original": "docs/art-benchmarks/folk-world/originals/poison.svg",
+      "source": "art/source/objects/folk-art/gameplay/battle-effects.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/poison.webp",
+      "exportDimensions": [50,65],
+      "logicalFrame": [10,13],
+      "frames": [
+        {"pose":"Icon","bounds":[117,465,335,788],"originalBounds":[1,0,10,13],"destination":[5,0,45,65],"packedBounds":[5,0,50,65]}
+      ]
+    },
+    "burn": {
+      "name": "Burn",
+      "type": "icon",
+      "token": "burn",
+      "original": "docs/art-benchmarks/folk-world/originals/burn.svg",
+      "source": "art/source/objects/folk-art/gameplay/battle-effects.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/burn.webp",
+      "exportDimensions": [65,70],
+      "logicalFrame": [13,14],
+      "frames": [
+        {"pose":"Icon","bounds":[470,460,780,793],"originalBounds":[1,0,13,14],"destination":[5,0,60,70],"packedBounds":[5,0,65,70]}
+      ]
+    },
+    "delay": {
+      "name": "Delay",
+      "type": "icon",
+      "token": "delay",
+      "original": "docs/art-benchmarks/folk-world/originals/delay.svg",
+      "source": "art/source/objects/folk-art/gameplay/battle-effects.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/delay.webp",
+      "exportDimensions": [55,65],
+      "logicalFrame": [11,13],
+      "frames": [
+        {"pose":"Icon","bounds":[886,451,1169,793],"originalBounds":[0,0,11,13],"destination":[0,0,55,65],"packedBounds":[0,0,55,65]}
+      ]
+    },
+    "unlock": {
+      "name": "Unlock",
+      "type": "icon",
+      "token": "unlock",
+      "original": "docs/art-benchmarks/folk-world/originals/unlock.svg",
+      "source": "art/source/objects/folk-art/gameplay/battle-effects.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/unlock.webp",
+      "exportDimensions": [55,65],
+      "logicalFrame": [11,13],
+      "frames": [
+        {"pose":"Icon","bounds":[101,851,358,1208],"originalBounds":[0,0,11,13],"destination":[0,0,55,65],"packedBounds":[0,0,55,65]}
+      ]
+    },
+    "revive": {
+      "name": "Revive",
+      "type": "icon",
+      "token": "revive",
+      "original": "docs/art-benchmarks/folk-world/originals/revive.svg",
+      "source": "art/source/objects/folk-art/gameplay/battle-effects.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/revive.webp",
+      "exportDimensions": [65,65],
+      "logicalFrame": [13,13],
+      "frames": [
+        {"pose":"Icon","bounds":[462,861,790,1197],"originalBounds":[0,0,13,13],"destination":[0,0,65,65],"packedBounds":[0,0,65,65]}
+      ]
+    },
+    "dodge": {
+      "name": "Dodge",
+      "type": "icon",
+      "token": "dodge",
+      "original": "docs/art-benchmarks/folk-world/originals/dodge.svg",
+      "source": "art/source/objects/folk-art/gameplay/battle-effects.png",
+      "sourceDimensions": [1254,1254],
+      "export": "art/exports/objects/folk-art/gameplay/dodge.webp",
+      "exportDimensions": [65,45],
+      "logicalFrame": [13,9],
+      "frames": [
+        {"pose":"Icon","bounds":[865,905,1200,1160],"originalBounds":[0,0,13,9],"destination":[0,0,65,45],"packedBounds":[0,0,65,45]}
+      ]
+    },
+    "stone": {
+      "name": "Stone",
+      "type": "icon",
+      "token": "stone",
+      "original": "docs/art-benchmarks/folk-world/originals/stone.svg",
+      "source": "art/source/objects/folk-art/gameplay/battle-roles.png",
+      "sourceDimensions": [1536,1024],
+      "export": "art/exports/objects/folk-art/gameplay/stone.webp",
+      "exportDimensions": [65,50],
+      "logicalFrame": [13,10],
+      "frames": [
+        {"pose":"Icon","bounds":[76,156,467,424],"originalBounds":[0,0,13,10],"destination":[0,0,65,50],"packedBounds":[0,0,65,50]}
+      ]
+    },
+    "all": {
+      "name": "All targets",
+      "type": "icon",
+      "token": "all",
+      "original": "docs/art-benchmarks/folk-world/originals/all.svg",
+      "source": "art/source/objects/folk-art/gameplay/battle-roles.png",
+      "sourceDimensions": [1536,1024],
+      "export": "art/exports/objects/folk-art/gameplay/all.webp",
+      "exportDimensions": [65,65],
+      "logicalFrame": [13,13],
+      "frames": [
+        {"pose":"Icon","bounds":[551,50,986,481],"originalBounds":[0,0,13,13],"destination":[0,0,65,65],"packedBounds":[0,0,65,65]}
+      ]
+    },
+    "sword": {
+      "name": "Sword",
+      "type": "icon",
+      "token": "sword",
+      "original": "docs/art-benchmarks/folk-world/originals/sword.svg",
+      "source": "art/source/objects/folk-art/gameplay/battle-roles.png",
+      "sourceDimensions": [1536,1024],
+      "export": "art/exports/objects/folk-art/gameplay/sword.webp",
+      "exportDimensions": [50,70],
+      "logicalFrame": [10,14],
+      "frames": [
+        {"pose":"Icon","bounds":[1173,35,1378,494],"originalBounds":[1,0,10,14],"destination":[5,0,45,70],"packedBounds":[5,0,50,70]}
+      ]
+    },
+    "shield": {
+      "name": "Shield",
+      "type": "icon",
+      "token": "shield",
+      "original": "docs/art-benchmarks/folk-world/originals/shield.svg",
+      "source": "art/source/objects/folk-art/gameplay/battle-roles.png",
+      "sourceDimensions": [1536,1024],
+      "export": "art/exports/objects/folk-art/gameplay/shield.webp",
+      "exportDimensions": [65,70],
+      "logicalFrame": [13,14],
+      "frames": [
+        {"pose":"Icon","bounds":[76,562,442,982],"originalBounds":[0,0,13,14],"destination":[0,0,65,70],"packedBounds":[0,0,65,70]}
+      ]
+    },
+    "crown": {
+      "name": "Boss crown",
+      "type": "icon",
+      "token": "crown",
+      "original": "docs/art-benchmarks/folk-world/originals/crown.svg",
+      "source": "art/source/objects/folk-art/gameplay/battle-roles.png",
+      "sourceDimensions": [1536,1024],
+      "export": "art/exports/objects/folk-art/gameplay/crown.webp",
+      "exportDimensions": [65,45],
+      "logicalFrame": [13,9],
+      "frames": [
+        {"pose":"Icon","bounds":[538,604,996,927],"originalBounds":[0,0,13,9],"destination":[0,0,65,45],"packedBounds":[0,0,65,45]}
+      ]
+    },
+    "banner": {
+      "name": "Banner",
+      "type": "icon",
+      "token": "banner",
+      "original": "docs/art-benchmarks/folk-world/originals/banner.svg",
+      "source": "art/source/objects/folk-art/gameplay/battle-roles.png",
+      "sourceDimensions": [1536,1024],
+      "export": "art/exports/objects/folk-art/gameplay/banner.webp",
+      "exportDimensions": [60,70],
+      "logicalFrame": [12,14],
+      "frames": [
+        {"pose":"Icon","bounds":[1083,546,1478,991],"originalBounds":[0,0,12,14],"destination":[0,0,60,70],"packedBounds":[0,0,60,70]}
+      ]
+    },
+    "atk-up": {
+      "name": "Attack up",
+      "type": "icon",
+      "token": "atk+",
+      "original": "docs/art-benchmarks/folk-world/originals/atk-up.svg",
+      "source": "art/source/objects/folk-art/gameplay/battle-stats.png",
+      "sourceDimensions": [1774,887],
+      "export": "art/exports/objects/folk-art/gameplay/atk-up.webp",
+      "exportDimensions": [150,85],
+      "logicalFrame": [30,17],
+      "frames": [
+        {"pose":"Icon","bounds":[148,43,761,407],"originalBounds":[0,0,30,17],"destination":[0,0,150,85],"packedBounds":[0,0,150,85]}
+      ]
+    },
+    "atk-down": {
+      "name": "Attack down",
+      "type": "icon",
+      "token": "atk-",
+      "original": "docs/art-benchmarks/folk-world/originals/atk-down.svg",
+      "source": "art/source/objects/folk-art/gameplay/battle-stats.png",
+      "sourceDimensions": [1774,887],
+      "export": "art/exports/objects/folk-art/gameplay/atk-down.webp",
+      "exportDimensions": [150,85],
+      "logicalFrame": [30,17],
+      "frames": [
+        {"pose":"Icon","bounds":[1035,49,1662,407],"originalBounds":[0,0,30,17],"destination":[0,0,150,85],"packedBounds":[0,0,150,85]}
+      ]
+    },
+    "def-up": {
+      "name": "Defence up",
+      "type": "icon",
+      "token": "def+",
+      "original": "docs/art-benchmarks/folk-world/originals/def-up.svg",
+      "source": "art/source/objects/folk-art/gameplay/battle-stats.png",
+      "sourceDimensions": [1774,887],
+      "export": "art/exports/objects/folk-art/gameplay/def-up.webp",
+      "exportDimensions": [140,80],
+      "logicalFrame": [28,16],
+      "frames": [
+        {"pose":"Icon","bounds":[141,479,761,869],"originalBounds":[2,1,28,16],"destination":[10,5,130,75],"packedBounds":[10,5,140,80]}
+      ]
+    },
+    "def-down": {
+      "name": "Defence down",
+      "type": "icon",
+      "token": "def-",
+      "original": "docs/art-benchmarks/folk-world/originals/def-down.svg",
+      "source": "art/source/objects/folk-art/gameplay/battle-stats.png",
+      "sourceDimensions": [1774,887],
+      "export": "art/exports/objects/folk-art/gameplay/def-down.webp",
+      "exportDimensions": [140,80],
+      "logicalFrame": [28,16],
+      "frames": [
+        {"pose":"Icon","bounds":[1024,478,1662,871],"originalBounds":[2,1,28,16],"destination":[10,5,130,75],"packedBounds":[10,5,140,80]}
+      ]
+    }
+  }
+}

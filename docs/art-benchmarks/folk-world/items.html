@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Items &amp; signs · Za govor!</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #f5eedc; color: #382417; font: 16px/1.4 system-ui, sans-serif }
+main { width: min(996px, 96%); margin: clamp(14px, 3vw, 36px) auto }
+header, form, footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+h1 { margin: 0; font: bold clamp(32px, 5vw, 52px)/1.1 Georgia, serif; letter-spacing: -.025em }
+small, label { font: 650 11px/1.4 system-ui; letter-spacing: .12em; color: #924227; text-transform: uppercase }
+select { background: #fffaf0; color: #382417; border: 1px solid #bca47d; border-radius: 5px;
+  padding: 7px; font: 600 15px system-ui; margin-top: 4px; display: block; width: 100% }
+form { margin: 16px 0 12px }
+label { flex: 1 }
+form label:last-child { flex: 1.6 }
+header > div { flex: 1 1 360px }
+header > label { flex: 0 1 202px }
+input { width: 100%; margin: 4px 0 0; height: 36px; accent-color: #963d24; display: block }
+#stage { position: relative; overflow: hidden; width: 100%; aspect-ratio: 996/560; background: #b6b7a4;
+  outline: 1px solid #79502f; border-radius: 5px }
+#stage i { position: absolute; inset: 0; background-repeat: repeat-x }
+#actors { position: absolute; inset: auto 0 13.2%; display: flex; justify-content: center; gap: var(--gap); z-index: 1 }
+#actors.compare b.pixel { margin-right: calc(-1 * var(--gap)) }
+b { flex: none; width: var(--size); aspect-ratio: 1; background: left top / 200% 100% no-repeat; position: relative }
+b::before { content: ''; position: absolute; inset: 94% 12% -3%; background: #2416094d; border-radius: 50%; z-index: -1 }
+b.pixel { image-rendering: pixelated }
+b.attack { background-position: right top }
+b.rival { transform: scaleX(-1) }
+footer { margin-top: 14px; padding-top: 12px; border-top: 1px solid #cdb993; font-size: 14px }
+a { color: #82341d; text-underline-offset: 3px }
+@media (max-width: 660px) {
+  label, form label:last-child { flex: 1 1 42%; min-width: 0 }
+  select { font-size: 14px }
+  header > label { flex: 1 1 42% }
+  header > div { flex-basis: 100% }
+}
+section { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:8px }
+article { text-align:center; background:#fffaf0; border:1px solid #cfb991; border-radius:6px; padding: 8px 0; font-size:14px; font-weight:600 }
+.pair { background:#294240; height:108px; margin:-8px 0 6px; display:flex; align-items:center; justify-content:space-evenly; border-radius:5px 5px 0 0 }
+img { width:min(45%,calc(var(--n) * var(--s))); height:auto }
+img:first-child { image-rendering:pixelated }
+body { --s:4px }
+body.native { --s:1px }
+body.native .pair { height:48px }
+h2 { font: bold 26px Georgia,serif; margin:24px 0 12px }
+p { max-width:48em }
+@media (max-width:660px) { section {grid-template-columns:repeat(2,minmax(0,1fr))} }
+</style>
+<main>
+<header>
+  <div><small>Za govor! &nbsp; / &nbsp; Folk art study</small><h1>Items &amp; signs</h1></div>
+  <label>Scale<select id="scale"><option value="detail">Detail</option><option value="native">Original size</option></select></label>
+  <a href="preview.html">Villains &amp; objects</a>
+</header>
+<p>Each pair shows the pixel original on the left and the folk painting on the right. Select a name to open its WebP file.</p>
+<div id="items"></div>
+<footer><a href="preview.html#shrines">Shrines</a><a href="preview.html#road">Road objects</a><a href="../martin-krpan-folk/main-details.png">Original inventory</a></footer>
+</main>
+<script>
+const entries = [
+  ["perunova-sekira","Perunova sekira",16],
+  ["svarogovo-kladivo","Svarogovo kladivo",16],
+  ["velesov-rog","Velesov rog",16],
+  ["mokosino-vreteno","Mokošino vreteno",16],
+  ["stribogova-piscal","Stribogova piščal",16],
+  ["dazbogov-kolut","Dažbogov kolut",16],
+  ["zlatorogova-roza","Zlatorogova roža",16],
+  ["alatir","Kamen Alatir",16],
+  ["kurentov-zvonec","Kurentov zvonec",16],
+  ["krpanova-sol","Krpanova sol",16],
+  ["idrijska-cipka","Idrijska čipka",16],
+  ["praprotno-seme","Praprotno seme",16],
+  ["pisanica","Belokranjska pisanica",16],
+  ["ziva-voda","Živa voda",16],
+  ["mrtva-voda","Mrtva voda",16],
+  ["perunova-medica","Perunova medica",16],
+  ["triglavov-napoj","Triglavov napoj",16],
+  ["vesnin-venec","Vesnin venec",16],
+  ["rusalkina-solza","Rusalkina solza",16],
+  ["velesov-strup","Velesov strup",16],
+  ["volcja-jagoda","Volčja jagoda",16],
+  ["morin-prah","Morin prah",16],
+  ["kresna-zerjavica","Kresna žerjavica",16],
+  ["zeliscni-caj","Zeliščni čaj",16],
+  ["arnikino-mazilo","Arnikino mazilo",16],
+  ["skala","Skala",24],
+  ["zlatnik","Zlatnik",12],
+  ["znak-perun","Perun",16],
+  ["znak-svarog","Svarog",16],
+  ["znak-mokos","Mokoš",16],
+  ["znak-dazbog","Dažbog",16],
+  ["znak-stribog","Stribog",16],
+  ["znak-veles","Veles",16],
+  ["heart","Heart",13,12],
+  ["heal","Healing",13,12],
+  ["bleed","Bleeding",10,13],
+  ["poison","Poison",10,13],
+  ["burn","Burn",13,14],
+  ["delay","Delay",11,13],
+  ["unlock","Unlock",11,13],
+  ["revive","Revive",13,13],
+  ["dodge","Dodge",13,9],
+  ["stone","Stone",13,10],
+  ["all","All targets",13,13],
+  ["sword","Sword",10,14],
+  ["shield","Shield",13,14],
+  ["crown","Boss crown",13,9],
+  ["banner","Banner",12,14],
+  ["atk-up","Attack up",30,17],
+  ["atk-down","Attack down",30,17],
+  ["def-up","Defence up",28,16],
+  ["def-down","Defence down",28,16]
+];
+for (const [label,start,end] of [['Relics & supplies',0,25],['Road objects',25,27],['God signs',27,33],['Battle symbols',33,48],['Attack & defence',48,52]]) {
+  const title = document.createElement('h2'), grid = document.createElement('section');
+  title.textContent = label;
+  for (const [id,name,size,height] of entries.slice(start,end)) {
+    const entry = document.createElement('article'), pair = document.createElement('div'), link = document.createElement('a');
+    entry.style.setProperty('--n',size);
+    pair.className = 'pair';
+    link.href = '../../../art/exports/objects/folk-art/gameplay/' + id + '.webp';
+    link.textContent = name;
+    link.title = size + ' × ' + (height || size) + ' px';
+    const old = new Image(), painting = new Image();
+    old.src = 'originals/' + id + (height ? '.svg' : '.png');
+    old.alt = name + ' · Original';
+    painting.src = link.href;
+    painting.alt = name + ' · Painted';
+    pair.append(old,painting);
+    entry.append(pair,link);
+    grid.append(entry);
+  }
+  document.getElementById('items').append(title,grid);
+}
+document.getElementById('scale').onchange = e => document.body.classList.toggle('native',e.target.value === 'native');
+</script>
+</html>
