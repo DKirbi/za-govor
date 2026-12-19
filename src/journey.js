@@ -219,6 +219,7 @@ const HERO_MEETS = 3;
 // A save from before keeps a party of four until a hero leaves it (src/save.js).
 const PARTY_MAX = 3;
 const HERO_HOME = { ptuj: 'kurent', peca: 'matjaz', triglav: 'ajda', gozd: 'krpan', piran: 'vida', predjama: 'erazem', barje: 'jurij', reka: 'klepec' };   // the legends of the places (README)
+const LITERARY_HOME = { bled: ['crtomir', 'bogomila', 'lambergar'], triglav: ['kekec'] };
 // the boss's crown (pixel art, src/effects.js), floating over its head on the road and in battle
 const bossCrown = () => h('i', { class: 'crown', 'aria-label': 'Šef', role: 'img', style: { 'background-image': `url(${pxUrl('crown')})` } });
 function planHeroes() {
@@ -228,7 +229,7 @@ function planHeroes() {
 function pickHero(regionId) {
   const R = S.run, free = CHARS.filter(c => !isGod(c.id) && !R.met.includes(c.id) && !HEROES.some(x => x.id === c.id)).map(c => c.id);
   if (!free.length) return null;
-  const w = free.map(id => (HERO_HOME[regionId] === id ? 6 : 1) * (UNLOCKED.has(id) ? 1 : 2));   // at home: 6×; not yet unlocked: 2×
+  const w = free.map(id => (HERO_HOME[regionId] === id || (LITERARY_HOME[regionId] || []).includes(id) ? 6 : 1) * (UNLOCKED.has(id) ? 1 : 2));
   let r = Math.random() * w.reduce((a, x) => a + x, 0);
   for (let i = 0; i < free.length; i++) { r -= w[i]; if (r <= 0) return free[i]; }
   return free[free.length - 1];

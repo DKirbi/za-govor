@@ -466,6 +466,7 @@ body.mobile .curclue { margin-top: 0; }
   padding: 1px 8px 2px; font-size: 11.5px; line-height: 1.25; box-shadow: 0 3px 8px rgba(0,0,0,.4); }
 .card.folk .cap b { font-size: 13px; letter-spacing: .01em; }
 .card.folk.t3 .cap b { font-size: 15px; display: block; }
+.card .cap b, .plate .mv em { overflow-wrap: anywhere; white-space: normal; }
 .card.folk .cap .wd { font-family: system-ui, sans-serif; font-size: 10.5px; }
 .card.folk .cap .vl { color: #a8322f; font-size: 13px; }
 .card.folk .cap .ex { display: block; font-style: italic; font-size: 11px; }

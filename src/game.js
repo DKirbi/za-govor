@@ -586,6 +586,7 @@ const CardArt = (() => {
   let uid = 0;
   function svg(id, tier) {
     const list = SCENES[id], foe = FOES.has(id);
+    if (!list) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 104" aria-hidden="true"><rect width="240" height="104" fill="#594832"/><image href="${SPRITES[id] || ''}" x="72" y="4" width="192" height="96" style="image-rendering:pixelated"/></svg>`;
     const n = ++uid, scene = list[foe ? Math.min(tier > 1 ? 1 : 0, list.length - 1) : tier - 1]();
     const frame = foe ? `<rect x="3.5" y="3.5" width="233" height="97" fill="none" stroke="#17121f" stroke-width="6"/><rect x="7.5" y="7.5" width="225" height="89" fill="none" stroke="#d9d6e6" stroke-width="2.4" stroke-dasharray=".1 4.4" stroke-linecap="round"/>` + (tier > 1 ? `<rect x="3.5" y="3.5" width="233" height="97" fill="none" stroke="#7d1f25" stroke-width="1.6"/>` : '')
       : tier === 1 ? `<rect x="3.5" y="3.5" width="233" height="97" fill="none" stroke="#7d1f25" stroke-width="2"/>`
@@ -637,7 +638,17 @@ CHARS.push(
   { id: 'ajda', name: 'Ajdovska deklica', c: '#9fb0be', sub: 'okamnela velikanka s Prisanka · varuhinja', moves: ['Metanje skal', 'Varstvo popotnikov', 'Okamnitev'], words: ['GORA', 'SKALA', 'PRISANK'], vals: ['−6', 'prestreže napad', 'okamni nasprotnika'], extra: 'nasprotnik izpusti napad',
     note: 'Večja od drugih, s svetlo kito in planiko v laseh. Ena roka, lice in rob krila so že iz skale; ob napadu udari s kamnito pestjo.' });
 // Folk heroes can start a journey and join on the road; gods are stronger, and only one god may travel with the party.
-const CHAR_ST = { krpan: 'junak', jurij: 'junak', kurent: 'junak', kresnik: 'junak', matjaz: 'junak', erazem: 'junak', klepec: 'junak', vida: 'junak', ajda: 'junak', mokos: 'bog', svarog: 'bog', stribog: 'bog', dazbog: 'bog', perun: 'bog', veles: 'bog' };
+CHARS.push(
+  { id: 'crtomir', name: 'Črtomir', c: '#b76a49', sub: 'vodja pri Ajdovskem gradcu · podpora', moves: ['Odpor', 'Odločni govor', 'Preboj'], words: ['UPOR', 'GOVOR', 'SVOBODA'], vals: ['−6', 'napad +', '−8 · ščit'], extra: 'družina se opogumi',
+    note: 'Temen plašč, rdeč pas in preprost ščit. Na karti vodi preživele skozi nevihtno noč.' },
+  { id: 'bogomila', name: 'Bogomila', c: '#68a9a1', sub: 'svečenica z otoka · zdravilka', moves: ['Voda Savice', 'Živin dar', 'Zaobljuba'], words: ['VODA', 'DAR', 'OBLJUBA'], vals: ['+ zdravje', '+ zdravje · ščit', '+ zdravje · čiste črke'], extra: 'pomiri družino',
+    note: 'Svetla obleka, zelen venec in posoda z vodo. Navdih je Bogomila iz Prešernove pesnitve.' },
+  { id: 'kekec', name: 'Kekec', c: '#d6a64c', sub: 'gorski popotnik · ovira', moves: ['Vesela pesem', 'Gorska spretnost', 'Kekčeva ukana'], words: ['PESEM', 'GORA', 'ZVIJAČA'], vals: ['−4 · zamik', 'napad −', 'zamik'], extra: 'nasprotniki zamudijo',
+    note: 'Klobuk, telovnik in pastirska torba. S pesmijo in zvijačami zmede nasprotnike.' },
+  { id: 'lambergar', name: 'Lambergar', c: '#7894b5', sub: 'vitez z gradu Kamen · branilec', moves: ['Viteški udarec', 'Trdni oklep', 'Viteški izziv'], words: ['VITEZ', 'ŠČIT', 'KAMEN'], vals: ['−7', '−5 · ščit', '−9 · zamik'], extra: 'ščit in zamik',
+    note: 'Vitez z gradu Kamen pri Begunjah. Na karti se spopade s Pegamom iz ljudske pesmi.' }
+);
+const CHAR_ST = { crtomir: 'junak', bogomila: 'junak', kekec: 'junak', lambergar: 'junak', krpan: 'junak', jurij: 'junak', kurent: 'junak', kresnik: 'junak', matjaz: 'junak', erazem: 'junak', klepec: 'junak', vida: 'junak', ajda: 'junak', mokos: 'bog', svarog: 'bog', stribog: 'bog', dazbog: 'bog', perun: 'bog', veles: 'bog' };
 const ST_LABEL = { junak: ['ljudski junak', '#7fd08a'], bog: ['bog · le eden na pot', '#b98af0'] };
 CHARS.sort((a, b) => ['junak', 'bog'].indexOf(CHAR_ST[a.id]) - ['junak', 'bog'].indexOf(CHAR_ST[b.id]));
 const isGod = id => CHAR_ST[id] === 'bog';
@@ -743,6 +754,10 @@ function attackAnim(el, tier, sceneEl) {
 
 // What each character does in battle. `kit` picks the behaviour in heroAct; `ini` marks their letter tiles.
 const KIT = {
+  crtomir: { ini: 'Čr', kit: 'reviewed', role: 'udar in podpora', domain: ['upor', 'svoboda', 'boj', 'nevihta', 'noč', 'grad', 'jezero', 'slap'] },
+  bogomila: { ini: 'Bo', kit: 'reviewed', role: 'zdravi družino', domain: ['voda', 'savica', 'otok', 'živa', 'venec', 'mir', 'jezero', 'dar'] },
+  kekec: { ini: 'Ke', kit: 'reviewed', role: 'zamik in zvijača', domain: ['gora', 'planina', 'koča', 'pastir', 'pesem', 'kozá', 'steza', 'skalovje'] },
+  lambergar: { ini: 'La', kit: 'reviewed', role: 'udar in ščit', domain: ['vitez', 'grad', 'kamen', 'ščit', 'oklep', 'turnir', 'izziv', 'begunje'] },
   perun:   { ini: 'Pe', kit: 'burst', role: 'udar', domain: ['grom', 'strela', 'hrast', 'nevihta', 'oblak', 'sekira', 'nebo', 'blisk', 'dež', 'veter'] },
   svarog:  { ini: 'Sv', kit: 'smith', role: 'udar + ščit', domain: ['ogenj', 'kovač', 'kladivo', 'nakovalo', 'meč', 'železo', 'jeklo', 'peč', 'kovina', 'orodje'] },
   mokos:   { ini: 'Mo', kit: 'heal', role: 'zdravi + šibek udar', domain: ['voda', 'zemlja', 'preja', 'kruh', 'mati', 'žito', 'njiva', 'vreteno', 'seme', 'reka'] },
@@ -772,6 +787,10 @@ const ROLES = {
   ovira:   { m: 'Oviralec', f: 'Oviralka', icon: 'delay', col: '#b98af0' },       // slows and weakens enemies
 };
 const PLAYSTYLE = {
+  crtomir: { role: 'podpora', fx: [['atk+', 'družina udari močneje'], ['def+', 'ščit za družino']] },
+  bogomila: { role: 'zdravje', fx: [['heal', 'zdravi družino'], ['unlock', 'očisti črke']] },
+  kekec: { role: 'ovira', fx: [['delay', 'nasprotnik napade kasneje'], ['atk-', 'nasprotnik udari šibkeje']] },
+  lambergar: { role: 'obramba', fx: [['def+', 'ščit za družino'], ['delay', 'nasprotnik napade kasneje']] },
   krpan:   { role: 'napad', fx: [['bleed', 'nasprotnik krvavi']] },
   jurij:   { role: 'zdravje', fx: [['heal', 'zdravi družino'], ['unlock', 'odklene črke']] },
   kurent:  { role: 'ovira', fx: [['delay', 'nasprotnik napade kasneje'], ['atk-', 'nasprotnik udari šibkeje']] },
@@ -961,7 +980,7 @@ const leadEl = () => UI.heroEls[living()[0] || 0];
 
 // ============================================================ hero state (per run)
 // Three levels. Health grows with level; from level 2 on, longer words add extra power.
-const HERO_HP = { krpan: 36, jurij: 26, kurent: 30, matjaz: 34, kresnik: 28, erazem: 34, klepec: 30, vida: 26, ajda: 38, perun: 36, svarog: 42, mokos: 34, dazbog: 36, stribog: 34, veles: 46 };
+const HERO_HP = { crtomir: 32, bogomila: 26, kekec: 27, lambergar: 36, krpan: 36, jurij: 26, kurent: 30, matjaz: 34, kresnik: 28, erazem: 34, klepec: 30, vida: 26, ajda: 38, perun: 36, svarog: 42, mokos: 34, dazbog: 36, stribog: 34, veles: 46 };
 // ------------------------------------------------------------ levels, skill points and skills
 // A hero gains XP only by beating enemies (every defeated enemy gives its XP to each hero still standing).
 // Each new level adds health and a little attack, and one skill point, and heals the hero fully.
@@ -1146,6 +1165,10 @@ function setLayout(mobile) {
 // ============================================================ hero moments: backstories, greetings, thanks
 // story = back of the card; meet = said when the hero joins; after = said after a won battle; thanks = said by a god when the curse lifts.
 const LORE = {
+  crtomir: { story: ['Črtomir je vodja poganskih branilcev v Prešernovem Krstu pri Savici. Po porazu pri Ajdovskem gradcu preživi in se sreča z Bogomilo pri Savici.'], meet: 'Skupaj bomo vzdržali.', after: 'Danes smo obdržali pot.' },
+  bogomila: { story: ['Bogomila je v Krstu pri Savici svečenica boginje Žive na Blejskem otoku. Med Črtomirjevo odsotnostjo sprejme krščanstvo. Zdravljenje je domišljijska veščina igre.'], meet: 'Naj vas spremlja mir.', after: 'Odpočijte si.' },
+  kekec: { story: ['Kekec je pogumni mladi junak gorskih pripovedi Josipa Vandota. S spretnostjo in zvijačami se znajde v Julijskih Alpah.'], meet: 'Dobra volja je najboljša!', after: 'Pa smo jih ugnali.' },
+  lambergar: { story: ['Ljudska pesem Pegam in Lambergar pripoveduje o vitezu, ki se spopade s Pegamom. Izročilo Lambergarja povezuje z gradom Kamen pri Begunjah.'], meet: 'Vitez z gradu Kamen je z vami.', after: 'Častno ste se držali.' },
   krpan: { story: ['Martin Krpan z Vrha pri Sveti Trojici je silak iz povesti Frana Levstika (1858). S kobilico je tovoril angleško sol, kar je bilo pa že tistikrat ostro prepovedano.', 'Ko mu na ozki zasneženi poti naproti pripelje cesarska kočija, prenese kobilo skupaj z njenim tovorom na stran. Pozneje z lipovim kijem premaga velikana Brdavsa in si izbori dovoljenje za prevoz soli.'],
     skills: [
       { name: 'Lipov kij', text: 'Z močnim udarcem z lipovim kijem poškoduje enega nasprotnika.' },
@@ -1302,8 +1325,9 @@ function renderHeroMoment(arg) {
     const on = !sst || !S.run || knows(sst, i + 1), ups = sst && S.run ? upsOf(sst, i + 1) : 0;
     return h('em', { class: on ? 'on' : 'off', title: on ? `stopnja ${ups + 1} od ${MAX_RANK}` : 'še ni znana' }, m, ups ? h('i', {}, '★'.repeat(ups)) : null); }))));
   const rear = h('div', { class: 'face rear' }, h('h4', {}, ch.name, h('small', {}, ST_LABEL[CHAR_ST[id]][0].split(' · ')[0])), h('p', { class: 'rsub' }, ch.sub));
-  if (L.skills && L.skills.length) rear.append(h('section', { class: 'card-back-section card-back-skills' },
-    h('h5', {}, 'Veščine'), ...L.skills.map(s => h('div', { class: 'card-back-skill' }, h('b', {}, s.name), h('p', {}, s.text)))));
+  const loreSkills = L.skills || (RK[id] ? ch.moves.map((name, i) => ({ name, text: rankText(id, i + 1, 1) })) : []);
+  if (loreSkills.length) rear.append(h('section', { class: 'card-back-section card-back-skills' },
+    h('h5', {}, 'Veščine'), ...loreSkills.map(s => h('div', { class: 'card-back-skill' }, h('b', {}, s.name), h('p', {}, fxText(s.text))))));
   rear.append(h('section', { class: 'card-back-section card-back-trivia' }, h('h5', {}, L.trivia ? 'Zanimivosti' : 'Zgodba'),
     (L.trivia || L.story || []).map(p => h('p', {}, p))));
   flip.append(h('div', { class: 'flip-in' }, front, rear));

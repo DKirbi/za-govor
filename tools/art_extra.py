@@ -1101,6 +1101,8 @@ def road():
 
 
 HEROES = {'erazem': erazem, 'klepec': klepec, 'vida': vida, 'ajda': ajda, 'krosnjar': krosnjar}
+from art_literary import literary_heroes
+HEROES.update(literary_heroes())
 OBJECTS = {'skrinja': skrinja, 'vodnjak': vodnjak, 'plaz': plaz, 'svetisce': svetisce, 'kazipot': kazipot, 'puscice': puscice, **SHRINES}
 LEVEL_ART = {'lv-malcek': lv_malcek, 'lv-ucenjak': lv_ucenjak, 'lv-molj': lv_molj}
 BGS = {'ptuj': bg_ptuj, 'peca': bg_peca, 'triglav': bg_triglav, 'bled': bg_bled, 'gozd': bg_gozd, 'piran': bg_piran, 'predjama': bg_predjama, 'barje': bg_barje, 'ljubljanica': bg_ljubljanica, 'grad': bg_grad}

@@ -15,11 +15,31 @@
 //   learning them made the hero weaker. Now a skill does at least as much as the one below it at the same rank.
 // - Experience: every hero's attacks on an enemy and the damage dealt to it, plus its level, when it is beaten
 //   (XP_RULE). Since balance E (20 Nov 2026) every hero gets their own share again, on a journey too (src/game.js addXp).
-const REVIEWED = ['ajda', 'erazem', 'matjaz', 'kresnik', 'kurent', 'krpan'];
+const REVIEWED = ['ajda', 'erazem', 'matjaz', 'kresnik', 'kurent', 'krpan', 'crtomir', 'bogomila', 'kekec', 'lambergar'];
 const isReviewed = id => REVIEWED.includes(id);
 
 // rank values per skill (index 0 = skill 1); every array is [rank 1, rank 2, rank 3]
 const RK = {
+  crtomir: [
+    { dmg: [6, 9, 12] },
+    { bonus: [2, 4, 6] },
+    { dmg: [8, 11, 14], ward: [2, 4, 6] },
+  ],
+  bogomila: [
+    { heal: [2, 3, 4] },
+    { heal: [3, 4, 5], ward: [1, 2, 3] },
+    { heal: [4, 6, 8], clean: [false, true, true], ward: [0, 0, 4] },
+  ],
+  kekec: [
+    { dmg: [4, 6, 8], delay: [1, 2, 3] },
+    { foes: [1, 2, 3], weaken: [2, 3, 4] },
+    { foes: [1, 2, 3], delay: [2, 3, 4] },
+  ],
+  lambergar: [
+    { dmg: [7, 10, 14] },
+    { dmg: [5, 7, 10], ward: [2, 3, 4] },
+    { dmg: [9, 12, 16], delay: [2, 3, 4] },
+  ],
   kurent: [
     // delays never add up: an enemy's next attack moves back by the longest single delay only (delayFoe)
     { name: 'Ježevka', dmg: [4, 6, 8], delay: [2, 3, 4] },                              // REBALANCE (was 4/7/10, delay 1,5/2,5/3,5 s that stacked)
@@ -171,7 +191,45 @@ function reviewedAct(a, target, card) {
   B.rally = B.rally || {}; B.busy = B.busy || {}; B.restore = B.restore || {};
   noteAttack(target, k);
   const say = [];
+  const ward = n => { B.ward = Math.max(B.ward || 0, n); B.wardBy = k; };
+  const mend = n => { let got = 0; living().forEach(j => { got += healHero(j, n); }); noteSupport(target, k, got); say.push(`+​${n} zdravja vsem`); };
   switch (`${id}${a.tier}`) {
+    case 'crtomir1': say.push(`−${hit(v3(R.dmg, r))}`); break;
+    case 'crtomir2': {
+      const n = v3(R.bonus, r);
+      living().forEach(j => { B.rally[j] = Math.max(B.rally[j] || 0, n); });
+      say.push(`{atk+} +${n} vsem`); break; }
+    case 'crtomir3': {
+      const d = hit(v3(R.dmg, r)), n = v3(R.ward, r); ward(n);
+      say.push(`−${d}`, `{def+} +${n} vsem`); break; }
+    case 'bogomila1': mend(v3(R.heal, r)); break;
+    case 'bogomila2': {
+      mend(v3(R.heal, r)); const n = v3(R.ward, r); ward(n); say.push(`{def+} +${n} vsem`); break; }
+    case 'bogomila3': {
+      mend(v3(R.heal, r));
+      if (v3(R.clean, r)) {
+        B.grid.forEach(t => { t.lockUntil = 0; t.lockWords = 0; t.flood = false; t.scorch = false; });
+        B.sleep = {}; say.push('očisti črke'); renderPuzzle(); renderParty();
+      }
+      if (v3(R.ward, r)) { ward(v3(R.ward, r)); say.push(`{def+} +${v3(R.ward, r)} vsem`); }
+      break; }
+    case 'kekec1': {
+      const d = hit(v3(R.dmg, r)), n = v3(R.delay, r); delayFoe(target, n);
+      say.push(`−${d}`, `napade ${secs(n)} kasneje`); break; }
+    case 'kekec2': {
+      const n = v3(R.weaken, r), foes = pickFoes(target, v3(R.foes, r));
+      foes.forEach(e => { e.weak = { by: Math.max(e.weak ? e.weak.by : 0, n) }; });
+      say.push(`{atk-} −${n} · ${foesAcc(foes.length)}`); break; }
+    case 'kekec3': {
+      const n = v3(R.delay, r), foes = pickFoes(target, v3(R.foes, r));
+      foes.forEach(e => delayFoe(e, n)); say.push(`${foesAcc(foes.length)} · ${secs(n)} kasneje`); break; }
+    case 'lambergar1': say.push(`−${hit(v3(R.dmg, r))}`); break;
+    case 'lambergar2': {
+      const d = hit(v3(R.dmg, r)), n = v3(R.ward, r); ward(n);
+      say.push(`−${d}`, `{def+} +${n} vsem`); break; }
+    case 'lambergar3': {
+      const d = hit(v3(R.dmg, r)), n = v3(R.delay, r); delayFoe(target, n);
+      say.push(`−${d}`, `napade ${secs(n)} kasneje`); break; }
     // Kurent
     case 'kurent1': { const d = hit(v3(R.dmg, r)), s = v3(R.delay, r); delayFoe(target, s); say.push(`−${d}`, `napade ${secs(s)} kasneje`); break; }
     case 'kurent2': {
@@ -372,6 +430,26 @@ const tock = n => `${n} ${nForm(n, ['točko', 'točki', 'točke', 'točk'])}`;  
 const foesAcc = n => `${n} ${nForm(n, FOES_ACC)}`;
 const attacksAcc = n => n === 1 ? 'naslednji napad' : `naslednje ${n} ${nForm(n, ATTACKS_ACC)}`.replace('naslednje 2 napada', 'naslednja 2 napada');
 const RANK_TEXT = {
+  crtomir: [
+    (R, r) => r === 1 ? `Črtomir z odločnim udarcem poškoduje nasprotnika za ${tock(v3(R.dmg, r))}.` : `Za ${tock(v3(R.dmg, r))}.`,
+    (R, r) => r === 1 ? `Njegov govor opogumi vse junake. Njihov naslednji udarec dobi {atk+} +${v3(R.bonus, r)}.` : `{atk+} +${v3(R.bonus, r)} za naslednji udarec vseh junakov.`,
+    (R, r) => r === 1 ? `Črtomir prebije obroč in zadene nasprotnika za ${tock(v3(R.dmg, r))}. Ob naslednjem napadu vsi dobijo {def+} +${v3(R.ward, r)}.` : `Za ${tock(v3(R.dmg, r))}, {def+} +${v3(R.ward, r)} vsem.`,
+  ],
+  bogomila: [
+    (R, r) => r === 1 ? `Bogomila s pomirjujočo besedo vsakemu stoječemu junaku povrne do ${tock(v3(R.heal, r))} zdravja.` : `Do ${tock(v3(R.heal, r))} zdravja vsakemu junaku.`,
+    (R, r) => r === 1 ? `Živin dar povrne vsakemu stoječemu junaku do ${tock(v3(R.heal, r))} zdravja in da vsem {def+} +${v3(R.ward, r)} ob naslednjem napadu.` : `Do ${tock(v3(R.heal, r))} zdravja, {def+} +${v3(R.ward, r)} vsem.`,
+    (R, r) => r === 1 ? `Pri Savici Bogomila vsakemu stoječemu junaku povrne do ${tock(v3(R.heal, r))} zdravja.` : r === 2 ? `Do ${tock(v3(R.heal, r))} zdravja vsakemu; očisti črke in zbudi junake.` : `Do ${tock(v3(R.heal, r))} zdravja vsakemu, očisti črke, zbudi junake in da {def+} +${v3(R.ward, r)} vsem.`,
+  ],
+  kekec: [
+    (R, r) => r === 1 ? `Kekec s pesmijo zadene nasprotnika za ${tock(v3(R.dmg, r))} in odloži njegov napad za ${secs(v3(R.delay, r))}.` : `Za ${tock(v3(R.dmg, r))}, napade ${secs(v3(R.delay, r))} kasneje.`,
+    (R, r) => r === 1 ? `Spretna zvijača oslabi naslednji udarec nasprotnika za {atk-} −${v3(R.weaken, r)}.` : `Naslednji udarec oslabi za {atk-} −${v3(R.weaken, r)} pri ${foesAcc(v3(R.foes, r))}.`,
+    (R, r) => r === 1 ? `Kekčeva ukana odloži naslednji napad za ${secs(v3(R.delay, r))}.` : `Pri ${foesAcc(v3(R.foes, r))} odloži napad za ${secs(v3(R.delay, r))}.`,
+  ],
+  lambergar: [
+    (R, r) => r === 1 ? `Lambergarjev viteški udarec zadene nasprotnika za ${tock(v3(R.dmg, r))}.` : `Za ${tock(v3(R.dmg, r))}.`,
+    (R, r) => r === 1 ? `Lambergar se utrdi za ščitom, zadene nasprotnika za ${tock(v3(R.dmg, r))} in da vsem {def+} +${v3(R.ward, r)} ob naslednjem napadu.` : `Za ${tock(v3(R.dmg, r))}, {def+} +${v3(R.ward, r)} vsem.`,
+    (R, r) => r === 1 ? `Viteški izziv zadene nasprotnika za ${tock(v3(R.dmg, r))} in odloži njegov napad za ${secs(v3(R.delay, r))}.` : `Za ${tock(v3(R.dmg, r))}, napade ${secs(v3(R.delay, r))} kasneje.`,
+  ],
   kurent: [
     (R, r) => r === 1 ? `Kurent zamahne z ježevko in zadene nasprotnika za ${tock(v3(R.dmg, r))}. Udarec ga zmede, da napade ${secs(v3(R.delay, r))} kasneje.`
       : `Za ${tock(v3(R.dmg, r))}, napade ${secs(v3(R.delay, r))} kasneje.`,
