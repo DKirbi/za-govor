@@ -1,9 +1,9 @@
-"""Pixel art for the journey: new heroes, road objects, item icons, backgrounds.
+"""Journey art: painted and pixel heroes, road objects, item icons, backgrounds.
 
     python3 tools/art_extra.py            # -> src/art-extra.js (inlined by build.py)
     python3 tools/art_extra.py --preview  # also writes test-output/art-*.png
 
-Needs Pillow. Everything is drawn with hard-edged primitives on small grids and gets a
+Needs Pillow. Painted sheets keep their full resolution in the game. Pixel art uses small grids and gets a
 dark outline, to match the sprites already in src/game.js:
   heroes   48x48, two frames side by side (idle | attack), facing right
   levels   48x48, two frames (at rest | chosen): the knowledge-level figures on Nova pot
@@ -1103,6 +1103,18 @@ def road():
 HEROES = {'erazem': erazem, 'klepec': klepec, 'vida': vida, 'ajda': ajda, 'krosnjar': krosnjar}
 from art_literary import literary_heroes
 HEROES.update(literary_heroes())
+PAINTED = {'crtomir', 'bogomila', 'kekec', 'lambergar'}
+
+
+def painted_sheet(hero):
+    path = ROOT / 'art/exports/characters' / hero / 'folk-art/gameplay/idle-attack.webp'
+    raw = path.read_bytes()
+    with Image.open(io.BytesIO(raw)) as im:
+        if im.format != 'WEBP' or im.size != (480, 240) or 'A' not in im.getbands():
+            raise ValueError(f'{path}: expected a transparent 480 × 240 WebP pair')
+    return 'data:image/webp;base64,' + base64.b64encode(raw).decode('ascii')
+
+
 OBJECTS = {'skrinja': skrinja, 'vodnjak': vodnjak, 'plaz': plaz, 'svetisce': svetisce, 'kazipot': kazipot, 'puscice': puscice, **SHRINES}
 LEVEL_ART = {'lv-malcek': lv_malcek, 'lv-ucenjak': lv_ucenjak, 'lv-molj': lv_molj}
 BGS = {'ptuj': bg_ptuj, 'peca': bg_peca, 'triglav': bg_triglav, 'bled': bg_bled, 'gozd': bg_gozd, 'piran': bg_piran, 'predjama': bg_predjama, 'barje': bg_barje, 'ljubljanica': bg_ljubljanica, 'grad': bg_grad}
@@ -1112,6 +1124,9 @@ def main():
     world = json.loads((ROOT / 'data/world.json').read_text(encoding='utf-8'))
     sprites, sizes = {}, {}
     for k, fn in {**HEROES, **OBJECTS, **LEVEL_ART}.items():
+        if k in PAINTED:
+            sprites[k], sizes[k] = painted_sheet(k), 48
+            continue
         fr = [fn(0), fn(1)]; sprites[k] = uri(sheet(fr)); sizes[k] = fr[0].w
     icons = {it['id']: uri(icon(*it['icon']).im) for it in world['items']}
     extra = {'skala': uri(skala(0).im), 'zlatnik': uri(zlatnik(0).im), 'road': uri(road())}
@@ -1127,10 +1142,15 @@ def main():
     print('wrote src/art-extra.js,', len(js) // 1024, 'KB')
     if '--preview' in sys.argv:
         out = ROOT / 'test-output'; out.mkdir(exist_ok=True)
-        fr = [fn(f) for fn in list(HEROES.values()) + list(OBJECTS.values()) + list(LEVEL_ART.values()) for f in (0, 1)]
-        im = Image.new('RGBA', (48 * 10, 48 * 3 + 20), (60, 70, 90, 255))
-        for i, f in enumerate(fr): im.alpha_composite(f.im, ((i % 10) * 48, (i // 10) * 48))
-        for i, it in enumerate(world['items']): im.alpha_composite(icon(*it['icon']).im, (i * 18 + 2, 146))
+        rows = (len(sprites) + 4) // 5
+        im = Image.new('RGBA', (48 * 10, 48 * rows + 20), (60, 70, 90, 255))
+        for i, data in enumerate(sprites.values()):
+            pair = Image.open(io.BytesIO(base64.b64decode(data.split(',')[1])))
+            pair.thumbnail((96, 48), Image.Resampling.LANCZOS)
+            for f in (0, 1):
+                w = pair.width // 2
+                im.alpha_composite(pair.crop((f * w, 0, (f + 1) * w, pair.height)), ((i % 5) * 96 + f * 48, (i // 5) * 48))
+        for i, it in enumerate(world['items']): im.alpha_composite(icon(*it['icon']).im, (i * 18 + 2, rows * 48 + 2))
         im.resize((im.width * 4, im.height * 4), Image.NEAREST).save(out / 'art-sprites.png')
         b = Image.new('RGB', (W * 2, H * ((len(BGS) + 1) // 2)))
         for i, fn in enumerate(BGS.values()): b.paste(fn(), ((i % 2) * W, (i // 2) * H))

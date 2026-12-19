@@ -439,6 +439,8 @@ body.mobile .curclue { margin-top: 0; }
   background: color-mix(in srgb, var(--c) 60%, #000); opacity: .6; }
 .sp { position: absolute; inset: 0; background-repeat: no-repeat; background-size: 200% 100%; background-position: 0 0;
   image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; animation: bob 1.2s steps(1) infinite; }
+/* Painted hero sheets have five source pixels per logical pixel in both poses. */
+:is(.sp, .gframes .fr, .hm-tabs i, .tv-hero > i, .pickcard i, .tut-gather .tg-sp)[style*="data:image/webp"] { image-rendering: auto; }
 @keyframes bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(var(--px)) } }
 /* early-handheld attack: the sprite jumps forward in hard steps, the target flickers */
 .spr.atk .sp { background-position: 100% 0; animation: lunge .42s steps(1) both; }
