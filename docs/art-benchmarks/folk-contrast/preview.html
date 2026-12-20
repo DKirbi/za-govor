@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Za govor! · Character visibility</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px 12px 48px;max-width:848px;color:#312318;background:#f7ecd4;font:16px/1.45 system-ui,sans-serif}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1,h2{font:700 clamp(25px,4vw,36px)/1.2 Georgia,serif}h2{font-size:20px;margin:6px 0}
+small{letter-spacing:.14em;text-transform:uppercase;font:bold 12px/1.4 system-ui;color:#913b24}
+header{margin-bottom:14px}p{margin-top:8px}
+button,input,select{font:inherit;accent-color:#903924}button,select{color:#432918;background:#fffaef;border:1px solid #bda581;border-radius:6px;padding:8px 11px;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:#923d25}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #bd5828;outline-offset:3px}
+[aria-pressed=true]{color:white;background:#7a2c19;border-color:#7a2c19}
+img{display:block;width:100%;height:auto}nav{justify-content:start}a{color:#78321d}
+#stack{padding:9px 0;background:#f7ecd4}#baseline{margin-bottom:12px}
+#note{min-height:45px}footer{margin-top:24px}#blink{touch-action:none;user-select:none}
+body.phone #stack{max-width:390px;margin:auto}body.phone #stack img{margin:auto;max-width:370px}
+</style>
+<small>Za govor! &nbsp; / &nbsp; Art study</small>
+<header><h1>Character visibility</h1><select id="scene" aria-label="Location and layout"></select></header>
+<nav id="options" aria-label="Lighting options"></nav>
+<p id="note"></p>
+<div id="stack">
+  <h2 id="caption">Existing lighting</h2>
+  <img id="baseline" alt="Folk characters with the existing game lighting">
+  <h2 id="name"></h2>
+  <img id="sample" alt="The same camera position with the selected lighting">
+</div>
+<footer><button id="blink">Hold to see the original below</button><a href="../ptuj-winter-bridge/preview.html">Walk through Ptuj</a><a href="../lintvern-boss/preview.html">See Lintvern</a></footer>
+<p>Still frames from a test build with painted characters. The road in Ptuj uses the new winter study. The same camera, poses and interface stay in place within each comparison.</p>
+<script>
+const $=id=>document.getElementById(id);
+const locations={'ptuj-walk':'Ptuj · Travel','ptuj-battle':'Ptuj · Battle','ptuj-phone':'Ptuj · Phone','reka-walk':'Ljubljanica · Travel',
+  'bled-battle':'Bled · Battle','bled-phone':'Bled · Phone','gozd-battle':'Trnovski gozd · Battle','grad-battle':'Ljubljanski grad · Battle'};
+const looks={
+ shadow:['Shadow only','A darker oval with soft edges under each figure. Watch where the boots meet the road.'],
+ depth:['Layer lighting','The oval stays. The distant layers get a cool shade, the lane gets less dimming, and the figures gain 5% brightness.'],
+ rim:['Soft edge','Layer lighting plus a narrow warm edge and a soft dark stroke. Look at Črtomir’s hair and sword against the roofs.'],
+ focus:['Stronger contrast','The original dimmer stays. The scenery gets up to 28% extra shade, the lane gains 5% brightness and the figures gain 8%. The forest gets less shade.']
+};
+let look='focus';
+const url=k=>'shots/'+$('scene').value+'-'+k+'.png';
+for(const [key,name] of Object.entries(locations))$('scene').append(new Option(name,key));
+for(const [key,[title]] of Object.entries(looks)){
+  const b=document.createElement('button');b.textContent=title;b.dataset.look=key;
+  b.onclick=()=>{look=key;draw();};$('options').append(b);
+}
+function draw(){
+ const name=locations[$('scene').value];
+ document.body.classList.toggle('phone',name.endsWith('Phone'));
+ document.querySelectorAll('[data-look]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.look===look));
+ $('caption').textContent=name+'   /   Existing lighting';
+ $('baseline').src=url('current');$('sample').src=url(look);
+ $('name').textContent=looks[look][0];$('note').textContent=looks[look][1];
+}
+$('scene').onchange=draw;
+const blink=()=>{$('sample').src=url('current');$('name').textContent='Existing lighting';};
+$('blink').onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId);blink();};
+$('blink').onlostpointercapture=draw;
+$('blink').onkeydown=e=>{if([' ','Enter'].includes(e.key))blink();};
+$('blink').onkeyup=$('blink').onblur=draw;
+draw();
+</script>
+</html>

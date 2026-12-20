@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Za govor! · Winter in Ptuj</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px 12px 52px;max-width:1020px;color:#312318;background:#f7ecd4;font:16px/1.45 system-ui,sans-serif}
+header,nav,.controls,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1,h2{font:700 clamp(26px,4.6vw,41px)/1.15 Georgia,serif}h2{font-size:26px;margin:32px 0 14px}
+small,.eyebrow{letter-spacing:.13em;text-transform:uppercase;font:bold 12px/1.4 system-ui;color:#913b24}
+header{margin-bottom:17px}p{margin-top:5px}
+button,input,select{font:inherit;accent-color:#903924}button,select{color:#432918;background:#fffaef;border:1px solid #bda581;border-radius:6px;padding:8px 13px;cursor:pointer}
+button:hover,select:hover{border-color:#923d25}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #bd5828;outline-offset:3px}
+#play,[aria-pressed=true]{color:white;background:#7a2c19;border-color:#7a2c19}
+#play{min-width:100px}label{cursor:pointer}input[type=checkbox]{width:17px;height:17px;vertical-align:-3px}
+canvas{display:block;width:100%;height:auto;background:#ede2c9}#view{outline:1px solid #5b4129;cursor:grab;touch-action:pan-y}
+#view:active{cursor:grabbing}.controls{margin:15px 0 8px}#position{min-width:110px;flex:1}
+nav{margin:12px 0 14px;justify-content:start;gap:7px}nav button{padding:6px 11px;font-size:15px}
+details{border-block:1px solid #cbb893;padding:12px 0}summary{cursor:pointer;font-weight:600}
+#layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px;margin:12px 0}
+#gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;background:#f7ecd4}
+figure{margin:0}figcaption{font:700 17px/1.4 Georgia,serif;padding:5px 0 0}
+#gallery button{padding:0;text-align:left;background:none;border:0;border-radius:0;color:inherit}
+#gallery button:hover{text-decoration:underline}#gallery canvas{outline:1px solid #725433}
+#gallery button:focus-visible{outline:3px solid #bd5828}footer{margin-top:22px;font-size:14px}
+a{color:#78321d}output{min-width:115px;text-align:right;font-size:14px;font-weight:600}
+@media(max-width:680px){#gallery{grid-template-columns:repeat(2,1fr)}.controls{gap:7px}output{min-width:auto}nav{gap:6px}nav button{font-size:14px}}
+</style>
+<header>
+  <div><div class="eyebrow">Za govor! &nbsp; / &nbsp; Drava valley</div><h1>Winter in Ptuj</h1></div>
+  <select id="scene" aria-label="Landscape"></select>
+</header>
+<canvas id="view" width="996" height="560" aria-label="Winter landscape. Drag to move along the river or use the slider."></canvas>
+<div class="controls">
+  <button id="play">Walk</button>
+  <input id="position" type="range" min="0" max="7667" value="0" aria-label="Distance along the road">
+  <output id="where" for="position"></output>
+</div>
+<nav aria-label="Along the river">
+  <button data-pos="0">Bridge</button><button data-pos="1430">Church</button>
+  <button data-pos="2650">Houses</button><button data-pos="4880">Woods</button>
+  <button id="original">Original Ptuj</button>
+  <label><input id="actors" type="checkbox"> Heroes</label>
+  <label><input id="oak" type="checkbox"> Passing oak</label>
+</nav>
+<details id="inspector"><summary>Explore the layers</summary><div id="layers"></div><button id="reset">Show all</button></details>
+<h2>Across the ten regions</h2>
+<div id="gallery"></div>
+<footer><span>Choose a painting to see it in motion. The road follows the heroes’ feet in the game.</span><a href="README.md">Art notes</a></footer>
+<script src="scenes.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const names = {bridge:'Ptuj · Wooden bridge', ptuj:'Ptuj · Original', ljubljanica:'Ljubljanica', grad:'Ljubljanski grad',
+  predjama:'Predjamski grad', bled:'Bled', peca:'Peca', triglav:'Triglav', gozd:'Trnovski gozd', barje:'Ljubljansko barje', piran:'Piranske soline'};
+const captions = {sky:'Dawn', clouds:'Clouds', hills:'Winter hills',drava:'Drava',glints:'Reflections',castle:'Castle hill',
+  woods:'Woods',houses:'Outskirts',town:'Town and church',bridge:'Timber bridge',road:'Snowy road',oak:'Passing oak'};
+const scene = $('scene'), slider = $('position'), view = $('view'), hidden = new Set();
+const images = new Map(), paths = '../../../art/exports/';
+function image(src) {
+  if (!images.has(src)) {
+    const im = new Image();
+    im.src = paths + src;
+    images.set(src, im);
+  }
+  return images.get(src);
+}
+const heroes = ['crtomir','bogomila','kekec','lambergar'].map(id=>image('characters/'+id+'/folk-art/gameplay/idle-attack.webp'));
+const layers = key => scenes[key].map(l => image('environments/' + l[1]));
+let running=false, elapsed=0, distance=0, last=0;
+function paint(canvas,key,cam,live=false) {
+  const g=canvas.getContext('2d'), time=live?elapsed:0, paintings=layers(key);
+  g.clearRect(0,0,996,560);
+  scenes[key].forEach(([id,,w,h,x,y,speed,drift,passing,tiles],i)=>{
+    if (live && hidden.has(id)) return;
+    if (passing && (!live || !$('oak').checked || $('actors').checked)) return;
+    const im=paintings[i];
+    if (!im.naturalWidth) return;
+    if (passing) { y=560-h+24; g.globalAlpha=running?1:.22; }
+    if (tiles) {
+      const px = x-cam*speed-time*drift;
+      for(let d=Math.round((px%w+w)%w)-w;d<996;d+=w) g.drawImage(im,d,y,w,h);
+    } else g.drawImage(im,x,y,w,h);
+    g.globalAlpha=1;
+  });
+  if (live && $('actors').checked) {
+    heroes.forEach((im,i)=>{
+      if (!im.naturalWidth) return;
+      const x=282+i*110, y=373+(i%2)*18;
+      g.save();
+      g.fillStyle='rgba(53,42,49,.28)';
+      g.beginPath(); g.ellipse(x+51,y+99,32,5,0,0,2*Math.PI); g.fill();
+      g.drawImage(im,0,0,240,240,x,y-(running && Math.floor(time*6+i)%2?4:0),102,102);
+      g.restore();
+    });
+    if (key==='bridge' && $('oak').checked && !hidden.has('oak')) {
+      // Draw the passing tree above the party.
+      const [,src,w,h,x,,speed] = scenes.bridge.at(-1), px=x-cam*speed;
+      g.globalAlpha=running?1:.22;
+      for(let d=Math.round((px%w+w)%w)-w;d<996;d+=w) g.drawImage(image('environments/'+src),d,584-h,w,h);
+      g.globalAlpha=1;
+    }
+  }
+}
+function draw() {
+  const key=scene.value;
+  paint(view,key,distance,true);
+  slider.value=Math.round(distance);
+  $('where').textContent=key==='bridge'?distance<750?'Old town':distance<1970?'Church':distance<4050?'Outskirts':distance<6040?'Woods':'Town approach':Math.round(distance)+' px';
+  $('original').textContent=key==='ptuj'?'New Ptuj':'Original Ptuj';
+  document.querySelectorAll('[data-pos]').forEach(b=>b.setAttribute('aria-pressed',key==='bridge' && Math.abs(+b.dataset.pos-distance)<1));
+}
+function pause() {running=false; $('play').textContent='Walk';}
+function seek(x) {pause(); elapsed=0;distance=Math.max(0,Math.min(+slider.max,x));draw();}
+function select(key,x=0) {
+  scene.value=key; view.setAttribute('aria-label',names[key]+'. Drag to move or use the slider.');
+  $('inspector').hidden=key!=='bridge'; $('oak').disabled=key!=='bridge'; hidden.clear();
+  $('layers').querySelectorAll('input').forEach(el=>el.checked=true);
+  seek(x);
+}
+function tick(now) {
+  if (!running) return;
+  const dt=Math.min(.08,(now-last)/1000);
+  last=now; elapsed+=dt; distance=(distance+dt*240)%slider.max;
+  draw(); requestAnimationFrame(tick);
+}
+$('play').onclick=()=>{if(running) return pause(),draw(); running=true;$('play').textContent='Pause';last=performance.now();requestAnimationFrame(tick);};
+scene.onchange=()=>select(scene.value);
+slider.oninput=()=>seek(+slider.value);
+$('actors').onchange=$('oak').onchange=draw;
+$('original').onclick=()=>select(scene.value==='ptuj'?'bridge':'ptuj',distance);
+document.querySelectorAll('[data-pos]').forEach(b=>b.onclick=()=>select('bridge',+b.dataset.pos));
+let drag;
+view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);drag=[distance,e.clientX];pause();};
+view.onpointermove=e=>{if(drag)seek(drag[0]+(drag[1]-e.clientX)*996/view.clientWidth/.36);};
+view.onlostpointercapture=()=>drag=null;
+for(const [id,title] of Object.entries(captions)){
+  if(id==='oak')continue;
+  const label=document.createElement('label'), box=document.createElement('input');
+  box.type='checkbox';box.checked=true;
+  box.onchange=()=>{box.checked?hidden.delete(id):hidden.add(id);draw();};
+  label.append(box,' '+title);$('layers').append(label);
+}
+$('reset').onclick=()=>select('bridge',distance);
+for(const [key,name] of Object.entries(names)) scene.append(new Option(name,key));
+const gallery = [['ptuj',0],['bridge',0],['bridge',3640,'Ptuj · Outskirts'],...Object.keys(names).slice(2).map(key=>[key,0])];
+async function start(){
+  await Promise.all([...heroes,...layers('bridge')].map(im=>im.decode()));
+  select('bridge');
+  await Promise.all(gallery.map(async ([key,x,title])=>{
+    const button=document.createElement('button'), fig=document.createElement('figure'), c=document.createElement('canvas'), label=document.createElement('figcaption');
+    c.width=996;c.height=560;label.textContent=title || names[key];
+    button.onclick=()=>{select(key,x);window.scrollTo(0,0);};
+    fig.append(c,label);button.append(fig);$('gallery').append(button);
+    await Promise.all(layers(key).map(im=>im.decode()));
+    paint(c,key,x);
+    c.setAttribute('aria-label',label.textContent);
+  }));
+  draw();document.body.dataset.ready='true';
+}
+start().catch(e=>{$('where').textContent='Missing artwork';console.error(e);});
+</script>
+</html>

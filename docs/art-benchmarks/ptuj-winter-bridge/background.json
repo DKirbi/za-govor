@@ -1,0 +1,79 @@
+{
+  "manifest": "art/manifests/ptuj-winter-bridge.json",
+  "name": "Ptuj — leseni most",
+  "hideRoad": true,
+  "view": {
+    "width": 996,
+    "height": 560
+  },
+  "focusY": 0.22,
+  "layers": {
+    "sky": {
+      "x": -42,
+      "y": -24,
+      "speed": 0.02
+    },
+    "clouds": {
+      "x": -12,
+      "y": 9,
+      "speed": 0.03,
+      "drift": -2.4
+    },
+    "hills": {
+      "x": -60,
+      "y": 106,
+      "speed": 0.16
+    },
+    "drava": {
+      "x": -82,
+      "y": 240,
+      "speed": 0.3
+    },
+    "glints": {
+      "x": -230,
+      "y": 251,
+      "speed": 0.33,
+      "drift": 4
+    },
+    "castle": {
+      "x": 85,
+      "y": 68,
+      "speed": 0.36
+    },
+    "woods": {
+      "x": -865,
+      "y": 106,
+      "speed": 0.36
+    },
+    "houses": {
+      "x": 879,
+      "y": 123,
+      "speed": 0.36
+    },
+    "town": {
+      "x": 82,
+      "y": 65,
+      "speed": 0.36
+    },
+    "bridge": {
+      "x": 361,
+      "y": 202,
+      "speed": 0.36
+    },
+    "road": {
+      "x": -90,
+      "y": 321,
+      "speed": 1,
+      "stand": 40,
+      "riseOnly": true
+    },
+    "oak": {
+      "x": -1230,
+      "y": -10,
+      "speed": 1.35,
+      "front": true,
+      "passing": true,
+      "root": 24
+    }
+  }
+}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Za govor! · On the road</title>
+<link rel="stylesheet" href="encounter.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1032px;padding:24px 18px 48px;background:#f8eed9;color:#35251d;font:16px/1.5 system-ui,sans-serif}
+[hidden]{display:none!important}
+header,nav,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row,footer{justify-content:space-between}
+h1,h2,p{margin:0}h1,h2{font:700 clamp(28px,4vw,39px)/1.2 Georgia,serif}h2{font-size:23px}
+small,.counter{letter-spacing:.13em;text-transform:uppercase;font:bold 12px/1.5 system-ui;color:#903822}
+header{margin-bottom:18px}button,input,select{font:inherit;accent-color:#933f25}
+button,select{background:#fffcf2;border:1px solid #bca27b;color:#432918;padding:8px 13px;border-radius:6px;max-width:100%;cursor:pointer}
+input{cursor:pointer}label{cursor:pointer;font-size:15px}input[type=checkbox]{width:17px;height:17px;vertical-align:-3px}
+button:hover,select:hover{border-color:#893623}
+[aria-pressed=true],#walk{color:white;background:#7e321d;border-color:#7e321d}
+:focus-visible{outline:3px solid #c76538;outline-offset:3px}
+#display{overflow:hidden;position:relative;box-shadow:0 0 0 1px #704326;aspect-ratio:996/470;background:#292333}
+.scene{position:absolute;width:996px;height:470px;left:0;top:0;overflow:hidden;transform-origin:top left;isolation:isolate}
+.pbg-l,.pbg-dim{position:absolute;inset:0;pointer-events:none}
+.pbg-l.front{z-index:3}.passing{opacity:.22}.walking .passing{opacity:1}.battle .passing{display:none}
+.pbg-dim{background:linear-gradient(rgba(14,16,26,.2),rgba(14,16,26,.05))}
+.battle .pbg-dim{background:linear-gradient(rgba(14,16,26,.36),rgba(14,16,26,.16))}
+.party,.tv-obj,.enemies{position:absolute;bottom:15%;display:flex;align-items:end;gap:18px;z-index:1}
+.party{left:60px}.enemies{right:60px;bottom:20%}.spr{position:relative;--px:2.25px;height:calc(var(--px)*48);width:calc(var(--px)*48)}
+.obj.monument{--px:4.5px}
+.obj.small{width:calc(var(--px)*32);height:calc(var(--px)*32)}
+.sp{position:absolute;inset:0;background-size:200% 100%;background-repeat:no-repeat}
+.hero::before,.foe::before{content:'';position:absolute;left:12%;right:12%;height:10%;bottom:-4%;border-radius:50%;background:#0007}
+.hero::before{background:#512f2399}.hero:nth-child(2)::before{background:#294f5499}
+@media(prefers-reduced-motion:no-preference){.walking .party .sp{animation:step .34s steps(1) infinite}.walking .party .hero:nth-child(2) .sp{animation-delay:-.17s}.passing{transition:opacity .45s}}
+@keyframes step{50%{transform:translateY(2.25px)}}
+#display.simple .scene .sp{filter:none}
+#display.simple .scene .spr::before{display:none}
+#display.simple .scene :is(.hero,.foe)::before{display:block;left:12%;right:12%;bottom:-4%;height:10%;background:#0007}
+#display.simple .scene .hero::before{background:#512f2399}#display.simple .scene .hero:nth-child(2)::before{background:#294f5499}
+#display.bypass .encounter-shade{opacity:0}
+.controls{margin:14px 0 10px}#walk{min-width:132px}#step{min-width:104px}
+#status{font:700 19px Georgia,serif}#range{flex:1;min-width:100px;width:100%}
+.options{margin:12px 0 19px;border-bottom:1px solid #cfb994;padding-bottom:16px}
+#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+#grid button{font-size:14px;line-height:1.3;padding:0 0 6px;overflow:hidden}
+#grid img{display:block;width:100%;aspect-ratio:2.1;object-fit:cover;margin-bottom:5px}
+footer{margin-top:24px;font-size:14px}a{color:#7d301d}
+@media(max-width:740px){body{padding:18px 10px}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}button,select,#grid button{font-size:14px}#walk{min-width:100px}#step{min-width:82px}#status{font-size:16px}nav{gap:6px}.row{gap:7px}.controls nav{width:100%}}
+</style>
+<header><div><small>Za govor! &nbsp; / &nbsp; Encounter lighting</small><h1>On the road</h1></div>
+<nav><select id="where" aria-label="Region"></select><select id="what" aria-label="Encounter">
+<option value="skrinja">Chest</option><option value="skrat">Enemy</option><optgroup label="Monuments"><option value="svetisce-perun">Perun</option><option value="svetisce-svarog">Svarog</option><option value="svetisce-mokos">Mokoš</option><option value="svetisce-dazbog">Dažbog</option><option value="svetisce-stribog">Stribog</option><option value="svetisce-veles">Veles</option></optgroup>
+<option value="vodnjak">Well</option><option value="krosnjar">Merchant</option><option value="plaz">Rockslide</option>
+<option value="puscice">Spikes</option><option value="kekec">Kekec</option><option value="kazipot">Signpost</option></select></nav></header>
+<div id="display"></div>
+<nav id="route" hidden style="margin-top:14px"><button id="square">Prešernov trg</button><button id="castle">Ljubljanski grad</button><button id="crossing">Walk the riverbank</button></nav>
+<div class="row controls">
+<nav><button id="walk">Walk to stop</button><button id="step">At stop</button><button id="fight">Battle</button><button id="reset">Reset</button></nav>
+<span id="status" role="status"></span></div>
+<div class="row"><small>Travel</small><input type="range" min="0" max="1000" value="0" id="range" aria-label="Progress to encounter"><small>Encounter</small></div>
+<div class="row options">
+<label id="prayer" hidden><input type="checkbox" id="blessed"> After prayer</label>
+<label><input type="checkbox" id="simple"> Scenery only</label>
+<label><input type="checkbox" id="off"> Original lighting</label>
+<label><input type="checkbox" id="flat"> Pixel background A</label>
+<button id="next">Next region →</button></div>
+<h2>Ten regions</h2>
+<p>Choose a region, then walk up to the stop. Pause halfway to check the light. Compare the previous Ljubljanica and the Ptuj bridge in the region menu. Select a monument to see its blessing.</p>
+<div id="grid"></div>
+<footer><span>Motion study using the existing parallax exports. Encounters are staged for comparison.</span>
+<a href="../../folk-monuments/six.jpg">Six monuments</a> <a href="all-regions.jpg">All ten comparisons</a> <a href="../../../art-workflow/ENCOUNTER_LIGHTING_HANDOFF.md">Claude handoff</a></footer>
+<script src="regions.js"></script>
+<script src="encounter.js"></script>
+<script src="viewer.js"></script>
+</html>
