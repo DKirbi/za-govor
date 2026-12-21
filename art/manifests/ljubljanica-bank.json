@@ -1,6 +1,6 @@
 {
   "pack": "Ljubljanica · Tromostovje",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "status": "review",
   "canvas": {
     "width": 1792,
@@ -114,8 +114,9 @@
       "alpha": true,
       "tileX": true,
       "role": "background",
-      "source": "docs/art-benchmarks/ljubljanica-bank/layers/tromostovje.png",
-      "reverseOffset": 1610
+      "source": "docs/art-benchmarks/ljubljanica-bank/layers/tromostovje-limestone.png",
+      "reverseOffset": 1610,
+      "silhouette": "docs/art-benchmarks/ljubljanica-bank/layers/tromostovje.png"
     },
     {
       "id": "promenade",

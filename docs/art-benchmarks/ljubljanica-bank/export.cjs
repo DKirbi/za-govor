@@ -17,7 +17,7 @@ async function main() {
     const page = await b.newPage();
     const pack = {manifest:'art/manifests/ljubljanica-bank.json',name:'Ljubljanica · Tromostovje',hideRoad:true,
       view:{width:1792,height:560},focusY:.1,layers:{}};
-    const manifest = {pack:pack.name, version:'0.2.0',status:'review',canvas:pack.view, madeBy:bank+'export.cjs',layers:[]};
+    const manifest = {pack:pack.name, version:'0.2.1',status:'review',canvas:pack.view, madeBy:bank+'export.cjs',layers:[]};
     for (const dir of [dest,shrines]) fs.mkdirSync(dir,{recursive:true});
     async function render(src,file,w,h,mode) {
       const result = await page.evaluate(async (data,w,h,mode,extras)=>{
@@ -65,11 +65,28 @@ async function main() {
           g.drawImage(extension,210,0,1280,580,3160,57,w-3160,146);
         } else if(mode==='quay') g.drawImage(im,0,16,im.width,im.height-16,0,0,w,h);
         else if(mode==='bridge') {
-          // Register both views to the SAME bank level. Mirror the crossing, keeping the skyline upright.
-          g.drawImage(im,0,0,1922,696,0,0,454,h);
+          // Register the new limestone colors to the original silhouette and apron.
+          const span = document.createElement('canvas');
+          span.width = 454;
+          span.height = h;
+          const spanCtx = span.getContext('2d', {willReadFrequently:true});
+          spanCtx.imageSmoothingQuality='high';
+          spanCtx.drawImage(extension,0,0,1922,696,0,0,454,h);
+          const original = spanCtx.getImageData(0,0,454,h);
+          spanCtx.clearRect(0,0,454,h);
+          spanCtx.drawImage(im,0,0,1922,696,0,0,454,h);
+          const limestone = spanCtx.getImageData(0,0,454,h);
+          for (let i=0; i<limestone.data.length; i+=4) {
+            if (limestone.data[i+3]===0) {
+              limestone.data.set(original.data.subarray(i,i+3),i);
+            }
+            limestone.data[i+3]=original.data[i+3];
+          }
+          spanCtx.putImageData(limestone,0,0);
+          g.drawImage(span,0,0);
           g.translate(1610+454,0);
           g.scale(-1,1);
-          g.drawImage(im,0,0,1922,696,0,0,454,h);
+          g.drawImage(span,0,0);
         }
         else if(['road','parapet','river'].includes(mode)) {
           for(let side=0;side<2;side++) {
@@ -87,7 +104,7 @@ async function main() {
           }
         } else g.drawImage(im,0,0,w,h);
         return c.toDataURL('image/webp',mode==='god'?.97:.92).split(',')[1];
-      },src.split('.').pop()+';base64,'+fs.readFileSync(src).toString('base64'),w,h,mode,(mode==='town-castle'?['houses','castle']:[]).map(id=>fs.readFileSync(bank+'layers/'+id+'.png').toString('base64')));
+      },src.split('.').pop()+';base64,'+fs.readFileSync(src).toString('base64'),w,h,mode,(mode==='town-castle'?['houses','castle']:mode==='bridge'?['tromostovje']:[]).map(id=>fs.readFileSync(bank+'layers/'+id+'.png').toString('base64')));
       fs.writeFileSync(file, Buffer.from(result,'base64'));
     }
     if(!process.argv.includes('--bank-only')) for(const id of ['perun','svarog','mokos','dazbog','stribog','veles'])
@@ -97,7 +114,7 @@ async function main() {
       const file=(source?dest:previous)+id+'.webp';
       if(source) await render(source,file,width,height,id);
       if(id==='road') id='promenade';
-      manifest.layers.push({id,order:manifest.layers.length+1,file,width,height,x,y,alpha,tileX:true,role:'background',source:source||file,...(id==='town-castle'?{extensions:['houses','castle'].map(id=>bank+'layers/'+id+'.png')}:id==='bridge'?{reverseOffset:1610}:{})});
+      manifest.layers.push({id,order:manifest.layers.length+1,file,width,height,x,y,alpha,tileX:true,role:'background',source:source||file,...(id==='town-castle'?{extensions:['houses','castle'].map(id=>bank+'layers/'+id+'.png')}:id==='bridge'?{reverseOffset:1610,silhouette:bank+'layers/tromostovje.png'}:{})});
       pack.layers[id]={x,y,speed,...options};
     }
     await add('sky-hills',2302,650,-78,-45,.1,false);
@@ -107,7 +124,7 @@ async function main() {
     await add('river',1900,158,-80,228,.35,false,bank+'layers/river.png');
     await add('glints',1394,72,-139,251,.35,true,null,{drift:3});
     await add('parapet',1980,40,0,308,.35,false,bank+'layers/promenade.png');
-    await add('bridge',3600,139,271,206,.35,true,bank+'layers/tromostovje.png');
+    await add('bridge',3600,139,271,206,.35,true,bank+'layers/tromostovje-limestone.png');
     await add('road',1980,380,0,345,1,false,bank+'layers/promenade.png',{stand:65,riseOnly:true});
     json(pack.manifest,manifest);
     json(bank+'background.json',pack);
