@@ -43,7 +43,7 @@ run(async () => {
     await sleep(1500);
     const a = await look(page);
     check(a.there && !a.game && a.op > .95 && a.cover, 'while the page downloads, the loading screen covers it (the game has not started)', JSON.stringify({ op: a.op, game: a.game }));
-    check(a.heroes.length === 3 && a.heroes.every(b => b.startsWith('url("data:image/png')) && a.logo.startsWith('url("data:image/png'), 'three heroes and the wordmark are drawn from the inlined art', a.heroes.join(' '));
+    check(a.heroes.length === 3 && a.heroes.every(b => b.startsWith('url("data:image/webp')) && a.logo.startsWith('url("data:image/png'), 'three heroes and the wordmark are drawn from the inlined art', a.heroes.join(' '));
     check(a.cap === 'Junaki se odpravljajo na pot …', 'the line under the road', a.cap);
     await page.screenshot({ path: path.join(OUT, 'loader-desktop.png') });
     await sleep(700);

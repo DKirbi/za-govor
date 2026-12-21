@@ -555,5 +555,10 @@ if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     if '--check' in sys.argv:
         check()
-    keys = args or list(STUDIES)
+    # variant B of these two is a newer pack with its own exporter (docs/art-benchmarks/ptuj-winter-bridge/export.cjs and
+    # ljubljanica-bank/export.cjs); it borrows a few exports made here. Building the older study again would put it back.
+    newer = {'ptuj': 'ptuj-winter-bridge', 'ljubljanica': 'ljubljanica-bank'}
+    if set(args) & set(newer):
+        sys.exit(f"{', '.join(sorted(set(args) & set(newer)))}: replaced by {', '.join(newer[k] for k in sorted(set(args) & set(newer)))}, not built here")
+    keys = args or [k for k in STUDIES if k not in newer]
     print(f'{sum(build(k, "--composite" in sys.argv) for k in keys) / 1048576:.2f} MB WebP in all')

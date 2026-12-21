@@ -2,7 +2,7 @@
   "pack": "Martin Krpan — painted gameplay study",
   "version": "0.1.0",
   "status": "PROPOSED",
-  "implementation": "Review only. The game still uses SPRITES.krpan.",
+  "implementation": "tools/art_folk_sprites.py lays the WebP over the pixel art (since 0.42.0, pending the Game Director's review).",
   "baseline": "7ef8378c52492fe2c3ab729fd13c3f1c038de07a",
   "preview": "docs/art-benchmarks/martin-krpan-folk/preview.html",
   "source": "art/source/characters/martin-krpan/folk-art/gameplay/idle-attack.png",

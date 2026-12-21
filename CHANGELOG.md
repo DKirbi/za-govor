@@ -36,6 +36,34 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.42.0 — 21 Dec 2026 · zaprta alfa · Codex's folk-art pass: painted cast, winter Ptuj, the Ljubljanica bank, encounter light, the large Lintvern
+
+Branch `feat/folk-art-pass`, on top of `codex/art-redesigns`. Implements `docs/art-workflow/FOLK_ART_HANDOFF.md`, steps
+1–5. (0.41.0 is PR #78.) No enemy, reward, route or number of the game changes.
+
+- **Painted sprites** (PROPOSED: this reverses the decisions of 20 and 25 Nov 2026, that heroes and enemies stay pixel
+  art; the Game Director decides). All 15 heroes and gods, the six enemy sheets, the road objects, 25 items, the gods'
+  signs, the battle signs and the three Znanje figures. `tools/art_folk_sprites.py` lays Codex's WebP exports over the
+  pixel art of the same id (`src/art-folk.js`, `src/folk.js`), so sizes, tints and positions stay.
+  `?liki=piksel` shows the pixel art for comparing; to go back for good, make `FOLK` false in `src/folk.js`.
+- **Gods who fight the party** now face it (their sheets look right). Their sign stands beside the head on arrival.
+- **Shrines:** six carved monuments, twice a hero's height, still, with the second painting after the prayer.
+- **Ptuj, variant B:** the winter bank with the wooden bridge. **Ljubljanica, variant B:** the promenade with two views of
+  Tromostovje; the second is in view at Povodni mož. The pictures A stay. `tools/art_folk_parallax.py` no longer builds
+  these two.
+- **Encounter light:** at a stop with a prompt, and in battle, the scenery behind the road darkens and the figures are
+  lit; the road and the snow keep their brightness. Off again on departure.
+- **Lintvern:** the oversized painting on the right edge, on the road and in the last battle, with his own place for
+  name, bars, target and crown, and two for his wyverns. The two poses are laid over each other by measurement
+  (`docs/art-benchmarks/lintvern-boss/registration.json`), so he does not jump when he breathes fire.
+- **Word bar in two rows** (Game Director, 21 Dec: clear the blank space under the word count, more room for the mesh).
+  Attack chips, word count or proposals, and feedback now share one row of a fixed height, so still nothing moves while
+  you drag. The mesh takes the room: tiles 62 px on a computer (was 56), and as wide as the panel allows on a phone.
+- **Size:** `dist/index.html` grows from 14.9 to 19.0 MB.
+- **Not done here:** the six proposed skill cards (step 6, waiting for approval), the four additional heroes
+  (`additional-heroes`) and the new villains (`codex/folk-villain-concepts`).
+- **Tests:** `encounter.test.js` and `riverbank.test.js` (Codex), `folk-sprites.test.js` (new).
+
 ## 0.40.1 — 8 Dec 2026 · zaprta alfa · big trees on the near edge of the road (Ptuj, Peca)
 
 Branch `fix/oak-in-front`. From the Game Director (8 Dec): in Ptuj the heroes walked over the trees instead of past

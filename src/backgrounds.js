@@ -49,9 +49,40 @@ const bgMotion = () => !(window.matchMedia && matchMedia('(prefers-reduced-motio
 // The pack's layers in a scene (travel, battle, gallery), or null for variant A, whose scene keeps its one background.
 // Layers behind the actors go first, under the same dimming variant A gets in that scene; a foreground layer goes
 // in front of the actors but under the battle UI (game.css: .scene.pbg).
+// One element outside the pack's layer list, below the lane and behind every actor.
+function prepareEncounter(scene, key, where, pack, els) {
+  if (!scene || !key || (where !== 'travel' && where !== 'battle')) return;
+  const shade = document.createElement('i');
+  shade.className = 'encounter-shade';
+  shade.setAttribute('aria-hidden', 'true');
+  if (key === 'gozd') scene.style.setProperty('--encounter-strength', '.35');
+  const index = pack ? pack.layers.findIndex(l => l.stand != null || l.id === 'road-tile') : -1;
+  if (index >= 0) {
+    const lane = els[index];
+    lane.classList.add('encounter-lane');
+    lane.before(shade);
+  } else {
+    // A flat picture already contains the road. Taper the overlay out above the feet.
+    shade.classList.add('flat');
+    const dim = scene.querySelector(':scope > .pbg-dim');
+    if (dim) dim.before(shade);
+    else scene.prepend(shade);
+  }
+  scene.classList.toggle('encounter', where === 'battle');
+}
+
+// Call when the travel panel renders, including restored prompts and in-place updates.
+// The current stop can be a well whose 'passed' flag is already set.
+function syncEncounter(scene, run, objects) {
+  const active = run.prompt && !run.walking
+    ? objects.find(o => Math.abs(o.x - run.x) < 1) : null;
+  scene.classList.toggle('encounter', !!active);
+  for (const o of objects) o.el.classList.toggle('at-stop', o === active);
+}
+
 function bgLayers(scene, key, where) {
   const v = bgVariant(key), P = v === 'A' ? null : bgPack(key, v);
-  if (!P || !scene) return null;
+  if (!P || !scene) { prepareEncounter(scene, key, where, null, null); return null; }
   // `passing`: near trees the party walks past (Triglav, 27 Nov 2026): on the road only, faded while the party stands (game.css)
   const els = P.layers.map(L => h('i', { class: 'pbg-l' + (L.tileX ? ' tx' : '') + (L.front ? ' front' : '') + (L.passing ? ' passing' : ''), 'data-layer': L.id, 'aria-hidden': 'true',
     style: { 'background-image': `url(${L.src})` } }));
@@ -61,6 +92,7 @@ function bgLayers(scene, key, where) {
   scene.classList.add('pbg'); scene.classList.toggle('pbg-noroad', !!P.hideRoad);
   scene.prepend(...back, ...(dim ? [h('i', { class: 'pbg-dim', 'aria-hidden': 'true', style: { 'background-image': dim } })] : []));
   scene.append(...front);
+  prepareEncounter(scene, key, where, P, els);
   const M = { key, v, P, els, scene, where, size: '' };
   if (where !== 'travel') { bgPlace(M, null, 0, performance.now()); BG_STILL.add(M); }   // the road places its layers in layoutTravel
   return M;
@@ -100,12 +132,31 @@ function bgPlace(M, camX, progress, now) {
   M.floor = floorLayer(M.P) ? actorFloor(sc, floorNeck(M.P)) : null;
   // focusY: where a scene wider than the view crops it (1 = keeps its bottom, as before; less keeps more of the top, so a
   // wide desktop scene still shows the landmark — the ground follows the actors' feet anyway)
-  const P = M.P, s = Math.max(H / P.canvas.h, W / P.canvas.w), cw = P.canvas.w * s, c0 = (W - cw) / 2, oy = (H - P.canvas.h * s) * (P.focusY ?? 1);
+  const P = M.P, s = Math.max(H / P.canvas.h, W / P.canvas.w), cw = P.canvas.w * s, c0 = (W - cw) / 2;
+  let oy = (H - P.canvas.h * s) * (P.focusY ?? 1);
+  // Keep the three landings level with the promenade when a high battle row lifts the promenade.
+  const bank = M.floor && M.key === 'ljubljanica' && P.layers.find(L => L.id === 'promenade');
+  let bankSpeed, pan;
+  if (bank) {
+    oy = Math.min(oy, M.floor.feet - (bank.y + bank.stand) * s);
+    const run = S.run, k = S.mobile ? .62 : 1;
+    if (M.where === 'battle' && run) camX = run.x * k;
+    bankSpeed = P.layers.find(L => L.id === 'bridge').speed;
+    const castle = 1610 * s;   // spacing between the two painted approaches
+    const distance = (camX || 0) * bankSpeed;
+    // Keep the castle in view on longer routes and bring it fully into frame on shorter ones.
+    pan = distance > castle ? castle + .22 * (distance - castle) : distance;
+    if (run && run.endX >= 5 * WORLD.stopGap) {
+      const remaining = (run.endX - WORLD.stopGap - run.x) * k;
+      pan = Math.max(pan, castle - (remaining > 0 ? .85 : .22 * bankSpeed) * remaining);   // past it the slow pan goes on, so the town never freezes
+      if (M.where === 'battle' && remaining <= 1) pan = castle;
+    }
+  }
   const t = bgMotion() ? now / 1000 : 0;
   M.size = W + 'x' + H;
   M.els.forEach((el, i) => {
     const L = P.layers[i], k = L.scale || 1, tw = Math.round(L.w * k * s);   // the tile as the browser repeats it
-    let x = camX == null ? c0 : L.tileX ? c0 - camX * L.speed : c0 - Math.max(0, cw - W) / 2 * clamp(progress, 0, 1) * (L.pan == null ? 1 : L.pan);
+    let x = camX == null ? c0 : L.tileX ? c0 - (bank && L.speed === bankSpeed ? pan : camX * L.speed) : c0 - Math.max(0, cw - W) / 2 * clamp(progress, 0, 1) * (L.pan == null ? 1 : L.pan);
     x += L.x * s;
     if (L.tileX) { x -= L.drift * s * t; x = ((x % tw) + tw) % tw - tw; }   // the same tile, kept near zero so the numbers stay small
     // a ground layer with `stand` follows the characters: its top `stand` canvas pixels above the highest feet, or at

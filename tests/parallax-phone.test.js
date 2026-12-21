@@ -168,6 +168,9 @@ run(async () => {
               const A = a.L[l.id], Bm = b.L[l.id], tw = Bm.tw, want = -dx * l.speed;
               let moved = Bm.x - A.x; moved = ((moved - want) % tw + tw * 1.5) % tw - tw / 2 + want;   // the tile wraps
               const err = Math.abs(moved - want); maxErr = Math.max(maxErr, err);
+              // the Ljubljanica's town slows once the castle is in view, or hurries to show it at the last stop (bgPlace):
+              // it must keep moving the right way, no faster than the road
+              if (key === 'ljubljanica' && l.speed === .35) { if (moved > 1.01 || moved < -dx * .85 - 1.01) bad.speed.push(`${where[si]} f${i} ${l.id}: ${moved.toFixed(1)}`); return; }
               if (err > 1.01) bad.speed.push(`${where[si]} f${i} ${l.id}: ${moved.toFixed(1)} not ${want.toFixed(1)}`);
               if (l === lane) unwrap[i] = (unwrap[i - 1] ?? A.x) + moved;
             });

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "status": "PROPOSED",
   "baseline": "7ef8378c52492fe2c3ab729fd13c3f1c038de07a",
-  "implementation": "Review only. Original game art is unchanged.",
+  "implementation": "tools/art_folk_sprites.py lays the WebP over the pixel art (since 0.42.0, pending the Game Director's review).",
   "preview": "docs/art-benchmarks/folk-world/preview.html#readers",
   "format": "Transparent PNG masters and WebP exports at 5x logical size. Frame columns run left to right.",
   "packing": "logicalFrame is the square side in game pixels or [width, height] for combat symbols. Bounds are [left, top, right, bottom] at alpha >= 128, right and bottom exclusive. Original bounds use game pixels. Bounds in the source and packed bounds in the exported frame use actual pixels. Map source bounds to destination [x, y, width, height] in the export frame, include 7 px of source bleed and clip to that frame. High-quality canvas smoothing, WebP quality 0.94.",

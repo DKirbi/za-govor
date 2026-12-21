@@ -12,7 +12,8 @@ Inputs:  src/index.src.html (template), src/game.css + src/title.css,
            its heroes, kažipot and wordmark are taken from src/game.js, src/art-extra.js and src/art-title.js),
          src/game.js (battles, crosswords, events) with generated/added parts spliced in:
            src/lexicon.js (reads the word list) at the top,
-           src/art-extra.js (pixel art from tools/art_extra.py), src/journey.js (the road) and
+           src/art-extra.js (pixel art from tools/art_extra.py), src/art-folk.js + src/folk.js (Codex's painted sprites laid
+             over it, from tools/art_folk_sprites.py), src/journey.js (the road) and
            src/playtest.js (pause, puzzle intros, fullscreen, fit to screen) and
            src/mobile.js (phone specifics: in-game Slovene keyboard, haptics),
            src/credits.js (Navdih and Zasluge: the Words for Evil credit and all sources),
@@ -229,7 +230,7 @@ for name, text in data.items():
     assert '</script' not in text, f'{name} would close its <script> tag'
 
 js = read('src/game.js')
-for mark, rels in (('/*__LEXICON__*/', ['src/lexicon.js']), ('/*__ART_EXTRA__*/', ['src/art-extra.js', 'src/art-title.js']),
+for mark, rels in (('/*__LEXICON__*/', ['src/lexicon.js']), ('/*__ART_EXTRA__*/', ['src/art-extra.js', 'src/art-folk.js', 'src/folk.js', 'src/art-title.js']),
                    ('/*__JOURNEY__*/', ['src/journey.js', 'src/backgrounds.js', 'src/playtest.js', 'src/mobile.js', 'src/credits.js', 'src/report.js', 'src/stats.js', 'src/menu.js', 'src/effects.js', 'src/progression.js', 'src/skills.js', 'src/shrines.js', 'src/save.js', 'src/achievements.js', 'src/wheel.js', 'src/bosses.js', 'src/title.js'])):
     assert js.count(mark) == 1, f'{mark} must appear exactly once in src/game.js'
     js = js.replace(mark, ''.join(read(rel) for rel in rels))
@@ -267,6 +268,8 @@ def js_object(rel, start):
 def loader_css():
     art = json.loads(read('src/art-loader.json'))
     spr = {**js_object('src/game.js', 'const SPRITES = '), **js_object('src/art-extra.js', 'Object.assign(SPRITES, ')}
+    folk = next(l for l in read('src/art-folk.js').split('\n') if l.startswith('const FOLK_ART = '))
+    spr.update(json.loads(folk[folk.index('sprites: ') + 9:folk.rindex('}') + 1]))   # the painted cast, as in the game (src/folk.js)
     imgs = {k: art[k] for k in ('sky', 'far', 'near', 'road')}
     imgs.update({'kazipot': spr['kazipot'], 'logo': js_object('src/art-title.js', 'const TITLE_ART = ')['logo']})
     imgs.update({f'hero{i + 1}': spr[k] for i, k in enumerate(LOADER_PARTY)})

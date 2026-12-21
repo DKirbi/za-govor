@@ -2,7 +2,7 @@
   "pack": "Mokoš — painted gameplay study",
   "version": "0.1.0",
   "status": "PROPOSED",
-  "implementation": "Review only. The game still uses SPRITES.mokos.",
+  "implementation": "tools/art_folk_sprites.py lays the WebP over the pixel art (since 0.42.0, pending the Game Director's review).",
   "baseline": "7ef8378c52492fe2c3ab729fd13c3f1c038de07a",
   "preview": "docs/art-benchmarks/folk-gods/preview.html#mokos",
   "original": "docs/art-benchmarks/folk-gods/mokos-main.png",

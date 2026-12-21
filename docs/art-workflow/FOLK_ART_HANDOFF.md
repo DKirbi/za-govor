@@ -12,6 +12,15 @@ Start with the [interactive encounter review](../art-benchmarks/folk-contrast/en
 
 The additional heroes branch already descends from the villain studies. Use the hero-specific changes when porting to a release branch. Do not register any new enemies, change rewards or modify encounter tables as part of this visual pass.
 
+## Status (Claude, 21 Dec 2026)
+
+Steps 1–5 are IMPLEMENTED on `feat/folk-art-pass` (0.42.0), pending the Game Director's review. Notes for the next art pass:
+
+- The painted cast goes through one tool, `tools/art_folk_sprites.py`, monuments included; neither `loader` patch was needed.
+- The Lintvern's two poses were registered by scale and shift only (median error 3.5 px in the 1254 px painting). One fire
+  frame still serves all three of his attacks; Kremplji and Topot would need poses of their own.
+- Step 6 and the seven proposed enemies are untouched.
+
 ## Implementation order
 
 1. **Roster and props.** Review the [original nine heroes](../art-benchmarks/folk-heroes/README.md), [six gods](../art-benchmarks/folk-gods/README.md), [four additional heroes](../art-benchmarks/folk-additional-heroes/README.md) and [existing enemies, objects and icons](../art-benchmarks/folk-world/README.md). Use the associated manifests to preserve logical frame dimensions, foot positions and facing. Keep the WebP pairs at source resolution and use smooth scaling. Verify idle and action frames at desktop and phone sizes.

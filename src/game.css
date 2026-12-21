@@ -684,10 +684,7 @@ body.mobile .split > .scene { flex: 1 1 auto; min-height: 170px; }
 .coach-pop[hidden] { display: none; }
 /* while the tip covers the sky, the dashed frame alone marks the target */
 body.mobile .scene.coaching .foewrap .tg { visibility: hidden; }
-/* feedback covers the word-count line for its 3 s instead of adding a row; proposals stay on one line */
-body.mobile .wordbar .props, body.mobile .wordbar .fb { grid-row: 2; }
-body.mobile .wordbar .fb { z-index: 1; display: flex; align-items: center; align-self: stretch; background: var(--panel); }
-body.mobile .wordbar .fb:empty { visibility: hidden; }
+/* the word-count line, proposals, attack chips and feedback share one row: .winfo, at the end of this file */
 body.mobile .props { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 body.mobile .props::-webkit-scrollbar { display: none; }
 body.mobile .props > * { flex-shrink: 0; }
@@ -2068,3 +2065,96 @@ body.mobile .overlay.tut.indeck { padding: 0; }
 .overlay.tut.indeck .tut-foot { position: static; flex: none; margin: 0 -22px; }
 body.mobile .overlay.tut.indeck .tut-foot { margin: 0 -14px; }
 .deck.tutting > :not(.overlay) { visibility: hidden; }   /* nothing of the puzzle shows round the intro's edges */
+
+/* Keep the usual scene gradient in both states. This second wash ends at the painted lane. */
+.scene > .encounter-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(rgb(29 30 55 / 7%), rgb(29 30 55 / 28%) 50%);
+  opacity: 0;
+}
+.scene > .encounter-shade.flat {
+  background: linear-gradient(rgb(29 30 55 / 7%), rgb(29 30 55 / 28%) 45%, transparent 76%);
+}
+.scene.encounter > .encounter-shade {
+  opacity: var(--encounter-strength, 1);
+}
+
+/* Apply the effect only to sprite pixels. Labels, crowns, pips, targeting and hit effects stay separate. */
+.scene.encounter :is(.party,.enemies,.tv-obj.at-stop) .spr:not(:where(.dead,.down,.glow)) > .sp {
+  --encounter-light: brightness(1.08) saturate(1.06)
+    drop-shadow(0 0 calc(.7 * var(--px)) #ffefb9)
+    drop-shadow(0 calc(.8 * var(--px)) calc(.7 * var(--px)) #251728d9);
+  filter: var(--encounter-light);
+}
+.scene.encounter :is(.party,.enemies,.tv-obj.at-stop) .spr:not(:where(.dead,.down))::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -7%;
+  height: 17%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 1;
+  background: radial-gradient(ellipse closest-side, #241527bf, #27192d94 40%, #28173045 74%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene > .encounter-shade { transition: opacity 180ms ease-out; }
+  .scene.encounter > .encounter-shade { transition-duration: 240ms; }
+}
+
+/* ============================================================ painted sprites (src/folk.js): scaled smoothly, not in hard pixels */
+.folk :is(.sp, .gframes .fr, .hm-tabs i, .tv-hero > i, .pickcard i, .tut-gather .tg-sp, .icon, .rock, img.fxi, .card.folk .fig .fxi, .godsign, .actor.foe.boss > .crown) { image-rendering: auto; }
+.folk .pickcard i, .folk .hm-tabs i, .folk .tv-hero > i { background-repeat: no-repeat; }
+/* a god who fights the party: its sheet looks right, so the painting is turned to face them (the crown and the name are not) */
+.foe.spr.turned { --dir: 1; }
+.foe.spr.turned > .sp { scale: -1 1; }
+/* a god's sign beside its head on the arrival screen, not over a headdress or a staff */
+.stage > .godspirit .godsign.big { left: max(40px, calc(50% - 160px)); }
+body.mobile .stage > .godspirit .godsign.big { left: max(36px, calc(50% - 120px)); }
+
+/* The Lintvern of the last battle (docs/art-benchmarks/lintvern-boss): a frame 1.5 times as wide as --gh, the body in its
+   right two thirds and room for the flame on the left. His cut side stands past the scene's edge, so no lunge shows it. */
+.scene { --gh: clamp(150px, calc(100cqh - 74px), 340px); }
+body.mobile .scene { --gh: clamp(96px, calc(100cqh - 90px), 150px); }
+.scene.travel { container-type: size; }
+.foe.spr.giant { width: calc(var(--gh) * 1.5) !important; height: var(--gh) !important; --px: 1.5px; }
+body.mobile .foe.spr.giant { --px: 1px; }
+.foe.spr.giant::before { left: 38% !important; right: 6% !important; }
+.actor.foe.giant > :is(.crown, .gring) { left: 62%; }
+.actor.foe.giant > .crown { bottom: 94%; }
+.battle .scene .enemies.giants { right: 0; bottom: 8px; width: calc(var(--gh) * 1.5); height: calc(var(--gh) + 40px); }
+body.mobile .battle .scene .enemies.giants { bottom: 26px; }
+.enemies.giants > .foewrap { position: absolute; bottom: 0; }
+.enemies.giants > .giantwrap { right: -18px; z-index: 1; }
+/* his name and bars stand under his body, clear of the scene's edge and of the wyverns' own */
+.enemies.giants > .giantwrap > :not(.spr) { position: relative; z-index: 4; justify-self: end; margin-right: 30px; }
+.enemies.giants > .giantwrap > .tg { position: absolute; margin: 0; left: 40%; top: 4%; }
+.foe.spr.giant.target { outline: none; }
+.foe.spr.giant.target > .sp { filter: var(--encounter-light, ) drop-shadow(0 0 5px var(--gold)); }
+.enemies.giants > .slot-g0 { right: max(calc(var(--gh) * .88), 172px); z-index: 3; }
+.enemies.giants > .slot-g1 { right: calc(max(calc(var(--gh) * .88), 172px) + 104px); bottom: 34px; z-index: 2; }
+/* a phone has no room beside him: the second wyvern stands before his chest */
+body.mobile .enemies.giants > .slot-g0 { right: calc(max(calc(var(--gh) * .5), 80px) + 68px); }
+body.mobile .enemies.giants > .slot-g1 { right: max(calc(var(--gh) * .5), 80px); bottom: 0; }
+/* on the road, at his stop */
+.tv-obj .foe.spr.giant { position: absolute; bottom: 0; left: calc(var(--gx, 300px) - var(--gh) * 1.5 + 14px); }
+.tv-obj:has(.giant) .tv-foes > .foe:not(.giant) { position: relative; z-index: 2; }
+
+/* ---------- The word bar in two rows (Game Director, 21 Dec 2026: "clearing that space to make more space for the letter meshes")
+   The word and its buttons, then one row of a fixed height: the attack chips of the chosen letters, and beside them the
+   word count or the proposals; feedback takes their place for its 3 s. Nothing under the bar moves while you drag. */
+.winfo { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; height: 26px; min-width: 0; overflow: hidden; }
+.winfo > .chips { flex: 0 1 auto; max-width: 62%; min-height: 0; }
+.winfo > .chips:empty, .winfo > .fb:empty { display: none; }
+.winfo > .props { flex: 1 1 0; min-width: 0; margin: 0; }
+.winfo > .fb { flex: 1 1 0; min-width: 0; min-height: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.winfo:has(> .fb:not(:empty)) > .props { display: none !important; }
+.winfo > .chips:not(:empty) ~ .props > .muted:first-child:not(:only-child) { display: none; }   /* "Predlogi:" gives way to the words */
+.battle .mesh { --tile-size: 62px; }
+.battle .mesh .tile { font-size: 27px; }
+body.mobile .battle .puzzle { padding: 8px; }
+body.mobile .battle .mesh { gap: 5px; --tile-size: calc((min(100vw, 430px) - 20px - 18px - 25px) / 6); }
+body.mobile .winfo:has(> .props:not([style*="none"])) { height: 36px; }   /* proposals are thumb-size buttons */

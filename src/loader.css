@@ -14,7 +14,8 @@
   opacity: 0; animation: zglIn .4s ease-out .45s forwards; }
 @media (min-width: 900px) and (min-height: 640px) { .zgl { --u: 3px; } }
 .zgl i { display: block; }
-.zgl-logo, .zgl-scene i, .zgl-h i { image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; }
+.zgl-logo, .zgl-scene i { image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; }
+.zgl-scene .zgl-sign { image-rendering: auto; }   /* the kažipot and the heroes are paintings (tools/art_folk_sprites.py) */
 .zgl-logo { width: calc(149 * var(--u)); height: calc(36 * var(--u)); background: url(/*__L:logo__*/) 0 0 / 100% 100% no-repeat;
   animation: zglHover 3.2s steps(1) infinite; }
 

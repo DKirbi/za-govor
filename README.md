@@ -601,6 +601,9 @@ CHROME_PATH=/path/to/chrome npm test      # if Chrome isn't found automatically
 | `tests/loader.test.js` | The loading screen, with the demo served slowly from a local server: it covers the page while it downloads, with the three heroes and the wordmark from the inlined art and its line; the road and the kažipot move; it is gone once the menu is drawn; a page that loads at once never flashes it; it fits a 360 px phone; an error while the game starts takes it away |
 | `tests/bosses.test.js` | Bosses' health bars (two for Povodni mož and the gods, three for the Lintvern, the Volkodlak ordinary): the mesh stops at the middle of a bar and the bar drains from the right; the timed event on the letter wheel (title, key word, a minute, no ✕), its words' share, nothing else hurts the boss meanwhile, a blow on every hero every 15 s while the other enemies wait, the time running out, the second event, the last blow; Mirni način (a blow every third word); an event waiting for the zagovor; the Lintvern enraging after his second event, not on the blow that brings it; Perun's event; *Nastavitve → Križanke*: the wheel by default, a typed event under *Klasična križanka* (its strip, no way out, the phone keyboard; solved on a computer's keyboard; Mirni način's blow after every third word), *Oboje* taking turns |
 | `tests/backgrounds.test.js` | Background A/B tests for Ptuj: the Codex pack built in as variant B (eight layers placed through a 1672×560 view, the road enlarged 1.3×) and Claude's pack as preview-only variant C; variant A unchanged on the road and in battle while the test is off; `?ozadje=B`/`C` previews marked in the statistics; every hero and enemy standing on the ground layer (read from the image) in battle and on the road; town, river and reflections moving together; smooth shrinking for B and hard pixels for C; a short, wide scene covered without side gaps; C's tiling speeds, drift and reduced motion; the foreground in front of the actors and under the battle UI; other regions untouched; the gallery entries; a live test assigning A or B per install by its share and never C |
+| `tests/encounter.test.js` | Encounter light in every region and variant: off on a clear road, on at a stop and in battle, never on the road surface |
+| `tests/riverbank.test.js` | The Ljubljanica bank's layers and both views of Tromostovje; the six shrine monuments at twice a hero's height |
+| `tests/folk-sprites.test.js` | Every sprite, item and sign is a painting; `?liki=piksel`; gods face the party; the large Lintvern's place, bars, target and wyverns on a computer and a phone |
 
 Screenshots from each run land in `test-output/` (ignored by git).
 `npm run screenshots` regenerates the images in `docs/images/` used by this README.
@@ -625,6 +628,8 @@ za-govor/
 │   ├── menu.js               # the start menu and its pages: Nova pot, Dosežki in junaki, Kako igrati, O igri
 │   ├── achievements.js       # achievements, story cards and skill cards (profile zg-dosezki, data/achievements.json)
 │   ├── art-extra.js          # generated pixel art (tools/art_extra.py)
+│   ├── art-folk.js           # generated: Codex's painted sprites (tools/art_folk_sprites.py)
+│   ├── folk.js               # lays them over the pixel art; ?liki=piksel shows the pixel art
 │   ├── art-title.js          # generated title art: scene layers, wordmark, ribbon (tools/art_title.py)
 │   ├── art-loader.json       # generated loading-screen road: sky, mountains, forest, road (tools/art_loader.py)
 │   ├── title.js              # the title scene: whole-pixel scaling, sparks, fireflies, layout
@@ -663,6 +668,7 @@ za-govor/
 │   ├── art_title.py          # draws the title scene, the Za govor! wordmark and its ribbon (needs Pillow)
 │   ├── art_loader.py         # draws the loading screen's dusk road in four parallax layers (needs Pillow)
 │   ├── art_folk_parallax.py  # game layers (WebP) of Codex's ten folk parallax studies, their manifests and placement
+│   ├── art_folk_sprites.py   # game copies of Codex's painted heroes, gods, enemies, objects, items and signs; the large Lintvern
 │   ├── art_skill_cards.py    # game exports (WebP) of Codex's 24 painted skill cards (Zeleni Jurij's since 0.39.0)
 │   ├── art_ptuj_parallax.py  # draws variant C of the Ptuj background: ten pixel-art parallax layers and their manifest (needs Pillow)
 │   ├── readme-shots.js       # regenerates docs/images/

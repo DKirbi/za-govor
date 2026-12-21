@@ -40,6 +40,7 @@ function fxPixels(kind, dir) {
 }
 const FX_URL = {};
 function fxUrl(tok) {
+  if (folkSign(tok)) return folkSign(tok);
   if (FX_URL[tok]) return FX_URL[tok];
   const px = fxPixels(tok.slice(0, 3), tok.endsWith('+') ? 'up' : 'down');
   let w = 0, hgt = 0, rects = '';
@@ -88,6 +89,7 @@ const PX_ART = {
 };
 const PX_URL = {};
 function pxUrl(key) {
+  if (folkSign(key)) return folkSign(key);
   if (PX_URL[key]) return PX_URL[key];
   const px = new Map();
   PX_ART[key].forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') px.set(`${x + 1},${y + 1}`, PX_PAL[ch]); }));

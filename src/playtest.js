@@ -355,7 +355,7 @@ let ZOOM = 1, fitRaf = 0;
 // and walking into a fight moves nothing. Each battle measures its deck at every fit, with the key legend and without it
 // (body.tight), by layout, Znanje and party size, and the numbers are kept between visits. Until a battle has been
 // measured, the nearest measured one (or a typical one) stands in.
-const DECK_GUESS = { pc: [611, 566], phone: [510, 510] };
+const DECK_GUESS = { pc: [589, 544], phone: [491, 491] };
 const DECK = (() => { try { const d = JSON.parse(localStorage.getItem('zg-deck') || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } })();
 // layout | Znanje | heroes | the deck's width (text wraps by it), to 10 px
 const deckKey = deck => [S.mobile ? 'phone' : 'pc', S.know, HEROES.length, Math.round(deck.getBoundingClientRect().width / 10) * 10].join('|');
