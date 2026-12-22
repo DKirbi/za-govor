@@ -1,7 +1,7 @@
 {
   "pack": "gods-folk-skill-cards",
-  "status": "Standalone source art for review",
-  "visualApproval": "submitted-for-review",
+  "status": "In the game since 0.43.0 (tools/art_skill_cards.py)",
+  "visualApproval": "Game Director, 22 Dec 2026: all the cards made for the heroes go in",
   "assets": [
     {
       "hero": "perun",

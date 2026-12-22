@@ -1,0 +1,47 @@
+{
+  "pack": "peter-klepec-skill-cards",
+  "status": "In the game since 0.43.0. From PR #81 (branch codex/peter-klepec-solo-skill-cards).",
+  "visualApproval": "Game Director, 22 Dec 2026: all the cards made for the heroes go in",
+  "note": "skill-card-solo.png beside the unused concept of folk-skill-cards-proposed-heroes.json, whose third card (Rastoča moč) is not a skill of the game.",
+  "assets": [
+    {
+      "hero": "klepec",
+      "tier": 1,
+      "skill": "Pastirska palica",
+      "scene": "Peter lunges with his shepherd's crook.",
+      "file": "art/source/characters/peter-klepec/folk-art/skills/pastirska-palica/skill-card-solo.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "processing": "none"
+    },
+    {
+      "hero": "klepec",
+      "tier": 2,
+      "skill": "Izruvano drevo",
+      "scene": "Peter pulls a tree out by its roots.",
+      "file": "art/source/characters/peter-klepec/folk-art/skills/izruvano-drevo/skill-card-solo.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "processing": "none"
+    },
+    {
+      "hero": "klepec",
+      "tier": 3,
+      "skill": "Vilin dar",
+      "scene": "Peter lifts a boulder on one palm beside the branch that shaded the vila.",
+      "file": "art/source/characters/peter-klepec/folk-art/skills/vilin-dar/skill-card-solo.png",
+      "format": "PNG",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB",
+      "alpha": false,
+      "processing": "none"
+    }
+  ]
+}

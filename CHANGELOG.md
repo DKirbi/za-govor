@@ -36,13 +36,28 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.43.0 — 22 Dec 2026 · zaprta alfa · Every hero card: 15 character cards, all 45 skill cards
+
+Same branch. Game Director: "we want all of the hero cards that have been created for our heroes".
+
+- **Character cards** (PR #80, merged here): a painted front for all nine heroes and six gods, with their skills and
+  sourced trivia on the back, on the first meeting, the hero screen and Veščine. Perun's front is the living god under
+  an oak instead of the Kyiv idol (decision of 13 Dec). PR #78's two older cards (Krpan, Klepec) are not used.
+- **Skill cards:** the six gods' eighteen (PR #76, in the repository but never exported) and Peter Klepec's three
+  (PR #81). All 45 skills are painted; ??? now only means "not collected yet". Jurij keeps his approved set; the six later concepts
+  in `folk-skill-cards-proposed-heroes.json` are not used (their third Klepec card, Rastoča moč, is not his skill).
+- **Readability:** the name on a card's back is dark on the cream; on a phone held upright the back opens taller, so the
+  trivia shows, and Veščine keeps the card small above the skills.
+- **A god's card** flashes in when the god itself first comes to fight, not only when it joins (13 Dec).
+- **Size:** `dist/index.html` is 21.7 MB.
+
 ## 0.42.0 — 21 Dec 2026 · zaprta alfa · Codex's folk-art pass: painted cast, winter Ptuj, the Ljubljanica bank, encounter light, the large Lintvern
 
 Branch `feat/folk-art-pass`, on top of `codex/art-redesigns`. Implements `docs/art-workflow/FOLK_ART_HANDOFF.md`, steps
 1–5. (0.41.0 is PR #78.) No enemy, reward, route or number of the game changes.
 
-- **Painted sprites** (PROPOSED: this reverses the decisions of 20 and 25 Nov 2026, that heroes and enemies stay pixel
-  art; the Game Director decides). All 15 heroes and gods, the six enemy sheets, the road objects, 25 items, the gods'
+- **Painted sprites** (CONFIRMED by the Game Director, 22 Dec 2026; replaces the decisions of 20 and 25 Nov that heroes
+  and enemies stay pixel art). All 15 heroes and gods, the six enemy sheets, the road objects, 25 items, the gods'
   signs, the battle signs and the three Znanje figures. `tools/art_folk_sprites.py` lays Codex's WebP exports over the
   pixel art of the same id (`src/art-folk.js`, `src/folk.js`), so sizes, tints and positions stay.
   `?liki=piksel` shows the pixel art for comparing; to go back for good, make `FOLK` false in `src/folk.js`.

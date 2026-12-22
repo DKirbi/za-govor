@@ -3,7 +3,8 @@
 
 The masters are art/source/characters/<hero>/folk-art/skills/<skill>/skill-card-concept.png (1536x1024, listed in
 art/manifests/folk-skill-cards.json and folk-skill-cards-additional.json; Zeleni Jurij's, PR #69, are
-skill-card-concept-v2.png in art/manifests/zeleni-jurij-skill-cards.json, whose entries name the hero id and skill
+skill-card-concept-v2.png in art/manifests/zeleni-jurij-skill-cards.json, the six gods', PR #76, are in
+gods-folk-skill-cards.json, and Peter Klepec's, PR #81, are skill-card-solo.png in peter-klepec-skill-cards.json; the entries of these name the hero id and skill
 number instead of the character folder). They are never changed. This tool only
 resizes each into one lossy WebP, art/exports/characters/<hero>/folk-art/skills/<skill>/card.webp, 768x512: enough for
 the battle card (the largest is 240 CSS px wide, .card.folk.t3, x2 for DPR) and for the card opened full screen on a
@@ -19,13 +20,15 @@ import hashlib, io, json, pathlib, re, sys, unicodedata
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MANIFESTS = ['art/manifests/folk-skill-cards.json', 'art/manifests/folk-skill-cards-additional.json', 'art/manifests/zeleni-jurij-skill-cards.json']
+MANIFESTS = ['art/manifests/folk-skill-cards.json', 'art/manifests/folk-skill-cards-additional.json', 'art/manifests/zeleni-jurij-skill-cards.json',
+             'art/manifests/gods-folk-skill-cards.json', 'art/manifests/peter-klepec-skill-cards.json']
 INDEX = 'art/exports/characters/skill-cards.json'
 SIZES = {'card': (768, 512)}
 QUALITY = {'card': 80}
 # character folders (docs/characters, art/source/characters) -> hero ids in the game
 HERO_ID = {'martin-krpan': 'krpan', 'ajdovska-deklica': 'ajda', 'erazem-predjamski': 'erazem', 'kralj-matjaz': 'matjaz',
-           'lepa-vida': 'vida', 'kurent': 'kurent', 'kresnik': 'kresnik', 'zeleni-jurij': 'jurij'}
+           'lepa-vida': 'vida', 'kurent': 'kurent', 'kresnik': 'kresnik', 'zeleni-jurij': 'jurij', 'peter-klepec': 'klepec',
+           'perun': 'perun', 'svarog': 'svarog', 'mokos': 'mokos', 'dazbog': 'dazbog', 'stribog': 'stribog', 'veles': 'veles'}
 # card folders whose name is not the skill's name in the game (Codex named Erazem's first card after his sword)
 ALIAS = {('erazem', 'mec'): 'Zamah z mečem'}
 

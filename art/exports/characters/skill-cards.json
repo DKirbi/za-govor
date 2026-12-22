@@ -23,6 +23,30 @@
   "sourceSha1": "4f8b8a978e89fdcf025773d5094be7f4571e68a2",
   "card": "art/exports/characters/ajdovska-deklica/folk-art/skills/okamnitev/card.webp"
  },
+ "dazbog:1": {
+  "hero": "dazbog",
+  "tier": 1,
+  "skill": "Žarek",
+  "source": "art/source/characters/dazbog/folk-art/skills/zarek/skill-card-concept.png",
+  "sourceSha1": "68946dfa45104f01dbe8a1db7daddee402d1d85d",
+  "card": "art/exports/characters/dazbog/folk-art/skills/zarek/card.webp"
+ },
+ "dazbog:2": {
+  "hero": "dazbog",
+  "tier": 2,
+  "skill": "Jutranja zarja",
+  "source": "art/source/characters/dazbog/folk-art/skills/jutranja-zarja/skill-card-concept.png",
+  "sourceSha1": "52125c3f02e9d7a39f138fe472c402128fcda39a",
+  "card": "art/exports/characters/dazbog/folk-art/skills/jutranja-zarja/card.webp"
+ },
+ "dazbog:3": {
+  "hero": "dazbog",
+  "tier": 3,
+  "skill": "Sončni voz",
+  "source": "art/source/characters/dazbog/folk-art/skills/soncni-voz/skill-card-concept.png",
+  "sourceSha1": "3b2132d7f4cc715544ff98f89b6b9e650697eeda",
+  "card": "art/exports/characters/dazbog/folk-art/skills/soncni-voz/card.webp"
+ },
  "erazem:1": {
   "hero": "erazem",
   "tier": 1,
@@ -70,6 +94,30 @@
   "source": "art/source/characters/zeleni-jurij/folk-art/skills/jurjevo/skill-card-concept-v2.png",
   "sourceSha1": "dcef506f85e0b2fee5a1bd72b1b87b45bc9a4e27",
   "card": "art/exports/characters/zeleni-jurij/folk-art/skills/jurjevo/card.webp"
+ },
+ "klepec:1": {
+  "hero": "klepec",
+  "tier": 1,
+  "skill": "Pastirska palica",
+  "source": "art/source/characters/peter-klepec/folk-art/skills/pastirska-palica/skill-card-solo.png",
+  "sourceSha1": "3e29c23fd9d9a0bde1ea5b27aaab42965beaecfb",
+  "card": "art/exports/characters/peter-klepec/folk-art/skills/pastirska-palica/card.webp"
+ },
+ "klepec:2": {
+  "hero": "klepec",
+  "tier": 2,
+  "skill": "Izruvano drevo",
+  "source": "art/source/characters/peter-klepec/folk-art/skills/izruvano-drevo/skill-card-solo.png",
+  "sourceSha1": "b467b03a6e303e0544347346dc08a1ec238f0a0f",
+  "card": "art/exports/characters/peter-klepec/folk-art/skills/izruvano-drevo/card.webp"
+ },
+ "klepec:3": {
+  "hero": "klepec",
+  "tier": 3,
+  "skill": "Vilin dar",
+  "source": "art/source/characters/peter-klepec/folk-art/skills/vilin-dar/skill-card-solo.png",
+  "sourceSha1": "74fda70335229a76bedfba0939c294695bb7f188",
+  "card": "art/exports/characters/peter-klepec/folk-art/skills/vilin-dar/card.webp"
  },
  "kresnik:1": {
   "hero": "kresnik",
@@ -166,6 +214,126 @@
   "source": "art/source/characters/kralj-matjaz/folk-art/skills/prebujenje/skill-card-concept.png",
   "sourceSha1": "8820fdca75d692293dab6cb8b0beb44d75b06765",
   "card": "art/exports/characters/kralj-matjaz/folk-art/skills/prebujenje/card.webp"
+ },
+ "mokos:1": {
+  "hero": "mokos",
+  "tier": 1,
+  "skill": "Kapljica",
+  "source": "art/source/characters/mokos/folk-art/skills/kapljica/skill-card-concept.png",
+  "sourceSha1": "3e5470e0bd06fc5b44c76d41138d2efd9fef7bf5",
+  "card": "art/exports/characters/mokos/folk-art/skills/kapljica/card.webp"
+ },
+ "mokos:2": {
+  "hero": "mokos",
+  "tier": 2,
+  "skill": "Vir",
+  "source": "art/source/characters/mokos/folk-art/skills/vir/skill-card-concept.png",
+  "sourceSha1": "895529a42b7a975b5213e4073b085e88d8d3d61c",
+  "card": "art/exports/characters/mokos/folk-art/skills/vir/card.webp"
+ },
+ "mokos:3": {
+  "hero": "mokos",
+  "tier": 3,
+  "skill": "Materina roka",
+  "source": "art/source/characters/mokos/folk-art/skills/materina-roka/skill-card-concept.png",
+  "sourceSha1": "98ab2973bca2703e967d780ab62e6d3171642293",
+  "card": "art/exports/characters/mokos/folk-art/skills/materina-roka/card.webp"
+ },
+ "perun:1": {
+  "hero": "perun",
+  "tier": 1,
+  "skill": "Blisk",
+  "source": "art/source/characters/perun/folk-art/skills/blisk/skill-card-concept.png",
+  "sourceSha1": "ba06d3cc8f3e15bd45ad01a6dc3afd5eefcf21cb",
+  "card": "art/exports/characters/perun/folk-art/skills/blisk/card.webp"
+ },
+ "perun:2": {
+  "hero": "perun",
+  "tier": 2,
+  "skill": "Grom",
+  "source": "art/source/characters/perun/folk-art/skills/grom/skill-card-concept.png",
+  "sourceSha1": "4f99d18af21d4e0f1cced5b0b964654cb298f6d4",
+  "card": "art/exports/characters/perun/folk-art/skills/grom/card.webp"
+ },
+ "perun:3": {
+  "hero": "perun",
+  "tier": 3,
+  "skill": "Nevihta",
+  "source": "art/source/characters/perun/folk-art/skills/nevihta/skill-card-concept.png",
+  "sourceSha1": "ad5f2d2afe06df17b0173bd55af657120f03e56c",
+  "card": "art/exports/characters/perun/folk-art/skills/nevihta/card.webp"
+ },
+ "stribog:1": {
+  "hero": "stribog",
+  "tier": 1,
+  "skill": "Sapica",
+  "source": "art/source/characters/stribog/folk-art/skills/sapica/skill-card-concept.png",
+  "sourceSha1": "c1398d610f8f7dd7bb55cf919376abc48a80f413",
+  "card": "art/exports/characters/stribog/folk-art/skills/sapica/card.webp"
+ },
+ "stribog:2": {
+  "hero": "stribog",
+  "tier": 2,
+  "skill": "Burja",
+  "source": "art/source/characters/stribog/folk-art/skills/burja/skill-card-concept.png",
+  "sourceSha1": "eeff5dbfbded11c657e54ca95794556a7a0a2914",
+  "card": "art/exports/characters/stribog/folk-art/skills/burja/card.webp"
+ },
+ "stribog:3": {
+  "hero": "stribog",
+  "tier": 3,
+  "skill": "Vihar",
+  "source": "art/source/characters/stribog/folk-art/skills/vihar/skill-card-concept.png",
+  "sourceSha1": "c5367bbd763b848928bd5546dca42809f1ad5820",
+  "card": "art/exports/characters/stribog/folk-art/skills/vihar/card.webp"
+ },
+ "svarog:1": {
+  "hero": "svarog",
+  "tier": 1,
+  "skill": "Kladivo",
+  "source": "art/source/characters/svarog/folk-art/skills/kladivo/skill-card-concept.png",
+  "sourceSha1": "f06cec817ee6faa1161396f9bd95177fbffc5025",
+  "card": "art/exports/characters/svarog/folk-art/skills/kladivo/card.webp"
+ },
+ "svarog:2": {
+  "hero": "svarog",
+  "tier": 2,
+  "skill": "Kovani ščit",
+  "source": "art/source/characters/svarog/folk-art/skills/kovani-scit/skill-card-concept.png",
+  "sourceSha1": "7d367d990211f6e98b311743df43b378eb0a4108",
+  "card": "art/exports/characters/svarog/folk-art/skills/kovani-scit/card.webp"
+ },
+ "svarog:3": {
+  "hero": "svarog",
+  "tier": 3,
+  "skill": "Nebeška kovačnica",
+  "source": "art/source/characters/svarog/folk-art/skills/nebeska-kovacnica/skill-card-concept.png",
+  "sourceSha1": "f2c4d73b6bc522c08bec9b2ab6a7ffae7584edc7",
+  "card": "art/exports/characters/svarog/folk-art/skills/nebeska-kovacnica/card.webp"
+ },
+ "veles:1": {
+  "hero": "veles",
+  "tier": 1,
+  "skill": "Kačji pik",
+  "source": "art/source/characters/veles/folk-art/skills/kacji-pik/skill-card-concept.png",
+  "sourceSha1": "28299d6cb891245ae99692a84f9966e216e33970",
+  "card": "art/exports/characters/veles/folk-art/skills/kacji-pik/card.webp"
+ },
+ "veles:2": {
+  "hero": "veles",
+  "tier": 2,
+  "skill": "Medvedja šapa",
+  "source": "art/source/characters/veles/folk-art/skills/medvedja-sapa/skill-card-concept.png",
+  "sourceSha1": "9f714dae0feb0b8308e98980ec33c3cbbb55f000",
+  "card": "art/exports/characters/veles/folk-art/skills/medvedja-sapa/card.webp"
+ },
+ "veles:3": {
+  "hero": "veles",
+  "tier": 3,
+  "skill": "Korenine sveta",
+  "source": "art/source/characters/veles/folk-art/skills/korenine-sveta/skill-card-concept.png",
+  "sourceSha1": "4d93a465dc83e3376ff1ead36d160b295f7fc2c1",
+  "card": "art/exports/characters/veles/folk-art/skills/korenine-sveta/card.webp"
  },
  "vida:1": {
   "hero": "vida",
