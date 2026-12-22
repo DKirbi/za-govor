@@ -25,7 +25,7 @@ The PNG masters stay where Codex delivered them and are never changed. Only the 
   python3 tools/art_folk_parallax.py --composite    also write a check composite to the system temp folder
 """
 import hashlib, io, json, pathlib, sys, tempfile
-from PIL import Image, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 VIEW_H = 560
@@ -62,6 +62,8 @@ BASE_FADE = 36
 #         mountains are set too high as they are hovering in air"). A far slice whose painted base ends above the next
 #         layer showed the sky under it across the wide computer scene; sunk, a nearer layer hides its base. Layers that
 #         stand on it sink with it (Zlatorog on Triglav's peaks). Measured by tests/parallax.test.js (grounded);
+#   sun: (x, y, r) a sun painted into a mirrored sky, in the tile's view px: taken out of the mirror image, so a wide
+#        scene that shows more than one picture's width of sky has one sun (`one_sun`);
 #   floor: the slice stands on the ground (Game Director, 27 Nov 2026: slices floated over the lane with the sky showing
 #          under them). In every column whose lowest paint lies in the lower `floor` share of the slice's painted height,
 #          a base is painted under that paint, continuing the slice's own painting (`grounded`), down to FLOOR_REACH
@@ -114,7 +116,7 @@ STUDIES = {
         'layers': [
             ('sky', 'sky.png', (-8, -8, 116, 116), 'fill', {'tile': True}),
             ('clouds', 'clouds.png', (0, 0, 100, 100), 'fill', {'tile': True}),
-            ('distant-hills', 'distant-hills.png', (0, 7.4, 100, 59.2), 'fill', {'tile': True, 'sink': 30}),   # the sunk mountain no longer covers its base
+            ('distant-hills', 'distant-hills.png', (0, 7.4, 100, 59.2), 'fill', {'tile': True, 'sink': 30, 'floor': 0.5}),   # the sunk mountain no longer covers its base
             ('mountain', 'peca-mountain.png', (0, 10.6, 100, 51), 'fill', {'tile': True, 'period': 2, 'sink': 32}),
             ('forest', 'midground-forest.png', (0, 20.7, 100, 51), 'fill', {'tile': True, 'floor': 0.5}),
             ('cave-rock', 'cave-rock.png', (36.5, 29.8, 63.5, 44.6), 'fill', {'tile': True, 'period': 3}),
@@ -199,7 +201,7 @@ STUDIES = {
     'barje': {
         'study': 'barje', 'name': 'Ljubljansko barje — ljudska poslikava (Codex)',
         'layers': [
-            ('sky', 'sky.png', (0, 0, 100, 100), 'fill', {'tile': True}),
+            ('sky', 'sky.png', (0, 0, 100, 100), 'fill', {'tile': True, 'sun': (737, 162, 30)}),
             ('clouds', 'clouds.png', (0, 0, 100, 100), 'fill', {'tile': True}),
             ('ridge', 'distant-wetland-ridge.png', (0, 0, 100, 100), 'fill', {'tile': True, 'sink': 20}),   # with far-meadow's 12, which covers its base
             ('far-meadow', 'far-meadow-transition.png', (0, 0, 100, 100), 'fill', {'tile': True, 'sink': 12}),
@@ -235,7 +237,7 @@ STUDIES = {
     'grad': {
         'study': 'ljubljanski-grad', 'name': 'Ljubljanski grad — ljudska poslikava (Codex)',
         'layers': [   # aligned 1672x941 cutouts; keep the fortress attached to its wooded hill
-            ('sky', 'sky.png', (0, 0, 100, 100), 'fill', {'tile': True}),
+            ('sky', 'sky.png', (0, 0, 100, 100), 'fill', {'tile': True, 'sun': (218, 325, 30)}),
             ('clouds', 'clouds.png', (0, 0, 100, 100), 'fill', {'tile': True}),
             ('distant-basin-hills', 'distant-basin-hills.png', (0, 0, 100, 100), 'fill', {'tile': True, 'sink': 70}),
             ('ljubljana-old-town', 'ljubljana-old-town.png', (0, 0, 100, 100), 'fill', {'tile': True, 'period': 2}),
@@ -324,6 +326,16 @@ def mirrored_tile(im, left, right):
         return out, im.width
     out.paste(im, (0, 0)); out.paste(ImageOps.mirror(im), (im.width, 0))
     return out, 0
+
+
+def one_sun(im, x, y, r):
+    """the mirror image's sun (see `sun` in STUDIES) covered with the sky from both sides of it, same rows, soft-edged"""
+    x, d = im.width - x, 2 * r
+    side = lambda cx: im.crop((cx - d, y - d, cx + d, y + d))
+    mask = Image.new('L', (2 * d, 2 * d), 0)
+    ImageDraw.Draw(mask).ellipse((d - r, d - r, d + r, d + r), fill=255)
+    im.paste(Image.blend(side(x - d), side(x + d), 0.5), (x - d, y - d), mask.filter(ImageFilter.GaussianBlur(r / 5)))
+    return im
 
 
 def padded(im, period):
@@ -476,6 +488,8 @@ def build(key, composite=False):
             im, x = side_trim(im, x, cut_l, cut_r)
             im, back = mirrored_tile(im, cut_l, cut_r)
             x -= back
+            if opt.get('sun'):
+                im = one_sun(im, *opt['sun'])
         period = opt.get('period') if opt.get('tile') and not (mirror and cut_l and cut_r) else None
         if opt.get('period') and not period:
             print(f'  {lid}: cut on both sides, mirrored and not padded')
@@ -509,7 +523,7 @@ def build(key, composite=False):
                        **({'flip': True} if opt.get('flip') else {}), **({'study': opt['study']} if opt.get('study') else {}),
                        **({'tint': list(opt['tint'])} if opt.get('tint') else {}), **({'haze': list(opt['haze'])} if opt.get('haze') else {}),
                        **({'cols': list(opt['cols'])} if opt.get('cols') else {}), **({'span': opt['span']} if opt.get('span') else {}),
-                       **({'sink': opt['sink']} if opt.get('sink') else {})})
+                       **({'sink': opt['sink']} if opt.get('sink') else {}), **({'sun': list(opt['sun'])} if opt.get('sun') else {})})
     mp = ROOT / 'art/manifests' / f'{pack}.json'
     old = json.loads(mp.read_text(encoding='utf-8')) if mp.is_file() else {}
     man = {'pack': cfg['name'], 'version': '0.1.0', 'status': old.get('status', 'review'),

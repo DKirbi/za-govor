@@ -69,8 +69,8 @@ from Codex's study PNGs: resized into one 996×560 view as the composites place 
   landmarks clear of both sides are padded so they come round only every 2–3 view widths. Codex may deliver true
   seamless tiles later, which would replace the mirror joins.
 - **Lanes** follow the actors' feet in battle (`stand`) but never sink below their painted place (`riseOnly`); the
-  lane's mirror image below it lets it rise. Low front layers keep under the lowest feet (`below`). `focusY` picks the
-  band a wide desktop scene shows, so the landmark stays in view.
+  lane's mirror image below it lets it rise. Low front layers keep under the lowest feet (`below`). `whole`: a wide
+  desktop scene shows the canvas's full height, sky to road, and the tiling layers fill its sides (23 Dec 2026).
 - **CONFIRMED (Game Director, 25 Nov): Ptuj should always be winter.** Variant B now uses the nine-layer winter folk-art
   study at [`ptuj-winter-parallax`](ptuj-winter-parallax/README.md); the original summer study remains preserved.
 

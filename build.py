@@ -187,7 +187,7 @@ def background_packs():
                            'src': f'data:{mime};base64,' + base64.b64encode(raw).decode('ascii')})
             size += len(raw)
         packs[pid] = {'name': pc.get('name') or man.get('name') or pid, 'version': man.get('version', ''), 'status': man.get('status', 'draft'),
-                      'canvas': {'w': cw, 'h': ch}, 'hideRoad': bool(pc.get('hideRoad')), **({'focusY': pc['focusY']} if 'focusY' in pc else {}), 'layers': layers}
+                      'canvas': {'w': cw, 'h': ch}, 'hideRoad': bool(pc.get('hideRoad')), 'whole': bool(pc.get('whole')), 'layers': layers}
         fmt = ' WebP' if all(L['src'].startswith('data:image/webp') for L in layers) else ''
         notes.append(f"background pack {pid}: {len(layers)} layers, {cw}×{ch}, {size // 1024} KB{fmt}, status {packs[pid]['status']}"
                      + (' — large for a single-file build' if size > 1536 * 1024 else ''))

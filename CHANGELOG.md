@@ -36,6 +36,18 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.45.1 — 23 Dec 2026 · zaprta alfa · The whole painting in a computer's scene
+
+Numbered after the open pull requests 0.44.0 (start screen) and 0.45.0 (hero cards).
+
+- **The whole sky shows** (Game Director, 23 Dec 2026, from the PC demo): on a computer the 16:9 painting was enlarged to
+  the scene's width, so a short window cut off up to half of its height (1440×800: 56 % was left; Bled lost its castle and
+  the church's spire). Now its full height always shows, as on a phone, and the repeating layers fill the sides (`whole` in
+  `data/backgrounds.json`, `bgPlace` in `src/backgrounds.js`; `focusY` is gone). The scene and the deck keep their sizes, so
+  nothing moves between the road and a battle.
+- **Flaws the wider view uncovered:** one sun instead of two over Ljubljansko barje and Ljubljanski grad, no strip of sky
+  between Peca's trees, no upside-down flowers in Bled's grass in battle.
+
 ## 0.43.0 — 22 Dec 2026 · zaprta alfa · Every hero card: 15 character cards, all 45 skill cards
 
 Same branch. Game Director: "we want all of the hero cards that have been created for our heroes".
