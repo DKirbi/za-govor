@@ -595,7 +595,11 @@ body.mobile .gbg { grid-template-columns: 1fr; }
 /* the hero's card: the front sizes to its painting and plate (the name always sits on the plate, under the painting);
    the back lies over it and scrolls when the story is longer (Game Director, 27 Nov 2026) */
 .flip { perspective: 1100px; width: 100%; max-width: 400px; justify-self: center; }
-.flip.folk-card-rework { max-width: 460px; height: 400px; }
+:root { --thumb: 105px; --cardh: 400px; }   /* a skill's small card, and the height of the hero's card, everywhere */
+body.mobile { --thumb: 72px; --cardh: 420px; }
+body.mobile .card-back-skill { gap: 10px; }
+body.mobile .hc-back p { font-size: 13px; line-height: 1.36; }
+.flip.folk-card-rework { max-width: 460px; height: var(--cardh); }
 .flip.folk-card-rework .flip-in { height: 100%; }
 .flip-in { position: relative; width: 100%; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3, 1.3, .5, 1); }
 .flip.back .flip-in { transform: rotateY(180deg); }
@@ -618,28 +622,31 @@ body.mobile .gbg { grid-template-columns: 1fr; }
 .face.front .mv em.on { background: #2a1a12; color: #f6efdc; }
 .face.front .mv em.off { background: transparent; color: #6b5a3e; border-style: dashed; border-color: #8a7658; }
 .face.front .mv em i { font-style: normal; color: #f4c552; margin-left: 4px; font-size: .85em; letter-spacing: -1px; }
-.face.rear { transform: rotateY(180deg); padding: 14px 16px 0; display: flex; flex-direction: column; color: #271d15; background: #fffaf0; }
-.face.rear h4 { font-size: 17px; margin: 0 0 8px; border-bottom: 2px solid #d7b86b; padding-bottom: 6px; display: flex; justify-content: space-between; align-items: baseline; }
-.face.rear h4 small { font-size: 11.5px; font-weight: 500; font-family: system-ui, sans-serif; }
-.face.rear .rsub { font-style: italic; color: #4a3220; }
-.face.rear p { margin: 0 0 7px; font-size: 14px; line-height: 1.48; }
+.face.rear { transform: rotateY(180deg); }
+/* the back of the hero's card, on the hero screens and full screen */
+.hc-back { padding: 12px 16px 0; display: flex; flex-direction: column; color: #271d15; background: #fffaf0; }
+.hc-back h4 { font-size: 17px; margin: 0 0 8px; border-bottom: 2px solid #d7b86b; padding-bottom: 6px; display: flex; justify-content: space-between; align-items: baseline; }
+.hc-back h4 small { font-size: 11.5px; font-weight: 500; font-family: system-ui, sans-serif; }
+.hc-back p { margin: 0 0 7px; font-size: 13.5px; line-height: 1.4; }
 /* the back's two tabs (Game Director, 22 Dec 2026): the name and the tabs stay, only the open tab's text scrolls */
 .cb-tabs { flex: none; display: flex; border-bottom: 1px solid #d9c89f; }
 .cb-tab { flex: 1 1 0; min-height: 44px; padding: 6px 8px; border: 0; border-bottom: 3px solid transparent; background: none; color: #6d5b44; font: 600 13.5px system-ui, sans-serif; cursor: pointer; }
 .cb-tab[aria-selected="true"] { color: #271d15; border-bottom-color: #a87a1c; }
-.cb-tab:focus-visible, .cb-panel:focus-visible { outline: 2px solid #755316; outline-offset: -2px; }
-.cb-panel { flex: 1 1 0; min-height: 0; overflow: auto; margin: 0 -16px; padding: 8px 16px 12px; color-scheme: light; scrollbar-width: thin; scrollbar-color: #c9ab63 transparent; }
+.cb-tab:focus-visible { outline: 2px solid #755316; outline-offset: -2px; }
+.cb-panel { flex: 1 1 0; min-height: 0; overflow: auto; padding: 10px 0 8px; color-scheme: light; scrollbar-width: thin; scrollbar-color: #c9ab63 transparent; }
+.cb-vescine { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); padding: 0; }
 .cb-panel[hidden] { display: none; }
 .cb-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .cb-panel .card-back-skill:first-child { border-top: 0; }
 .cb-level { --c: #8a5f12; flex: none; display: inline-flex; align-items: center; gap: 6px; font: 600 12px system-ui, sans-serif; color: #5a4120; }
 .cb-level.off { font-weight: 400; font-style: italic; color: #6d5b44; }
-.card-back-skill { padding: 5px 0; border-top: 1px solid #e8ddc4; }
+.card-back-skill { display: grid; grid-template-columns: var(--thumb) minmax(0, 1fr); gap: 12px; align-items: center; border-top: 1px solid #e8ddc4; }
 .card-back-skill b { font-family: system-ui, sans-serif; font-size: 13px; }
-.card-back-skill p { margin: 2px 0 0 !important; }
-.card-back-trivia { margin-top: 8px; padding-top: 3px; border-top: 1px solid #d9c89f; }
+.hc-back .card-back-skill p { margin: 2px 0 0; }
+.hc-back .rsub { margin: 0 0 7px; font-style: italic; font-size: 13.5px; color: #4a3220; }
+.cb-note { color: #6d5b44; font: 12px system-ui, sans-serif; }
 .hm-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-@media (max-width: 760px) { .hm-body { grid-template-columns: 1fr; } .spirit { height: 210px; } .spirit .hero.spr { --px: 3px; } .spirit::before { width: 150px; height: 150px; margin-left: -75px; } .flip.folk-card-rework { height: 390px; } }
+@media (max-width: 760px) { .hm-body { grid-template-columns: 1fr; } .spirit { height: 210px; } .spirit .hero.spr { --px: 3px; } .spirit::before { width: 150px; height: 150px; margin-left: -75px; } }
 body.mobile .hm-body { grid-template-columns: 1fr; padding: 12px; } body.mobile .spirit { height: 200px; } body.mobile .spirit .hero.spr { --px: 3px; }
 body.mobile .spirit::before { width: 150px; height: 150px; margin-left: -75px; } body.mobile .hm h2 { font-size: 22px; }
 @media (prefers-reduced-motion: reduce) { .spirit .sp, .spirit::before, .spirit .mote, .spirit.cursed .hero.spr, .character-card-art::after { animation: none !important; } .spirit.cursed .hero.spr { filter: none; } .flip-in { transition: none; } }
@@ -1312,7 +1319,7 @@ body.mobile .skillbtn { min-height: 40px; padding: 6px 12px; }
 .sk-pts.on { border-color: var(--gold); color: var(--gold); font-weight: 700; }
 /* a skill's card: a full border in the hero's colour around the whole card (Game Director, 27 Nov 2026), dashed while
    the skill is not learned yet */
-.sk { border: 2px solid var(--c); border-radius: 10px; padding: 10px 12px; background: var(--panel2); }
+.sk { display: grid; grid-template-columns: var(--thumb) minmax(0, 1fr); gap: 12px; align-items: start; border: 2px solid var(--c); border-radius: 10px; padding: 10px 12px; background: var(--panel2); }
 .sk.off { border-style: dashed; border-color: color-mix(in srgb, var(--c) 75%, transparent); background: transparent; }
 .sk-head { display: flex; align-items: center; gap: 8px; }
 .sk-head b { font-size: 15px; }
@@ -1562,10 +1569,7 @@ body.mobile .report .rp-close { min-height: 44px; }
 .achreset { margin-top: 12px; }
 .achreset .btn.sure { border-color: var(--bad, #c55); color: #ffb4b4; }
 /* ---------------------------------------------------------------- the hero screen's skill cards and the full-screen card */
-.skillcards .sc-lead { margin: 0 0 8px; font-size: 12px; }
-.skillcards ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.sc { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: center; }
-.sc-open { padding: 0; border: 0; background: none; cursor: zoom-in; display: block; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 0 #1c110b, 0 8px 18px rgba(0,0,0,.45); }
+.sc-open { padding: 0; border: 0; background: none; cursor: zoom-in; display: block; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
 .sc-open img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 .sc-open:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .sc-board { aspect-ratio: 3 / 2; border-radius: 6px; display: grid; place-items: center; font: 800 22px/1 serif; color: #5d5448; letter-spacing: .1em;
@@ -1574,20 +1578,7 @@ body.mobile .report .rp-close { min-height: 44px; }
 .sc-pic .sc-open { width: 100%; }
 .sc-pic.locked { border-radius: 6px; overflow: hidden; }
 .sc-pic.locked img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; filter: grayscale(1) brightness(.82); }
-.sc-pic.locked small { position: absolute; left: 6px; bottom: 6px; padding: 2px 8px; border-radius: 99px; background: rgba(20, 16, 12, .82); color: #f0e6d2; font: 600 11.5px system-ui, sans-serif; }
-.card-back-skill .sc-pic { width: min(100%, 300px); margin: 8px auto 10px; }
-.sc-cap { display: grid; gap: 3px; font-size: 12px; color: var(--dim); line-height: 1.35; }
-.sc-cap b { font-size: 14px; color: var(--ink, #f0e6d2); }
-@media (max-width: 760px) { .sc { grid-template-columns: 120px 1fr; } }
-/* Veščine: the three cards in one row under the skills (their texts are in the list above) */
 .train-main { display: grid; gap: 16px; min-width: 0; }
-.skillcards.compact .sc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
-.skillcards.compact ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.skillcards.compact .sc { grid-template-columns: 1fr; align-items: start; gap: 6px; }
-.skillcards.compact .sc-cap { gap: 2px; }
-.skillcards.compact .sc-cap b { font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
-.skillcards.compact .sc-board { font-size: 16px; }
-body.mobile .skillcards.compact ul { gap: 8px; }
 .cardview { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 16px; background: rgba(8,8,12,.95); cursor: zoom-out; outline: none; }
 .cardview figure { margin: 0; display: grid; gap: 10px; justify-items: center; max-width: min(96vw, 1100px); }
 .cardview figure > img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 150px); aspect-ratio: 3 / 2; border-radius: 8px; box-shadow: 0 18px 50px rgba(0,0,0,.7); }
@@ -1851,9 +1842,6 @@ body.mobile .cv2 .cv-foot { justify-content: center; text-align: center; }
   padding: clamp(28px, 5cqw, 54px) clamp(14px, 3cqw, 30px) clamp(12px, 2.4cqw, 24px); background: linear-gradient(transparent, rgba(20,13,9,.9)); }
 .cv2 .cv-heroplate > b { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; color: #f4c552; font-size: clamp(22px, 5cqw, 44px); line-height: 1.05; text-shadow: 0 2px 4px #160e08; }
 .cv2 .cv-heroplate > small { font-style: italic; color: #fff8e9; font-size: clamp(12px, 2cqw, 18px); text-shadow: 0 1px 3px #160e08; }
-.cv2 .cv-hero-sheet { border-color: #d3a33a; background: #fffaf0; color: #271d15; }
-.cv2 .cv-hero-sheet > small { color: #6d5b44; }
-.cv2 .cv-hero-sheet .cv-text { display: block; margin: 0 0 7px; }
 .cv2 .cv-moves { display: flex; flex-wrap: wrap; gap: clamp(5px, 1cqw, 10px); font-family: system-ui, sans-serif; font-size: clamp(11px, 1.8cqw, 16px); }
 .cv2 .cv-moves em { font-style: normal; display: inline-flex; align-items: center; gap: .5em; background: #2a1a12; color: #f6efdc; border-radius: 99px; padding: .3em .95em; }
 .cv2 .cv-moves em i { font-style: normal; color: var(--c); font-size: .75em; letter-spacing: -1px; }
@@ -1982,9 +1970,6 @@ body.mobile .belt-toasts { left: 10px; right: 10px; }
 .sc-pic.tbd .sc-board { place-content: center; gap: 5px; text-align: center; color: color-mix(in srgb, var(--c) 55%, #d8c9a8);
   background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--c) 18%, #2c2620), #15120f); }
 .sc-pic.tbd .sc-num { font: 800 26px/1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .06em; }
-.sc-pic.tbd .sc-board small { font: 600 10.5px/1.2 system-ui, sans-serif; letter-spacing: .04em; color: #8d8270; }
-.skillcards.compact .sc-pic.tbd .sc-num { font-size: 18px; }
-.skillcards.compact .sc-pic.tbd .sc-board small { font-size: 9.5px; }
 
 /* ============================================================ formation: three on a side in two columns with depth
    (renderParty, renderEnemies; Game Director, 6 Dec 2026). --w is the step between columns, --r how much higher the far
@@ -2199,16 +2184,11 @@ body.mobile .battle .puzzle { padding: 8px; }
 body.mobile .battle .mesh { gap: 5px; --tile-size: calc((min(100vw, 430px) - 20px - 18px - 25px) / 6); }
 body.mobile .winfo:has(> .props:not([style*="none"])) { height: 36px; }   /* proposals are thumb-size buttons */
 
-/* ---------- Painted character cards: the reading side (22 Dec 2026) ---------- */
-.cv2 .cv-hero-sheet { gap: clamp(4px, 1cqw, 10px); }
-.cv2 .cv-hero-sheet .cv-name { color: #271d15; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; line-height: 1.1; }
-.cv2 .cv-hero-sheet h5 { margin: 4px 0; color: #755316; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; }
-/* a phone held upright: the painting stays 3:2, its back is as tall as the text needs room for */
-@media (orientation: portrait) {
-  body.mobile .cv2.hero-cv .cv-back { inset: 50% 0 auto; height: min(62dvh, 540px); margin-top: calc(min(62dvh, 540px) / -2); }
-}
+/* ---------- Painted character cards, full screen: the back is the hero screens' own back, at the same size ---------- */
+.cv2.hero-cv .cv-card { cursor: default; }
+.cv2.hero-cv .cv-front, .cv2.hero-cv .cv-back { cursor: pointer; }
+.cv2.hero-cv .cv-back { inset: 50% auto auto 50%; width: min(460px, 100%); height: var(--cardh); margin: calc(var(--cardh) / -2) 0 0 calc(min(460px, 100%) / -2); border: 3px solid #d3a33a; }
+.cv2.hero-cv .hc-back { height: 100%; text-align: left; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
 /* the hero screen: the plate fills the card's fixed height, so no gap opens under it */
 .folk-card-rework .face.front { height: 100%; grid-template-rows: auto 1fr; }
-body.mobile .flip.folk-card-rework { height: 350px; }
-body.mobile .face.rear .rsub { display: none; }   /* the heading above says it; the three skills need the room */
 body.mobile .train-character-card { max-width: 200px; }

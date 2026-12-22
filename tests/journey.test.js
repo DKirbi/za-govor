@@ -189,9 +189,8 @@ run(async () => {
   check(s.screen === 'travel' && /Vodnjak/.test(s.prompt || '') && wellAfter.length === 1 && wellAfter[0] === 'Veščine', 'back at the well with no points left, Veščine is still there, without a count', JSON.stringify({ prompt: s.prompt, wellAfter }));
   await page.evaluate(() => window.__ZG.S.run.prompt.actions.find(a => a.label === 'Veščine').fn()); await sleep(300);
   const look = await page.evaluate(() => ({ screen: window.__ZG.S.screen, acts: document.querySelectorAll('.train .sk-act .btn').length, why: [...document.querySelectorAll('.train .sk-act .muted')].map(e => e.textContent),
-    states: [...document.querySelectorAll('.train .sk .sk-state')].map(e => e.textContent), cards: document.querySelectorAll('.train .skillcards.compact li').length,
-    head: (document.querySelector('.train .skillcards .sc-head') || {}).textContent || '' }));
-  check(look.screen === 'train' && look.acts === 0 && look.why.length === 0 && look.states.length === 3 && look.states.every(t => /^stopnja \d/.test(t)) && look.cards === 3 && /^Karte veščin/.test(look.head),
+    states: [...document.querySelectorAll('.train .sk .sk-state')].map(e => e.textContent), cards: document.querySelectorAll('.train .sk > .sc-pic').length }));
+  check(look.screen === 'train' && look.acts === 0 && look.why.length === 0 && look.states.length === 3 && look.states.every(t => /^stopnja \d/.test(t)) && look.cards === 3,
     'with no points Veščine shows the skills with their stopnje and the three skill cards, nothing to buy', JSON.stringify(look));
   await shot('journey-03b-skills-look');
   await page.keyboard.press('Escape'); await sleep(300);

@@ -29,10 +29,10 @@ run(async () => {
 
   // ---------------------------------------------------------------- the catalogue
   const cat = await ev(() => { const A = window.__ZG.ACH.achievements;
-    return { n: A.length, groups: [...new Set(A.map(a => a.group))], story: A.filter(a => a.group === 'Zgodbe').length, hidden: A.filter(a => a.hidden).map(a => a.id),
+    return { n: A.length, skill: A.filter(a => a.skill && a.icon).length, groups: [...new Set(A.map(a => a.group))], story: A.filter(a => a.group === 'Zgodbe').length, hidden: A.filter(a => a.hidden).map(a => a.id),
       typed: A.every(a => a.rule && (a.rule.count || a.rule.set || a.rule.event)), tiers: [...new Set(A.map(a => a.tier))], party: A.find(a => a.id === 'druzina-ostane-skupaj').text }; });
-  check(cat.n === 67 && cat.story === 15 && cat.hidden.join() === 'zlatorogova-zapuscina,zadnja-beseda' && cat.typed && cat.tiers.join() === 'bronasta,srebrna,zlata',
-    'data/achievements.json: 67 achievements with typed rules (15 story cards, 6 duel cards since 30 Nov, two hidden), bronasta, srebrna, zlata', JSON.stringify(cat));
+  check(cat.n === 112 && cat.skill === 45 && cat.story === 15 && cat.hidden.join() === 'zlatorogova-zapuscina,zadnja-beseda' && cat.typed && cat.tiers.join() === 'bronasta,srebrna,zlata',
+    '112 achievements with typed rules: 67 in data/achievements.json and one for each of the 45 skill cards (15 story cards, 6 duel cards since 30 Nov, two hidden), bronasta, srebrna, zlata', JSON.stringify(cat));
   check(/trije/.test(cat.party), 'Družina ostane skupaj asks for the party of three', cat.party);
 
   // ---------------------------------------------------------------- test mode and practice battles do not count
@@ -62,13 +62,13 @@ run(async () => {
   const fired = Object.keys(p1.cards.skill), knownNow = await ev(() => { const Z = window.__ZG; return Z.HEROES.flatMap((hr, k) => [1, 2, 3].filter(t => Z.S.heroes[k].sk[t - 1] > 0).map(t => hr.id + ':' + t)); });
   check(fired.length >= 1 && fired.every(k => knownNow.includes(k)), 'a skill\'s card is collected the first time the skill fires in a journey battle (8 Dec 2026), not on joining', JSON.stringify({ fired, knownNow, w1 }));
   check(card && card.img, 'the battle card shows Codex\'s painting by default (no setting, no address)', JSON.stringify(card));
-  check(/^(Dosežek: Prva beseda|Nova karta: )/.test(toast1), 'a short toast, never a dialog: the first unlock is on screen', toast1);
+  check(/^(Dosežek: Prva beseda|Dosežek · nova karta: )/.test(toast1), 'a short toast, never a dialog: the first unlock is on screen', toast1);
   check(col && col.right <= 12 && col.top > 0.3 && col.top < 0.55 && col.pe === 'none', 'the toasts stand at the middle of the right side and let taps through', JSON.stringify(col));
   const queued = await ev(async () => { const seen = new Map(), t0 = Date.now(); let most = 0;
     while (Date.now() - t0 < 7400) { const ts = document.querySelectorAll('.ach-stack .ach-toast'); most = Math.max(most, ts.length);
       ts.forEach(t => { const k = t.getAttribute('aria-label'); if (!seen.has(k)) seen.set(k, Date.now()); }); await new Promise(r => setTimeout(r, 100)); }
     const at = [...seen.values()]; return { seen: [...seen.keys()], most, gap: at.length > 1 ? at[1] - at[0] : null }; });
-  check(queued.seen.length >= 2 && queued.seen.some(t => /^Nova karta: .+ · (Martin Krpan|Kurent)$/.test(t)) && queued.seen.some(t => /Prva beseda/.test(t)) && queued.most === 1,
+  check(queued.seen.length >= 2 && queued.seen.some(t => /^Dosežek · nova karta: .+ · (Martin Krpan|Kurent)$/.test(t)) && queued.seen.some(t => /Prva beseda/.test(t)) && queued.most === 1,
     'several unlocks at once: one toast at a time, never two on screen', JSON.stringify(queued));
   // two new ones when none is showing: the first stays three seconds, then the second takes its place
   const timing = await ev(async () => { const Z = window.__ZG, wait = ms => new Promise(r => setTimeout(r, ms)), q = l => [...document.querySelectorAll('.ach-stack .ach-toast')].find(t => t.getAttribute('aria-label') === l);
@@ -114,25 +114,37 @@ run(async () => {
     return { groups: q('.achs .achgroup h3').map(h => h.firstChild.textContent), got: q('.ach.got').length, bars: q('.ach .ach-bar').length,
       secret: q('.ach.secret b').slice(0, 1).map(b => b.firstChild.textContent), tier: (document.querySelector('.ach.got .ach-tier') || {}).textContent,
       lockedStory: q('.storycards .ach.secret').length, count: document.querySelector('.achs h2 .tag').textContent }; });
-  check(pg.groups.join() === 'Besede,Pošasti,Pot,Druščina,Spopadi,Skrivnost,Karte zgodb,Karte spopadov bogov' && pg.got >= 2 && pg.bars > 10 && pg.secret[0] === '???' && pg.tier === 'bronasta' && pg.lockedStory >= 10 && /^\d+ od 67$/.test(pg.count),
+  check(pg.groups.join() === 'Besede,Pošasti,Pot,Druščina,Spopadi,Skrivnost,Karte veščin,Karte zgodb,Karte spopadov bogov' && pg.got >= 2 && pg.bars > 10 && pg.secret[0] === '???' && pg.tier === 'bronasta' && pg.lockedStory >= 10 && /^\d+ od 112$/.test(pg.count),
     'Dosežki in junaki: groups, tier tags, progress bars, ??? for secrets and for the cards of heroes not met', JSON.stringify(pg));
 
   // ---------------------------------------------------------------- the hero screen: bio ↔ skill cards, a card full screen
   await ev(() => { const Z = window.__ZG; Z.go('hero', { kind: 'codex', ids: ['krpan'], crumb: 'Nazaj', next: () => Z.go('heroes') }); }); await sleep(300);
   const hs = await ev(async () => { const q = s => [...document.querySelectorAll(s)], Z = window.__ZG, wait = ms => new Promise(r => setTimeout(r, ms));
     const h0 = document.querySelector('.hm-body').offsetHeight; q('.hm-actions .btn')[0].click(); await wait(100);
-    const out = { buttons: q('.hm-actions .btn').length, steady: document.querySelector('.hm-body').offsetHeight === h0, under: q('.card-back-skill').every(x => x.lastChild.classList.contains('sc-pic')),
-      open: q('#cbp-vescine .sc-open img').length, locked: q('#cbp-vescine .sc-pic.locked img').length, want: [1, 2, 3].filter(t => t === 1 || Z.hasSkillCard('krpan', t)).length, qs: /\?\?\?/.test(document.querySelector('#cbp-vescine').textContent) };
+    const rows = q('#cbp-vescine .card-back-skill'), P = document.querySelector('#cbp-vescine');
+    const out = { buttons: q('.hm-actions .btn').length, steady: document.querySelector('.hm-body').offsetHeight === h0, first: rows.every(x => x.firstChild.classList.contains('sc-pic')),
+      equal: Math.max(...rows.map(r => r.offsetHeight)) - Math.min(...rows.map(r => r.offsetHeight)) <= 1, fits: P.scrollHeight <= P.clientHeight && rows.every(r => r.lastChild.offsetHeight <= r.clientHeight), n: rows.length };
     document.querySelector('#cbp-vescine .sc-open').click(); await wait(100); out.viewer = !!document.querySelector('.cardview img'); out.back = document.querySelector('.flip').classList.contains('back');
     return out; });
   await page.keyboard.press('Escape'); await sleep(150);
   const closed = await ev(() => !document.querySelector('.cardview'));
-  check(hs && hs.buttons === 1 && hs.steady && hs.under && hs.open === hs.want && hs.open + hs.locked === 3 && !hs.qs, 'the back of the hero\'s card: each skill\'s card under it, collected ones in colour, the rest black and white; the height stays', JSON.stringify(hs));
+  check(hs && hs.buttons === 1 && hs.steady && hs.first && hs.equal && hs.fits && hs.n === 3, 'the back of the hero\'s card: three equal rows, a small card before each skill, nothing scrolls, the height stays', JSON.stringify(hs));
   check(hs && hs.viewer && hs.back && closed, 'a tapped card opens full screen without turning the hero\'s card; Esc closes it', JSON.stringify({ hs, closed }));
-  // a hero whose cards are all still to collect: the first in colour, the other two black and white (Game Director, 22 Dec 2026)
-  const fresh = await ev(() => { const Z = window.__ZG, keep = Z.ACHP.cards.skill; Z.ACHP.cards.skill = {}; Z.go('hero', { kind: 'codex', ids: ['jurij'], crumb: 'Nazaj', next: () => Z.go('heroes') });
-    const out = [...document.querySelectorAll('#cbp-vescine .sc-pic')].map(x => x.classList.contains('locked') ? getComputedStyle(x.querySelector('img')).filter : 'open'); Z.ACHP.cards.skill = keep; return out; });
-  check(fresh.length === 3 && fresh[0] === 'open' && fresh.slice(1).every(f => /grayscale\(1\)/.test(f)), 'Zeleni Jurij with no cards collected: the first in colour, the others black and white', JSON.stringify(fresh));
+  // in colour once the skill is unlocked, not when it is first used (Game Director, 22 Dec 2026)
+  const fresh = await ev(async () => { const Z = window.__ZG, keep = JSON.stringify(Z.ACHP.cards.skill), out = {}; Object.keys(Z.ACHP.cards.skill).forEach(k => delete Z.ACHP.cards.skill[k]);
+    const see = () => [...document.querySelectorAll('#cbp-vescine .sc-pic')].map(x => x.classList.contains('locked') ? getComputedStyle(x.querySelector('img')).filter.includes('grayscale(1)') ? 'bw' : '?' : 'open').join();
+    const show = kind => Z.go('hero', { kind, ids: ['jurij'], crumb: 'Nazaj', next: () => {} });
+    Z.S.testMode = false; Z.newRun('jurij'); show('look'); out.start = see(); Z.S.heroes[0].pts = 1; Z.spendPoint(0, 2); show('look'); out.learned = see();
+    Z.newRun('jurij'); show('look'); out.next = see(); Z.resetRun(); show('codex'); out.codex = see(); Object.assign(Z.ACHP.cards.skill, JSON.parse(keep)); return out; });
+  check(fresh.start === 'open,bw,bw' && fresh.learned === 'open,open,bw' && fresh.next === 'open,bw,bw' && fresh.codex === 'open,open,bw',
+    'a skill\'s card turns to colour when the skill is unlocked: on a journey by what the hero knows now, outside one by what they ever learned', JSON.stringify(fresh));
+  // the text of every hero fits its row, and the trivia its tab, on a computer and on a 360 px phone
+  const fitAll = () => ev(() => { const Z = window.__ZG, bad = []; Z.CHARS.forEach(c => { Z.go('hero', { kind: 'codex', ids: [c.id], next: () => {} }); document.querySelector('.hm-actions .btn').click();
+    const a = document.querySelector('#cbp-vescine'); if (a.scrollHeight > a.clientHeight || [...a.children].some(r => r.lastChild.offsetHeight > r.clientHeight)) bad.push(c.id);
+    document.querySelector('#cbt-zanimivosti').click(); const z = document.querySelector('#cbp-zanimivosti'); if (z.scrollHeight > z.clientHeight) bad.push(c.id + ' z'); }); return bad.join(); });
+  const fitPc = await fitAll(), vp = page.viewport(); await ev(() => window.__ZG.setLayout(true)); await page.setViewport({ width: 360, height: 740 }); await sleep(300);
+  const fitPh = await fitAll(); await ev(() => window.__ZG.setLayout(false)); await page.setViewport(vp); await sleep(300);
+  check(!fitPc && !fitPh, 'all fifteen backs fit without a scrollbar, on a computer and on a 360 px phone', JSON.stringify({ fitPc, fitPh }));
   // the card turns over (tap) to its back: the skill at each stopnja and when it was won; ✕ Zapri on top closes it
   const turn = await ev(async () => { const Z = window.__ZG, wait = ms => new Promise(r => setTimeout(r, ms));
     Z.openSkillCard('krpan', 1); await wait(80); const v = document.querySelector('.cv2'); if (!v) return null;
@@ -159,7 +171,7 @@ run(async () => {
   const h1 = await ev(async () => { const Z = window.__ZG; Z.newRun('kurent'); Z.go('travel'); await new Promise(r => setTimeout(r, 250)); const v = document.querySelector('.cv2');
     return v && { hero: v.classList.contains('hero-cv'), reveal: v.classList.contains('reveal'), kicker: v.querySelector('.cv-kicker').textContent, name: (v.querySelector('.cv-heroplate b') || {}).textContent,
       board: !!v.querySelector('.cv-front .cv-board img'), moves: [...v.querySelectorAll('.cv-moves em')].map(e => e.textContent.replace(/●/g, '')),
-      skillDescriptions: v.querySelectorAll('.cv-back .card-back-skill').length, story: v.querySelectorAll('.cv-back .cv-text').length,
+      skillDescriptions: v.querySelectorAll('.cv-back .card-back-skill').length, story: v.querySelectorAll('.cv-back .cb-zanimivosti p').length, tabs: [...v.querySelectorAll('.cv-back .cb-tab')].map(b => b.textContent).join(),
       held: Z.G.card && document.body.classList.contains('held'), next: !!v.querySelector('.cv-foot .cv-next .cv-key svg'), nextText: (v.querySelector('.cv-next') || {}).textContent,
       seen: !!Z.ACHP.seen.hero.kurent, skills: Object.keys(Z.ACHP.cards.skill) }; });
   await page.keyboard.press('Enter'); await sleep(100);
@@ -168,7 +180,7 @@ run(async () => {
   const spun = await ev(() => !!document.querySelector('.cv2.turned'));
   await page.keyboard.press('Enter'); await sleep(150);
   const after1 = await ev(() => ({ open: !!document.querySelector('.cv2'), card: window.__ZG.G.card, held: document.body.classList.contains('held'), bag: !!window.__ZG.S.bagEl }));
-  check(h1 && h1.hero && h1.reveal && h1.kicker === 'Prvo srečanje · junak' && h1.name === 'Kurent' && h1.board && h1.moves.join() === 'Ježevka,Zvonci,Pregon zime' && h1.skillDescriptions === 3 && h1.story >= 1 && h1.seen && !h1.skills.length,
+  check(h1 && h1.hero && h1.reveal && h1.kicker === 'Prvo srečanje · junak' && h1.name === 'Kurent' && h1.board && h1.moves.join() === 'Ježevka,Zvonci,Pregon zime' && h1.skillDescriptions === 3 && h1.tabs === 'Veščine,Zanimivosti' && h1.story >= 1 && h1.seen && !h1.skills.length,
     'a journey begins: the starter\'s card flashes in with painted folk art, three skill descriptions and sourced trivia; no skill card yet', JSON.stringify(h1));
   check(h1 && h1.held && h1.next && h1.nextText === 'Naprej', 'while a card is up the game holds; on a computer Naprej with the Enter key stands under it', JSON.stringify(h1));
   check(early && spun && !after1.open && !after1.card && !after1.held && !after1.bag, 'Enter does not throw away a card that is still landing; Space turns it; then Enter goes on and the game runs again', JSON.stringify({ early, spun, after1 }));
@@ -200,9 +212,16 @@ run(async () => {
   check(s2 && s2.kicker === 'Nova karta veščine' && /^Lipov kij \(Martin Krpan\)/.test(s2.label) && s2.opacity > 0.9 && s2.got && s2.key && s2.t === s1.t,
     'then the skill\'s card flashes in (collected now); the Enter that sent the word does not close it; no clock runs under it', JSON.stringify({ s1t: s1.t, s2 }));
   check(!s3.open && !s3.card && s3.t > s1.t, 'Enter goes on, and the battle runs again', JSON.stringify(s3));
+  // left alone, a skill's first card goes by itself after about three seconds and the achievement's toast follows
+  const flash = await ev(async () => { const Z = window.__ZG, wait = ms => new Promise(r => setTimeout(r, ms)); for (let i = 0; i < 80 && document.querySelector('.ach-toast'); i++) await wait(100);   // the toasts before it
+    Z.S.heroes[0].sk = [1, 1, 0]; const t0 = performance.now(); Z.encSkill('krpan', 2); await wait(1500); const up = !!document.querySelector('.cv2'), quiet = !document.querySelector('.ach-toast');
+    while (document.querySelector('.cv2') && performance.now() - t0 < 8000) await wait(50); const ms = Math.round(performance.now() - t0); await wait(60);
+    const t = document.querySelector('.ach-toast'); return { up, quiet, ms, toast: t && t.getAttribute('aria-label'), ach: !!Z.ACHP.unlocked['karta-krpan-2'], held: Z.G.card }; });
+  check(flash.up && flash.quiet && flash.ms > 2800 && flash.ms < 5000 && /Kmečka moč · Martin Krpan/.test(flash.toast || '') && flash.ach && !flash.held,
+    'a skill\'s first card leaves by itself; the game goes on and the achievement\'s toast follows', JSON.stringify(flash));
   const s4w = await playWord(); await sleep(700);
   const s4 = await ev(() => ({ open: !!document.querySelector('.cv2'), card: window.__ZG.G.card, n: Object.keys(window.__ZG.ACHP.cards.skill).length }));
-  check(s4w && !s4.open && !s4.card && s4.n === 1, 'the same skill again: no card, no hold', JSON.stringify(s4));
+  check(s4w && !s4.open && !s4.card && s4.n === 2, 'the same skill again: no card, no hold', JSON.stringify(s4));
   const kept = await ev(() => JSON.stringify(window.__ZG.S.run.got || []));
   check(kept.includes('{"c":"krpan","t":1}'), 'the journey keeps every card and achievement it unlocked', kept);
   await ev(() => { const Z = window.__ZG; Z.B.over = true; Z.S.mode = 'calm'; });

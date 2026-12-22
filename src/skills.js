@@ -52,7 +52,7 @@ const canLearn = (st, t) => !!st && heroPts(st) > 0 && st.sk[t - 1] === 0 && (t 
 const canUpgrade = (st, t) => !!st && heroPts(st) > 0 && st.sk[t - 1] > 0 && st.sk[t - 1] < MAX_RANK;
 function spendPoint(k, t) {
   const st = S.heroes[k]; if (!(canLearn(st, t) || canUpgrade(st, t))) return false;
-  st.pts--; st.sk[t - 1]++;
+  st.pts--; st.sk[t - 1]++; achLearned(HEROES[k].id, t);
   return true;
 }
 const partyPoints = () => poolPts();
@@ -80,7 +80,7 @@ function skillPanel(id, st, { train = null } = {}) {
       const act = train && inRun ? (canLearn(st, t) ? ['Nauči se', () => train(t)] : canUpgrade(st, t) ? [`Na stopnjo ${l + 1}`, () => train(t)] : null) : null;
       // with no point to spend Veščine is only a place to look (29 Nov 2026): no »Ni točk« under every skill
       const why = train && inRun && !act && heroPts(st) > 0 ? (l >= MAX_RANK ? 'Najvišja stopnja' : !known && t > 1 && !lv(t - 1) ? `Najprej veščina ${t - 1}` : 'Ni točk') : null;
-      return h('section', { class: 'sk' + (known ? ' on' : ' off'), style: { '--c': ch.c } },
+      return h('section', { class: 'sk' + (known ? ' on' : ' off'), style: { '--c': ch.c } }, skillCardPic(id, t, st), h('div', { class: 'sk-body' },
         h('div', { class: 'sk-head' },
           h('span', { class: 'sk-dots', title: `beseda ${LEN_INS(t)} te barve`, 'aria-label': `veščina ${t}`, style: { '--c': dotC } }, Array.from({ length: t }, () => h('i'))),
           h('b', {}, ch.moves[t - 1]),
@@ -89,7 +89,7 @@ function skillPanel(id, st, { train = null } = {}) {
         h('ol', { class: 'sk-ups' }, (rev ? [2, 3] : tags).map((tg, i) => h('li', { class: l >= i + 2 ? 'on' : '' },
           h('i', { 'aria-hidden': 'true' }), h('b', {}, `Stopnja ${i + 2}`), ' ', fxText(rev ? rankText(id, t, i + 2) : rankLine(i + 2, tg))))),
         train && inRun && (act || why) ? h('div', { class: 'sk-act' },
-          act ? h('button', { class: 'btn small primary', onclick: act[1] }, act[0], h('span', { class: 'cost' }, '1 točka')) : h('span', { class: 'muted' }, why)) : null);
+          act ? h('button', { class: 'btn small primary', onclick: act[1] }, act[0], h('span', { class: 'cost' }, '1 točka')) : h('span', { class: 'muted' }, why)) : null));
     }));
 }
 
@@ -144,6 +144,6 @@ function renderTrain(arg) {
         h('div', { class: 'character-card-art' }, h('img', { src: characterCard.src, alt: characterCard.alt, draggable: 'false' })),
         h('div', { class: 'train-card-caption' }, h('b', {}, hr.name), h('span', {}, 'Pripovedna karta')))
         : h('div', { class: 'spirit small' }, spriteEl(hr.id, hr.c)),
-      h('div', { class: 'train-main' }, skillPanel(hr.id, st, { train }), skillCardsView(hr.id)))));
+      h('div', { class: 'train-main' }, skillPanel(hr.id, st, { train })))));
   focusPage();
 }

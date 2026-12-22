@@ -48,6 +48,9 @@ counters and sets kept in the local profile (`zg-dosezki`), plus the skill cards
 
 - **It fits every platform.** 60 is above Google's 40, below Apple's 100. Apple's 100 is the real ceiling: the
   achievements that come with §13 (more on the harder tiers) and new mini-bosses must fit under it.
+- **CONFLICT, OPEN (22 Dec 2026):** the Game Director decided that every skill card is an achievement. In the game that
+  makes 112 (67 + 45), above Apple's 100. Google and Steam can take all of them; for Apple either the line below stays
+  (a few counting achievements stand for the cards) or others are cut. To decide before an iOS build.
 - **Skill cards stay ours.** Three per hero would eat Apple's 100. On the platforms, a few counting achievements stand
   for them (*10 cards*, *all cards of one hero*, *every card*), using incremental progress.
 - **Points by tier (PROPOSED):** bronasta 10, srebrna 20, zlata 40 on Google (60 achievements ≈ 1,200 of 2,000, room
