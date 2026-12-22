@@ -618,12 +618,22 @@ body.mobile .gbg { grid-template-columns: 1fr; }
 .face.front .mv em.on { background: #2a1a12; color: #f6efdc; }
 .face.front .mv em.off { background: transparent; color: #6b5a3e; border-style: dashed; border-color: #8a7658; }
 .face.front .mv em i { font-style: normal; color: #f4c552; margin-left: 4px; font-size: .85em; letter-spacing: -1px; }
-.face.rear { transform: rotateY(180deg); padding: 14px 16px; overflow: auto; color: #271d15; background: #fffaf0; }
+.face.rear { transform: rotateY(180deg); padding: 14px 16px 0; display: flex; flex-direction: column; color: #271d15; background: #fffaf0; }
 .face.rear h4 { font-size: 17px; margin: 0 0 8px; border-bottom: 2px solid #d7b86b; padding-bottom: 6px; display: flex; justify-content: space-between; align-items: baseline; }
 .face.rear h4 small { font-size: 11.5px; font-weight: 500; font-family: system-ui, sans-serif; }
 .face.rear .rsub { font-style: italic; color: #4a3220; }
-.face.rear h5 { margin: 7px 0 3px; color: #755316; font-family: system-ui, sans-serif; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; }
 .face.rear p { margin: 0 0 7px; font-size: 14px; line-height: 1.48; }
+/* the back's two tabs (Game Director, 22 Dec 2026): the name and the tabs stay, only the open tab's text scrolls */
+.cb-tabs { flex: none; display: flex; border-bottom: 1px solid #d9c89f; }
+.cb-tab { flex: 1 1 0; min-height: 44px; padding: 6px 8px; border: 0; border-bottom: 3px solid transparent; background: none; color: #6d5b44; font: 600 13.5px system-ui, sans-serif; cursor: pointer; }
+.cb-tab[aria-selected="true"] { color: #271d15; border-bottom-color: #a87a1c; }
+.cb-tab:focus-visible, .cb-panel:focus-visible { outline: 2px solid #755316; outline-offset: -2px; }
+.cb-panel { flex: 1 1 0; min-height: 0; overflow: auto; margin: 0 -16px; padding: 8px 16px 12px; color-scheme: light; scrollbar-width: thin; scrollbar-color: #c9ab63 transparent; }
+.cb-panel[hidden] { display: none; }
+.cb-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cb-panel .card-back-skill:first-child { border-top: 0; }
+.cb-level { --c: #8a5f12; flex: none; display: inline-flex; align-items: center; gap: 6px; font: 600 12px system-ui, sans-serif; color: #5a4120; }
+.cb-level.off { font-weight: 400; font-style: italic; color: #6d5b44; }
 .card-back-skill { padding: 5px 0; border-top: 1px solid #e8ddc4; }
 .card-back-skill b { font-family: system-ui, sans-serif; font-size: 13px; }
 .card-back-skill p { margin: 2px 0 0 !important; }
@@ -753,6 +763,9 @@ body.mobile .wordbar .chips { min-height: 24px; }
 .tv-status { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
 .tv-heroes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .tv-hero { display: flex; gap: 8px; align-items: center; background: var(--panel); border: 1px solid color-mix(in srgb, var(--c, var(--line)) 60%, var(--line)); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+button.tv-hero { font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.tv-hero:hover { background: color-mix(in srgb, var(--c) 10%, var(--panel)); }
+button.tv-hero:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .tv-hero > i { width: 40px; height: 40px; background-size: 200% 100%; image-rendering: pixelated; flex: none; }
 .tv-hero > div { min-width: 0; flex: 1; display: grid; gap: 3px; }
 .tv-hero b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1549,7 +1562,6 @@ body.mobile .report .rp-close { min-height: 44px; }
 .achreset { margin-top: 12px; }
 .achreset .btn.sure { border-color: var(--bad, #c55); color: #ffb4b4; }
 /* ---------------------------------------------------------------- the hero screen's skill cards and the full-screen card */
-.skillcards[hidden], .flip[hidden], .hm-actions .btn[hidden] { display: none; }
 .skillcards .sc-lead { margin: 0 0 8px; font-size: 12px; }
 .skillcards ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .sc { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: center; }
@@ -1558,12 +1570,15 @@ body.mobile .report .rp-close { min-height: 44px; }
 .sc-open:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .sc-board { aspect-ratio: 3 / 2; border-radius: 6px; display: grid; place-items: center; font: 800 22px/1 serif; color: #5d5448; letter-spacing: .1em;
   background: radial-gradient(ellipse at 50% 40%, #2c2620, #15120f); border: 2px solid #2a1a12; box-shadow: inset 0 0 0 3px #3a2c1f; }
+.sc-pic { position: relative; }
+.sc-pic .sc-open { width: 100%; }
+.sc-pic.locked { border-radius: 6px; overflow: hidden; }
+.sc-pic.locked img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; filter: grayscale(1) brightness(.82); }
+.sc-pic.locked small { position: absolute; left: 6px; bottom: 6px; padding: 2px 8px; border-radius: 99px; background: rgba(20, 16, 12, .82); color: #f0e6d2; font: 600 11.5px system-ui, sans-serif; }
+.card-back-skill .sc-pic { width: min(100%, 300px); margin: 8px auto 10px; }
 .sc-cap { display: grid; gap: 3px; font-size: 12px; color: var(--dim); line-height: 1.35; }
 .sc-cap b { font-size: 14px; color: var(--ink, #f0e6d2); }
-.sc.locked .sc-cap b { color: var(--dim); }
 @media (max-width: 760px) { .sc { grid-template-columns: 120px 1fr; } }
-/* a collected card's stopnja next to its name (29 Nov 2026), as in the skill list */
-.sc-rank { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--dim); }
 /* Veščine: the three cards in one row under the skills (their texts are in the list above) */
 .train-main { display: grid; gap: 16px; min-width: 0; }
 .skillcards.compact .sc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
@@ -1964,12 +1979,12 @@ body.mobile .belt-toasts { left: 10px; right: 10px; }
 @media (prefers-reduced-motion: reduce) { .belt-toasts .note.bt, .belt-toasts .note.bt.out { transform: none; } .belt-toasts.done { transform: none; } }
 
 /* a skill whose painting is still to come: its number where the painting will go (Game Director, 6 Dec 2026) */
-.sc.tbd .sc-board { place-content: center; gap: 5px; text-align: center; color: color-mix(in srgb, var(--c) 55%, #d8c9a8);
+.sc-pic.tbd .sc-board { place-content: center; gap: 5px; text-align: center; color: color-mix(in srgb, var(--c) 55%, #d8c9a8);
   background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--c) 18%, #2c2620), #15120f); }
-.sc.tbd .sc-num { font: 800 26px/1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .06em; }
-.sc.tbd .sc-board small { font: 600 10.5px/1.2 system-ui, sans-serif; letter-spacing: .04em; color: #8d8270; }
-.skillcards.compact .sc.tbd .sc-num { font-size: 18px; }
-.skillcards.compact .sc.tbd .sc-board small { font-size: 9.5px; }
+.sc-pic.tbd .sc-num { font: 800 26px/1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .06em; }
+.sc-pic.tbd .sc-board small { font: 600 10.5px/1.2 system-ui, sans-serif; letter-spacing: .04em; color: #8d8270; }
+.skillcards.compact .sc-pic.tbd .sc-num { font-size: 18px; }
+.skillcards.compact .sc-pic.tbd .sc-board small { font-size: 9.5px; }
 
 /* ============================================================ formation: three on a side in two columns with depth
    (renderParty, renderEnemies; Game Director, 6 Dec 2026). --w is the step between columns, --r how much higher the far
@@ -2195,4 +2210,5 @@ body.mobile .winfo:has(> .props:not([style*="none"])) { height: 36px; }   /* pro
 /* the hero screen: the plate fills the card's fixed height, so no gap opens under it */
 .folk-card-rework .face.front { height: 100%; grid-template-rows: auto 1fr; }
 body.mobile .flip.folk-card-rework { height: 350px; }
+body.mobile .face.rear .rsub { display: none; }   /* the heading above says it; the three skills need the room */
 body.mobile .train-character-card { max-width: 200px; }

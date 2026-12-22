@@ -119,17 +119,20 @@ run(async () => {
 
   // ---------------------------------------------------------------- the hero screen: bio ↔ skill cards, a card full screen
   await ev(() => { const Z = window.__ZG; Z.go('hero', { kind: 'codex', ids: ['krpan'], crumb: 'Nazaj', next: () => Z.go('heroes') }); }); await sleep(300);
-  const hs = await ev(async () => { const btn = [...document.querySelectorAll('.hm-actions .btn')].find(b => b.textContent === 'Karte veščin'); if (!btn) return null; btn.click();
-    await new Promise(r => setTimeout(r, 100));
-    const q = s => [...document.querySelectorAll(s)];
-    const out = { shown: !document.querySelector('.skillcards').hidden, flipHidden: document.querySelector('.flip').hidden, open: q('.skillcards .sc:not(.locked) img').length, locked: q('.skillcards .sc.locked').length };
-    const o = document.querySelector('.skillcards .sc-open'); if (o) { o.click(); await new Promise(r => setTimeout(r, 100)); out.viewer = !!document.querySelector('.cardview img'); }
+  const hs = await ev(async () => { const q = s => [...document.querySelectorAll(s)], Z = window.__ZG, wait = ms => new Promise(r => setTimeout(r, ms));
+    const h0 = document.querySelector('.hm-body').offsetHeight; q('.hm-actions .btn')[0].click(); await wait(100);
+    const out = { buttons: q('.hm-actions .btn').length, steady: document.querySelector('.hm-body').offsetHeight === h0, under: q('.card-back-skill').every(x => x.lastChild.classList.contains('sc-pic')),
+      open: q('#cbp-vescine .sc-open img').length, locked: q('#cbp-vescine .sc-pic.locked img').length, want: [1, 2, 3].filter(t => t === 1 || Z.hasSkillCard('krpan', t)).length, qs: /\?\?\?/.test(document.querySelector('#cbp-vescine').textContent) };
+    document.querySelector('#cbp-vescine .sc-open').click(); await wait(100); out.viewer = !!document.querySelector('.cardview img'); out.back = document.querySelector('.flip').classList.contains('back');
     return out; });
   await page.keyboard.press('Escape'); await sleep(150);
   const closed = await ev(() => !document.querySelector('.cardview'));
-  const krpanCards = Object.keys(p3.cards.skill).filter(k => k.startsWith('krpan:')).length;
-  check(hs && hs.shown && hs.flipHidden && hs.open === krpanCards && hs.open + hs.locked === 3, 'the hero screen switches to the skill cards: collected ones painted, the rest ???', JSON.stringify({ hs, krpanCards }));
-  check(hs && (hs.open ? hs.viewer && closed : true), 'a tapped card opens full screen; Esc closes it', JSON.stringify({ viewer: hs && hs.viewer, closed }));
+  check(hs && hs.buttons === 1 && hs.steady && hs.under && hs.open === hs.want && hs.open + hs.locked === 3 && !hs.qs, 'the back of the hero\'s card: each skill\'s card under it, collected ones in colour, the rest black and white; the height stays', JSON.stringify(hs));
+  check(hs && hs.viewer && hs.back && closed, 'a tapped card opens full screen without turning the hero\'s card; Esc closes it', JSON.stringify({ hs, closed }));
+  // a hero whose cards are all still to collect: the first in colour, the other two black and white (Game Director, 22 Dec 2026)
+  const fresh = await ev(() => { const Z = window.__ZG, keep = Z.ACHP.cards.skill; Z.ACHP.cards.skill = {}; Z.go('hero', { kind: 'codex', ids: ['jurij'], crumb: 'Nazaj', next: () => Z.go('heroes') });
+    const out = [...document.querySelectorAll('#cbp-vescine .sc-pic')].map(x => x.classList.contains('locked') ? getComputedStyle(x.querySelector('img')).filter : 'open'); Z.ACHP.cards.skill = keep; return out; });
+  check(fresh.length === 3 && fresh[0] === 'open' && fresh.slice(1).every(f => /grayscale\(1\)/.test(f)), 'Zeleni Jurij with no cards collected: the first in colour, the others black and white', JSON.stringify(fresh));
   // the card turns over (tap) to its back: the skill at each stopnja and when it was won; ✕ Zapri on top closes it
   const turn = await ev(async () => { const Z = window.__ZG, wait = ms => new Promise(r => setTimeout(r, ms));
     Z.openSkillCard('krpan', 1); await wait(80); const v = document.querySelector('.cv2'); if (!v) return null;
@@ -246,14 +249,11 @@ run(async () => {
   // a future hero without paintings: Peter Klepec with his taken away for the checks below
   await ev(() => { const Z = window.__ZG; window.__klepec = {}; for (const n of [1, 2, 3]) { window.__klepec[n] = Z.BGX.cards['klepec:' + n]; delete Z.BGX.cards['klepec:' + n]; } });
   await ev(() => { const Z = window.__ZG; Z.go('hero', { kind: 'codex', ids: ['klepec'], crumb: 'Nazaj', next: () => Z.go('heroes') }); }); await sleep(300);
-  const tbd = await ev(async () => { const btn = [...document.querySelectorAll('.hm-actions .btn')].find(b => b.textContent === 'Karte veščin'); if (!btn) return null; btn.click();
-    await new Promise(r => setTimeout(r, 100)); const q = s => [...document.querySelectorAll(s)];
-    return { nums: q('.skillcards .sc.tbd .sc-num').map(b => b.textContent), names: q('.skillcards .sc.tbd .sc-cap b').map(x => x.textContent), caps: q('.skillcards .sc.tbd .sc-cap span').map(x => x.textContent),
-      imgs: q('.skillcards img:not(.fxi)').length, locked: q('.skillcards .sc.locked').length, qs: q('.skillcards .sc-board').filter(b => /\?\?\?/.test(b.textContent)).length,
-      moves: window.__ZG.CHARS.find(c => c.id === 'klepec').moves, lead: document.querySelector('.skillcards .sc-lead').textContent }; });
-  // Game Director, 6 Dec 2026: a skill without its painting still shows the skill (supersedes the ??? boards of 26 Nov here)
-  check(tbd && tbd.nums.join() === 'I,II,III' && tbd.names.join() === tbd.moves.join() && /udarec/i.test(tbd.caps[0]) && tbd.imgs === 0 && !tbd.locked && !tbd.qs && /še nastajajo/.test(tbd.lead),
-    'a hero without paintings (Peter Klepec with his taken away) shows his skills on Karte veščin: name and what it does, the skill\'s number where the painting will go', JSON.stringify(tbd));
+  const tbd = await ev(() => { const q = s => [...document.querySelectorAll('#cbp-vescine ' + s)];
+    return { nums: q('.sc-pic.tbd .sc-num').map(b => b.textContent), names: q('.cb-head b').map(x => x.textContent), imgs: q('.sc-pic img').length, moves: window.__ZG.CHARS.find(c => c.id === 'klepec').moves }; });
+  // Game Director, 6 Dec 2026: a skill without its painting still shows the skill
+  check(tbd.nums.join() === 'I,II,III' && tbd.names.join() === tbd.moves.join() && tbd.imgs === 0,
+    'a hero without paintings (Peter Klepec with his taken away) shows his skills, with the skill\'s number where the painting will go', JSON.stringify(tbd));
   // in Liki in karte his skills play as the party shows them: an empty ??? board above him, Krpan's painting above Krpan
   await ev(() => window.__ZG.go('gallery')); await sleep(300);
   const gal = await ev(async () => { const sec = id => [...document.querySelectorAll('.gchar')].find(x => x.querySelector('h3').firstChild.textContent === id);

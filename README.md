@@ -279,7 +279,7 @@ and two secrets; only real journeys count) and the **story cards** a hero earns 
 hero who joins) their card flashes in over the whole screen, and a skill's **painted folk card** (Codex) is won the first
 time the skill fires in a journey battle, a moment after the blow lands. While such a card is up the whole game holds;
 `Enter`, a click or tap beside the card, or *Naprej* (on a computer, with a nudging Enter key) go on. Each flashes in
-once on a device, never again. On a hero's screen *Karte veščin* shows the skill cards, and a tapped card opens full
+once on a device, never again. On the back of a hero's card each skill shows its card, and a tapped card opens full
 screen. In battle a hero's skill shows its painting; a skill that has no painting yet shows an
 empty board with ???. Enemies keep their
 hand-made boards.

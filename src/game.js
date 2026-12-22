@@ -1272,12 +1272,31 @@ const LORE = {
     trivia: ['V Poznikovi kroparski različici se Vida vrne domov s pomočjo Sonca, vendar pesem njenega življenja po vrnitvi ne opiše.', 'Mnoge različice se začnejo z Vido, ki na morski obali pere perilo, in ladjo, ki se približa; njen konec se razlikuje.', 'Lepa Vida je junakinja ljudske balade, ne zgodovinsko potrjena oseba. Prešernova *Od lepe Vide* je ena od poznejših literarnih predelav.'],
     meet: 'Morda mi bo Sonce pokazalo pot domov.', after: 'Valovi so utihnili, hrepenenje še ostaja.' },
 };
-const HM_KIND = { after: 'Po bitki', meet: 'Srečanje na poti', freed: 'Urok je zlomljen', codex: 'Junak' };
+// The back of the hero's card on the hero screens: two tabs, Veščine (open first) and Zanimivosti (Game Director, 22 Dec 2026).
+// On a journey every skill shows its current stopnja, read only; outside one there is no level to show.
+// Under each skill stands its card (skillCardPic, src/achievements.js).
+function cardBackTabs(id, st) {
+  const ch = CHARS.find(c => c.id === id), L = LORE[id], inRun = !!(S.run && st && st.sk);
+  const level = t => { const l = st.sk[t - 1]; return h('span', { class: 'cb-level' + (l ? '' : ' off') }, l ? [`stopnja ${l}`, rankPips(l)] : 'še ni znana'); };
+  const parts = [
+    ['vescine', 'Veščine', L.skills.map((s, i) => h('div', { class: 'card-back-skill' }, h('div', { class: 'cb-head' }, h('b', {}, ch.moves[i]), inRun ? level(i + 1) : null), h('p', {}, s.text), skillCardPic(id, i + 1)))],
+    ['zanimivosti', L.trivia ? 'Zanimivosti' : 'Zgodba', (L.trivia || L.story || []).map(p => h('p', {}, p))]];
+  const show = (k, focus) => { tabs.forEach((b, i) => { const on = i === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; panels[i].hidden = !on; if (on && focus) b.focus(); }); sfx('sel', { rate: .9, vol: .5 }); };
+  const tabs = parts.map(([key, label], i) => h('button', { class: 'cb-tab', role: 'tab', id: 'cbt-' + key, 'aria-controls': 'cbp-' + key, 'aria-selected': String(!i), tabindex: i ? '-1' : '0', onclick: () => show(i),
+    onkeydown: e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); show(1 - i, true); }
+      else if (e.key === 'Enter') e.stopPropagation();   // Enter picks the tab; it must not also press Na pot
+    } }, label));
+  const panels = parts.map(([key, , body], i) => h('div', { class: 'cb-panel', role: 'tabpanel', id: 'cbp-' + key, 'aria-labelledby': 'cbt-' + key, tabindex: '0', hidden: !!i }, body));
+  // a tap on the card turns it over; a tap in the row of tabs does not
+  return [h('div', { class: 'cb-tabs', role: 'tablist', 'aria-label': `Karta junaka: ${ch.name}`, onclick: e => e.stopPropagation() }, tabs), ...panels];
+}
+const HM_KIND = { look: 'Na poti', after: 'Po bitki', meet: 'Srečanje na poti', freed: 'Urok je zlomljen', codex: 'Junak' };
 function renderHeroMoment(arg) {
   arg = arg || S.heroArg; S.heroArg = arg;
   if (arg.sel == null) arg.sel = 0;
   const id = arg.ids[arg.sel], ch = CHARS.find(c => c.id === id), L = LORE[id], kind = arg.kind;
-  const hk = kind === 'after' ? HEROES.findIndex(x => x.id === id) : -1, hs = hk >= 0 ? S.heroes[hk] : null;
+  const hk = kind === 'after' || kind === 'look' ? HEROES.findIndex(x => x.id === id) : -1, hs = hk >= 0 ? S.heroes[hk] : null;
   // whose skills to show: the hero's own on this journey, a newcomer's starting ones, or (codex outside a journey) all
   const pk = HEROES.findIndex(x => x.id === id);
   const sst = hs || (kind === 'meet' ? heroState(id) : kind === 'codex' && S.run && pk >= 0 ? S.heroes[pk] : null);
@@ -1307,12 +1326,10 @@ function renderHeroMoment(arg) {
     const on = !sst || !S.run || knows(sst, i + 1), ups = sst && S.run ? upsOf(sst, i + 1) : 0;
     return h('em', { class: on ? 'on' : 'off', title: on ? `stopnja ${ups + 1} od ${MAX_RANK}` : 'še ni znana' }, m, ups ? h('i', {}, '★'.repeat(ups)) : null); }))));
   const rear = h('div', { class: 'face rear' }, h('h4', {}, ch.name, h('small', {}, ST_LABEL[CHAR_ST[id]][0].split(' · ')[0])), h('p', { class: 'rsub' }, ch.sub));
-  if (L.skills && L.skills.length) rear.append(h('section', { class: 'card-back-section card-back-skills' },
-    h('h5', {}, 'Veščine'), ...L.skills.map(s => h('div', { class: 'card-back-skill' }, h('b', {}, s.name), h('p', {}, s.text)))));
-  rear.append(h('section', { class: 'card-back-section card-back-trivia' }, h('h5', {}, L.trivia ? 'Zanimivosti' : 'Zgodba'),
-    (L.trivia || L.story || []).map(p => h('p', {}, p))));
+  rear.append(...cardBackTabs(id, sst));
+  rear.inert = true;   // the back's tabs take no focus while the painting is up
   flip.append(h('div', { class: 'flip-in' }, front, rear));
-  const flipBtn = h('button', { class: 'btn', 'aria-pressed': 'false', onclick: () => { const b = flip.classList.toggle('back'); flipBtn.setAttribute('aria-pressed', b ? 'true' : 'false'); flipBtn.lastChild.textContent = b ? ' Pokaži sliko' : ' Obrni karto'; sfx('sel', { rate: b ? .8 : 1.2 }); } }, '↻', ' Obrni karto');
+  const flipBtn = h('button', { class: 'btn', 'aria-pressed': 'false', onclick: () => { const b = flip.classList.toggle('back'); rear.inert = !b; flipBtn.setAttribute('aria-pressed', b ? 'true' : 'false'); flipBtn.lastChild.textContent = b ? ' Pokaži sliko' : ' Obrni karto'; sfx('sel', { rate: b ? .8 : 1.2 }); } }, '↻', ' Obrni karto');
   flip.addEventListener('click', () => flipBtn.click());
   const line = kind === 'freed' ? L.thanks || L.meet : kind === 'meet' || kind === 'codex' ? L.meet : hs && hs.down ? '…' : L.after;
   // belts (src/menu.js, Game Director 6 Dec 2026): the way back, the heading and the party's tabs stay at the top, the way on
@@ -1330,11 +1347,11 @@ function renderHeroMoment(arg) {
       arg.info ? h('div', { class: 'note' }, arg.info(arg)) : null,
       h('div', { class: 'hm-body' },
         h('div', { class: 'stage says' }, spirit, h('div', { class: 'say over' }, h('b', {}, ch.name), '»' + line + '«')),
-        heroCardBox(id, flip, flipBtn, sst))],   // the hero's card and, with Codex's paintings, the skill cards (src/achievements.js)
+        h('div', { class: 'hm-card' }, flip, h('div', { class: 'hm-actions' }, flipBtn)))],
     // a page reached from a menu (arg.crumb) has one way back, the link at the top; no second button at the bottom
     foot: acts.length ? acts.map(a => footBtn(a.label, a.fn, a.primary)) : null });
   SCR.append(wrap);
-  if (!arg.played) { arg.played = true; setTimeout(() => sfx(kind === 'freed' ? 'win' : 'heal', { vol: .8 }), 200); }
+  if (!arg.played) { arg.played = true; setTimeout(() => sfx(kind === 'freed' ? 'win' : kind === 'look' ? 'sel' : 'heal', { vol: .8 }), 200); }
 }
 
 // ============================================================ gallery (character sprites + attack cards)

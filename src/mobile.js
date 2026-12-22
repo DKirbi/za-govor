@@ -47,7 +47,7 @@ window.zgBack = () => {
     if (S.ev && S.ev.done && (S.screen === 'chest' || S.screen === 'trap' || S.screen === 'darts')) { finishEvent(); return 'ok'; }
     if (S.screen === 'pick') { go('newrun'); return 'ok'; }                  // the hero choice is a step of Nova pot
     if (S.screen === 'gallery') { go('heroes'); return 'ok'; }
-    if (S.screen === 'hero' && S.heroArg && S.heroArg.kind === 'codex') { S.heroArg.next(); return 'ok'; }
+    if (S.screen === 'hero' && S.heroArg && (S.heroArg.kind === 'codex' || S.heroArg.kind === 'look')) { S.heroArg.next(); return 'ok'; }
     if (S.screen === 'result' || S.screen === 'hero' || S.screen === 'godcome') return 'ok';   // these move on with their own button
     if (S.screen === 'shrine') { shrineKey(new KeyboardEvent('keydown', { key: 'Escape' })); return 'ok'; }
     if (S.screen === 'godword') { S.godArg.next(); return 'ok'; }

@@ -36,6 +36,23 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.44.0 — 22 Dec 2026 · zaprta alfa · The hero card's back in two tabs, with each skill's stopnja
+
+Branch `feat/hero-card-tabs`. Game Director: the back was squished; Veščine and Zanimivosti in two tabs.
+
+- **Two tabs** on the back of the hero's card on the hero screens: **Veščine** (open first) and **Zanimivosti**. The name
+  and the tabs stay in place; only the open tab's text scrolls, and only when it has to.
+- **Each skill shows its current stopnja** on a journey (*stopnja 2* and three dots, or *še ni znana*), read only. Points
+  are still spent only at wells and signposts. Outside a journey no stopnja is shown.
+- **The skill cards stand under their skills** in the Veščine tab. The separate *Karte veščin* view and its button are
+  gone, so the screen no longer changes height.
+- **A card not collected yet is black and white** instead of ???, here and in Veščine at a well. The first skill's card is
+  always in colour; the others gain it when the skill first fires in a journey battle, as before.
+- **A hero's place under the road opens their card** (Game Director): the same hero screen, the whole party in its tabs,
+  *← Nazaj na pot* on top. The walk stops meanwhile and a stop's prompt waits. With a remedy in hand the tap still heals.
+- **Fixed:** Erazem, Peter Klepec, Lepa Vida and Ajdovska deklica had no skill texts and no Zanimivosti on their cards
+  (here and on the full-screen card): an older entry in `src/journey.js` replaced the new one. What they say is unchanged.
+
 ## 0.43.0 — 22 Dec 2026 · zaprta alfa · Every hero card: 15 character cards, all 45 skill cards
 
 Same branch. Game Director: "we want all of the hero cards that have been created for our heroes".

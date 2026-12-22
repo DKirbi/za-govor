@@ -688,12 +688,22 @@ body.mobile .gbg { grid-template-columns: 1fr; }
 .face.front .mv em.on { background: #2a1a12; color: #f6efdc; }
 .face.front .mv em.off { background: transparent; color: #6b5a3e; border-style: dashed; border-color: #8a7658; }
 .face.front .mv em i { font-style: normal; color: #f4c552; margin-left: 4px; font-size: .85em; letter-spacing: -1px; }
-.face.rear { transform: rotateY(180deg); padding: 14px 16px; overflow: auto; color: #271d15; background: #fffaf0; }
+.face.rear { transform: rotateY(180deg); padding: 14px 16px 0; display: flex; flex-direction: column; color: #271d15; background: #fffaf0; }
 .face.rear h4 { font-size: 17px; margin: 0 0 8px; border-bottom: 2px solid #d7b86b; padding-bottom: 6px; display: flex; justify-content: space-between; align-items: baseline; }
 .face.rear h4 small { font-size: 11.5px; font-weight: 500; font-family: system-ui, sans-serif; }
 .face.rear .rsub { font-style: italic; color: #4a3220; }
-.face.rear h5 { margin: 7px 0 3px; color: #755316; font-family: system-ui, sans-serif; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; }
 .face.rear p { margin: 0 0 7px; font-size: 14px; line-height: 1.48; }
+/* the back's two tabs (Game Director, 22 Dec 2026): the name and the tabs stay, only the open tab's text scrolls */
+.cb-tabs { flex: none; display: flex; border-bottom: 1px solid #d9c89f; }
+.cb-tab { flex: 1 1 0; min-height: 44px; padding: 6px 8px; border: 0; border-bottom: 3px solid transparent; background: none; color: #6d5b44; font: 600 13.5px system-ui, sans-serif; cursor: pointer; }
+.cb-tab[aria-selected="true"] { color: #271d15; border-bottom-color: #a87a1c; }
+.cb-tab:focus-visible, .cb-panel:focus-visible { outline: 2px solid #755316; outline-offset: -2px; }
+.cb-panel { flex: 1 1 0; min-height: 0; overflow: auto; margin: 0 -16px; padding: 8px 16px 12px; color-scheme: light; scrollbar-width: thin; scrollbar-color: #c9ab63 transparent; }
+.cb-panel[hidden] { display: none; }
+.cb-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cb-panel .card-back-skill:first-child { border-top: 0; }
+.cb-level { --c: #8a5f12; flex: none; display: inline-flex; align-items: center; gap: 6px; font: 600 12px system-ui, sans-serif; color: #5a4120; }
+.cb-level.off { font-weight: 400; font-style: italic; color: #6d5b44; }
 .card-back-skill { padding: 5px 0; border-top: 1px solid #e8ddc4; }
 .card-back-skill b { font-family: system-ui, sans-serif; font-size: 13px; }
 .card-back-skill p { margin: 2px 0 0 !important; }
@@ -823,6 +833,9 @@ body.mobile .wordbar .chips { min-height: 24px; }
 .tv-status { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
 .tv-heroes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .tv-hero { display: flex; gap: 8px; align-items: center; background: var(--panel); border: 1px solid color-mix(in srgb, var(--c, var(--line)) 60%, var(--line)); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+button.tv-hero { font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.tv-hero:hover { background: color-mix(in srgb, var(--c) 10%, var(--panel)); }
+button.tv-hero:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .tv-hero > i { width: 40px; height: 40px; background-size: 200% 100%; image-rendering: pixelated; flex: none; }
 .tv-hero > div { min-width: 0; flex: 1; display: grid; gap: 3px; }
 .tv-hero b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1619,7 +1632,6 @@ body.mobile .report .rp-close { min-height: 44px; }
 .achreset { margin-top: 12px; }
 .achreset .btn.sure { border-color: var(--bad, #c55); color: #ffb4b4; }
 /* ---------------------------------------------------------------- the hero screen's skill cards and the full-screen card */
-.skillcards[hidden], .flip[hidden], .hm-actions .btn[hidden] { display: none; }
 .skillcards .sc-lead { margin: 0 0 8px; font-size: 12px; }
 .skillcards ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .sc { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: center; }
@@ -1628,12 +1640,15 @@ body.mobile .report .rp-close { min-height: 44px; }
 .sc-open:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .sc-board { aspect-ratio: 3 / 2; border-radius: 6px; display: grid; place-items: center; font: 800 22px/1 serif; color: #5d5448; letter-spacing: .1em;
   background: radial-gradient(ellipse at 50% 40%, #2c2620, #15120f); border: 2px solid #2a1a12; box-shadow: inset 0 0 0 3px #3a2c1f; }
+.sc-pic { position: relative; }
+.sc-pic .sc-open { width: 100%; }
+.sc-pic.locked { border-radius: 6px; overflow: hidden; }
+.sc-pic.locked img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; filter: grayscale(1) brightness(.82); }
+.sc-pic.locked small { position: absolute; left: 6px; bottom: 6px; padding: 2px 8px; border-radius: 99px; background: rgba(20, 16, 12, .82); color: #f0e6d2; font: 600 11.5px system-ui, sans-serif; }
+.card-back-skill .sc-pic { width: min(100%, 300px); margin: 8px auto 10px; }
 .sc-cap { display: grid; gap: 3px; font-size: 12px; color: var(--dim); line-height: 1.35; }
 .sc-cap b { font-size: 14px; color: var(--ink, #f0e6d2); }
-.sc.locked .sc-cap b { color: var(--dim); }
 @media (max-width: 760px) { .sc { grid-template-columns: 120px 1fr; } }
-/* a collected card's stopnja next to its name (29 Nov 2026), as in the skill list */
-.sc-rank { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--dim); }
 /* Veščine: the three cards in one row under the skills (their texts are in the list above) */
 .train-main { display: grid; gap: 16px; min-width: 0; }
 .skillcards.compact .sc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
@@ -2034,12 +2049,12 @@ body.mobile .belt-toasts { left: 10px; right: 10px; }
 @media (prefers-reduced-motion: reduce) { .belt-toasts .note.bt, .belt-toasts .note.bt.out { transform: none; } .belt-toasts.done { transform: none; } }
 
 /* a skill whose painting is still to come: its number where the painting will go (Game Director, 6 Dec 2026) */
-.sc.tbd .sc-board { place-content: center; gap: 5px; text-align: center; color: color-mix(in srgb, var(--c) 55%, #d8c9a8);
+.sc-pic.tbd .sc-board { place-content: center; gap: 5px; text-align: center; color: color-mix(in srgb, var(--c) 55%, #d8c9a8);
   background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--c) 18%, #2c2620), #15120f); }
-.sc.tbd .sc-num { font: 800 26px/1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .06em; }
-.sc.tbd .sc-board small { font: 600 10.5px/1.2 system-ui, sans-serif; letter-spacing: .04em; color: #8d8270; }
-.skillcards.compact .sc.tbd .sc-num { font-size: 18px; }
-.skillcards.compact .sc.tbd .sc-board small { font-size: 9.5px; }
+.sc-pic.tbd .sc-num { font: 800 26px/1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .06em; }
+.sc-pic.tbd .sc-board small { font: 600 10.5px/1.2 system-ui, sans-serif; letter-spacing: .04em; color: #8d8270; }
+.skillcards.compact .sc-pic.tbd .sc-num { font-size: 18px; }
+.skillcards.compact .sc-pic.tbd .sc-board small { font-size: 9.5px; }
 
 /* ============================================================ formation: three on a side in two columns with depth
    (renderParty, renderEnemies; Game Director, 6 Dec 2026). --w is the step between columns, --r how much higher the far
@@ -2265,6 +2280,7 @@ body.mobile .winfo:has(> .props:not([style*="none"])) { height: 36px; }   /* pro
 /* the hero screen: the plate fills the card's fixed height, so no gap opens under it */
 .folk-card-rework .face.front { height: 100%; grid-template-rows: auto 1fr; }
 body.mobile .flip.folk-card-rework { height: 350px; }
+body.mobile .face.rear .rsub { display: none; }   /* the heading above says it; the three skills need the room */
 body.mobile .train-character-card { max-width: 200px; }
 
 /* ---------- Title scene: "Za govor!" over a dusk landscape (src/title.js, art from tools/art_title.py) ----------
@@ -3804,7 +3820,7 @@ const xpNeed = () => 100 * S.level;
 const letterEq = (tile, typed) => tile === typed;
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.43.0", "stage": "zaprta alfa", "commit": ""};
+const BUILD = {"version": "0.44.0", "stage": "zaprta alfa", "commit": ""};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
@@ -3988,12 +4004,31 @@ const LORE = {
     trivia: ['V Poznikovi kroparski različici se Vida vrne domov s pomočjo Sonca, vendar pesem njenega življenja po vrnitvi ne opiše.', 'Mnoge različice se začnejo z Vido, ki na morski obali pere perilo, in ladjo, ki se približa; njen konec se razlikuje.', 'Lepa Vida je junakinja ljudske balade, ne zgodovinsko potrjena oseba. Prešernova *Od lepe Vide* je ena od poznejših literarnih predelav.'],
     meet: 'Morda mi bo Sonce pokazalo pot domov.', after: 'Valovi so utihnili, hrepenenje še ostaja.' },
 };
-const HM_KIND = { after: 'Po bitki', meet: 'Srečanje na poti', freed: 'Urok je zlomljen', codex: 'Junak' };
+// The back of the hero's card on the hero screens: two tabs, Veščine (open first) and Zanimivosti (Game Director, 22 Dec 2026).
+// On a journey every skill shows its current stopnja, read only; outside one there is no level to show.
+// Under each skill stands its card (skillCardPic, src/achievements.js).
+function cardBackTabs(id, st) {
+  const ch = CHARS.find(c => c.id === id), L = LORE[id], inRun = !!(S.run && st && st.sk);
+  const level = t => { const l = st.sk[t - 1]; return h('span', { class: 'cb-level' + (l ? '' : ' off') }, l ? [`stopnja ${l}`, rankPips(l)] : 'še ni znana'); };
+  const parts = [
+    ['vescine', 'Veščine', L.skills.map((s, i) => h('div', { class: 'card-back-skill' }, h('div', { class: 'cb-head' }, h('b', {}, ch.moves[i]), inRun ? level(i + 1) : null), h('p', {}, s.text), skillCardPic(id, i + 1)))],
+    ['zanimivosti', L.trivia ? 'Zanimivosti' : 'Zgodba', (L.trivia || L.story || []).map(p => h('p', {}, p))]];
+  const show = (k, focus) => { tabs.forEach((b, i) => { const on = i === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; panels[i].hidden = !on; if (on && focus) b.focus(); }); sfx('sel', { rate: .9, vol: .5 }); };
+  const tabs = parts.map(([key, label], i) => h('button', { class: 'cb-tab', role: 'tab', id: 'cbt-' + key, 'aria-controls': 'cbp-' + key, 'aria-selected': String(!i), tabindex: i ? '-1' : '0', onclick: () => show(i),
+    onkeydown: e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); show(1 - i, true); }
+      else if (e.key === 'Enter') e.stopPropagation();   // Enter picks the tab; it must not also press Na pot
+    } }, label));
+  const panels = parts.map(([key, , body], i) => h('div', { class: 'cb-panel', role: 'tabpanel', id: 'cbp-' + key, 'aria-labelledby': 'cbt-' + key, tabindex: '0', hidden: !!i }, body));
+  // a tap on the card turns it over; a tap in the row of tabs does not
+  return [h('div', { class: 'cb-tabs', role: 'tablist', 'aria-label': `Karta junaka: ${ch.name}`, onclick: e => e.stopPropagation() }, tabs), ...panels];
+}
+const HM_KIND = { look: 'Na poti', after: 'Po bitki', meet: 'Srečanje na poti', freed: 'Urok je zlomljen', codex: 'Junak' };
 function renderHeroMoment(arg) {
   arg = arg || S.heroArg; S.heroArg = arg;
   if (arg.sel == null) arg.sel = 0;
   const id = arg.ids[arg.sel], ch = CHARS.find(c => c.id === id), L = LORE[id], kind = arg.kind;
-  const hk = kind === 'after' ? HEROES.findIndex(x => x.id === id) : -1, hs = hk >= 0 ? S.heroes[hk] : null;
+  const hk = kind === 'after' || kind === 'look' ? HEROES.findIndex(x => x.id === id) : -1, hs = hk >= 0 ? S.heroes[hk] : null;
   // whose skills to show: the hero's own on this journey, a newcomer's starting ones, or (codex outside a journey) all
   const pk = HEROES.findIndex(x => x.id === id);
   const sst = hs || (kind === 'meet' ? heroState(id) : kind === 'codex' && S.run && pk >= 0 ? S.heroes[pk] : null);
@@ -4023,12 +4058,10 @@ function renderHeroMoment(arg) {
     const on = !sst || !S.run || knows(sst, i + 1), ups = sst && S.run ? upsOf(sst, i + 1) : 0;
     return h('em', { class: on ? 'on' : 'off', title: on ? `stopnja ${ups + 1} od ${MAX_RANK}` : 'še ni znana' }, m, ups ? h('i', {}, '★'.repeat(ups)) : null); }))));
   const rear = h('div', { class: 'face rear' }, h('h4', {}, ch.name, h('small', {}, ST_LABEL[CHAR_ST[id]][0].split(' · ')[0])), h('p', { class: 'rsub' }, ch.sub));
-  if (L.skills && L.skills.length) rear.append(h('section', { class: 'card-back-section card-back-skills' },
-    h('h5', {}, 'Veščine'), ...L.skills.map(s => h('div', { class: 'card-back-skill' }, h('b', {}, s.name), h('p', {}, s.text)))));
-  rear.append(h('section', { class: 'card-back-section card-back-trivia' }, h('h5', {}, L.trivia ? 'Zanimivosti' : 'Zgodba'),
-    (L.trivia || L.story || []).map(p => h('p', {}, p))));
+  rear.append(...cardBackTabs(id, sst));
+  rear.inert = true;   // the back's tabs take no focus while the painting is up
   flip.append(h('div', { class: 'flip-in' }, front, rear));
-  const flipBtn = h('button', { class: 'btn', 'aria-pressed': 'false', onclick: () => { const b = flip.classList.toggle('back'); flipBtn.setAttribute('aria-pressed', b ? 'true' : 'false'); flipBtn.lastChild.textContent = b ? ' Pokaži sliko' : ' Obrni karto'; sfx('sel', { rate: b ? .8 : 1.2 }); } }, '↻', ' Obrni karto');
+  const flipBtn = h('button', { class: 'btn', 'aria-pressed': 'false', onclick: () => { const b = flip.classList.toggle('back'); rear.inert = !b; flipBtn.setAttribute('aria-pressed', b ? 'true' : 'false'); flipBtn.lastChild.textContent = b ? ' Pokaži sliko' : ' Obrni karto'; sfx('sel', { rate: b ? .8 : 1.2 }); } }, '↻', ' Obrni karto');
   flip.addEventListener('click', () => flipBtn.click());
   const line = kind === 'freed' ? L.thanks || L.meet : kind === 'meet' || kind === 'codex' ? L.meet : hs && hs.down ? '…' : L.after;
   // belts (src/menu.js, Game Director 6 Dec 2026): the way back, the heading and the party's tabs stay at the top, the way on
@@ -4046,11 +4079,11 @@ function renderHeroMoment(arg) {
       arg.info ? h('div', { class: 'note' }, arg.info(arg)) : null,
       h('div', { class: 'hm-body' },
         h('div', { class: 'stage says' }, spirit, h('div', { class: 'say over' }, h('b', {}, ch.name), '»' + line + '«')),
-        heroCardBox(id, flip, flipBtn, sst))],   // the hero's card and, with Codex's paintings, the skill cards (src/achievements.js)
+        h('div', { class: 'hm-card' }, flip, h('div', { class: 'hm-actions' }, flipBtn)))],
     // a page reached from a menu (arg.crumb) has one way back, the link at the top; no second button at the bottom
     foot: acts.length ? acts.map(a => footBtn(a.label, a.fn, a.primary)) : null });
   SCR.append(wrap);
-  if (!arg.played) { arg.played = true; setTimeout(() => sfx(kind === 'freed' ? 'win' : 'heal', { vol: .8 }), 200); }
+  if (!arg.played) { arg.played = true; setTimeout(() => sfx(kind === 'freed' ? 'win' : kind === 'look' ? 'sel' : 'heal', { vol: .8 }), 200); }
 }
 
 // ============================================================ gallery (character sprites + attack cards)
@@ -6391,17 +6424,14 @@ const canStart = id => setupVal('testMode') || UNLOCKED.has(id);   // the test m
 const pactBars = id => !!(isGod(id) && pactNext());
 const starterChoices = () => CHARS.filter(c => canStart(c.id) && !pactBars(c.id)).map(c => c.id);
 
-// backstories of the four heroes added with the journey
-Object.assign(LORE, {
-  erazem: { story: ['Erazem Predjamski je bil vitez iz 15. stoletja, gospodar gradu v skalni steni pri Postojni. Ko se je zameril cesarju, ga je vojska oblegala leto in dan.', 'Po skrivnem rovu skozi jamo je dobival svežo hrano in oblegovalcem za posmeh metal češnje. Izročilo pravi, da ga je izdal sluga in da ga je topovska krogla zadela na stranišču.'],
-    meet: 'Moj grad ne pade. Če greste na zmaja, grem z vami — rov poznam le jaz.', after: 'Leto in dan sem zdržal. To je bila malenkost.' },
-  klepec: { story: ['Peter Klepec je bil šibek pastirček iz Osilnice ob Kolpi, ki so ga drugi pastirji zmerjali in tepli.', 'Ko je na paši speče vile zasenčil pred soncem, so mu v zahvalo dale veliko moč. Odtlej je ruval drevesa in branil dolino pred sovražniki.'],
-    meet: 'Majhen sem, a drevo izrujem z eno roko. Smem zraven?', after: 'Vile bi bile zadovoljne.' },
-  vida: { story: ['Lepa Vida je junakinja ljudske pesmi, ki jo je zapisal tudi Prešeren. Ob morju je prala plenice, ko jo je črni zamorec zvabil na ladjo z obljubo zdravila za bolnega otroka.', 'V tujini je vsak dan stala ob oknu in spraševala sonce in luno po domu. Postala je podoba hrepenenja.'],
-    meet: 'Predolgo sem gledala čez morje. Grem z vami, da spet vidim dom.', after: 'Morje je mirno. Za zdaj.' },
-  ajda: { story: ['Ajdovska deklica je bila dobra velikanka s Prisanka. Popotnike je vodila čez prelaz Vršič in jim v snegu kazala pot.', 'Bila je tudi rojenica. Ko je otroku napovedala, da bo ustrelil Zlatoroga, so jo sestre preklele in okamnela je. Njen obraz še danes gleda iz stene Prisanka.'],
-    meet: 'Vidim, kam vodi vaša pot. Pol mene je že kamen — druga polovica gre z vami.', after: 'Skala pomni. Tudi tole si bo zapomnila.' },
-});
+// what the four heroes added with the journey say. Only their lines: their story, skills and trivia are in LORE (src/game.js);
+// a whole entry here used to replace those, so their cards had no skills and no Zanimivosti (fixed 22 Dec 2026)
+Object.entries({
+  erazem: { meet: 'Moj grad ne pade. Če greste na zmaja, grem z vami — rov poznam le jaz.', after: 'Leto in dan sem zdržal. To je bila malenkost.' },
+  klepec: { meet: 'Majhen sem, a drevo izrujem z eno roko. Smem zraven?', after: 'Vile bi bile zadovoljne.' },
+  vida: { meet: 'Predolgo sem gledala čez morje. Grem z vami, da spet vidim dom.', after: 'Morje je mirno. Za zdaj.' },
+  ajda: { meet: 'Vidim, kam vodi vaša pot. Pol mene je že kamen — druga polovica gre z vami.', after: 'Skala pomni. Tudi tole si bo zapomnila.' },
+}).forEach(([id, lines]) => Object.assign(LORE[id], lines));
 
 // ------------------------------------------------------------ small helpers
 const itemIcon = id => h('i', { class: 'icon', style: { 'background-image': `url(${ICONS[id]})` } });
@@ -6824,7 +6854,8 @@ function renderTravelPanel() {
       S.testMode && R.ri < roadEnd() ? h('button', { class: 'btn', onclick: () => { enterRegion(R.ri + 1); go('travel'); } }, 'Naslednja pokrajina') : null));
   T.status.append(
     h('div', { class: 'tv-heroes' }, HEROES.map((hr, k) => { const st = S.heroes[k], pct = st.down ? 0 : 100 * st.hp / st.maxHp;
-      return h('div', { class: 'tv-hero' + (st.down ? ' isdown' : ''), style: { '--c': hr.c }, onclick: () => healTap(k) },
+      return h('button', { type: 'button', class: 'tv-hero' + (st.down ? ' isdown' : ''), style: { '--c': hr.c }, title: S.healAim ? null : `${hr.name}: odpri karto junaka`, onclick: () => S.healAim ? healTap(k) : lookAtHero(k),
+        onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); } },   // picks the hero; it must not also press Naprej
         h('i', { style: { 'background-image': `url(${SPRITES[hr.id]})` } }),
         h('div', {}, h('b', {}, hr.name, hr.god ? h('span', { class: 'godtag' }, 'bog') : null),
           h('div', { class: 'hpbar' + (pct <= 25 ? ' crit' : pct <= 50 ? ' low' : '') }, h('i', { style: { width: pct + '%' } })),
@@ -6950,6 +6981,13 @@ function stopBattle(stop) {
     stop,
     battle: { enemies: stop.enemies, strong: stop.strong != null ? stop.strong : -1, scale: regionScale(R.ri), finishers: shuffle(Object.keys(FINISHER_FX)).slice(0, 2), meterStart: 0,
       ambush: stop.kind === 'elite' ? 'zaseda' : null, escort: boss ? reg.escort || null : null, tips: R.firstBattle ? NODES[0].battle.tips : [] } });
+}
+// a hero's place under the road opens their card, the whole party in the tabs (Game Director, 22 Dec 2026). The walk stops
+// meanwhile and the stop's prompt waits. With a remedy in hand the same tap heals instead (healTap).
+function lookAtHero(k) {
+  const R = S.run; if (!R || S.screen !== 'travel') return;
+  R.walking = false;
+  go('hero', { kind: 'look', ids: HEROES.map(x => x.id), sel: k, crumb: 'Nazaj na pot', next: () => go('travel') });
 }
 function meetHero(stop, ids) {
   const R = S.run, back = () => go('travel');
@@ -7953,7 +7991,7 @@ window.zgBack = () => {
     if (S.ev && S.ev.done && (S.screen === 'chest' || S.screen === 'trap' || S.screen === 'darts')) { finishEvent(); return 'ok'; }
     if (S.screen === 'pick') { go('newrun'); return 'ok'; }                  // the hero choice is a step of Nova pot
     if (S.screen === 'gallery') { go('heroes'); return 'ok'; }
-    if (S.screen === 'hero' && S.heroArg && S.heroArg.kind === 'codex') { S.heroArg.next(); return 'ok'; }
+    if (S.screen === 'hero' && S.heroArg && (S.heroArg.kind === 'codex' || S.heroArg.kind === 'look')) { S.heroArg.next(); return 'ok'; }
     if (S.screen === 'result' || S.screen === 'hero' || S.screen === 'godcome') return 'ok';   // these move on with their own button
     if (S.screen === 'shrine') { shrineKey(new KeyboardEvent('keydown', { key: 'Escape' })); return 'ok'; }
     if (S.screen === 'godword') { S.godArg.next(); return 'ok'; }
@@ -9393,7 +9431,7 @@ const rankText = (id, t, r) => RANK_TEXT[id][t - 1](RK[id][t - 1], r);
 // - SKILL_UPS: the extra effect a skill gains at stopnja 2 and at stopnja 3 (a point each)
 // - skillPanel(): the list of skills with their stopnje, used by the hero screens (read only) and by Veščine
 // - renderTrain(): Veščine, where points are spent. Since balance E (20 Nov 2026) it opens only at a well and at the
-//   signpost at a region's end, and only there are the skills shown on a journey (hero screens and battles show none).
+//   signpost at a region's end, and only there are they explained in full (since 22 Dec 2026 the back of the hero's card shows each skill's stopnja).
 // Every hero has their own points (st.pts, PTS_PER_LV a level of their own) and spends them on their own skills.
 // The six reviewed heroes (src/progression.js) have no SKILL_UPS: each of their ranks is described by RANK_TEXT.
 const SKILL_TEXT = {
@@ -9532,7 +9570,7 @@ function renderTrain(arg) {
         h('div', { class: 'character-card-art' }, h('img', { src: characterCard.src, alt: characterCard.alt, draggable: 'false' })),
         h('div', { class: 'train-card-caption' }, h('b', {}, hr.name), h('span', {}, 'Pripovedna karta')))
         : h('div', { class: 'spirit small' }, spriteEl(hr.id, hr.c)),
-      h('div', { class: 'train-main' }, skillPanel(hr.id, st, { train }), skillCardsView(hr.id, st, { compact: true })))));
+      h('div', { class: 'train-main' }, skillPanel(hr.id, st, { train }), skillCardsView(hr.id)))));
   focusPage();
 }
 
@@ -10384,49 +10422,31 @@ function achResetButton() {
   return b;
 }
 
-// ---------------------------------------------------------------- the hero screen: the hero's card ↔ the folk skill cards
-// (docs/progression-design.md §11.8, approved 16 Nov 2026). A collected card shows Codex's painting, the skill's name and
-// what it does; one still to collect is a dark board with ???. A tapped card opens full screen; a tap or Esc closes it.
+// ---------------------------------------------------------------- the skill cards on the hero's card and in Veščine
+// Game Director, 22 Dec 2026: each skill's card stands under the skill in the Veščine tab of the hero's card
+// (cardBackTabs, src/game.js); the separate *Karte veščin* view is gone, it changed the screen's height. The first skill's
+// card is always open; the others are black and white until the skill first fires in a journey battle (it supersedes the
+// dark ??? boards here and in Veščine; battles and Liki in karte keep ??? for a skill without a painting). An open card
+// opens full screen. The first skill's card still flashes in, and counts for the achievements, at its first use.
 const heroHasPaintings = id => [1, 2, 3].some(t => BGX.cards[skillCardKey(id, t)]);
 const skillCardText = (id, t) => fxText(isReviewed(id) ? rankText(id, t, 1) : SKILL_TEXT[id][t - 1]);
-function heroCardBox(id, flip, flipBtn, st = null) {
-  const box = h('div', { class: 'hm-card' }, flip);
-  const grid = skillCardsView(id, st);
-  grid.hidden = true;
-  const toggle = h('button', { class: 'btn', 'aria-pressed': 'false', onclick: () => {
-    const on = grid.hidden; grid.hidden = !on; flip.hidden = on; flipBtn.hidden = on;
-    toggle.setAttribute('aria-pressed', on ? 'true' : 'false'); toggle.textContent = on ? 'Karta junaka' : 'Karte veščin';
-    sfx('sel', { rate: on ? 1.2 : .8 });
-  } }, 'Karte veščin');
-  box.append(grid, h('div', { class: 'hm-actions' }, flipBtn, toggle));
-  return box;
+const skillCardOpen = (id, t) => t === 1 || hasSkillCard(id, t);
+function skillCardPic(id, t) {
+  const P = BGX.cards[skillCardKey(id, t)], name = CHARS.find(c => c.id === id).moves[t - 1];
+  // no painting yet: a plain board with the skill's number (Game Director, 6 Dec 2026)
+  if (!P) return h('div', { class: 'sc-pic tbd' }, h('div', { class: 'sc-board', 'aria-hidden': 'true' }, h('span', { class: 'sc-num' }, ['I', 'II', 'III'][t - 1]), h('small', {}, 'slika še nastaja')));
+  if (!skillCardOpen(id, t)) return h('div', { class: 'sc-pic locked' }, h('img', { src: P.src, alt: `${name}: karta še ni zbrana`, draggable: 'false' }), h('small', { 'aria-hidden': 'true' }, 'še ni zbrana'));
+  return h('div', { class: 'sc-pic' }, h('button', { class: 'sc-open', 'aria-label': `${name}: odpri karto čez ves zaslon`,
+    onclick: e => { e.stopPropagation(); openSkillCard(id, t); },   // on the hero's card a tap elsewhere turns it over
+    onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); } }, h('img', { src: P.src, alt: '', draggable: 'false' })));
 }
-// st: the hero's state on this journey: a collected card then shows the skill's stopnja next to its name (Game Director,
-// 29 Nov 2026), as Veščine does. compact: Veščine's row of three under the skills (their texts are already above it).
-function skillCardsView(id, st = null, { compact = false } = {}) {
-  // A skill without Codex's painting yet still shows the skill: its name, stopnja and what it does, on a plain board with
-  // the skill's number where the painting will go (Game Director, 6 Dec 2026, for the gods first; it supersedes 26 Nov,
-  // "an empty board with ???", on the hero screen only: battles and Liki in karte keep ???). There is no card to collect
-  // until the painting exists, so such a skill is never "še ni zbrana".
-  const ch = CHARS.find(c => c.id === id), n = [1, 2, 3].filter(t => hasSkillCard(id, t)).length, inRun = !!(S.run && st && st.sk);
-  const rank = t => { const l = inRun ? st.sk[t - 1] : 0;
-    return inRun ? h('span', { class: 'sc-rank' }, l ? [`stopnja ${l}`, rankPips(l)] : 'še ni znana') : null; };
-  const paints = heroHasPaintings(id);
-  const lead = compact ? (paints ? 'Karto veščine dobiš, ko jo junak prvič uporabi v bitki na poti. Pritisni karto, da jo odpreš čez ves zaslon.' : 'Slike teh kart še nastajajo.')
-    : paints ? `Karte veščin: ${n} od 3. Karto veščine dobiš, ko jo junak prvič uporabi v bitki na poti.` : 'Slike teh kart še nastajajo.';
-  return h('div', { class: 'skillcards' + (compact ? ' compact' : ''), style: { '--c': ch.c } },
-    compact ? h('h3', { class: 'sc-head' }, 'Karte veščin', h('span', { class: 'tag' }, paints ? `${n} od 3` : 'brez slik')) : null,
-    h('p', { class: 'muted sc-lead' }, lead),
-    h('ul', {}, [1, 2, 3].map(t => {
-      const P = BGX.cards[skillCardKey(id, t)];
-      if (!P) return h('li', { class: 'sc tbd' }, h('div', { class: 'sc-board', 'aria-hidden': 'true' }, h('span', { class: 'sc-num' }, ['I', 'II', 'III'][t - 1]), h('small', {}, 'slika še nastaja')),
-        h('div', { class: 'sc-cap' }, h('b', {}, ch.moves[t - 1]), rank(t), compact ? null : h('span', {}, skillCardText(id, t))));
-      if (!hasSkillCard(id, t)) return h('li', { class: 'sc locked' }, h('div', { class: 'sc-board', 'aria-hidden': 'true' }, '???'),
-        h('div', { class: 'sc-cap' }, h('b', {}, '???'), h('span', {}, compact ? 'še ni zbrana' : `Veščina ${t} · še ni zbrana`)));
-      return h('li', { class: 'sc' }, h('button', { class: 'sc-open', 'aria-label': `${ch.moves[t - 1]}: odpri karto čez ves zaslon`, onclick: () => openSkillCard(id, t) },
-        h('img', { src: P.src, alt: '', draggable: 'false' })),
-        h('div', { class: 'sc-cap' }, h('b', {}, ch.moves[t - 1]), rank(t), compact ? null : h('span', {}, skillCardText(id, t))));
-    })));
+// Veščine at a well or a signpost: the three cards in a row under the skills (their texts and stopnje are in the list above)
+function skillCardsView(id) {
+  const ch = CHARS.find(c => c.id === id), paints = heroHasPaintings(id), n = [1, 2, 3].filter(t => skillCardOpen(id, t)).length;
+  return h('div', { class: 'skillcards compact', style: { '--c': ch.c } },
+    h('h3', { class: 'sc-head' }, 'Karte veščin', h('span', { class: 'tag' }, paints ? `${n} od 3` : 'brez slik')),
+    h('p', { class: 'muted sc-lead' }, paints ? 'Prva karta je odklenjena od začetka, drugi dve dobita barvo, ko ju junak prvič uporabi v bitki na poti. Pritisni karto, da jo odpreš čez ves zaslon.' : 'Slike teh kart še nastajajo.'),
+    h('ul', {}, [1, 2, 3].map(t => h('li', { class: 'sc' }, skillCardPic(id, t), h('div', { class: 'sc-cap' }, h('b', {}, ch.moves[t - 1]))))));
 }
 // ---------------------------------------------------------------- what a journey unlocked, all of it again at its end
 // Game Director, 28 Nov 2026: the toasts are short, so the end of a journey — the Lintvern won (renderEnding) or the
@@ -10499,7 +10519,7 @@ function openSkillCard(id, t, opt = {}) {
   return cardViewer({ label: `${name} (${ch.name})`, reveal: !!opt.reveal, beat: opt.beat || 0, onClose: opt.onClose, kicker: opt.reveal ? 'Nova karta veščine' : `Karta veščine · ${ch.name}`,
     front: [h('img', { src: P.src, alt: `${name} — ${ch.name}`, draggable: 'false' }), h('span', { class: 'cv-plate' }, h('b', {}, name), ` · ${ch.name}`)],
     back: h('span', { class: 'cv-sheet', style: { '--c': ch.c } }, h('small', {}, `${ch.name} · veščina ${t}`), h('b', { class: 'cv-name' }, name),
-      h('ul', { class: 'cv-ranks' }, ranks), h('small', { class: 'cv-when' }, got ? 'Zbrana ' + new Date(got).toLocaleDateString('sl-SI') : 'Še ni zbrana')) });
+      h('ul', { class: 'cv-ranks' }, ranks), h('small', { class: 'cv-when' }, got ? 'Zbrana ' + new Date(got).toLocaleDateString('sl-SI') : t === 1 ? 'Odklenjena od začetka' : 'Še ni zbrana')) });
 }
 // A hero's shared folk card: the story painting in front, with skill descriptions and sourced trivia on the back.
 const heroCardArt = id => {

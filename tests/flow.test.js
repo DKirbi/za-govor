@@ -61,13 +61,46 @@ run(async () => {
     document.querySelectorAll('.ach-stack').forEach(e => e.remove());
     Z.go('hero', { kind: 'after', ids: Z.HEROES.map(x => x.id), sel: 1, next: () => {}, nextLabel: 'Na pot ' }); });
   await sleep(300);
-  await page.evaluate(() => [...document.querySelectorAll('.hm-actions .btn')].find(b => b.textContent === 'Karte veščin').click()); await sleep(300);
   const b1 = await belt();
   await page.evaluate(() => { document.querySelector('.hm-mid').scrollTop = 400; }); await sleep(300);
   const b2 = await belt();
   const tabs = await page.evaluate(() => { const t = [...document.querySelectorAll('.hm-top .hm-tabs .btn')].map(b => Math.round(b.getBoundingClientRect().top)); return { n: t.length, rows: new Set(t).size }; });
   check(b1.page === 0 && b1.mid > 0 && b2.top === b1.top && b2.foot === b1.foot && b1.foot <= b1.vh && /under-top/.test(b2.cls) && tabs.n === 3 && tabs.rows === 1,
     'belts (360×640): the hero screen never scrolls as a page; the heading and Na pot stay in place while the middle scrolls, and the party\'s three tabs are one row', JSON.stringify({ b1, b2, tabs }));
+  // the back of the hero's card: two tabs, Veščine first with each skill's stopnja (Game Director, 22 Dec 2026)
+  const back = await page.evaluate(async () => { const Z = window.__ZG, wait = ms => new Promise(r => setTimeout(r, ms)), q = s => [...document.querySelectorAll(s)]; let left = 0;
+    Z.S.heroes[0].sk = [2, 1, 0]; Z.go('hero', { kind: 'after', ids: ['krpan'], sel: 0, next: () => { left++; } }); await wait(50);
+    const flip = document.querySelector('.flip'), rear = document.querySelector('.face.rear'), out = { inertFront: rear.inert };
+    q('.hm-actions .btn')[0].click(); out.inertBack = rear.inert;
+    const see = () => ({ on: q('.cb-tab[aria-selected="true"]').map(b => b.textContent).join(), shown: q('.cb-panel:not([hidden])').map(p => p.id).join(), back: flip.classList.contains('back') });
+    out.first = see(); out.levels = q('.cb-level').map(e => e.textContent); out.pips = q('.cb-level .rankpips').map(e => e.querySelectorAll('.on').length);
+    q('.cb-tab')[1].click(); out.second = see();
+    q('.cb-tab')[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); out.left = left;
+    q('.cb-tab')[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true })); out.arrow = see();
+    return out; });
+  check(back.inertFront && !back.inertBack && back.first.on === 'Veščine' && back.first.shown === 'cbp-vescine' && back.levels.join() === 'stopnja 2,stopnja 1,še ni znana' && back.pips.join() === '2,1',
+    'the back of the hero\'s card opens on Veščine, each skill with its stopnja', JSON.stringify(back));
+  check(back.second.on === 'Zanimivosti' && back.second.shown === 'cbp-zanimivosti' && back.second.back && back.left === 0 && back.arrow.on === 'Veščine',
+    'Zanimivosti is the second tab: picking it neither turns the card nor leaves the screen; the arrows switch too', JSON.stringify(back));
+  const full = await page.evaluate(() => { const Z = window.__ZG, bad = [], front = s => [...document.querySelectorAll(s)];
+    Z.CHARS.forEach(c => { Z.go('hero', { kind: 'codex', ids: [c.id], sel: 0, next: () => {} });
+      if (front('#cbp-vescine .card-back-skill p').filter(p => p.textContent).length !== 3 || front('#cbp-zanimivosti p').length < 2 || front('.cb-tab')[1].textContent !== 'Zanimivosti') bad.push(c.id); });
+    return { n: Z.CHARS.length, bad }; });
+  check(full.n === 15 && !full.bad.length, 'all fifteen heroes have three skill texts and Zanimivosti on their card', JSON.stringify(full));
+  await page.evaluate(() => { const Z = window.__ZG; Z.go('hero', { kind: 'after', ids: Z.HEROES.map(x => x.id), sel: 1, next: () => {}, nextLabel: 'Na pot ' }); }); await sleep(100);
+  // on the road a hero's place under the scene opens their card; back returns to the same stop (Game Director, 22 Dec 2026)
+  const look = await page.evaluate(async () => { const Z = window.__ZG, S = Z.S, wait = ms => new Promise(r => setTimeout(r, ms)), cell = k => document.querySelectorAll('.tv-heroes button.tv-hero')[k], out = {};
+    S.run.prompt = { text: 'Postaja', actions: [{ label: 'V boj', primary: true, fn: () => {} }] }; Z.go('travel'); await wait(50); out.x = S.run.x;
+    cell(1).click(); await wait(50); out.screen = S.screen; out.name = document.querySelector('.hm h2').firstChild.textContent; out.want = Z.HEROES[1].name; out.tabs = document.querySelectorAll('.hm-tabs .btn').length; out.crumb = document.querySelector('.crumb').textContent;
+    out.levels = document.querySelectorAll('.cb-level').length; document.querySelector('.crumb').click(); await wait(50);
+    out.back = S.screen; out.prompt = document.querySelector('.tv-prompt .ptext').textContent; out.same = S.run.x === out.x;
+    S.run.prompt = null; S.run.walking = true; Z.go('travel'); cell(0).click(); out.stopped = !S.run.walking; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); out.esc = S.screen;
+    const st = S.heroes[0]; st.hp = 5; S.healAim = { id: 'arnika', k: null }; const id = Object.keys(Z.ITEMS || {}).find(i => Z.ITEMS[i].heal && Z.ITEMS[i].kind === 'heal'); if (id) { S.healAim.id = id; S.run.bag[id] = 1; cell(0).click(); out.heal = S.screen + ':' + (S.healAim && S.healAim.k); } else out.heal = 'no ITEMS'; S.healAim = null;
+    return out; });
+  check(look.screen === 'hero' && look.name === look.want && look.tabs === 3 && look.levels === 3 && look.crumb === '←Nazaj na pot' && look.back === 'travel' && look.prompt === 'Postaja' && look.same && look.stopped && look.esc === 'travel',
+    'on the road a hero\'s place opens their card; Nazaj na pot (or Esc) returns to the same stop', JSON.stringify(look));
+  check(look.heal === 'travel:0', 'with a remedy in hand the same tap picks the hero to heal', look.heal);
+  await page.evaluate(() => { const Z = window.__ZG; Z.go('hero', { kind: 'after', ids: Z.HEROES.map(x => x.id), sel: 1, next: () => {}, nextLabel: 'Na pot ' }); }); await sleep(100);
   // the safe areas (Capacitor's --safe-area-inset-*) pad the belts, so nothing sits under the status or navigation bar
   await page.evaluate(() => { const d = document.documentElement.style; d.setProperty('--safe-area-inset-top', '28px'); d.setProperty('--safe-area-inset-bottom', '48px'); }); await sleep(100);
   const ins = await page.evaluate(() => { const t = document.querySelector('.hm-top .kind').getBoundingClientRect(), f = document.querySelector('.hm-foot .btn.primary').getBoundingClientRect();

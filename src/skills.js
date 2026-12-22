@@ -5,7 +5,7 @@
 // - SKILL_UPS: the extra effect a skill gains at stopnja 2 and at stopnja 3 (a point each)
 // - skillPanel(): the list of skills with their stopnje, used by the hero screens (read only) and by Veščine
 // - renderTrain(): Veščine, where points are spent. Since balance E (20 Nov 2026) it opens only at a well and at the
-//   signpost at a region's end, and only there are the skills shown on a journey (hero screens and battles show none).
+//   signpost at a region's end, and only there are they explained in full (since 22 Dec 2026 the back of the hero's card shows each skill's stopnja).
 // Every hero has their own points (st.pts, PTS_PER_LV a level of their own) and spends them on their own skills.
 // The six reviewed heroes (src/progression.js) have no SKILL_UPS: each of their ranks is described by RANK_TEXT.
 const SKILL_TEXT = {
@@ -144,6 +144,6 @@ function renderTrain(arg) {
         h('div', { class: 'character-card-art' }, h('img', { src: characterCard.src, alt: characterCard.alt, draggable: 'false' })),
         h('div', { class: 'train-card-caption' }, h('b', {}, hr.name), h('span', {}, 'Pripovedna karta')))
         : h('div', { class: 'spirit small' }, spriteEl(hr.id, hr.c)),
-      h('div', { class: 'train-main' }, skillPanel(hr.id, st, { train }), skillCardsView(hr.id, st, { compact: true })))));
+      h('div', { class: 'train-main' }, skillPanel(hr.id, st, { train }), skillCardsView(hr.id)))));
   focusPage();
 }

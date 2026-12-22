@@ -271,49 +271,31 @@ function achResetButton() {
   return b;
 }
 
-// ---------------------------------------------------------------- the hero screen: the hero's card ↔ the folk skill cards
-// (docs/progression-design.md §11.8, approved 16 Nov 2026). A collected card shows Codex's painting, the skill's name and
-// what it does; one still to collect is a dark board with ???. A tapped card opens full screen; a tap or Esc closes it.
+// ---------------------------------------------------------------- the skill cards on the hero's card and in Veščine
+// Game Director, 22 Dec 2026: each skill's card stands under the skill in the Veščine tab of the hero's card
+// (cardBackTabs, src/game.js); the separate *Karte veščin* view is gone, it changed the screen's height. The first skill's
+// card is always open; the others are black and white until the skill first fires in a journey battle (it supersedes the
+// dark ??? boards here and in Veščine; battles and Liki in karte keep ??? for a skill without a painting). An open card
+// opens full screen. The first skill's card still flashes in, and counts for the achievements, at its first use.
 const heroHasPaintings = id => [1, 2, 3].some(t => BGX.cards[skillCardKey(id, t)]);
 const skillCardText = (id, t) => fxText(isReviewed(id) ? rankText(id, t, 1) : SKILL_TEXT[id][t - 1]);
-function heroCardBox(id, flip, flipBtn, st = null) {
-  const box = h('div', { class: 'hm-card' }, flip);
-  const grid = skillCardsView(id, st);
-  grid.hidden = true;
-  const toggle = h('button', { class: 'btn', 'aria-pressed': 'false', onclick: () => {
-    const on = grid.hidden; grid.hidden = !on; flip.hidden = on; flipBtn.hidden = on;
-    toggle.setAttribute('aria-pressed', on ? 'true' : 'false'); toggle.textContent = on ? 'Karta junaka' : 'Karte veščin';
-    sfx('sel', { rate: on ? 1.2 : .8 });
-  } }, 'Karte veščin');
-  box.append(grid, h('div', { class: 'hm-actions' }, flipBtn, toggle));
-  return box;
+const skillCardOpen = (id, t) => t === 1 || hasSkillCard(id, t);
+function skillCardPic(id, t) {
+  const P = BGX.cards[skillCardKey(id, t)], name = CHARS.find(c => c.id === id).moves[t - 1];
+  // no painting yet: a plain board with the skill's number (Game Director, 6 Dec 2026)
+  if (!P) return h('div', { class: 'sc-pic tbd' }, h('div', { class: 'sc-board', 'aria-hidden': 'true' }, h('span', { class: 'sc-num' }, ['I', 'II', 'III'][t - 1]), h('small', {}, 'slika še nastaja')));
+  if (!skillCardOpen(id, t)) return h('div', { class: 'sc-pic locked' }, h('img', { src: P.src, alt: `${name}: karta še ni zbrana`, draggable: 'false' }), h('small', { 'aria-hidden': 'true' }, 'še ni zbrana'));
+  return h('div', { class: 'sc-pic' }, h('button', { class: 'sc-open', 'aria-label': `${name}: odpri karto čez ves zaslon`,
+    onclick: e => { e.stopPropagation(); openSkillCard(id, t); },   // on the hero's card a tap elsewhere turns it over
+    onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); } }, h('img', { src: P.src, alt: '', draggable: 'false' })));
 }
-// st: the hero's state on this journey: a collected card then shows the skill's stopnja next to its name (Game Director,
-// 29 Nov 2026), as Veščine does. compact: Veščine's row of three under the skills (their texts are already above it).
-function skillCardsView(id, st = null, { compact = false } = {}) {
-  // A skill without Codex's painting yet still shows the skill: its name, stopnja and what it does, on a plain board with
-  // the skill's number where the painting will go (Game Director, 6 Dec 2026, for the gods first; it supersedes 26 Nov,
-  // "an empty board with ???", on the hero screen only: battles and Liki in karte keep ???). There is no card to collect
-  // until the painting exists, so such a skill is never "še ni zbrana".
-  const ch = CHARS.find(c => c.id === id), n = [1, 2, 3].filter(t => hasSkillCard(id, t)).length, inRun = !!(S.run && st && st.sk);
-  const rank = t => { const l = inRun ? st.sk[t - 1] : 0;
-    return inRun ? h('span', { class: 'sc-rank' }, l ? [`stopnja ${l}`, rankPips(l)] : 'še ni znana') : null; };
-  const paints = heroHasPaintings(id);
-  const lead = compact ? (paints ? 'Karto veščine dobiš, ko jo junak prvič uporabi v bitki na poti. Pritisni karto, da jo odpreš čez ves zaslon.' : 'Slike teh kart še nastajajo.')
-    : paints ? `Karte veščin: ${n} od 3. Karto veščine dobiš, ko jo junak prvič uporabi v bitki na poti.` : 'Slike teh kart še nastajajo.';
-  return h('div', { class: 'skillcards' + (compact ? ' compact' : ''), style: { '--c': ch.c } },
-    compact ? h('h3', { class: 'sc-head' }, 'Karte veščin', h('span', { class: 'tag' }, paints ? `${n} od 3` : 'brez slik')) : null,
-    h('p', { class: 'muted sc-lead' }, lead),
-    h('ul', {}, [1, 2, 3].map(t => {
-      const P = BGX.cards[skillCardKey(id, t)];
-      if (!P) return h('li', { class: 'sc tbd' }, h('div', { class: 'sc-board', 'aria-hidden': 'true' }, h('span', { class: 'sc-num' }, ['I', 'II', 'III'][t - 1]), h('small', {}, 'slika še nastaja')),
-        h('div', { class: 'sc-cap' }, h('b', {}, ch.moves[t - 1]), rank(t), compact ? null : h('span', {}, skillCardText(id, t))));
-      if (!hasSkillCard(id, t)) return h('li', { class: 'sc locked' }, h('div', { class: 'sc-board', 'aria-hidden': 'true' }, '???'),
-        h('div', { class: 'sc-cap' }, h('b', {}, '???'), h('span', {}, compact ? 'še ni zbrana' : `Veščina ${t} · še ni zbrana`)));
-      return h('li', { class: 'sc' }, h('button', { class: 'sc-open', 'aria-label': `${ch.moves[t - 1]}: odpri karto čez ves zaslon`, onclick: () => openSkillCard(id, t) },
-        h('img', { src: P.src, alt: '', draggable: 'false' })),
-        h('div', { class: 'sc-cap' }, h('b', {}, ch.moves[t - 1]), rank(t), compact ? null : h('span', {}, skillCardText(id, t))));
-    })));
+// Veščine at a well or a signpost: the three cards in a row under the skills (their texts and stopnje are in the list above)
+function skillCardsView(id) {
+  const ch = CHARS.find(c => c.id === id), paints = heroHasPaintings(id), n = [1, 2, 3].filter(t => skillCardOpen(id, t)).length;
+  return h('div', { class: 'skillcards compact', style: { '--c': ch.c } },
+    h('h3', { class: 'sc-head' }, 'Karte veščin', h('span', { class: 'tag' }, paints ? `${n} od 3` : 'brez slik')),
+    h('p', { class: 'muted sc-lead' }, paints ? 'Prva karta je odklenjena od začetka, drugi dve dobita barvo, ko ju junak prvič uporabi v bitki na poti. Pritisni karto, da jo odpreš čez ves zaslon.' : 'Slike teh kart še nastajajo.'),
+    h('ul', {}, [1, 2, 3].map(t => h('li', { class: 'sc' }, skillCardPic(id, t), h('div', { class: 'sc-cap' }, h('b', {}, ch.moves[t - 1]))))));
 }
 // ---------------------------------------------------------------- what a journey unlocked, all of it again at its end
 // Game Director, 28 Nov 2026: the toasts are short, so the end of a journey — the Lintvern won (renderEnding) or the
@@ -386,7 +368,7 @@ function openSkillCard(id, t, opt = {}) {
   return cardViewer({ label: `${name} (${ch.name})`, reveal: !!opt.reveal, beat: opt.beat || 0, onClose: opt.onClose, kicker: opt.reveal ? 'Nova karta veščine' : `Karta veščine · ${ch.name}`,
     front: [h('img', { src: P.src, alt: `${name} — ${ch.name}`, draggable: 'false' }), h('span', { class: 'cv-plate' }, h('b', {}, name), ` · ${ch.name}`)],
     back: h('span', { class: 'cv-sheet', style: { '--c': ch.c } }, h('small', {}, `${ch.name} · veščina ${t}`), h('b', { class: 'cv-name' }, name),
-      h('ul', { class: 'cv-ranks' }, ranks), h('small', { class: 'cv-when' }, got ? 'Zbrana ' + new Date(got).toLocaleDateString('sl-SI') : 'Še ni zbrana')) });
+      h('ul', { class: 'cv-ranks' }, ranks), h('small', { class: 'cv-when' }, got ? 'Zbrana ' + new Date(got).toLocaleDateString('sl-SI') : t === 1 ? 'Odklenjena od začetka' : 'Še ni zbrana')) });
 }
 // A hero's shared folk card: the story painting in front, with skill descriptions and sourced trivia on the back.
 const heroCardArt = id => {
