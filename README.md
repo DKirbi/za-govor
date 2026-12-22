@@ -803,6 +803,8 @@ in [docs/progression-design.md](docs/progression-design.md) and
   the special story cards earned by surviving the final battle.
 - [Platform roadmap](docs/platform-roadmap.md) — from browser prototype to Windows, macOS,
   Linux, Android and iOS.
+- [Languages](docs/localisation-plan.md) — the plan for moving the texts out of the code, British
+  English, and playing Slovene words with an English interface. Not built yet.
 - [Playtest notes](docs/playtest-notes.md) — what each test round found and what changed
 
 ## Licence
