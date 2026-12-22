@@ -112,6 +112,7 @@ function rivalArrives() {
   const R = S.run, P = R.pact; R.walking = false; R.prompt = null;
   fairFight();   // as at a shrine's challenge: everyone healed for a fair fight, the health they came with kept
   go('godcome', { god: P.rival, rival: true, ally: P.god });
+  encHero(P.rival);
 }
 
 // ------------------------------------------------------------ prayers and gifts on this journey (24 Nov 2026)
@@ -295,6 +296,7 @@ function godArrives() {
   const R = S.run, w = waitingPrayer(); R.walking = false; R.prompt = null;
   fairFight();   // 24 Nov: no rest first; the god heals everyone for a fair fight
   go('godcome', { god: w.god });
+  encHero(w.god);   // the real god stands before you: its card flashes in, the first time ever (Game Director, 13 Dec 2026)
 }
 // The god wants a fair fight (24 Nov): every hero gets full health, the fallen too. R.godSnap keeps the health
 // they came with, which a lost challenge gives back (restoreSnap).

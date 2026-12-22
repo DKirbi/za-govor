@@ -1,0 +1,135 @@
+{
+  "pack": "Ljubljanica · Tromostovje",
+  "version": "0.2.1",
+  "status": "review",
+  "canvas": {
+    "width": 1792,
+    "height": 560
+  },
+  "madeBy": "docs/art-benchmarks/ljubljanica-bank/export.cjs",
+  "layers": [
+    {
+      "id": "sky-hills",
+      "order": 1,
+      "file": "art/exports/environments/ljubljanica-ljudska/sky-hills.webp",
+      "width": 2302,
+      "height": 650,
+      "x": 320,
+      "y": -45,
+      "alpha": false,
+      "tileX": true,
+      "role": "background",
+      "source": "art/exports/environments/ljubljanica-ljudska/sky-hills.webp"
+    },
+    {
+      "id": "clouds",
+      "order": 2,
+      "file": "art/exports/environments/ljubljanica-ljudska/clouds.webp",
+      "width": 1275,
+      "height": 173,
+      "x": 318,
+      "y": -10,
+      "alpha": true,
+      "tileX": true,
+      "role": "background",
+      "source": "art/exports/environments/ljubljanica-ljudska/clouds.webp"
+    },
+    {
+      "id": "town-castle",
+      "order": 3,
+      "file": "art/exports/environments/ljubljanica-bank/town-castle.webp",
+      "width": 3600,
+      "height": 205,
+      "x": 450,
+      "y": 14,
+      "alpha": true,
+      "tileX": true,
+      "role": "background",
+      "source": "docs/art-benchmarks/ljubljanica-bank/layers/franciscans.png",
+      "extensions": [
+        "docs/art-benchmarks/ljubljanica-bank/layers/houses.png",
+        "docs/art-benchmarks/ljubljanica-bank/layers/castle.png"
+      ]
+    },
+    {
+      "id": "quay",
+      "order": 4,
+      "file": "art/exports/environments/ljubljanica-bank/quay.webp",
+      "width": 1864,
+      "height": 16,
+      "x": 400,
+      "y": 214,
+      "alpha": false,
+      "tileX": true,
+      "role": "background",
+      "source": "art/exports/environments/ljubljanica-ljudska/quay.webp"
+    },
+    {
+      "id": "river",
+      "order": 5,
+      "file": "art/exports/environments/ljubljanica-bank/river.webp",
+      "width": 1900,
+      "height": 158,
+      "x": 318,
+      "y": 228,
+      "alpha": false,
+      "tileX": true,
+      "role": "background",
+      "source": "docs/art-benchmarks/ljubljanica-bank/layers/river.png"
+    },
+    {
+      "id": "glints",
+      "order": 6,
+      "file": "art/exports/environments/ljubljanica-ljudska/glints.webp",
+      "width": 1394,
+      "height": 72,
+      "x": 259,
+      "y": 251,
+      "alpha": true,
+      "tileX": true,
+      "role": "background",
+      "source": "art/exports/environments/ljubljanica-ljudska/glints.webp"
+    },
+    {
+      "id": "parapet",
+      "order": 7,
+      "file": "art/exports/environments/ljubljanica-bank/parapet.webp",
+      "width": 1980,
+      "height": 40,
+      "x": 398,
+      "y": 308,
+      "alpha": false,
+      "tileX": true,
+      "role": "background",
+      "source": "docs/art-benchmarks/ljubljanica-bank/layers/promenade.png"
+    },
+    {
+      "id": "bridge",
+      "order": 8,
+      "file": "art/exports/environments/ljubljanica-bank/bridge.webp",
+      "width": 3600,
+      "height": 139,
+      "x": 669,
+      "y": 206,
+      "alpha": true,
+      "tileX": true,
+      "role": "background",
+      "source": "docs/art-benchmarks/ljubljanica-bank/layers/tromostovje-limestone.png",
+      "reverseOffset": 1610,
+      "silhouette": "docs/art-benchmarks/ljubljanica-bank/layers/tromostovje.png"
+    },
+    {
+      "id": "promenade",
+      "order": 9,
+      "file": "art/exports/environments/ljubljanica-bank/road.webp",
+      "width": 1980,
+      "height": 380,
+      "x": 398,
+      "y": 345,
+      "alpha": false,
+      "tileX": true,
+      "role": "background",
+      "source": "docs/art-benchmarks/ljubljanica-bank/layers/promenade.png"
+    }
+  ]
+}

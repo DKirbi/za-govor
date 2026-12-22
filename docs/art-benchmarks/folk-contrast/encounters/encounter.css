@@ -1,0 +1,38 @@
+/* Keep the usual scene gradient in both states. This second wash ends at the painted lane. */
+.scene > .encounter-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(rgb(29 30 55 / 7%), rgb(29 30 55 / 28%) 50%);
+  opacity: 0;
+}
+.scene > .encounter-shade.flat {
+  background: linear-gradient(rgb(29 30 55 / 7%), rgb(29 30 55 / 28%) 45%, transparent 76%);
+}
+.scene.encounter > .encounter-shade {
+  opacity: var(--encounter-strength, 1);
+}
+
+/* Apply the effect only to sprite pixels. Labels, crowns, pips, targeting and hit effects stay separate. */
+.scene.encounter :is(.party,.enemies,.tv-obj.at-stop) .spr:not(:where(.dead,.down,.glow)) > .sp {
+  --encounter-light: brightness(1.08) saturate(1.06)
+    drop-shadow(0 0 calc(.7 * var(--px)) #ffefb9)
+    drop-shadow(0 calc(.8 * var(--px)) calc(.7 * var(--px)) #251728d9);
+  filter: var(--encounter-light);
+}
+.scene.encounter :is(.party,.enemies,.tv-obj.at-stop) .spr:not(:where(.dead,.down))::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -7%;
+  height: 17%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 1;
+  background: radial-gradient(ellipse closest-side, #241527bf, #27192d94 40%, #28173045 74%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene > .encounter-shade { transition: opacity 180ms ease-out; }
+  .scene.encounter > .encounter-shade { transition-duration: 240ms; }
+}

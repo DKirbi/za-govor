@@ -1,0 +1,27 @@
+diff --git a/tools/art_extra.py b/tools/art_extra.py
+index f0417fc..6854e86 100644
+--- a/tools/art_extra.py
++++ b/tools/art_extra.py
+@@ -1106,10 +1106,22 @@ LEVEL_ART = {'lv-malcek': lv_malcek, 'lv-ucenjak': lv_ucenjak, 'lv-molj': lv_mol
+ BGS = {'ptuj': bg_ptuj, 'peca': bg_peca, 'triglav': bg_triglav, 'bled': bg_bled, 'gozd': bg_gozd, 'piran': bg_piran, 'predjama': bg_predjama, 'barje': bg_barje, 'ljubljanica': bg_ljubljanica, 'grad': bg_grad}
+ 
+ 
++def painted_monument(key):
++    path = ROOT / 'art/exports/objects/folk-monuments' / (key + '.webp')
++    raw = path.read_bytes()
++    with Image.open(io.BytesIO(raw)) as im:
++        if im.format != 'WEBP' or im.size != (768, 384) or 'A' not in im.getbands():
++            raise ValueError(f'{path}: expected a transparent 768 × 384 WebP pair')
++    return 'data:image/webp;base64,' + base64.b64encode(raw).decode('ascii')
++
++
+ def main():
+     world = json.loads((ROOT / 'data/world.json').read_text(encoding='utf-8'))
+     sprites, sizes = {}, {}
+     for k, fn in {**HEROES, **OBJECTS, **LEVEL_ART}.items():
++        if k in SHRINES:
++            sprites[k], sizes[k] = painted_monument(k), 48
++            continue
+         fr = [fn(0), fn(1)]; sprites[k] = uri(sheet(fr)); sizes[k] = fr[0].w
+     icons = {it['id']: uri(icon(*it['icon']).im) for it in world['items']}
+     extra = {'skala': uri(skala(0).im), 'zlatnik': uri(zlatnik(0).im), 'road': uri(road())}

@@ -400,7 +400,7 @@ function renderTravel() {
     if (stop.enemies) {
       if (stop.done) return;
       body = h('div', { class: 'tv-foes' }, stop.enemies.map((k, n) => { const e = ENEMIES[k], art = e.art || k;
-        return h('div', { class: 'actor foe spr' + (e.boss ? ' boss' : '') + (n === stop.strong ? ' strong' : ''), style: { '--art': Math.round(SPR_SIZE[art] * (e.scale || 1)) } }, h('i', { class: 'sp', style: { 'background-image': `url(${SPRITES[art]})`, filter: e.tint || '', 'animation-delay': (-n * 400) + 'ms' } }),
+        return h('div', { class: 'actor foe spr' + (foeGiant(k) ? ' giant' : '') + (e.boss ? ' boss' : '') + (n === stop.strong ? ' strong' : ''), style: { '--art': Math.round(SPR_SIZE[art] * (e.scale || 1)) } }, h('i', { class: 'sp', style: { 'background-image': `url(${foeImage(k, art)})`, filter: e.tint ? e.tint + ' var(--encounter-light, )' : '', 'animation-delay': (-n * 400) + 'ms' } }),
           e.boss ? bossCrown() : null); }));
       // a boss: a crown hovers over it instead of a caption (Game Director, 27 Nov 2026: "the word Šef is not fitting")
       cap = stop.kind === 'boss' ? null : stop.kind === 'elite' ? 'Zaseda' : 'Nasprotniki';
@@ -409,10 +409,10 @@ function renderTravel() {
     else if (stop.kind === 'darts') { body = objEl('puscice', stop.done ? 1 : 0); cap = stop.done ? '' : 'Konice'; }
     else if (stop.kind === 'well') { body = objEl('vodnjak', stop.done ? 1 : 0); cap = 'Vodnjak'; }
     else if (stop.kind === 'shop') { body = objEl('krosnjar', 0, 'mirror npc'); cap = 'Krošnjar'; }
-    else if (stop.kind === 'god') { body = objEl('svetisce-' + stop.god, 0, 'npc'); cap = [godSign(stop.god, 'mini'), 'Svetišče']; }
+    else if (stop.kind === 'god') { body = objEl('svetisce-' + stop.god, 0, 'monument'); cap = [godSign(stop.god, 'mini'), 'Svetišče']; }
     else if (stop.kind === 'hero') { if (stop.done) return; body = h('div', { class: 'mirror' }, spriteEl(stop.hero, ROSTER[stop.hero].c)); cap = ROSTER[stop.hero].name; }
     const el = h('div', { class: 'tv-obj' }, cap ? h('span', { class: 'cap' }, cap) : null, body);
-    T.layer.append(el); T.objs.push({ x: stop.x, el });
+    T.layer.append(el); T.objs.push({ x: stop.x, el, monument: stop.kind === 'god' ? body : null, giant: stop.enemies ? body.querySelector('.giant') : null });
   });
   const sign = h('div', { class: 'tv-obj' }, R.ri < WORLD.regions.length - 1 ? h('span', { class: 'cap' }, WORLD.regions[R.ri + 1].name) : null, objEl('kazipot'));
   if (R.ri < WORLD.regions.length - 1) { T.layer.append(sign); T.objs.push({ x: R.endX, el: sign }); }
@@ -450,6 +450,7 @@ function renderTravel() {
 const trainHere = () => !!(S.run && S.run.prompt && S.run.prompt.trainStop);
 function renderTravelPanel() {
   const R = S.run, T = UI.tv; if (!R || !T || !T.prompt) return;
+  syncEncounter(T.scene, R, T.objs);
   if (T.party) [...T.party.children].forEach((el, k) => { const st = S.heroes[k]; el.classList.toggle('glow', !!st && !st.down && canGrow(st) && trainHere()); });
   T.prompt.innerHTML = ''; T.status.innerHTML = '';
   const P = S.healAim ? healPrompt() : R.prompt;   // a remedy in hand: its button takes the stop's place (healing by tapping)
@@ -480,7 +481,15 @@ function layoutTravel() {
   const R = S.run, T = UI.tv; if (!R || !T || !T.scene) return;
   const W = T.scene.clientWidth, Ht = T.scene.clientHeight, k = S.mobile ? 0.62 : 1;
   const anchor = Math.round(W * (S.mobile ? 0.7 : 0.62));
-  T.objs.forEach(o => { const sx = anchor + (o.x - R.x) * k; o.el.style.transform = `translateX(${Math.round(sx)}px)`; o.el.style.visibility = sx < -160 || sx > W + 40 ? 'hidden' : ''; o.el.style.opacity = clamp((sx - (anchor - 150)) / 90, 0, 1); });
+  T.objs.forEach(o => {
+    // Keep the plinth on the object baseline and reserve room for the name and god sign.
+    if (o.monument) {
+      const size = Math.max(1, Math.min(S.mobile ? 96 : 192, W - anchor - 4, Ht - (S.mobile ? 70 : 78)));
+      o.monument.style.setProperty('--px', size / 48 + 'px');
+    }
+    // the oversized Lintvern: at his stop his cut side lies on the scene's right edge
+    if (o.giant) o.giant.style.setProperty('--gx', W - anchor + 'px');
+    const sx = anchor + (o.x - R.x) * k; o.el.style.transform = `translateX(${Math.round(sx)}px)`; o.el.style.visibility = sx < (o.monument ? -200 : -160) || sx > W + 40 ? 'hidden' : ''; o.el.style.opacity = clamp((sx - (anchor - 150)) / 90, 0, 1); });
   T.road.style.backgroundPositionX = Math.round(-R.x * k) + 'px';
   const pan = Math.max(0, Ht * 384 / 120 - W);
   T.scene.style.backgroundPositionX = Math.round(-pan * clamp(R.x / R.endX, 0, 1)) + 'px';

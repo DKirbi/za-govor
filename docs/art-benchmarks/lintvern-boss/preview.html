@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lintvern at Ljubljanski grad</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px 12px 48px;max-width:1020px;color:#312318;background:#f7ecd4;font:16px/1.5 system-ui,sans-serif}
+h1,h2{font:700 36px/1.2 Georgia,serif;margin:3px 0 15px}h2{font-size:23px;margin-top:24px}
+small{color:#883323;text-transform:uppercase;font-weight:bold;letter-spacing:.14em}
+p{margin:10px 0}canvas{width:100%;display:block;box-shadow:0 0 0 1px #8f704d}
+nav,header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
+header{justify-content:space-between}input{accent-color:#7b3525;vertical-align:middle}
+a{color:#843820}label{cursor:pointer}#size{max-width:32vw}
+</style>
+<small>Za govor! &nbsp; / &nbsp; Ljubljanski grad</small>
+<header><h1>Lintvern</h1>
+<nav><label><input id="original" type="checkbox"> Original dragon</label>
+<label><input id="wyvern" type="checkbox"> Add a wyvern</label>
+<label>Size <input id="size" type="range" min="225" max="382" value="340"><output id="value"></output></label></nav></header>
+<div id="pair"><canvas width="996" height="476" id="idle" aria-label="Lintvern at rest"></canvas>
+<canvas width="996" height="476" id="fire" aria-label="Lintvern breathing fire" style="border-top:5px solid #f7ecd4"></canvas></div>
+<p>Scale study with Črtomir and Bogomila. Both forefeet stay on the grass and the body continues past the right edge. The flame extends into the space between the fighters.</p>
+<p>The smaller dragons keep the full silhouette. The boss layout still needs room for targeting, health, status effects and the other wyverns.</p>
+<a href="idle.png">Idle PNG</a> · <a href="fire.png">Fire PNG</a> · <a href="original.webp">Original pair</a>
+<script src="../ptuj-winter-bridge/scenes.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const read=src=>{const im=new Image();im.src=src;return im;};
+const land=scenes.grad.map(l=>read('../../../art/exports/environments/'+l[1]));
+const pair=['idle','fire'].map(id=>read(id+'.png')), old=read('original.webp');
+const heroes=['crtomir','bogomila'].map(k=>read('../../../art/exports/characters/'+k+'/folk-art/gameplay/idle-attack.webp'));
+function draw(){
+ const size=+$('size').value, base=412;
+ $('value').textContent=(size/106).toFixed(1)+'×';
+ pair.forEach((dragon,index)=>{
+  const ctx=$(index?'fire':'idle').getContext('2d');
+  scenes.grad.forEach(([,src,w,h,x,y],i)=>{
+    if(src.endsWith('/foreground-grass-lane.webp')){
+      ctx.fillStyle='#15152354';ctx.fillRect(0,0,996,476);
+    }
+    for(let n=(x%w+w)%w-w;n<996;n+=w)ctx.drawImage(land[i],n,y-70,w,h);
+  });
+  const shadow=(x,y,w)=>{
+    ctx.save();ctx.translate(x,y);ctx.scale(w,w/5);
+    const grad=ctx.createRadialGradient(0,0,0,0,0,1);
+    grad.addColorStop(0,'#1d1020c9');grad.addColorStop(.6,'#1d102076');grad.addColorStop(1,'#1d102000');
+    ctx.fillStyle=grad;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  };
+  const filter='brightness(1.05) drop-shadow(0 1px 1.5px #ffe4ab) drop-shadow(0 2px 2px #1e0f25)';
+  const actor=(sheet,frame,x,bottom,side)=>{
+    shadow(x+side/2,bottom-1,side*.4);
+    ctx.save();ctx.filter=filter;
+    ctx.drawImage(sheet,frame*sheet.width/2,0,sheet.width/2,sheet.height,x,bottom-side,side,side);
+    ctx.restore();
+  };
+  heroes.forEach((im,i)=>actor(im,0,45+i*121,base+i*12,106));
+  if($('wyvern').checked)actor(old,0,310,base-38,77);
+  if($('original').checked)actor(old,index,785,base,141);
+  else {
+    const height=size*(index?1.06:1), width=height*dragon.width/dragon.height;
+    shadow(996-size*.81,base-9,size*.18);
+    shadow(996-size*.43,base-2,size*.22);
+    ctx.save();ctx.filter=filter;
+    ctx.drawImage(dragon,997-width,base-height*.985,width,height);
+    ctx.restore();
+  }
+ });
+}
+Promise.all([...land,...heroes,...pair,old].map(im=>im.decode())).then(()=>{
+ draw();document.body.dataset.ready='true';document.querySelectorAll('input').forEach(el=>el.oninput=draw);
+});
+</script>
+</html>

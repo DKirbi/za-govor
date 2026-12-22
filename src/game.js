@@ -847,6 +847,11 @@ Object.assign(ENEMIES, {
     pattern: ['attack', 'lock', 'attack'], moves: { attack: 'Ugriz', lock: 'Jamski prah' } },
 });
 const foeArt = e => e.art || e.key;
+// the Lintvern in the last battle and at its stop: Codex's oversized painting, cut by the right edge of the scene. The
+// complete dragon stays for his wyverns, the gallery and the pixel art (src/folk.js)
+const foeGiant = key => FOLK && key === 'lintvern';
+const foeImage = (key, art) => SPRITES[foeGiant(key) ? 'lintvern-boss' : art];
+const foeTurned = art => isGod(art) ? ' turned' : '';   // a god's sheet looks right, as in the party: turned to face it
 
 // Practice battles: fixed encounters with the classic four heroes. The journey builds its own battles
 // from data/world.json; these stay for the automated tests and the README screenshots.
@@ -1146,28 +1151,126 @@ function setLayout(mobile) {
 // ============================================================ hero moments: backstories, greetings, thanks
 // story = back of the card; meet = said when the hero joins; after = said after a won battle; thanks = said by a god when the curse lifts.
 const LORE = {
-  krpan: { story: ['Martin Krpan z Vrha pri Sveti Trojici je silak iz povesti Frana Levstika (1858). S kobilico je tovoril angleško sol, kar je bilo prepovedano.', 'Ko mu je naproti pripeljala cesarska kočija, je kobilico prijel in jo prestavil s ceste. Na Dunaju je z lipovim kijem in mesarico premagal velikana Brdavsa — za plačilo pa je hotel le pismo, da sme sol nositi brez strahu.'],
+  krpan: { story: ['Martin Krpan z Vrha pri Sveti Trojici je silak iz povesti Frana Levstika (1858). S kobilico je tovoril angleško sol, kar je bilo pa že tistikrat ostro prepovedano.', 'Ko mu na ozki zasneženi poti naproti pripelje cesarska kočija, prenese kobilo skupaj z njenim tovorom na stran. Pozneje z lipovim kijem premaga velikana Brdavsa in si izbori dovoljenje za prevoz soli.'],
+    skills: [
+      { name: 'Lipov kij', text: 'Z močnim udarcem z lipovim kijem poškoduje enega nasprotnika.' },
+      { name: 'Kmečka moč', text: 'Po stopnjah: dva udarca s pestjo, vreči soli, nato balvan, ki lahko zadene še enega nasprotnika.' },
+      { name: 'Mesarica', text: 'Natančen udarec z mečem povzroči tudi krvavitev.' },
+    ],
+    trivia: ['Levstikova pripoved je bila prvič objavljena leta 1858.', 'Krpan tihotapi angleško sol z morja. Ob srečanju s cesarjevo kočijo prenese kobilo skupaj s tovorom na stran.', 'Pozneje premaga Brdavsa in si izbori dovoljenje za prevoz soli.'],
     meet: 'Sol nosim, pa tudi kij znam zavihteti. Pokažite pot.', after: 'No, to je šlo hitreje kot pri Brdavsu.' },
-  jurij: { story: ['Zeleni Jurij pride na jurjevo, ko ozeleni breza. V Beli krajini fanta od glave do peta ovijejo v brezovo zelenje in ga vodijo od hiše do hiše, da prinese pomlad.', 'Raziskovalci v njem vidijo spomin na starega boga pomladi in rodovitnosti. Kjer stopi, požene trava, zima pa se umakne.'],
+  ajda: { story: ['Ajdovska deklica je živela pod Prisankom in vodila popotnike skozi snežne zamete prek Vršiča v Trento.', 'Kot sojenica je obiskovala mlade matere in prerokovala novorojenčkom. Ko je napovedala, da bo lovec ubil Zlatoroga, so jo sestre preklele; vrnila se je pod Prisojnik in okamnela.'],
+    skills: [
+      { name: 'Metanje skal', text: 'Zaluča skalo v enega nasprotnika; z višjo stopnjo lahko zadene tudi vse nasprotnike.' },
+      { name: 'Varstvo popotnikov', text: 'Prestreže napad na druščino in utrpi le polovico preusmerjene škode; višje stopnje prestrežejo več napadov.' },
+      { name: 'Okamnitev', text: 'Okameni nasprotnika, da izpusti napad; višje stopnje zajamejo več nasprotnikov ali napadov.' },
+    ],
+    trivia: ['Po pripovedi Triglavskega narodnega parka je vodila popotnike skozi snežne zamete čez Vršič v Trento.', 'Obiskovala je tudi mlade matere in prerokovala novorojenčkom.', 'V izročilu o Prisanku prerokba o Zlatorogu razjezi njene sestre, ki jo prekolnejo; Ajdovska deklica se vrne pod Prisojnik in okameni.'],
+    meet: 'V metežu pot izgine; jaz jo še vidim.', after: 'Varno ste mimo.' },
+  erazem: { story: ['Erazem Lueger, imenovan tudi Jamski ali Predjamski, je bil plemič iz 15. stoletja, povezan z gradom Jama, današnjo Predjamo.', 'Ljudsko izročilo ga prikazuje, kako se iz gradu v skalni steni upira oblegovalcem. Skrivni rovi, češnje in njegova smrt na stranišču so legendarni motivi; zgodovinski zapisi ne potrjujejo vseh podrobnosti.'],
+    skills: [
+      { name: 'Zamah z mečem', text: 'Z mečem udari enega nasprotnika.' },
+      { name: 'Češnje', text: 'Zaluča češnje v nasprotnika in malo pozdravi sosednje sopotnike. Zdravljenje je izvirna fikcija igre.' },
+      { name: 'Skrivni rov', text: 'Izmakne se naslednjemu napadu; na višji stopnji vrne močnejši udarec in lahko pomaga tudi sosednjemu sopotniku.' },
+    ],
+    trivia: ['Erazem Lueger je bil plemič iz 15. stoletja, umrl je leta 1484 v gradu Jama.', 'Pripoved o obleganju pravi, da je bil grad oskrbovan po podzemnem rovu; znani grad je zgrajen ob kraškem jamskem sistemu.', 'Češnje in izdajalska smrt na stranišču sodijo v ljudsko legendo. Zgodovinarji ločujejo med izpričanimi podatki in poznejšimi pripovedmi.'],
+    meet: 'Dobrodošli v Predjami. Z mečem ali zvijačo bo pot naša.', after: 'Obleganja se ne dobi zlahka.' },
+  jurij: { story: ['Jurjevanje je spomladanska šega z več krajevnimi oblikami, posebej ohranjena v Beli krajini. V Adlešičih in Vinici je Zeleni Jurij po pričevanjih prijahal na belem konju in čez ramo nosil brezo.', 'Ta karta sledi tej krajevni obliki. Nekateri raziskovalci običaj povezujejo s starejšimi predstavami pomladi in rodovitnosti; istovetnost Zelenega Jurija z božanstvom Jarilom ni potrjena.'],
+    skills: [
+      { name: 'Popek', text: 'Z zelenim popkom nekoliko ozdravi druščino.' },
+      { name: 'Brstenje', text: 'Pozdravi in pomaga odstraniti ovire iz črkovne mreže.' },
+      { name: 'Jurjevo', text: 'Močno ozdravi; enkrat na potovanje lahko obudi padlega sopotnika.' },
+    ],
+    trivia: ['Jurjevanje je živa spomladanska šega z različnimi krajevnimi oblikami, posebej povezano z Belo krajino.', 'V Adlešičih in Vinici je Zeleni Jurij po zapisanem pričevanju prijezdil na belem konju in čez ramo nosil brezo; ta podoba ne velja za vse različice.', 'V črnomaljskem pričevanju iz okoli leta 1830 je sprevod nosil okrašeno drevo, zelenega Jurija pa so pri mostu slekli iz zelenega oblačila.'],
     meet: 'Prinašam zeleno vejo. Kjer hodim jaz, rane hitreje celijo.', after: 'Še malo, pa bo spet vse zeleno.' },
+  klepec: { story: ['Osilniška pripoved pozna dve različici Petrove moči: v eni jo slabotnemu pastirskemu dečku podari Bog, v drugi pa gorska vila, ki jo je s pastirskimi vejami obvaroval pred soncem. Ta karta sledi vilinski različici.', 'Ko postane močan, Peter moči ne uporablja za maščevanje pastirjem, temveč pomaga ljudem in brani dolino. Različni izvori njegove moči ostajajo ločene pripovedne različice.'],
+    skills: [
+      { name: 'Pastirska palica', text: 'S pastirsko palico udari enega nasprotnika.' },
+      { name: 'Izruvano drevo', text: 'Izruje drevo in ga zaluča v enega nasprotnika.' },
+      { name: 'Vilin dar', text: 'Udari enega nasprotnika; vsaka uporaba poveča moč naslednjih Vilin dar udarcev do konca bitke.' },
+    ],
+    trivia: ['Občina Osilnica povzema dve različici izvora Petrove moči; vilinski dar in Božji dar nista združena v eno pripoved.', 'V obeh osilniških različicah Peter svojo moč uporabi za pomoč ljudem in obrambo doline.', 'Folkloristki Anja Morić in Ana Perinić Lewis Petra opisujeta kot junaka skupnega slovensko-hrvaškega obmejnega izročila v dolini Kupa in Čabranke.'],
+    meet: 'Če je kdo v stiski, mu pomagam.', after: 'Moč je najboljša, kadar varuje druge.' },
   kurent: { story: ['Kurent ali korant je pustni lik s Ptujskega in Dravskega polja: ovčji kožuh, zvonci za pasom, maska z dolgim rdečim jezikom in ježevka v roki.', 'S hrupom zvoncev preganja zimo in kliče pomlad. Obhodi kurentov so vpisani na Unescov seznam nesnovne kulturne dediščine.'],
+    skills: [
+      { name: 'Ježevka', text: 'Z ježevko udari enega nasprotnika in za kratek čas zadrži njegov naslednji napad.' },
+      { name: 'Zvonci', text: 'Z glasnim zvonjenjem za kratek čas oslabi napade izbranih nasprotnikov.' },
+      { name: 'Pregon zime', text: 'Odloži naslednji napad vseh nasprotnikov; na višji stopnji tisti, povezani z vetrom, mrazom ali duhovi, utrpijo še škodo od lastnega napada.' },
+    ],
+    trivia: ['Obhodi kurentov so pustna šega na Ptujskem in Dravskem polju, v Halozah in Slovenskih goricah; skupine hodijo od hiše do hiše.', 'Kurentija vključuje ovčji kožuh, verigo z velikimi kravjimi zvonci in ježevko. Pokrivala so lahko pernata ali rogata.', 'Domačini kurentom podarijo robčke, ki jih privežejo na ježevko ali verigo. Po ljudskem verovanju glasno zvonjenje odganja slabo in prinaša srečo.'],
     meet: 'Slišiš zvonce? Zima naj se kar pobere.', after: 'Tako se preganja mraz!' },
   kresnik: { story: ['Kresnik je junak slovenskega izročila, povezan s soncem, ognjem in kresno nočjo. Pripovedke pravijo, da ima zlate lase in da živi na zlati gori.', 'Bojuje se z zmajem in z lažnim kresnikom, da ljudem vrne dež, žito in živino. Ko gorijo kresovi, je njegova moč največja.'],
+    skills: [
+      { name: 'Ognjeni meč', text: 'Z ognjenim mečem udari in zažge enega nasprotnika; proti zmajem in kačam je močnejši.' },
+      { name: 'Kresna strela', text: 'Ognjeni izstrelek zadene enega nasprotnika, na višji stopnji skoči še na sosednjega in povzroči gorenje.' },
+      { name: 'Kresna moč', text: 'Plamen zajame vse nasprotnike; ko ga napadejo, Kresnik povrne del ran in prejme zlato.' },
+    ],
+    trivia: ['Kresnik je v slovenskem izročilu povezan z ognjem, soncem in kresnim časom, vendar se njegove zgodbe razlikujejo po krajih.', 'V vurberški različici kačja kraljica prihaja iz močvirja prek Drave; Kresnik jo premaga in priklene v globokem grajskem studencu.', 'V nekaterih zapisanih različicah po zmagi pade zlata pšenica. Ta motiv ni skupen vsem Kresnikovim pripovedim.'],
     meet: 'Ogenj nosim s seboj. Tema naj se pazi.', after: 'Kres še gori.' },
   matjaz: { story: ['Kralj Matjaž spi s svojo vojsko pod goro Peco. Sedi za kamnito mizo in brada mu raste okrog nje.', 'Ko se bo brada devetkrat ovila okoli mize, se bo prebudil; pred votlino bo ozelenela lipa in nastopili bodo boljši časi. Izročilo ga povezuje z ogrskim kraljem Matijo Korvinom.'],
+    skills: [
+      { name: 'Meč', text: 'Z mečem udari enega nasprotnika; z višjo stopnjo zaščiti vso druščino pred naslednjim napadom.' },
+      { name: 'Kraljeva vojska', text: 'Poveča škodo pri naslednjem napadu vsakega zaveznika; na najvišji stopnji oslabi tudi naslednja udarca nasprotnikov.' },
+      { name: 'Prebujenje', text: 'Pozdravi in zaščiti druščino ter obudi padle; na najvišji stopnji poškoduje še vse nasprotnike.' },
+    ],
+    trivia: ['Krajevno izročilo ga postavlja v votlino pod Peco skupaj s spečimi vojaki.', 'Brada se mu ovija okoli kamnite mize; število ovitij se med različicami razlikuje, devet pa jih navaja priljubljena pripoved o Peci.', 'Njegova vrnitev v času stiske napoveduje pomoč ljudem in konec krivice. Zgodovinska istovetnost z Matijo Korvinom je predmet strokovne razprave.'],
     meet: 'Dolgo sem spal. Moj meč in moja vojska sta z vami.', after: 'Vojska, počivaj. Dobro ste se držali.' },
-  perun: { story: ['Perun je gromovnik, gospodar neba, strele in hrasta. Stara kronika pravi, da je imel njegov kip v Kijevu srebrno glavo in zlate brke.', 'Njegov večni nasprotnik je Veles: Perun ga s strelami preganja z neba in iz krošenj, in ko ga prežene, pade dež.'],
+  perun: { story: ['Srednjeveški vzhodnoslovanski viri Peruna poznajo kot gromovnika. Primarna kronika opisuje lesen kip na kijevskem griču s srebrno glavo in zlatimi brki; sekira na tej karti sledi likovni zasnovi igre.', 'Kronika omenja tudi prisege v Perunovem imenu. Spopad Peruna z Velesom v zgodbi igre temelji na znanstveni rekonstrukciji, ne na eni ohranjeni pripovedi.'],
+    skills: [
+      { name: 'Blisk', text: 'Svetel blisk strele zadene enega nasprotnika.' },
+      { name: 'Grom', text: 'Močnejša strela udari izbranega nasprotnika.' },
+      { name: 'Nevihta', text: 'Veriga strel udari vse nasprotnike.' },
+    ],
+    trivia: ['Primarna kronika pod letom 980 opisuje lesen Perunov kip v Kijevu s srebrno glavo in zlatimi brki.', 'Kronika v zapisih pogodb med Rusom in Bizancem omenja prisege pri Perunu.', 'Krščanski zapis pod letom 988 pripoveduje, da so Perunov kip potegnili v Dneper; karta pa ga kaže živega, pod hrastom.'],
     meet: 'Nebo je spet moje. Povej besedo in udaril bom.', after: 'Grom je povedal svoje.', thanks: 'Urok je strt in spet slišim vaše besede. Hvala vam. Ko se naslednjič srečamo, vam posodim svoj grom.' },
-  svarog: { story: ['Svarog je nebeški kovač. Stari zapisi ga primerjajo s Hefajstom in pravijo, da je ljudi naučil kovati železo.', 'Njegov sin je Dažbog, sonce. V igri Svarog kuje ščite za družino in na nakovalu drži ogenj, ki nikoli ne ugasne.'],
+  svarog: { story: ['Primarna kronika pod letom 1114 citira Kronografovo zgodbo o egiptovskem vladarju Feostu: klešče naj bi padle z neba, Feost pa naj bi začel kovati orožje; v zapisu ga nato poimenujejo Svarog.', 'To je srednjeveški kronistov preplet slovanskih imen z zgodbo o egiptovskem vladarju, ne neposreden opis staroslovanskega obreda. Karta kaže prav ta zapisani trenutek.'],
+    skills: [
+      { name: 'Kladivo', text: 'Udari enega nasprotnika in Svarogu podeli ščit.' },
+      { name: 'Kovani ščit', text: 'Udari enega nasprotnika in Svaroga zaščiti s ščitom; moč besede in izboljšave učinek okrepijo.' },
+      { name: 'Nebeška kovačnica', text: 'Svarogov najmočnejši udarec ga hkrati zaščiti z več ščita.' },
+    ],
+    trivia: ['V istem odlomku kronika Dažboga opiše kot Svarogovega sina in ga poistoveti s Soncem.', 'Kronist zgodbo predstavi kot odlomek iz Kronografa; to ni neprekinjeno pričevanje iz časa poganskega čaščenja.', 'Svaroga ni na seznamu kijevskih malikov pod letom 980; pojavi se v drugem, pod letom 1114 navedenem pripovednem vložku.'],
     meet: 'Kladivo je toplo, nakovalo čaka. Kujmo.', after: 'Dobro kovano drži.', thanks: 'Peč v meni spet gori s pravim ognjem. Hvala vam. Ko se naslednjič srečamo, bo moje kladivo vaše.' },
-  mokos: { story: ['Mokoš je mati vlažna zemlja, zavetnica predic, vode in žetve. Bila je edina boginja med kipi kneza Vladimirja v Kijevu.', 'V slovenskem izročilu se je ohranila v pripovedki o Mokoški. Kjer prede Mokoš, se nit ne strga in rane se zacelijo.'],
+  mokos: { story: ['Primarna kronika pod letom 980 našteje Mokoš med kijevskimi maliki, ne da bi pripovedovala njeno zgodbo. Povezava z Mokoško iz slovenskega izročila je poznejša in lokalna.', 'Karta kaže prizor iz pripovedi, zapisane leta 1855: grad z zelenimi vrtovi se v viharni noči pogrezne v močvirje. To je Mokoška iz te pripovedne zveze, ne splošna podoba vseh izročil o boginji.'],
+    skills: [
+      { name: 'Kapljica', text: 'Zadene enega nasprotnika in nekoliko pozdravi druščino.' },
+      { name: 'Vir', text: 'Zadene in zdravi; na višji stopnji očisti zaklenjene črke in prebudi zaspane junake.' },
+      { name: 'Materina roka', text: 'Močneje zadene in zdravi druščino; na najvišji stopnji lahko enkrat v bitki obudi padlega junaka.' },
+    ],
+    trivia: ['V kroniškem seznamu malikov v Kijevu pod letom 980 je Mokoš edino žensko božanstvo med naštetimi imeni.', 'Pripoved o Mokoškinem gradu v zamočvirjenem Grünauu pri Ložnici je Davorin Trstenjak zapisal leta 1855 po pripovedi Rudolfa Puffa. V viharni noči se grad in vrtovi pogreznejo.', 'Monika Kropej obravnava poznejše povezave Mokoši z vodo, vlažno zemljo in ženskimi opravili, kot sta predenje in tkanje; te razlage niso isti vir kot zgodba o gradu.'],
     meet: 'Pridi bliže, otrok. Zemlja pomni vsako besedo.', after: 'Pijte in počivajte.', thanks: 'Voda v meni je spet čista. Hvala vam, otroci. Ko se naslednjič srečamo, vas bo zdravila moja roka.' },
-  stribog: { story: ['Stribog je ded vetrov. V Pesmi o Igorjevem pohodu so vetrovi imenovani Stribogovi vnuki, ki s puščicami pihajo z morja.', 'V igri je njegova sapa burja: upogne bore, premeša črke in zadene vse nasprotnike hkrati.'],
+  stribog: { story: ['Primarna kronika pod letom 980 našteje Striboga med kijevskimi maliki. Pesem o Igorjevem pohodu pravi, da Stribogovi vnuki pihajo kakor puščice z morja proti Igorjevim vojakom.', 'Karta razširi ta kratek pesniški prizor v podobo Striboga, ki pošilja veter čez morje proti vojski; pesem ne ponuja njegove celotne biografije.'],
+    skills: [
+      { name: 'Sapica', text: 'Blag veter zadene vse nasprotnike.' },
+      { name: 'Burja', text: 'Močnejši veter zadene vse nasprotnike.' },
+      { name: 'Vihar', text: 'Vihar zadene vse nasprotnike; na najvišji stopnji očisti zaklenjene črke in prebudi zaspane junake.' },
+    ],
+    trivia: ['Pesem o Igorjevem pohodu poimenuje vetrove Stribogove vnuke in jih primerja s puščicami, ki pihajo z morja.', 'Kronika ga uvrsti med imena kijevskih malikov pod letom 980, vendar mu tam ne pripiše posebne zgodbe.', 'Ded vetrov je ustaljena oznaka v zasnovi igre; staro besedilo neposredno govori o njegovih vnukih, vetrovih.'],
     meet: 'Vsak veter je moj vnuk. Kam naj zapiham?', after: 'Razpihali smo jih.', thanks: 'Vetrovi me spet ubogajo. Hvala vam. Ko se naslednjič srečamo, bo burja pihala za vas.' },
-  dazbog: { story: ['Dažbog je sonce, bog, ki daje. Stari zapisi ga imenujejo Svarogov sin.', 'Vsako jutro se s sončnim vozom pripelje čez nebo. V igri njegova luč podvoji moč naslednje besede.'],
+  dazbog: { story: ['V Primarni kroniki pod letom 1114 je v odlomku iz Kronografa Sonce predstavljeno kot Svarogov sin in imenovano Dažbog. Kronika ga pod letom 980 našteje tudi med kijevskimi maliki.', 'Svit nad vasjo je likovna razlaga njegove sončne podobe; navedeni kroniški odlomek ne pripoveduje o vsakodnevni vožnji s sončnim vozom.'],
+    skills: [
+      { name: 'Žarek', text: 'Svetloba zadene enega nasprotnika.' },
+      { name: 'Jutranja zarja', text: 'Zadene enega nasprotnika; naslednja beseda je močnejša.' },
+      { name: 'Sončni voz', text: 'Zadene enega nasprotnika; na najvišji stopnji se moč naslednje besede podvoji.' },
+    ],
+    trivia: ['V odlomku, ki ga kronika poda pod letom 1114, Dažboga poistoveti s Soncem in ga opiše kot Svarogovega sina.', 'Pod letom 980 je Dažbog naveden med kijevskimi maliki, brez podrobnejše pripovedi o njem.', 'Pesem o Igorjevem pohodu uporablja izraz »Dažbogov vnuk« v poetičnem opisu ruske dežele in njenih knezov; to ni biografska pripoved o dobesednem božanskem rodovniku.'],
     meet: 'Kjer sem jaz, je dan. Naj se vidi vsaka črka.', after: 'Jutro je vedno pametnejše.', thanks: 'Tema mi je padla z oči. Hvala vam. Ko se naslednjič srečamo, vam bom svetil na pot.' },
-  veles: { story: ['Veles je gospodar živine, bogastva in spodnjega sveta. Pri njem in pri Perunu so stari Slovani prisegali.', 'S Perunom se večno prepirata: Veles se skriva pod koreninami svetovnega drevesa, v vodi in v volni. Je tudi zavetnik pevcev in čarovnih besed.'],
+  veles: { story: ['Kronika pri pogodbi med Rusom in Bizancem pod letom 907 omenja prisego pri bogu Volosu, ki ga poimenuje bogom živine. Pesem o Igorjevem pohodu pevca Bojana poetično imenuje Velesov vnuk.', 'Karta ta pesniški izraz ponazori z Velesom, ki posluša Bojanovo petje; besedilo ne opisuje njunega srečanja. Spopad s Perunom je znanstvena rekonstrukcija, ne ena ohranjena pripoved.'],
+    skills: [
+      { name: 'Kačji pik', text: 'Močan udarec zadene enega nasprotnika in ga zastrupi.' },
+      { name: 'Medvedja šapa', text: 'Silovit udarec poškoduje in zastrupi izbranega nasprotnika.' },
+      { name: 'Korenine sveta', text: 'Na najvišji stopnji udari in zastrupi vse nasprotnike.' },
+    ],
+    trivia: ['V pogodbi iz leta 907 Primarna kronika pri prisegi omeni Volosa in ga označi za boga živine.', 'Pesem o Igorjevem pohodu Bojana imenuje »Velesov vnuk«; to je pesniški izraz, ne prizor srečanja s pevcem.', 'Vladimirja Ivanova in Vladimirja Toporova rekonstrukcija spopada Peruna in Velesa je vplivna znanstvena razlaga, ne dobesedno ohranjena pripoved.'],
     meet: 'Besede so moja čreda. Pazi, kako jih paseš.', after: 'Vsak dolg se enkrat poplača.', thanks: 'Dolgo sem bil zaklet v lastni temi. Hvala vam. Ko se naslednjič srečamo, vam posodim moč spodnjega sveta.' },
+  vida: { story: ['Lepa Vida je junakinja slovenske ljudske balade. Mnoge različice se začnejo ob morju, vendar se njena pot in konec razlikujeta.', 'V eni kroparski različici jo Sonce pripelje domov; pesem ne pove, kaj jo čaka po vrnitvi. Ta karta sledi tej različici.'],
+    skills: [
+      { name: 'Hrepenenje', text: 'Pesem zadene enega nasprotnika; na višji stopnji oslabi njegov naslednji napad.' },
+      { name: 'Morska pena', text: 'Morska pena zadene in zadrži naslednji napad enega nasprotnika.' },
+      { name: 'Pesem z obale', text: 'Pesem rahlo poškoduje vse nasprotnike in oslabi njihove naslednje napade.' },
+    ],
+    trivia: ['V Poznikovi kroparski različici se Vida vrne domov s pomočjo Sonca, vendar pesem njenega življenja po vrnitvi ne opiše.', 'Mnoge različice se začnejo z Vido, ki na morski obali pere perilo, in ladjo, ki se približa; njen konec se razlikuje.', 'Lepa Vida je junakinja ljudske balade, ne zgodovinsko potrjena oseba. Prešernova *Od lepe Vide* je ena od poznejših literarnih predelav.'],
+    meet: 'Morda mi bo Sonce pokazalo pot domov.', after: 'Valovi so utihnili, hrepenenje še ostaja.' },
 };
 const HM_KIND = { after: 'Po bitki', meet: 'Srečanje na poti', freed: 'Urok je zlomljen', codex: 'Junak' };
 function renderHeroMoment(arg) {
@@ -1194,14 +1297,20 @@ function renderHeroMoment(arg) {
     // balance E: on a journey the skills are only shown at wells and signposts (src/skills.js); the codex shows them
     S.run && kind !== 'codex' ? null : h('button', { class: 'btn small skillbtn', onclick: () => openSkillInfo(id, sst) },
       h('span', { class: 'i', 'aria-hidden': 'true' }, 'i'), 'Veščine'));
-  const flip = h('div', { class: 'flip' });
-  const front = h('div', { class: 'face front' }); front.innerHTML = CardArt.svg(id, 1);
-  // the front: the name and the skills only (27 Nov 2026), filled when known, outlined when not yet; a star for stopnja 2,
-  // two for stopnja 3. The rest of the hero (who they are, their story) is on the back.
+  const characterCard = BGX.characterCards[id];
+  const flip = h('div', { class: 'flip' + (characterCard ? ' folk-card-rework' : '') });
+  const front = h('div', { class: 'face front' + (characterCard ? ' folk-card-front' : '') });
+  if (characterCard) front.append(h('div', { class: 'character-card-art' }, h('img', { src: characterCard.src, alt: characterCard.alt, draggable: 'false' })));
+  else front.innerHTML = CardArt.svg(id, 1);
+  // The hero name and skills stay on the front; narrative skills and trivia live on the readable reverse.
   front.append(h('div', { class: 'plate' }, h('b', {}, ch.name), h('div', { class: 'mv' }, ch.moves.map((m, i) => {
     const on = !sst || !S.run || knows(sst, i + 1), ups = sst && S.run ? upsOf(sst, i + 1) : 0;
     return h('em', { class: on ? 'on' : 'off', title: on ? `stopnja ${ups + 1} od ${MAX_RANK}` : 'še ni znana' }, m, ups ? h('i', {}, '★'.repeat(ups)) : null); }))));
-  const rear = h('div', { class: 'face rear' }, h('h4', {}, ch.name, h('small', {}, ST_LABEL[CHAR_ST[id]][0].split(' · ')[0])), h('p', { class: 'rsub' }, ch.sub), L.story.map(p => h('p', {}, p)));
+  const rear = h('div', { class: 'face rear' }, h('h4', {}, ch.name, h('small', {}, ST_LABEL[CHAR_ST[id]][0].split(' · ')[0])), h('p', { class: 'rsub' }, ch.sub));
+  if (L.skills && L.skills.length) rear.append(h('section', { class: 'card-back-section card-back-skills' },
+    h('h5', {}, 'Veščine'), ...L.skills.map(s => h('div', { class: 'card-back-skill' }, h('b', {}, s.name), h('p', {}, s.text)))));
+  rear.append(h('section', { class: 'card-back-section card-back-trivia' }, h('h5', {}, L.trivia ? 'Zanimivosti' : 'Zgodba'),
+    (L.trivia || L.story || []).map(p => h('p', {}, p))));
   flip.append(h('div', { class: 'flip-in' }, front, rear));
   const flipBtn = h('button', { class: 'btn', 'aria-pressed': 'false', onclick: () => { const b = flip.classList.toggle('back'); flipBtn.setAttribute('aria-pressed', b ? 'true' : 'false'); flipBtn.lastChild.textContent = b ? ' Pokaži sliko' : ' Obrni karto'; sfx('sel', { rate: b ? .8 : 1.2 }); } }, '↻', ' Obrni karto');
   flip.addEventListener('click', () => flipBtn.click());
@@ -1388,9 +1497,11 @@ function buildBattleDom() {
       h('div', { class: 'wbtns' },
         S.mobile ? h('button', { class: 'btn clr back', ref: el => UI.clr = el, onclick: () => meshBackspace(), 'aria-label': 'Briši zadnjo črko', title: 'Briši zadnjo črko' }, '⌫') : null,
         h('button', { class: 'btn send', ref: el => UI.send = el, onclick: () => submitWord('button'), title: 'Pošlji izbrano besedo' }, 'Pošlji', S.mobile ? null : [' ', h('kbd', {}, 'Enter')])),
-      h('div', { class: 'chips', ref: el => UI.chips = el }),
-      h('div', { class: 'props', ref: el => UI.props = el }),
-      h('div', { class: 'fb', ref: el => UI.fb = el }),
+      // one row for all three (Game Director, 21 Dec 2026: no blank space here, more room for the mesh)
+      h('div', { class: 'winfo' },
+        h('div', { class: 'chips', ref: el => UI.chips = el }),
+        h('div', { class: 'props', ref: el => UI.props = el }),
+        h('div', { class: 'fb', ref: el => UI.fb = el })),
       S.mobile ? null : coach),
     h('div', { class: 'board' },
       h('div', { class: 'puzzle', ref: el => UI.puzzle = el }),
@@ -1420,6 +1531,11 @@ function formSlots(box, n, form) {
   box.classList.toggle('form3', n === 3);
   if (n !== 3) return;
   [...box.children].forEach((el, i) => el.classList.add('slot-' + FORMATIONS[form][i]));
+}
+// beside the oversized Lintvern: he keeps the right edge, his wyverns stand before his paws, the first near, the second far
+function giantSlots(box) {
+  box.classList.remove('form3'); box.classList.add('giants');
+  [...box.children].filter(el => !el.classList.contains('giantwrap')).forEach((el, i) => el.classList.add('slot-g' + (i % 2)));
 }
 function renderParty() {
   UI.party.innerHTML = ''; UI.heroBars = [];
@@ -1468,24 +1584,26 @@ function renderEnemies() {
     if (e.hp > 0) statuses.push(...reviewedStatuses(e));
     const isT = i === B.target && e.hp > 0;
     const since = performance.now() - (e.atkT || -1e9), atk = e.hp > 0 && since < 600;
-    e.el = h('div', { class: 'actor foe spr' + (atk ? (e.atkTier === 3 ? ' atk atk3' : ' atk') : '') + (e.boss ? ' boss' : '') + (e.strong ? ' strong' : '') + (e.charging && e.hp > 0 ? ' charging' : '') + (e.gather && e.hp > 0 ? ' gathering' : '') + (e.hp <= 0 ? ' dead' : '') + (isT ? ' target' : '') +
+    const giant = foeGiant(e.key);
+    e.el = h('div', { class: 'actor foe spr' + (giant ? ' giant' : '') + foeTurned(foeArt(e)) + (atk ? (e.atkTier === 3 ? ' atk atk3' : ' atk') : '') + (e.boss ? ' boss' : '') + (e.strong ? ' strong' : '') + (e.charging && e.hp > 0 ? ' charging' : '') + (e.gather && e.hp > 0 ? ' gathering' : '') + (e.hp <= 0 ? ' dead' : '') + (isT ? ' target' : '') +
         (statuses.includes('omamljen') ? ' stunned' : '') + (e.hp > 0 && performance.now() - (e.hitT || -1e9) < 250 ? ' hit' : ''),
       style: { '--art': Math.round(SPR_SIZE[foeArt(e)] * (e.scale || 1) * (e.strong ? 1.12 : 1)) }, title: e.name, onclick: () => setTarget(i) },
-      h('i', { class: 'sp', style: { 'background-image': `url(${SPRITES[foeArt(e)]})`, filter: e.tint || '', 'animation-delay': atk ? (-since) + 'ms' : (-(i * 400)) + 'ms' } }),
+      h('i', { class: 'sp', style: { 'background-image': `url(${foeImage(e.key, foeArt(e))})`, filter: e.tint ? e.tint + ' var(--encounter-light, )' : '', 'animation-delay': atk ? (-since) + 'ms' : (-(i * 400)) + 'ms' } }),
       e.boss && e.hp > 0 ? (e.gather ? gatherRing(e) : bossCrown()) : null,   // a boss wears a floating crown (src/journey.js); gathering strength, a gold ring (src/bosses.js)
       h('span', { class: 'st' }, fxBadges(foeFx(e)), statuses.length ? h('span', {}, statuses.join(' · ')) : null));   // attack up or down: icons (src/effects.js)
     const pips = S.mode === 'calm' && e.hp > 0 ? (() => {
       const steps = Math.round(1 / e.calmStep), on = Math.round(e.charge / e.calmStep);
       return h('div', { class: 'pips', title: 'Napade, ko so vse pike polne' }, Array.from({ length: steps }, (_, k) => h('i', { class: k < on ? 'on' : '' })));
     })() : null;
-    UI.enemies.append(h('div', { class: 'foewrap' }, isT ? h('span', { class: 'tg' }, '▼ izbran') : null, e.el,
+    UI.enemies.append(h('div', { class: 'foewrap' + (giant ? ' giantwrap' : '') }, isT ? h('span', { class: 'tg' }, '▼ izbran') : null, e.el,
       h('span', { class: 'foename' }, e.name),
       e.bars > 1 ? bossBar(e, Math.max(44, SPR_SIZE[foeArt(e)] * (S.mobile ? 1 : 2)) + 'px')   // a boss: one segment per health bar (src/bosses.js)
         : h('div', { class: 'hpbar', style: { width: Math.max(44, SPR_SIZE[foeArt(e)] * (S.mobile ? 1 : 2)) + 'px' } }, h('i', { style: { width: (100 * e.hp / e.maxHp) + '%' } })),
       h('span', { class: 'hpnum' }, `${e.hp}/${e.maxHp}`),
       pips));
   });
-  formSlots(UI.enemies, B.enemies.length, FORMATION.foes);
+  if (B.enemies.some(e => foeGiant(e.key))) giantSlots(UI.enemies);
+  else formSlots(UI.enemies, B.enemies.length, FORMATION.foes);
 }
 const sz = e => S.mobile ? Math.round(e.size * 0.7) : e.size;
 function setTarget(i) {
@@ -3574,7 +3692,7 @@ function frame(t) {
 requestAnimationFrame(frame);
 
 // test hook for automated checks (harmless in play)
-window.__ZG = { ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, cardPainting, hasSkillCard, openSkillCard, openHeroCard, openAchCard, achToast, ENC, encHero, encSkill, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
+window.__ZG = { folkArt: () => ({ SPRITES, ICONS, ART, fxUrl, pxUrl }), ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, cardPainting, hasSkillCard, openSkillCard, openHeroCard, openAchCard, achToast, ENC, encHero, encSkill, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
 go('title');
 // The loading screen (#zgload, src/loader.css) has covered the page since its first bytes; the first screen is drawn,
 // so it goes. If it was shown, it fades out; from the browser's cache it has not appeared yet and simply goes.

@@ -1,0 +1,66 @@
+{
+  "pack": "Za govor! - first encounter enemy concepts",
+  "status": "concepts-pending-review",
+  "runtimeStatus": "source-art-only-not-wired",
+  "spriteFormat": {
+    "defaultCanvas": [96, 48],
+    "defaultFrameSize": [48, 48],
+    "frames": ["idle", "attack"],
+    "facing": "left",
+    "background": "transparent"
+  },
+  "cardFormat": {
+    "canvas": [1536, 1024],
+    "aspectRatio": "3:2",
+    "textOrUi": false
+  },
+  "entries": [
+    {
+      "id": "jaga-baba",
+      "name": "Jaga baba",
+      "alias": "Baba Yaga",
+      "role": "mini-boss",
+      "proposedRegion": "gozd",
+      "proposedEncounter": "last-road-battle",
+      "sprite": "art/source/enemies/jaga-baba/sprite-sheet.png",
+      "cardFront": "art/source/enemies/jaga-baba/folk-art/first-encounter-card-concept.png",
+      "folkloreBasis": "One Russian Vasilisa tale: mortar, pestle, broom, threat, difficult tasks and a gift of fire.",
+      "gameFiction": "A Baba Yaga encounter in Trnovski gozd; this is a crossover, not a claim of Slovenian provenance."
+    },
+    {
+      "id": "crni-psi",
+      "name": "Črni psi",
+      "role": "common-enemy-pack",
+      "proposedRegion": "piran",
+      "proposedEncounter": "first-road-battle",
+      "sprite": "art/source/enemies/crni-psi/sprite-sheet.png",
+      "cardFront": "art/source/enemies/crni-psi/folk-art/first-pack-encounter-card-concept.png",
+      "folkloreBasis": "Slovenian tale corpus includes multiple black-dog figures; an Istrian tale pairs a black sorcerer-dog with a protective white Kresnik-dog.",
+      "gameFiction": "The common hounds serving the named boss form a game-created pack."
+    },
+    {
+      "id": "crni-pes",
+      "name": "Črni Pes",
+      "role": "boss",
+      "proposedRegion": "piran",
+      "proposedEncounter": "last-road-battle",
+      "sprite": "art/source/enemies/crni-pes/sprite-sheet.png",
+      "spriteFormat": {
+        "canvas": [128, 64],
+        "frameSize": [64, 64],
+        "frames": ["idle", "attack"],
+        "scaleIntent": "hero-height boss exception"
+      },
+      "cardFront": "art/source/enemies/crni-pes/folk-art/first-boss-encounter-card-concept.png",
+      "folkloreBasis": "A large black hound draws on Slovenian belief-tale motifs and the Istrian black-dog account.",
+      "gameFiction": "The single named boss and its command of the common pack are game-created."
+    }
+  ],
+  "research": "docs/enemies/first-encounters-research.md",
+  "sources": [
+    "https://doi.org/10.4312/ars.9.1.227-243",
+    "https://ojs.zrc-sazu.si/sms/article/download/1646/1391/4336#page=5",
+    "https://en.wikisource.org/wiki/Russian_Folk-Tales_(Magnus_1916)/Vasil%C3%ADsa_the_Fair",
+    "https://witcher.fandom.com/wiki/Barghest"
+  ]
+}

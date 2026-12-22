@@ -1,0 +1,21 @@
+{
+  "pack": "Martin Krpan — painted gameplay study",
+  "version": "0.1.0",
+  "status": "PROPOSED",
+  "implementation": "tools/art_folk_sprites.py lays the WebP over the pixel art (since 0.42.0, pending the Game Director's review).",
+  "baseline": "7ef8378c52492fe2c3ab729fd13c3f1c038de07a",
+  "preview": "docs/art-benchmarks/martin-krpan-folk/preview.html",
+  "source": "art/source/characters/martin-krpan/folk-art/gameplay/idle-attack.png",
+  "sourceDimensions": [1774, 887],
+  "export": "art/exports/characters/martin-krpan/folk-art/gameplay/idle-attack.webp",
+  "exportDimensions": [480, 240],
+  "format": "RGBA PNG master, transparent WebP strip, sRGB",
+  "logicalFrame": [48, 48],
+  "facing": "right",
+  "frames": [
+    { "pose": "idle",   "sourceRect": [112, 32, 608, 824], "origin": [-26, -11], "column": 0 },
+    { "pose": "attack", "sourceRect": [834, 42, 858, 813], "origin": [827, -12], "column": 1 }
+  ],
+  "packing": "Source rectangles are x, y, width, height in master pixels. Subtract the frame origin from each source position, then scale positions and dimensions uniformly by 240/872 into that column of a clear 480 × 240 canvas. Use high-quality smoothing and WebP quality 0.94.",
+  "render": "One figure layer above the ground shadow and behind the foreground. Use 200% 100% background size, left then right, with image-rendering auto. No tiling or baked shadow."
+}

@@ -51,6 +51,7 @@ The roster summary below is the high-level direction; it is not a substitute for
 
 ## Confirmed decisions
 - **Heroes and enemies use simple pixel sprites (Game Director, 25 Nov 2026).** Their skills stay; Martin Krpan's higher-detail Codex sprites left the game in 0.21.0, so every background draws the same pixel sprites.
+  - **SUPERSEDED (Game Director, 22 Dec 2026; CONFIRMED):** heroes, enemies and objects are now Codex's painted sprites, "a complete character/objects rehaul to make it consistent with the backgrounds so we do not have two different styles in the game". This also replaces the art scope of 20 Nov below. The pixel art stays in the repository as a fallback (`?liki=piksel`).
 - **Painted skill cards are the default (Game Director, 26 Nov 2026).** Every hero's skill shows Codex's painted card; a skill without a painting yet shows an empty board with **???**.
 - **The folk-art backgrounds are the default for everyone (Game Director, 28 Nov 2026).** *Nastavitve → Razvoj → Kakovost slik* is gone; the earlier pixel backgrounds stay in the repository (and as `?ozadje=A`).
 - **Art scope (Game Director, 20 Nov 2026): only the backgrounds are being enriched; the character designs stay as they are.** Heroes, gods and enemies keep their current designs, sprites and cards; new art work goes into the regions' backgrounds (layers, depth, parallax). See `docs/art-benchmarks/ART_PRODUCTION_BENCHMARK.md` §4.

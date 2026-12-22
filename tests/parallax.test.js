@@ -140,8 +140,8 @@ run(async () => {
         check(L.filter(l => l.front).every(l => l.speed >= 1), `${key}: front layers move at least as fast as the lane`, JSON.stringify(L.filter(l => l.front)));
         // the trees the party walks past are out of focus (blurred in tools/art_folk_parallax.py), so the party is the sharp
         // thing on the road (Game Director, 8 Dec 2026)
-        const tune = JSON.parse(require('fs').readFileSync(require('path').resolve(__dirname, '../data/backgrounds.json'), 'utf8')).packs[pid].layers;
-        const man = JSON.parse(require('fs').readFileSync(require('path').resolve(__dirname, `../art/manifests/${pid}.json`), 'utf8')).layers;
+        const conf = JSON.parse(require('fs').readFileSync(require('path').resolve(__dirname, '../data/backgrounds.json'), 'utf8')).packs[pid], tune = conf.layers;
+        const man = JSON.parse(require('fs').readFileSync(require('path').resolve(__dirname, '..', conf.manifest), 'utf8')).layers;
         const passing = man.filter(l => tune[l.id] && tune[l.id].passing);
         if (passing.length) check(passing.every(l => l.blur > 0), `${key}: the trees the party walks past are out of focus`, passing.map(l => `${l.id} blur ${l.blur || 0}`).join(', '));
         // painted over the lane = nearer than the lane = in front of the actors (Game Director, 8 Dec 2026: the heroes walked

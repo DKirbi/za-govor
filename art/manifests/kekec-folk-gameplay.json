@@ -1,0 +1,38 @@
+{
+  "pack": "Kekec — painted gameplay sprites",
+  "version": "0.1.0",
+  "status": "active",
+  "implementation": "tools/art_extra.py embeds the WebP in SPRITES.kekec with a 48 px logical frame.",
+  "baseline": "582f4d1c302e14c523ecac29d94e8287f03f67c6",
+  "preview": "docs/art-benchmarks/folk-additional-heroes/preview.html#kekec",
+  "original": "docs/art-benchmarks/folk-additional-heroes/kekec-pixel.png",
+  "source": "art/source/characters/kekec/folk-art/gameplay/idle-attack.png",
+  "sourceDimensions": [1774, 887],
+  "export": "art/exports/characters/kekec/folk-art/gameplay/idle-attack.webp",
+  "exportDimensions": [480, 240],
+  "format": "RGBA PNG master, transparent WebP strip, sRGB",
+  "logicalFrame": [48, 48],
+  "facing": "right",
+  "frames": [
+    {
+      "column": 0,
+      "pose": "idle",
+      "action": null,
+      "bounds": [261, 15, 718, 863],
+      "centerX": 470,
+      "logicalTop": 0,
+      "logicalHeight": 47
+    },
+    {
+      "column": 1,
+      "pose": "attack",
+      "action": "Vesela pesem",
+      "bounds": [1014, 21, 1552, 867],
+      "centerX": 1240,
+      "logicalTop": 0,
+      "logicalHeight": 47
+    }
+  ],
+  "packing": "Bounds use alpha >= 128 in the master with right and bottom exclusive. Map centerX to 120 in each 240 px frame. Set the top and height to five times logicalTop and logicalHeight and scale uniformly. Include 7 pixels of source bleed. High-quality canvas smoothing, WebP quality 0.94.",
+  "render": "Use 200% 100% background size, left then right, with image-rendering auto. Keep existing game scale, orientation, shadows and filters."
+}

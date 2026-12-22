@@ -48,4 +48,5 @@ At the current battle UI size, the character, action and one key prop must remai
 - Keep the character documentation index updated with links to exact files.
 - Record source dimensions, color mode, alpha, file format, intended use and approval status in `art/manifests/folk-skill-cards.json`.
 - Current files are concept drafts. Do not call them approved, production-ready or integrate them into runtime until the Game Director reviews the individual images.
+- Proposed hero redesigns whose skill kits are not in the runtime card pipeline use a separate source-only manifest (`folk-skill-cards-proposed-heroes.json`); do not add them to the runtime manifests until both the skills and individual images are approved.
 - Do not crop panels out of the earlier triptychs. The current standalone images were generated as independent scenes.

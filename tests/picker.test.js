@@ -68,7 +68,7 @@ run(async () => {
 
   // the hero's card: the name on the plate under the painting, only the skills beside it; who the hero is on the back
   const card = async id => { await page.evaluate(id => window.__ZG.go('hero', { kind: 'codex', ids: [id], crumb: 'Nazaj na junake', next: () => {} }), id); await sleep(250);
-    return page.evaluate(() => { const f = document.querySelector('.face.front'), svg = f.querySelector('svg').getBoundingClientRect(), b = f.querySelector('.plate b').getBoundingClientRect();
+    return page.evaluate(() => { const f = document.querySelector('.face.front'), svg = f.querySelector('.character-card-art img').getBoundingClientRect(), b = f.querySelector('.plate b').getBoundingClientRect();
       const rear = document.querySelector('.face.rear');
       return { below: b.top >= svg.bottom - 0.5 && b.bottom <= f.getBoundingClientRect().bottom + 0.5, plate: [...f.querySelector('.plate').children].map(e => e.tagName + '.' + e.className).join(),
         pills: f.querySelectorAll('.mv em').length, sub: (rear.querySelector('.rsub') || {}).textContent }; }); };

@@ -58,7 +58,7 @@ run(async () => {
     const mal = document.querySelector('.choice[data-id="malcek"]').getBoundingClientRect(), sub = document.querySelector('.subopt'), sr = sub.getBoundingClientRect();
     const tog = label => [...document.querySelectorAll('.setup .toggle')].find(x => x.textContent.startsWith(label));
     return { real: t('real'), calm: t('calm'), malcek: t('malcek'), ucenjak: t('ucenjak'), molj: t('molj'),
-      sprites: [...document.querySelectorAll('.lv-art .sp')].map(i => /data:image\/png/.test(i.style.backgroundImage)),
+      sprites: [...document.querySelectorAll('.lv-art .sp')].map(i => /data:image\/webp/.test(i.style.backgroundImage)),
       blocks: [...document.querySelectorAll('.set-block h2')].map(x => x.textContent), stakes: [...document.querySelectorAll('.lv-grid .lv-stakes')].map(x => x.textContent),
       gap: Math.round(knowH.top - blocks[0].bottom), line: getComputedStyle(document.querySelectorAll('.set-block')[1]).borderTopStyle,
       sub: { shown: !sub.hidden, text: sub.textContent, under: Math.abs(sr.top - mal.bottom) <= 3 && Math.abs(sr.left - mal.left) <= 1, checked: sub.querySelector('input').checked },
@@ -75,7 +75,7 @@ run(async () => {
     const bad = strings.filter(t => /sovražni|\bcilj/i.test(t));
     check(!bad.length, 'no player-facing text calls the foe "sovražnik" or "cilj"', bad.slice(0, 5).join(' | ')); }
   check(nr.malcek === 'Za učenje besed.' && nr.ucenjak === 'Zahtevnejše besede, malo pomoči.' && nr.molj === 'Za križankarje in pametnjakoviče.', 'the knowledge levels have one short line each');
-  check(nr.sprites.length === 3 && nr.sprites.every(Boolean), 'each knowledge level has its own pixel figure');
+  check(nr.sprites.length === 3 && nr.sprites.every(Boolean), 'each knowledge level has its own painted figure');
   check(nr.blocks.join() === 'Tempo,Znanje', 'Nova pot asks for Tempo and Znanje only: Težavnost is part of Znanje', nr.blocks.join());
   check(nr.stakes.length === 3 && /^Prvi poraz ni konec poti.*Drugi poraz konča pot/.test(nr.stakes[0]) && /^Poraz konča pot/.test(nr.stakes[1]) && /zapusti družino\.$/.test(nr.stakes[2]),
     'each knowledge level says what a lost battle and a fallen hero mean (Lahka, Srednja, Težka)', JSON.stringify(nr.stakes));

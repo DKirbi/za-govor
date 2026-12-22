@@ -12,7 +12,8 @@ Inputs:  src/index.src.html (template), src/game.css + src/title.css,
            its heroes, kažipot and wordmark are taken from src/game.js, src/art-extra.js and src/art-title.js),
          src/game.js (battles, crosswords, events) with generated/added parts spliced in:
            src/lexicon.js (reads the word list) at the top,
-           src/art-extra.js (pixel art from tools/art_extra.py), src/journey.js (the road) and
+           src/art-extra.js (pixel art from tools/art_extra.py), src/art-folk.js + src/folk.js (Codex's painted sprites laid
+             over it, from tools/art_folk_sprites.py), src/journey.js (the road) and
            src/playtest.js (pause, puzzle intros, fullscreen, fit to screen) and
            src/mobile.js (phone specifics: in-game Slovene keyboard, haptics),
            src/credits.js (Navdih and Zasluge: the Words for Evil credit and all sources),
@@ -35,6 +36,7 @@ Inputs:  src/index.src.html (template), src/game.css + src/title.css,
          data/backgrounds.json (background A/B tests) and, for each pack it names, art/manifests/<pack>.json
            with the layer PNGs it lists (art/exports/...), inlined as base64 — a pack is left out until all are committed
          art/exports/characters/skill-cards.json (Codex's painted skill cards, tools/art_skill_cards.py), inlined the same way
+         art/exports/characters/character-cards.json (folk narrative character cards, tools/art_character_cards.py), inlined the same way
 Output:  dist/index.html — open it in any modern browser, no server needed.
 """
 import base64, hashlib, json, pathlib, struct, subprocess, sys
@@ -217,9 +219,31 @@ def skill_cards():
     return out, notes
 
 
+def character_cards():
+    """Folk narrative character-card illustrations, keyed by game hero id."""
+    rel = 'art/exports/characters/character-cards.json'
+    if not (root / rel).is_file():
+        return {}, [f'character cards: {rel} missing — prototype SVG cards only']
+    out, notes, size = {}, [], 0
+    for hero, e in json.loads(read(rel)).items():
+        if not (root / e['card']).is_file():
+            notes.append(f"character card {hero}: {e['card']} missing, left out"); continue
+        if (root / e['source']).is_file() and hashlib.sha1((root / e['source']).read_bytes()).hexdigest() != e['sourceSha1']:
+            notes.append(f"character card {hero}: its master changed — run python3 tools/art_character_cards.py")
+        raw = (root / e['card']).read_bytes()
+        w, h, _ = webp_info(raw, e['card'])
+        out[hero] = {'title': e['title'], 'alt': e['alt'], 'w': w, 'h': h,
+                     'src': 'data:image/webp;base64,' + base64.b64encode(raw).decode('ascii')}
+        size += len(raw)
+    notes.append(f'character cards: {len(out)} paintings, {size // 1024} KB WebP')
+    return out, notes
+
+
 bgdata, bgnotes = background_packs()
 cards, cardnotes = skill_cards()
 bgdata['cards'] = cards; bgnotes += cardnotes
+character_art, character_art_notes = character_cards()
+bgdata['characterCards'] = character_art; bgnotes += character_art_notes
 template = read('src/index.src.html')
 data = {'/*__LEX__*/': base64.b64encode((root / 'data/lexicon.bin').read_bytes()).decode('ascii'),
         '/*__CLUES__*/': read('data/clues.json'), '/*__WORLD__*/': read('data/world.json'), '/*__WORDS__*/': read('data/words.json'), '/*__MEANINGS__*/': read('data/meanings.json'),
@@ -229,7 +253,7 @@ for name, text in data.items():
     assert '</script' not in text, f'{name} would close its <script> tag'
 
 js = read('src/game.js')
-for mark, rels in (('/*__LEXICON__*/', ['src/lexicon.js']), ('/*__ART_EXTRA__*/', ['src/art-extra.js', 'src/art-title.js']),
+for mark, rels in (('/*__LEXICON__*/', ['src/lexicon.js']), ('/*__ART_EXTRA__*/', ['src/art-extra.js', 'src/art-folk.js', 'src/folk.js', 'src/art-title.js']),
                    ('/*__JOURNEY__*/', ['src/journey.js', 'src/backgrounds.js', 'src/playtest.js', 'src/mobile.js', 'src/credits.js', 'src/report.js', 'src/stats.js', 'src/menu.js', 'src/effects.js', 'src/progression.js', 'src/skills.js', 'src/shrines.js', 'src/save.js', 'src/achievements.js', 'src/wheel.js', 'src/bosses.js', 'src/title.js'])):
     assert js.count(mark) == 1, f'{mark} must appear exactly once in src/game.js'
     js = js.replace(mark, ''.join(read(rel) for rel in rels))
@@ -267,6 +291,8 @@ def js_object(rel, start):
 def loader_css():
     art = json.loads(read('src/art-loader.json'))
     spr = {**js_object('src/game.js', 'const SPRITES = '), **js_object('src/art-extra.js', 'Object.assign(SPRITES, ')}
+    folk = next(l for l in read('src/art-folk.js').split('\n') if l.startswith('const FOLK_ART = '))
+    spr.update(json.loads(folk[folk.index('sprites: ') + 9:folk.rindex('}') + 1]))   # the painted cast, as in the game (src/folk.js)
     imgs = {k: art[k] for k in ('sky', 'far', 'near', 'road')}
     imgs.update({'kazipot': spr['kazipot'], 'logo': js_object('src/art-title.js', 'const TITLE_ART = ')['logo']})
     imgs.update({f'hero{i + 1}': spr[k] for i, k in enumerate(LOADER_PARTY)})

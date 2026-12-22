@@ -1,0 +1,38 @@
+diff --git a/src/backgrounds.js b/src/backgrounds.js
+index 5fffeb0..4295b90 100644
+--- a/src/backgrounds.js
++++ b/src/backgrounds.js
+@@ -132,12 +132,31 @@ function bgPlace(M, camX, progress, now) {
+   M.floor = floorLayer(M.P) ? actorFloor(sc, floorNeck(M.P)) : null;
+   // focusY: where a scene wider than the view crops it (1 = keeps its bottom, as before; less keeps more of the top, so a
+   // wide desktop scene still shows the landmark — the ground follows the actors' feet anyway)
+-  const P = M.P, s = Math.max(H / P.canvas.h, W / P.canvas.w), cw = P.canvas.w * s, c0 = (W - cw) / 2, oy = (H - P.canvas.h * s) * (P.focusY ?? 1);
++  const P = M.P, s = Math.max(H / P.canvas.h, W / P.canvas.w), cw = P.canvas.w * s, c0 = (W - cw) / 2;
++  let oy = (H - P.canvas.h * s) * (P.focusY ?? 1);
++  // Keep the three landings level with the promenade when a high battle row lifts the promenade.
++  const bank = M.floor && M.key === 'ljubljanica' && P.layers.find(L => L.id === 'promenade');
++  let bankSpeed, pan;
++  if (bank) {
++    oy = Math.min(oy, M.floor.feet - (bank.y + bank.stand) * s);
++    const run = S.run, k = S.mobile ? .62 : 1;
++    if (M.where === 'battle' && run) camX = run.x * k;
++    bankSpeed = P.layers.find(L => L.id === 'bridge').speed;
++    const castle = 1610 * s;   // spacing between the two painted approaches
++    const distance = (camX || 0) * bankSpeed;
++    // Keep the castle in view on longer routes and bring it fully into frame on shorter ones.
++    pan = distance > castle ? castle + .22 * (distance - castle) : distance;
++    if (run && run.endX >= 5 * WORLD.stopGap) {
++      const remaining = (run.endX - WORLD.stopGap - run.x) * k;
++      pan = Math.max(pan, castle - Math.max(0, remaining) * .85);
++      if (M.where === 'battle' && remaining <= 1) pan = castle;
++    }
++  }
+   const t = bgMotion() ? now / 1000 : 0;
+   M.size = W + 'x' + H;
+   M.els.forEach((el, i) => {
+     const L = P.layers[i], k = L.scale || 1, tw = Math.round(L.w * k * s);   // the tile as the browser repeats it
+-    let x = camX == null ? c0 : L.tileX ? c0 - camX * L.speed : c0 - Math.max(0, cw - W) / 2 * clamp(progress, 0, 1) * (L.pan == null ? 1 : L.pan);
++    let x = camX == null ? c0 : L.tileX ? c0 - (bank && L.speed === bankSpeed ? pan : camX * L.speed) : c0 - Math.max(0, cw - W) / 2 * clamp(progress, 0, 1) * (L.pan == null ? 1 : L.pan);
+     x += L.x * s;
+     if (L.tileX) { x -= L.drift * s * t; x = ((x % tw) + tw) % tw - tw; }   // the same tile, kept near zero so the numbers stay small
+     // a ground layer with `stand` follows the characters: its top `stand` canvas pixels above the highest feet, or at

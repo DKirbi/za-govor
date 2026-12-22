@@ -1,0 +1,38 @@
+{
+  "pack": "Bogomila — painted gameplay sprites",
+  "version": "0.1.0",
+  "status": "active",
+  "implementation": "tools/art_extra.py embeds the WebP in SPRITES.bogomila with a 48 px logical frame.",
+  "baseline": "582f4d1c302e14c523ecac29d94e8287f03f67c6",
+  "preview": "docs/art-benchmarks/folk-additional-heroes/preview.html#bogomila",
+  "original": "docs/art-benchmarks/folk-additional-heroes/bogomila-pixel.png",
+  "source": "art/source/characters/bogomila/folk-art/gameplay/idle-attack.png",
+  "sourceDimensions": [1774, 887],
+  "export": "art/exports/characters/bogomila/folk-art/gameplay/idle-attack.webp",
+  "exportDimensions": [480, 240],
+  "format": "RGBA PNG master, transparent WebP strip, sRGB",
+  "logicalFrame": [48, 48],
+  "facing": "right",
+  "frames": [
+    {
+      "column": 0,
+      "pose": "idle",
+      "action": null,
+      "bounds": [213, 34, 685, 865],
+      "centerX": 455,
+      "logicalTop": 3,
+      "logicalHeight": 44
+    },
+    {
+      "column": 1,
+      "pose": "attack",
+      "action": "Voda Savice",
+      "bounds": [1030, 34, 1640, 863],
+      "centerX": 1267,
+      "logicalTop": 3,
+      "logicalHeight": 44
+    }
+  ],
+  "packing": "Bounds use alpha >= 128 in the master with right and bottom exclusive. Map centerX to 120 in each 240 px frame. Set the top and height to five times logicalTop and logicalHeight and scale uniformly. Include 7 pixels of source bleed. High-quality canvas smoothing, WebP quality 0.94.",
+  "render": "Use 200% 100% background size, left then right, with image-rendering auto. Keep existing game scale, orientation, shadows and filters."
+}

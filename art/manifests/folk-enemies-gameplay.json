@@ -1,0 +1,211 @@
+{
+  "pack": "Villains — painted gameplay study",
+  "version": "0.1.0",
+  "status": "PROPOSED",
+  "baseline": "7ef8378c52492fe2c3ab729fd13c3f1c038de07a",
+  "implementation": "tools/art_folk_sprites.py lays the WebP over the pixel art (since 0.42.0, pending the Game Director's review).",
+  "preview": "docs/art-benchmarks/folk-world/preview.html#villains",
+  "format": "Transparent PNG masters and WebP exports at 5x logical size. Frame columns run left to right.",
+  "packing": "logicalFrame is the square side in game pixels or [width, height] for combat symbols. Bounds are [left, top, right, bottom] at alpha >= 128, right and bottom exclusive. Original bounds use game pixels. Bounds in the source and packed bounds in the exported frame use actual pixels. Map source bounds to destination [x, y, width, height] in the export frame, include 7 px of source bleed and clip to that frame. High-quality canvas smoothing, WebP quality 0.94.",
+  "render": "Use image-rendering auto. Keep existing CSS sizes, transforms, tints and shadows. For two-frame strips use background size 200% 100% and position 0 or 100% horizontally.",
+  "variants": {
+    "vesca": {
+      "name": "Vešča",
+      "art": "mora",
+      "tint": "hue-rotate(70deg) saturate(1.5)",
+      "action": "Urok",
+      "scale": 1,
+      "logicalFrame": 48
+    },
+    "perkmandeljc": {
+      "name": "Perkmandeljc",
+      "art": "skrat",
+      "tint": "hue-rotate(200deg) saturate(.8) brightness(.9)",
+      "action": "Kramp",
+      "scale": 1,
+      "logicalFrame": 48
+    },
+    "pesjan": {
+      "name": "Pesjan",
+      "art": "volkodlak",
+      "tint": "sepia(.7) saturate(1.6) hue-rotate(-12deg)",
+      "action": "Ugriz",
+      "scale": 1,
+      "logicalFrame": 48
+    },
+    "zmajcek": {
+      "name": "Zmajček",
+      "art": "lintvern",
+      "tint": "hue-rotate(-28deg) saturate(1.7) brightness(.92)",
+      "action": "Ugriz",
+      "scale": 0.62,
+      "logicalFrame": 40
+    },
+    "mladic": {
+      "name": "Zmajev mladič",
+      "art": "lintvern",
+      "tint": "saturate(.35) brightness(1.5) sepia(.25)",
+      "action": "Ugriz",
+      "scale": 1,
+      "logicalFrame": 64
+    }
+  },
+  "assets": {
+    "skrat": {
+      "name": "Škrat",
+      "type": "enemy",
+      "original": "docs/art-benchmarks/folk-world/originals/skrat.png",
+      "source": "art/source/enemies/skrat/folk-art/gameplay/idle-attack.png",
+      "sourceDimensions": [1774, 887],
+      "export": "art/exports/enemies/skrat/folk-art/gameplay/idle-attack.webp",
+      "exportDimensions": [480, 240],
+      "logicalFrame": 48,
+      "frames": [
+        {
+          "pose": "Idle",
+          "bounds": [116, 35, 730, 847],
+          "originalBounds": [3, 10, 35, 47],
+          "destination": [37.47, 50, 139.89, 185],
+          "packedBounds": [38, 50, 177, 235]
+        },
+        {
+          "pose": "Raised pick",
+          "bounds": [952, 39, 1637, 846],
+          "originalBounds": [0, 10, 32, 47],
+          "destination": [36.77, 50, 157.03, 185],
+          "packedBounds": [37, 50, 194, 235]
+        }
+      ]
+    },
+    "mora": {
+      "name": "Mora",
+      "type": "enemy",
+      "original": "docs/art-benchmarks/folk-world/originals/mora.png",
+      "source": "art/source/enemies/mora/folk-art/gameplay/idle-attack.png",
+      "sourceDimensions": [1774, 887],
+      "export": "art/exports/enemies/mora/folk-art/gameplay/idle-attack.webp",
+      "exportDimensions": [480, 240],
+      "logicalFrame": 48,
+      "frames": [
+        {
+          "pose": "Idle",
+          "bounds": [194, 25, 726, 858],
+          "originalBounds": [10, 2, 37, 48],
+          "destination": [33.33, 10, 146.89, 230],
+          "packedBounds": [34, 10, 180, 240]
+        },
+        {
+          "pose": "Dušenje",
+          "bounds": [952, 26, 1592, 862],
+          "originalBounds": [0, 2, 37, 48],
+          "destination": [1, 10, 176.08, 230],
+          "packedBounds": [1, 10, 177, 240]
+        }
+      ]
+    },
+    "volkodlak": {
+      "name": "Volkodlak",
+      "type": "enemy",
+      "original": "docs/art-benchmarks/folk-world/originals/volkodlak.png",
+      "source": "art/source/enemies/volkodlak/folk-art/gameplay/idle-attack.png",
+      "sourceDimensions": [1774, 887],
+      "export": "art/exports/enemies/volkodlak/folk-art/gameplay/idle-attack.webp",
+      "exportDimensions": [480, 240],
+      "logicalFrame": 48,
+      "frames": [
+        {
+          "pose": "Idle",
+          "bounds": [188, 23, 718, 862],
+          "originalBounds": [11, 1, 39, 47],
+          "destination": [45.9, 5, 145.29, 230],
+          "packedBounds": [46, 5, 191, 235]
+        },
+        {
+          "pose": "Zobje",
+          "bounds": [910, 51, 1680, 863],
+          "originalBounds": [0, 1, 37, 47],
+          "destination": [1, 5, 218.1, 230],
+          "packedBounds": [1, 5, 219, 235]
+        }
+      ]
+    },
+    "vila": {
+      "name": "Vodna vila",
+      "type": "enemy",
+      "original": "docs/art-benchmarks/folk-world/originals/vila.png",
+      "source": "art/source/enemies/vila/folk-art/gameplay/idle-attack.png",
+      "sourceDimensions": [1774, 887],
+      "export": "art/exports/enemies/vila/folk-art/gameplay/idle-attack.webp",
+      "exportDimensions": [480, 240],
+      "logicalFrame": 48,
+      "frames": [
+        {
+          "pose": "Idle",
+          "bounds": [163, 36, 710, 853],
+          "originalBounds": [7, 2, 42, 47],
+          "destination": [44.68, 10, 150.64, 225],
+          "packedBounds": [45, 10, 195, 235]
+        },
+        {
+          "pose": "Val",
+          "bounds": [941, 36, 1604, 854],
+          "originalBounds": [0, 2, 42, 47],
+          "destination": [14.23, 10, 182.37, 225],
+          "packedBounds": [14, 10, 197, 235]
+        }
+      ]
+    },
+    "povodni": {
+      "name": "Povodni mož",
+      "type": "enemy",
+      "original": "docs/art-benchmarks/folk-world/originals/povodni.png",
+      "source": "art/source/enemies/povodni/folk-art/gameplay/idle-attack.png",
+      "sourceDimensions": [1774, 887],
+      "export": "art/exports/enemies/povodni/folk-art/gameplay/idle-attack.webp",
+      "exportDimensions": [640, 320],
+      "logicalFrame": 64,
+      "frames": [
+        {
+          "pose": "Idle",
+          "bounds": [159, 10, 739, 873],
+          "originalBounds": [5, 2, 60, 63],
+          "destination": [57.51, 10, 204.98, 305],
+          "packedBounds": [58, 10, 262, 315]
+        },
+        {
+          "pose": "Objem vode",
+          "bounds": [828, 22, 1683, 876],
+          "originalBounds": [0, 2, 60, 63],
+          "destination": [1, 10, 305.36, 305],
+          "packedBounds": [1, 10, 306, 315]
+        }
+      ]
+    },
+    "lintvern": {
+      "name": "Lintvern",
+      "type": "enemy",
+      "original": "docs/art-benchmarks/folk-world/originals/lintvern.png",
+      "source": "art/source/enemies/lintvern/folk-art/gameplay/idle-attack.png",
+      "sourceDimensions": [1774, 887],
+      "export": "art/exports/enemies/lintvern/folk-art/gameplay/idle-attack.webp",
+      "exportDimensions": [640, 320],
+      "logicalFrame": 64,
+      "frames": [
+        {
+          "pose": "Idle",
+          "bounds": [160, 47, 734, 848],
+          "originalBounds": [4, 3, 64, 61],
+          "destination": [62.33, 15, 207.82, 290],
+          "packedBounds": [62, 15, 270, 305]
+        },
+        {
+          "pose": "Ognjeni dih",
+          "bounds": [950, 47, 1622, 849],
+          "originalBounds": [0, 3, 64, 61],
+          "destination": [31.21, 15, 242.99, 290],
+          "packedBounds": [31, 15, 274, 305]
+        }
+      ]
+    }
+  }
+}

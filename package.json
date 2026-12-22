@@ -1,6 +1,6 @@
 {
   "name": "za-govor",
-  "version": "0.40.1",
+  "version": "0.43.0",
   "config": {
     "stage": "zaprta alfa"
   },
@@ -32,6 +32,9 @@
     "test:screens": "node tests/screens.test.js",
     "test:split": "node tests/split.test.js",
     "test:wheel": "node tests/wheel.test.js",
+    "test:encounter": "node tests/encounter.test.js",
+    "test:riverbank": "node tests/riverbank.test.js",
+    "test:folk": "node tests/folk-sprites.test.js",
     "test:demo": "node tests/demo.test.js",
     "screenshots": "node tools/readme-shots.js",
     "android:sync": "python3 build.py && cap sync android",

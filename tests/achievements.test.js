@@ -43,6 +43,8 @@ run(async () => {
   await ev(() => { const Z = window.__ZG; Z.S.testMode = false; const run = Z.S.run; Z.S.run = null;
     Z.go('battle', Z.NODES.find(n => n.battle && !n.stop) || { battle: { enemies: ['skrat'], scale: 1, meterStart: 0 }, title: 'Vaja', sub: '' }); window.__run = run; });
   await sleep(300); await playWord(); await sleep(400);
+  // leave the practice battle first: every skill is known in it, and a blow still on its way would count for the journey
+  await ev(() => { window.__ZG.S.battle = null; }); await sleep(700);
   await ev(() => { window.__ZG.S.run = window.__run; });
   const t2 = await prof();
   check(!t2.counters.words && !Object.keys(t2.unlocked).length, 'a practice battle (no journey) counts for nothing', JSON.stringify(t2.counters));
@@ -153,7 +155,8 @@ run(async () => {
   await ev(() => { const Z = window.__ZG; Z.go('title'); Z.achReset(); Z.resetRun(); Z.S.revealOff = false; Z.S.tutOn = false; Z.S.testMode = false; Z.S.mode = 'real'; });
   const h1 = await ev(async () => { const Z = window.__ZG; Z.newRun('kurent'); Z.go('travel'); await new Promise(r => setTimeout(r, 250)); const v = document.querySelector('.cv2');
     return v && { hero: v.classList.contains('hero-cv'), reveal: v.classList.contains('reveal'), kicker: v.querySelector('.cv-kicker').textContent, name: (v.querySelector('.cv-heroplate b') || {}).textContent,
-      board: !!v.querySelector('.cv-front .cv-board svg'), moves: [...v.querySelectorAll('.cv-moves em')].map(e => e.textContent.replace(/●/g, '')), story: v.querySelectorAll('.cv-back .cv-text').length,
+      board: !!v.querySelector('.cv-front .cv-board img'), moves: [...v.querySelectorAll('.cv-moves em')].map(e => e.textContent.replace(/●/g, '')),
+      skillDescriptions: v.querySelectorAll('.cv-back .card-back-skill').length, story: v.querySelectorAll('.cv-back .cv-text').length,
       held: Z.G.card && document.body.classList.contains('held'), next: !!v.querySelector('.cv-foot .cv-next .cv-key svg'), nextText: (v.querySelector('.cv-next') || {}).textContent,
       seen: !!Z.ACHP.seen.hero.kurent, skills: Object.keys(Z.ACHP.cards.skill) }; });
   await page.keyboard.press('Enter'); await sleep(100);
@@ -162,8 +165,8 @@ run(async () => {
   const spun = await ev(() => !!document.querySelector('.cv2.turned'));
   await page.keyboard.press('Enter'); await sleep(150);
   const after1 = await ev(() => ({ open: !!document.querySelector('.cv2'), card: window.__ZG.G.card, held: document.body.classList.contains('held'), bag: !!window.__ZG.S.bagEl }));
-  check(h1 && h1.hero && h1.reveal && h1.kicker === 'Prvo srečanje · junak' && h1.name === 'Kurent' && h1.board && h1.moves.join() === 'Ježevka,Zvonci,Pregon zime' && h1.story >= 1 && h1.seen && !h1.skills.length,
-    'a journey begins: the starter\'s card flashes in (Prvo srečanje), the folk board in front, the story behind; no skill card yet', JSON.stringify(h1));
+  check(h1 && h1.hero && h1.reveal && h1.kicker === 'Prvo srečanje · junak' && h1.name === 'Kurent' && h1.board && h1.moves.join() === 'Ježevka,Zvonci,Pregon zime' && h1.skillDescriptions === 3 && h1.story >= 1 && h1.seen && !h1.skills.length,
+    'a journey begins: the starter\'s card flashes in with painted folk art, three skill descriptions and sourced trivia; no skill card yet', JSON.stringify(h1));
   check(h1 && h1.held && h1.next && h1.nextText === 'Naprej', 'while a card is up the game holds; on a computer Naprej with the Enter key stands under it', JSON.stringify(h1));
   check(early && spun && !after1.open && !after1.card && !after1.held && !after1.bag, 'Enter does not throw away a card that is still landing; Space turns it; then Enter goes on and the game runs again', JSON.stringify({ early, spun, after1 }));
   // a hero who joins: their card; a click beside the card goes on, a click on it turns it
@@ -234,6 +237,14 @@ run(async () => {
   const nothing = await lostEnd([]);
   check(nothing.screen === 'title', 'a lost journey that unlocked nothing goes to the menu at once, as before', JSON.stringify(nothing));
   await ev(() => window.__ZG.setDiff('lahka'));
+  // every hero has paintings since 0.43.0: all fifteen character cards and all three skills of each
+  const all = await ev(async () => { const Z = window.__ZG, C = Z.BGX, load = P => new Promise(r => { if (!P) return r('none'); const i = new Image(); i.onload = () => r(i.naturalWidth === 768 && i.naturalHeight === 512 ? '' : 'size'); i.onerror = () => r('broken'); i.src = P.src; });
+    const bad = []; for (const c of Z.CHARS) { if (await load(C.characterCards[c.id])) bad.push(c.id); for (const n of [1, 2, 3]) if (await load(C.cards[c.id + ':' + n])) bad.push(c.id + ':' + n); }
+    // the paintings are 60 different pictures
+    return { bad, heroes: Z.CHARS.length, distinct: new Set([...Object.values(C.characterCards), ...Object.values(C.cards)].map(P => P.src)).size, perun: C.characterCards.perun.alt }; });
+  check(!all.bad.length && all.heroes === 15 && all.distinct === 60 && /eagle/.test(all.perun), 'every hero and god has a painted character card and three painted skill cards', JSON.stringify(all));
+  // a future hero without paintings: Peter Klepec with his taken away for the checks below
+  await ev(() => { const Z = window.__ZG; window.__klepec = {}; for (const n of [1, 2, 3]) { window.__klepec[n] = Z.BGX.cards['klepec:' + n]; delete Z.BGX.cards['klepec:' + n]; } });
   await ev(() => { const Z = window.__ZG; Z.go('hero', { kind: 'codex', ids: ['klepec'], crumb: 'Nazaj', next: () => Z.go('heroes') }); }); await sleep(300);
   const tbd = await ev(async () => { const btn = [...document.querySelectorAll('.hm-actions .btn')].find(b => b.textContent === 'Karte veščin'); if (!btn) return null; btn.click();
     await new Promise(r => setTimeout(r, 100)); const q = s => [...document.querySelectorAll(s)];
@@ -242,7 +253,7 @@ run(async () => {
       moves: window.__ZG.CHARS.find(c => c.id === 'klepec').moves, lead: document.querySelector('.skillcards .sc-lead').textContent }; });
   // Game Director, 6 Dec 2026: a skill without its painting still shows the skill (supersedes the ??? boards of 26 Nov here)
   check(tbd && tbd.nums.join() === 'I,II,III' && tbd.names.join() === tbd.moves.join() && /udarec/i.test(tbd.caps[0]) && tbd.imgs === 0 && !tbd.locked && !tbd.qs && /še nastajajo/.test(tbd.lead),
-    'a hero without paintings (Peter Klepec) shows his skills on Karte veščin: name and what it does, the skill\'s number where the painting will go', JSON.stringify(tbd));
+    'a hero without paintings (Peter Klepec with his taken away) shows his skills on Karte veščin: name and what it does, the skill\'s number where the painting will go', JSON.stringify(tbd));
   // in Liki in karte his skills play as the party shows them: an empty ??? board above him, Krpan's painting above Krpan
   await ev(() => window.__ZG.go('gallery')); await sleep(300);
   const gal = await ev(async () => { const sec = id => [...document.querySelectorAll('.gchar')].find(x => x.querySelector('h3').firstChild.textContent === id);
@@ -263,6 +274,8 @@ run(async () => {
   check(gal.klepec && gal.klepec.tbd === '???' && !gal.klepec.svg && gal.krpan && gal.krpan.img && gal.klepecBoards.join() === '???,???,???' && gal.krpanBoards.join() === 'img,img,img',
     'Liki in karte: a hero without paintings plays ??? cards, Krpan his paintings; the boards under each hero match', JSON.stringify(gal));
   check(gal.jurij && gal.jurij.img && gal.jurijBoards.join() === 'img,img,img', 'Zeleni Jurij plays his own painted cards (PR #69, exported 8 Dec 2026)', JSON.stringify({ jurij: gal.jurij, boards: gal.jurijBoards }));
+
+  await ev(() => { for (const n of [1, 2, 3]) window.__ZG.BGX.cards['klepec:' + n] = window.__klepec[n]; });
 
   // ---------------------------------------------------------------- Lintvern falls: story cards for the heroes alive
   await ev(() => { const Z = window.__ZG; Z.achReset(); Z.resetRun(); Z.S.testMode = false; Z.S.mode = 'calm'; Z.newRun('krpan'); Z.joinHero('kurent'); Z.joinHero('matjaz');

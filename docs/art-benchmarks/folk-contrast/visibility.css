@@ -1,0 +1,39 @@
+/* Scene study only. The test inserts one .distance-shade just before the layer
+   with "stand". That keeps the road and everything in front of it unshaded. */
+.scene[data-look]:not([data-look=current]) :is(.hero,.foe).spr:not(.down,.dead)::before {
+  left: 8%;
+  right: 8%;
+  bottom: -7%;
+  height: 17%;
+  border-radius: 50%;
+  opacity: 1;
+  background: radial-gradient(ellipse closest-side, #241527bf 0%, #27192d94 40%, #28173045 74%, transparent 100%);
+}
+.scene:is([data-look=depth],[data-look=rim],[data-look=focus]) > .distance-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(29 30 55 / 4%), rgb(29 30 55 / 21%) 58%, rgb(29 30 55 / 21%));
+  opacity: var(--shade, 1);
+}
+.scene:is([data-look=depth],[data-look=rim]) > .pbg-dim { opacity: .63; }
+.scene:is([data-look=depth],[data-look=rim]) :is(.hero,.foe).spr:not(.dead,.down) .sp {
+  filter: brightness(1.05) saturate(1.06);
+}
+.scene[data-look=rim] :is(.hero,.foe).spr:not(.dead,.down) .sp {
+  filter: brightness(1.05) saturate(1.06)
+    drop-shadow(0 0 calc(.55 * var(--px)) #ffefb9)
+    drop-shadow(0 calc(.65 * var(--px)) calc(.6 * var(--px)) #251728c9);
+}
+/* Stronger treatment for dense silhouettes. Keep the existing dimmer over the sky. */
+.scene[data-look=focus] > .distance-shade {
+  background: linear-gradient(to bottom, rgb(29 30 55 / 7%), rgb(29 30 55 / 28%) 50%, rgb(29 30 55 / 28%));
+}
+.scene[data-look=focus] > .pbg-l:is([data-layer=road],[data-layer=ground],[data-layer$=grass-lane]) {
+  filter: brightness(1.05);
+}
+.scene[data-look=focus] :is(.hero,.foe).spr:not(.dead,.down) .sp {
+  filter: brightness(1.08) saturate(1.06)
+    drop-shadow(0 0 calc(.7 * var(--px)) #ffefb9)
+    drop-shadow(0 calc(.8 * var(--px)) calc(.7 * var(--px)) #251728d9);
+}

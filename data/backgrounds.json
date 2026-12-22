@@ -310,60 +310,76 @@
       }
     },
     "ptuj-ljudska": {
-      "manifest": "art/manifests/ptuj-ljudska.json",
-      "name": "Ptuj — ljudska poslikava (Codex)",
+      "manifest": "art/manifests/ptuj-winter-bridge.json",
+      "name": "Ptuj — leseni most",
       "hideRoad": true,
       "view": {
         "width": 996,
         "height": 560
       },
-      "focusY": 0.3,
+      "focusY": 0.22,
       "layers": {
         "sky": {
-          "x": -78,
-          "y": -45,
+          "x": -42,
+          "y": -24,
           "speed": 0.02
         },
         "clouds": {
-          "x": 0,
-          "y": 17,
-          "speed": 0.025,
+          "x": -12,
+          "y": 9,
+          "speed": 0.03,
           "drift": -2.4
         },
-        "distant-hills": {
-          "x": 0,
-          "y": 208,
-          "speed": 0.17
+        "hills": {
+          "x": -60,
+          "y": 106,
+          "speed": 0.16
         },
-        "castle-hill": {
-          "x": 0,
-          "y": 100,
-          "speed": 0.25
-        },
-        "town": {
-          "x": 0,
-          "y": 82,
-          "speed": 0.33
-        },
-        "drava-water": {
-          "x": -347,
-          "y": 277,
-          "speed": 0.55
+        "drava": {
+          "x": -82,
+          "y": 240,
+          "speed": 0.3
         },
         "glints": {
-          "x": -349,
-          "y": 277,
-          "speed": 0.58
+          "x": -230,
+          "y": 251,
+          "speed": 0.33,
+          "drift": 4
+        },
+        "castle": {
+          "x": 85,
+          "y": 68,
+          "speed": 0.36
+        },
+        "woods": {
+          "x": -865,
+          "y": 106,
+          "speed": 0.36
+        },
+        "houses": {
+          "x": 879,
+          "y": 123,
+          "speed": 0.36
+        },
+        "town": {
+          "x": 82,
+          "y": 65,
+          "speed": 0.36
+        },
+        "bridge": {
+          "x": 361,
+          "y": 202,
+          "speed": 0.36
         },
         "road": {
-          "x": -675,
-          "y": 317,
+          "x": -90,
+          "y": 321,
           "speed": 1,
           "stand": 40,
           "riseOnly": true
         },
         "oak": {
-          "x": -951,
+          "x": -1230,
           "y": -10,
           "speed": 1.35,
           "front": true,
@@ -626,56 +642,62 @@
       }
     },
     "ljubljanica-ljudska": {
-      "manifest": "art/manifests/ljubljanica-ljudska.json",
-      "name": "Ljubljanica — ljudska poslikava (Codex)",
+      "manifest": "art/manifests/ljubljanica-bank.json",
+      "name": "Ljubljanica · Tromostovje",
       "hideRoad": true,
       "view": {
-        "width": 996,
+        "width": 1792,
         "height": 560
       },
-      "focusY": 0.9,
+      "focusY": 0.1,
       "layers": {
         "sky-hills": {
-          "x": -78,
+          "x": 320,
           "y": -45,
           "speed": 0.1
         },
         "clouds": {
-          "x": -80,
-          "y": 32,
+          "x": 318,
+          "y": -10,
           "speed": 0.1,
           "drift": -3
         },
         "town-castle": {
-          "x": -50,
-          "y": 69,
-          "speed": 0.22
+          "x": 450,
+          "y": 14,
+          "speed": 0.35
         },
         "quay": {
-          "x": 2,
-          "y": 352,
-          "speed": 0.22
-        },
-        "bridge": {
-          "x": 80,
-          "y": 268,
-          "speed": 0.22
+          "x": 400,
+          "y": 214,
+          "speed": 0.35
         },
         "river": {
-          "x": -347,
-          "y": 386,
-          "speed": 0.5
+          "x": 318,
+          "y": 228,
+          "speed": 0.35
         },
         "glints": {
-          "x": -139,
-          "y": 381,
-          "speed": 0.5
+          "x": 259,
+          "y": 251,
+          "speed": 0.35,
+          "drift": 3
         },
-        "road": {
-          "x": -675,
-          "y": 446,
+        "parapet": {
+          "x": 398,
+          "y": 308,
+          "speed": 0.35
+        },
+        "bridge": {
+          "x": 669,
+          "y": 206,
+          "speed": 0.35
+        },
+        "promenade": {
+          "x": 398,
+          "y": 345,
           "speed": 1,
-          "stand": 40,
+          "stand": 65,
           "riseOnly": true
         }
       }

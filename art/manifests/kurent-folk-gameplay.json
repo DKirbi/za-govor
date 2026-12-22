@@ -1,0 +1,22 @@
+{
+  "pack": "Kurent — painted gameplay study",
+  "version": "0.1.0",
+  "status": "PROPOSED",
+  "implementation": "tools/art_folk_sprites.py lays the WebP over the pixel art (since 0.42.0, pending the Game Director's review).",
+  "baseline": "7ef8378c52492fe2c3ab729fd13c3f1c038de07a",
+  "preview": "docs/art-benchmarks/folk-starters/preview.html#kurent",
+  "original": "docs/art-benchmarks/folk-starters/kurent-main.png",
+  "source": "art/source/characters/kurent/folk-art/gameplay/idle-attack.png",
+  "sourceDimensions": [1774, 887],
+  "export": "art/exports/characters/kurent/folk-art/gameplay/idle-attack.webp",
+  "exportDimensions": [480, 240],
+  "format": "RGBA PNG master, transparent WebP strip, sRGB",
+  "logicalFrame": [48, 48],
+  "facing": "right",
+  "frames": [
+    { "column": 0, "pose": "idle", "action": null, "bounds": [159, 26, 676, 859], "centerX": 420 },
+    { "column": 1, "pose": "attack", "action": "Ježevka", "bounds": [955, 39, 1714, 859], "centerX": 1310 }
+  ],
+  "packing": "Bounds are left, top, right and bottom at alpha >= 128 in the master. Right and bottom are exclusive. Include 10 px of bleed around the bounds. Map centerX to 120 and the top and bottom to 1 and 236 in each 240 px square. Scale uniformly, leaving the outer pixel transparent. High-quality canvas smoothing, WebP quality 0.94.",
+  "render": "One figure layer above the ground shadow and behind the foreground. Use 200% 100% background size, left then right, with image-rendering auto. No tiling or baked shadow."
+}

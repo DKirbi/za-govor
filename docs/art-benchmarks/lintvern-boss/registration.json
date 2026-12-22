@@ -1,0 +1,6 @@
+{
+  "note": "fire.png laid over idle.png: scale, then shift of its bottom right corner in idle.png pixels (tools/art_folk_sprites.py)",
+  "scale": 1.1676,
+  "dx": 18.4,
+  "dy": -12.6
+}
