@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Za govor! · Predogled naslovnice</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #121318;
+      --ink: #efe9dc;
+      --gold: #e8b74a;
+      font: 14px system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--bg); }
+    .title-stage {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      height: clamp(290px, 36vw, 56vh);
+      background: #161628;
+    }
+    .painting {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: max(100%, 790px);
+      height: 100%;
+      transform: translateX(-50%);
+      background: url(landscape.webp) center / 100% 100% no-repeat;
+    }
+    .landscape-motion {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .title-stage::after {
+      content: '';
+      position: absolute;
+      inset: 78% 0 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(transparent, var(--bg));
+    }
+    .title {
+      position: absolute;
+      inset: 5.7% 0 auto;
+      z-index: 2;
+      text-align: center;
+      pointer-events: none;
+    }
+    h1 {
+      margin: 0;
+      font: 700 clamp(49px, 7.7vw, 108px) / .99 Georgia, "Palatino Linotype", serif;
+      letter-spacing: -.043em;
+      color: #ffe4a0;
+      -webkit-text-stroke: .55px #87512c;
+      text-shadow: 0 2px #a85e39, 0 4px #643a2a, 0 7px 15px #150f20;
+    }
+    .exclamation {
+      display: inline-block;
+      position: relative;
+      width: .32em;
+      height: .73em;
+      vertical-align: -.015em;
+      filter: drop-shadow(0 2px #8f4c2b) drop-shadow(0 2px #573124);
+    }
+    .exclamation::before {
+      content: '';
+      position: absolute;
+      inset: .03em .062em .23em;
+      background: #ffe4a0;
+      clip-path: polygon(5% 0, 95% 0, 100% 20%, 67% 95%, 56% 100%, 43% 100%, 32% 95%, 0 20%);
+    }
+    .heart {
+      position: absolute;
+      left: 51%;
+      bottom: 0;
+      transform: translateX(-50%);
+      font-size: .35em;
+      line-height: .65;
+      letter-spacing: 0;
+      color: #aa4030;
+      -webkit-text-stroke: 0;
+      text-shadow: 0 1px #5d2724;
+    }
+    .ribbon {
+      position: relative;
+      isolation: isolate;
+      display: inline-block;
+      margin: 12px 8px 0;
+      padding-inline: clamp(19px, 2.4vw, 34px);
+      color: #513022;
+      font-family: Georgia, serif;
+      font-size: clamp(12px, 1.42vw, 20px);
+      font-weight: 700;
+      filter: drop-shadow(0 3px 3px #180f1e75);
+      animation: ribbon-sway 8s ease-in-out infinite;
+    }
+    .ribbon::before, .ribbon::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      top: 26%;
+      bottom: 1%;
+      width: clamp(28px, 3.9vw, 54px);
+      background: linear-gradient(90deg, #c99a63, #b27b48 63%, #815033);
+      box-shadow: inset 0 1px #e4ba80, inset 0 -1px #784527;
+      clip-path: polygon(0 1%, 100% 0, 100% 90%, 0 100%, 27% 51%);
+    }
+    .ribbon::before { left: 0; }
+    .ribbon::after { right: 0; transform: scaleX(-1); }
+    .ribbon-face {
+      position: relative;
+      display: block;
+      padding: 5px clamp(13px, 1.45vw, 24px) 6px;
+      border: 1px solid #e6bd84;
+      border-radius: 17% 17% 10% 10% / 17% 17% 12% 12%;
+      background: linear-gradient(90deg, #c99156 0%, #e8c48a 8%, #f5daa6 36%, #f5daa6 64%, #e8c48a 92%, #c99156 100%);
+      box-shadow: inset 0 2px #fff0c668, inset 0 -2px #a7744248, 0 2px #8e5838;
+      text-shadow: 0 1px #fff0c677;
+    }
+    .ribbon-face::before, .ribbon-face::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      width: clamp(6px, .75vw, 12px);
+      height: 6px;
+      background: #704228;
+      clip-path: polygon(0 0, 100% 0, 100% 100%);
+    }
+    .ribbon-face::before { left: 0; }
+    .ribbon-face::after { right: 0; transform: scaleX(-1); }
+    .campfire {
+      position: absolute;
+      left: 50.7%;
+      top: 78.6%;
+      width: 3%;
+      height: 10%;
+      pointer-events: none;
+    }
+    .firelight {
+      position: absolute;
+      width: 440%;
+      height: 125%;
+      left: -220%;
+      bottom: 66%;
+      background: radial-gradient(ellipse, #ffae453c, #ed743e0c 55%, transparent 72%);
+      mix-blend-mode: screen;
+      animation: firelight 1.5s ease-in-out infinite alternate;
+    }
+    .flame-frame {
+      position: absolute;
+      bottom: 100%;
+      left: -50%;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .flame-frame img {
+      position: absolute;
+      left: 50%;
+      top: 21.3%;
+      height: 100%;
+      transform: translateX(-13.8%);
+      animation: flame 1.2s steps(1, end) infinite;
+    }
+    .ember, .star, .firefly, .mist, .leaf { position: absolute; pointer-events: none; }
+    .ember {
+      left: var(--x);
+      bottom: 106%;
+      width: var(--size);
+      aspect-ratio: 1;
+      border-radius: 48%;
+      background: #ffd88c;
+      box-shadow: 0 0 4px #f39338;
+      animation: ember var(--period) var(--phase) linear infinite;
+    }
+    .star, .firefly {
+      left: var(--x);
+      top: var(--y);
+      width: var(--size);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #f5dab8;
+    }
+    .star {
+      opacity: 0;
+      box-shadow: 0 0 5px 1px #ffe2aa7a;
+      animation: starlight var(--period) var(--phase) ease-in-out infinite;
+    }
+    .firefly {
+      background: #d3cb75;
+      animation: firefly var(--period) var(--phase) ease-in-out infinite alternate;
+    }
+    .mist {
+      top: 64%;
+      left: 24%;
+      width: 40%;
+      height: 5%;
+      background: radial-gradient(ellipse, #e0babb27, transparent 70%);
+      animation: mist 12s ease-in-out infinite alternate;
+    }
+    .leaf {
+      top: var(--y);
+      left: var(--x);
+      width: var(--size);
+      height: 2px;
+      border-radius: 0 70%;
+      background: #827847;
+      animation: leaf-fall var(--period) var(--phase) linear infinite;
+    }
+    @keyframes flame {
+      0% { transform: translateX(-13.8%); }
+      16%, 64% { transform: translateX(-37.5%); }
+      32%, 82% { transform: translateX(-87.5%); }
+      48% { transform: translateX(-62%); }
+      93% { transform: translateX(-13.8%); }
+    }
+    @keyframes firelight { 0%, 20% { opacity: .44; } 60% { opacity: .84; } 100% { opacity: .57; } }
+    @keyframes ribbon-sway {
+      0%, 100% { transform: translateY(0) rotate(-.16deg); }
+      50% { transform: translateY(1px) rotate(.16deg); }
+    }
+    @keyframes ember {
+      0% { opacity: 0; transform: translate(0, 0); }
+      22% { opacity: .88; }
+      70% { opacity: .38; }
+      100% { opacity: 0; transform: translate(var(--drift), var(--rise)); }
+    }
+    @keyframes starlight {
+      0%, 62%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.6); }
+      74% { opacity: .85; transform: translate(-50%, -50%) scale(1.2); }
+      83% { opacity: .2; transform: translate(-50%, -50%) scale(.85); }
+    }
+    @keyframes firefly {
+      0%, 15% { opacity: 0; transform: translate(0, 0); }
+      42% { opacity: .52; }
+      100% { opacity: 0; transform: translate(16px, -7px); }
+    }
+    @keyframes mist { from { opacity: .2; transform: translateX(-8%); } to { opacity: .6; transform: translateX(8%); } }
+    @keyframes leaf-fall {
+      0% { opacity: 0; transform: translate(0, 0) rotate(25deg); }
+      20%, 55% { opacity: .65; }
+      100% { opacity: 0; transform: translate(28px, 105px) rotate(150deg); }
+    }
+    .mainmenu { position: relative; z-index: 2; padding: 2px 8px 26px; }
+    .mainmenu ul {
+      display: grid;
+      justify-items: center;
+      gap: clamp(2px, 1.2vh, 10px);
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .mm-item {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      min-height: 51px;
+      padding: 7px 40px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--gold);
+      font: 800 clamp(23px, 3vw, 33px) / 1.15 system-ui, sans-serif;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: color .12s, background-color .12s;
+    }
+    .mm-sub { margin-top: 2px; color: #b39a62; font-size: .56em; font-weight: 500; }
+    .mm-item::before, .mm-item::after {
+      content: '';
+      position: absolute;
+      top: calc(50% - 5px);
+      width: 10px;
+      height: 10px;
+      background: var(--gold);
+      transform: rotate(45deg) scale(0);
+      transition: transform .14s ease-out;
+    }
+    .mm-item::before { left: 14px; }
+    .mm-item::after { right: 14px; }
+    .mm-item:has(.mm-sub)::before, .mm-item:has(.mm-sub)::after { top: calc(50% - .28em - 5px); }
+    .mm-item:focus-visible { outline: none; color: var(--ink); background: #e8b74a17; }
+    .mm-item:focus-visible::before, .mm-item:focus-visible::after { transform: rotate(45deg) scale(1); }
+    .mm-item:focus-visible .mm-sub { color: var(--gold); }
+    @media (hover: hover) {
+      .mm-item:hover { color: var(--ink); }
+      .mm-item:hover::before, .mm-item:hover::after { transform: rotate(45deg) scale(1); }
+      .mm-item:hover .mm-sub { color: var(--gold); }
+    }
+    .mm-item:active { transform: translateY(1px); }
+    @media (max-width: 600px) {
+      .title-stage { height: clamp(280px, 37vh, 340px); }
+      .title { top: 11%; }
+      .mm-item { min-height: 54px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .ember, .firefly, .leaf { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="title-stage">
+      <div class="painting" aria-hidden="true">
+        <canvas class="landscape-motion" hidden></canvas>
+        <div class="mist"></div>
+        <div class="campfire">
+          <div class="firelight"></div>
+          <div class="flame-frame"><img src="fire-frames.webp" alt=""></div>
+        </div>
+      </div>
+      <div class="title">
+        <h1 aria-label="Za govor!">Za govor<span aria-hidden="true" class="exclamation"><span class="heart">♥</span></span></h1>
+        <p class="ribbon"><span class="ribbon-face">Besedna igra slovenskih pripovedk</span></p>
+      </div>
+    </header>
+    <nav class="mainmenu" aria-label="Glavni meni">
+      <ul>
+        <li><button class="mm-item" type="button">Nadaljuj pot<span class="mm-sub">(Bled · shranjeno)</span></button></li>
+        <li><button class="mm-item" type="button">Nova pot</button></li>
+        <li><button class="mm-item" type="button">Dosežki in junaki</button></li>
+        <li><button class="mm-item" type="button">Kako igrati</button></li>
+        <li><button class="mm-item" type="button">Nastavitve</button></li>
+        <li><button class="mm-item" type="button">O igri</button></li>
+      </ul>
+    </nav>
+  </main>
+  <script>
+    const painting = document.querySelector('.painting');
+    const campfire = painting.querySelector('.campfire');
+    const menuButtons = Array.from(document.querySelectorAll('.mm-item'));
+
+    function particle(group, kind, x, y, size, period, phase) {
+      const element = document.createElement('span');
+      element.className = kind;
+      element.style.cssText = `--x:${x}%;--y:${y}%;--size:${size}px;--period:${period}s;--phase:-${phase}s`;
+      group.append(element);
+      return element;
+    }
+
+    [[28.71, 13.79], [30.69, 8.28], [35.81, 4.97], [40.14, 10.62],
+      [44.56, 5.79], [49.59, 1.79], [56.08, 13.79], [60.46, 3.45], [63.09, 1.52],
+      [69.03, 7.17], [72.3, 16], [77.97, 2.48], [83.96, 4.55], [86.96, 10.76], [96.13, 15.86]]
+      .forEach(([x, y], i) => particle(painting, 'star', x, y, i % 3 ? 2 : 3, [3, 4, 6, 8][i % 4], i * .79));
+    [[38, 71], [42, 75], [57, 72], [63, 76], [29, 82], [68, 81], [77, 82]]
+      .forEach(([x, y], i) => particle(painting, 'firefly', x, y, 2, [3, 4, 6, 12][i % 4], i));
+    [[14, 23], [17, 26], [18, 19]]
+      .forEach(([x, y], i) => particle(painting, 'leaf', x, y, 4, [6, 8, 12][i], i * 3));
+    for (let i = 0; i < 13; i++) {
+      const ember = particle(campfire, 'ember', ((i * 13) % 46) - 25, 0, i % 4 ? 1.4 : 2, [2, 2.4, 3, 4][i % 4], i * .62);
+      ember.style.setProperty('--drift', `${((i * 37) % 90) - 35}px`);
+      ember.style.setProperty('--rise', `-${36 + (i * 53) % 114}px`);
+    }
+
+    if (matchMedia('(pointer: fine)').matches) menuButtons[0].focus({ preventScroll: true });
+    document.addEventListener('keydown', event => {
+      const focused = Math.max(0, menuButtons.indexOf(document.activeElement));
+      const last = menuButtons.length - 1;
+      const positions = { ArrowUp: focused === 0 ? last : focused - 1,
+        ArrowDown: focused === last ? 0 : focused + 1, Home: 0, End: last };
+      if (!Object.hasOwn(positions, event.key)) return;
+      event.preventDefault();
+      menuButtons[positions[event.key]].focus();
+    });
+  </script>
+  <script src="landscape-motion.js"></script>
+</body>
+</html>
