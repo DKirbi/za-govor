@@ -1,19 +1,25 @@
-// The "Za govor!" title scene on the start screen: whole-pixel scaling, full width, the wordmark,
-// motion that survives a re-render, reduced motion, desktop and phone.
+// The painted "Za govor!" title scene on the start screen: pictures and font, full width, the menu below it, motion
+// that survives a re-render, ripples on the lake, wide windows, reduced motion, desktop and phone.
 const { openGame, runner, sleep } = require('./harness');
 const { check, run } = runner('Title scene ("Za govor!")');
 
 const measure = page => page.evaluate(() => {
-  const st = document.querySelector('.title-stage'), fr = st && st.querySelector('.ts-frame');
-  if (!st) return null;
-  const r = st.getBoundingClientRect(), f = fr.getBoundingClientRect(), logo = st.querySelector('.ts-logo'), rib = st.querySelector('.ts-ribbon');
-  return { s: +st.style.getPropertyValue('--s'), left: r.left, width: r.width, height: r.height, top: r.top + scrollY, bar: !!document.querySelector('.topbar'),
-    frameLeft: f.left, frameW: f.width, clientW: document.documentElement.clientWidth, scrollW: document.documentElement.scrollWidth,
-    appLeft: app.getBoundingClientRect().left, appW: app.getBoundingClientRect().width,
-    logo: logo.complete && logo.naturalWidth > 0, logoW: logo.getBoundingClientRect().width, natW: logo.naturalWidth, ribbon: rib.complete && rib.naturalWidth > 0,
-    h1: (st.querySelector('h1') || {}).textContent, sparks: st.querySelectorAll('.ts-spark').length, vh: innerHeight };
+  const st = document.querySelector('.title-stage'); if (!st) return null;
+  const box = q => { const r = st.querySelector(q).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
+  const r = st.getBoundingClientRect(), a = app.getBoundingClientRect(), its = [...document.querySelectorAll('.mm-item')].map(b => b.getBoundingClientRect());
+  return { left: r.left, width: r.width, height: r.height, top: r.top + scrollY, bar: !!document.querySelector('.topbar'), sides: st.classList.contains('sides'),
+    paint: box('.ts-painting'), logo: box('.ts-logo'), ribbon: box('.ts-ribbon'), fire: box('.ts-fire'), menuTop: its[0].top, menuBottom: its[its.length - 1].bottom,
+    clientW: document.documentElement.clientWidth, scrollW: document.documentElement.scrollWidth, appLeft: a.left, appW: a.width, vh: innerHeight,
+    h1: (st.querySelector('h1') || {}).textContent, tag: st.querySelector('.ts-ribbon').textContent };
 });
-const sparkY = page => page.evaluate(() => [...document.querySelectorAll('.ts-rise, .ts-ember')].slice(0, 8).map(e => new DOMMatrix(getComputedStyle(e).transform).f));
+// a fingerprint of the canvas over the lake
+const lake = page => page.evaluate(() => { const c = document.querySelector('.ts-motion'), d = c.getContext('2d').getImageData(0, Math.round(c.height * .64), c.width, Math.round(c.height * .1)).data;
+  let n = 0, sum = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3]) n++; sum = (sum * 31 + d[i] + d[i + 1] * 3) % 1e9; } return { n, sum }; });
+// how far each looping element is into its loop, in seconds
+const phases = page => page.evaluate(() => [...document.querySelectorAll('.ts-star, .ts-ember, .ts-ribbon')].map(e => { const a = e.getAnimations()[0], t = a.effect.getComputedTiming(); return { p: t.progress * t.duration / 1000, d: t.duration / 1000 }; }));
+const clickAt = (page, x, y) => page.evaluate((x, y) => { const p = document.querySelector('.ts-painting').getBoundingClientRect();
+  return [p.left + p.width * x, p.top + p.height * y]; }, x, y).then(([X, Y]) => page.mouse.click(X, Y));
+const ripples = page => page.evaluate(() => +document.querySelector('.ts-motion').dataset.ripples);
 
 run(async () => {
   // desktop
@@ -21,45 +27,50 @@ run(async () => {
   let { page, errors, shot } = ctx;
   let m = await measure(page);
   check(m && m.h1 === 'Za govor!', 'the start screen has the "Za govor!" heading', m && m.h1);
+  check(m.tag === 'Besedna igra slovenskih pripovedk', 'the ribbon reads Besedna igra slovenskih pripovedk', m.tag);
   check(await page.evaluate(() => document.title.startsWith('Za govor!')), 'the browser tab says Za govor!');
-  check(m.logo && m.ribbon, 'the wordmark and the ribbon are drawn');
-  const still1 = await page.evaluate(() => [...document.querySelectorAll('.ts-logo, .ts-ribbon')].map(e => getComputedStyle(e).animationName + ' ' + e.getBoundingClientRect().top));
-  await sleep(1200);
-  const still2 = await page.evaluate(() => [...document.querySelectorAll('.ts-logo, .ts-ribbon')].map(e => getComputedStyle(e).animationName + ' ' + e.getBoundingClientRect().top));
-  check(still1.every(x => x.startsWith('none ')) && still1.join() === still2.join(), 'the wordmark and the ribbon stand still', JSON.stringify([still1, still2]));
-  check(Number.isInteger(m.s) && m.s === 3, 'the scene is drawn at a whole-number scale (3× at 1280 px)', 'scale ' + m.s);
-  check(m.logoW === m.natW * m.s, 'the wordmark has square pixels at the same scale', `${m.logoW} = ${m.natW} × ${m.s}`);
+  const art = await page.evaluate(async () => { const f = document.querySelector('.ts-flame img'), im = new Image(); im.src = getComputedStyle(document.querySelector('.ts-painting')).backgroundImage.slice(5, -2); await im.decode();
+    const font = await document.fonts.load("700 40px 'ZG Gelasio'", 'Za govor čšž'); return { fire: f.complete && f.naturalWidth, land: im.naturalWidth, font: font.length }; });
+  check(art.fire > 0 && art.land === 2170 && art.font === 1, 'the painting, the flame and the fallback font load', JSON.stringify(art));
   check(m.left === 0 && m.width === m.clientW && m.scrollW <= m.clientW, 'the scene spans the window without a sideways scrollbar', JSON.stringify([m.left, m.width, m.clientW, m.scrollW]));
   check(Math.abs(m.top) < 1 && !m.bar, 'there is no top bar: the scene starts at the very top of the page', `${m.top}`);
-  check(m.frameW >= m.width && Number.isInteger(m.frameLeft), 'the scene covers the width and sits on a whole pixel', JSON.stringify([m.frameLeft, m.frameW]));
-  check(m.height <= m.vh * 0.72 + 1, 'the scene leaves room for the menu below', `${m.height} of ${m.vh}`);
-  const y1 = await sparkY(page); await sleep(1500); const y2 = await sparkY(page);
-  check(y1.some((y, i) => y !== y2[i]), 'sparks rise from the fire towards the wordmark', JSON.stringify([y1, y2]));
-  check(y2.every(y => Math.abs(y / m.s - Math.round(y / m.s)) < 1e-6), 'sparks move in whole art pixels', JSON.stringify(y2));
-  // a re-render (changing a setting rebuilds the start screen) keeps the sparks where they were
-  const before = await sparkY(page);
-  await page.evaluate(() => window.__ZG.go('title')); await sleep(20);
-  const after = await sparkY(page);
-  const jumps = before.filter((y, i) => Math.abs(after[i] - y) > m.s * 4 && Math.abs(after[i]) > m.s * 2).length;
-  check(jumps <= 1, 'rebuilding the start screen does not restart the animation', JSON.stringify([before, after]));
-  await shot('title-01-desktop');
-  // an odd window width still lands every art pixel on a whole screen pixel
-  await page.setViewport({ width: 1279, height: 760 }); await sleep(250);
-  m = await measure(page);
-  check(Number.isInteger(m.frameLeft) && m.left === 0 && m.width === m.clientW, 'at an odd width the scene still sits on a whole pixel', JSON.stringify([m.frameLeft, m.left, m.width]));
-  await page.setViewport({ width: 1920, height: 1080 }); await sleep(250);
-  m = await measure(page);
-  check(m.s === 4 && m.width === 1920, 'a 1920 px window uses 4×', 'scale ' + m.s);
+  check(m.paint.left <= 0 && m.paint.right >= m.width, 'the painting covers the width');
+  check(m.height <= m.vh * .56 + 1 && m.menuTop > m.fire.bottom && m.menuBottom <= m.vh, 'the menu starts under the fire and fits the window', JSON.stringify([m.height, m.fire.bottom, m.menuTop, m.menuBottom, m.vh]));
+  const logo = () => page.evaluate(() => JSON.stringify(document.querySelector('.ts-logo').getBoundingClientRect()));
+  const l1 = await logo(), w1 = await lake(page); await sleep(900); const l2 = await logo(), w2 = await lake(page);
+  check(l1 === l2, 'the wordmark stands still');
+  check(w1.n > 1000 && w1.sum !== w2.sum, 'the lake moves', JSON.stringify([w1, w2]));
+  // ripples: on the lake, not on the bank
+  await clickAt(page, .5, .9); await sleep(120);
+  check(await ripples(page) === 0, 'a click on the grass makes no ripple');
+  await clickAt(page, .35, .69); await sleep(120);
+  check(await ripples(page) === 1, 'a click on the lake makes a ripple');
+  await sleep(2100);
+  check(await ripples(page) === 0, 'the ripple fades');
+  // a re-render keeps the loop where it was, and the old drawing loop ends
+  const p1 = await phases(page), t1 = await page.evaluate(() => performance.now());
+  await page.evaluate(() => { for (let i = 0; i < 5; i++) window.__ZG.go('title'); }); await sleep(60);
+  const p2 = await phases(page), dt = (await page.evaluate(() => performance.now()) - t1) / 1000;
+  const off = p1.map((a, i) => { const x = Math.abs(((p2[i].p - a.p - dt) % a.d + a.d) % a.d); return Math.min(x, a.d - x); });
+  check(p1.length === p2.length && Math.max(...off) < .25, 'rebuilding the start screen does not restart the animation', Math.max(...off).toFixed(3) + ' s');
+  const draws = await page.evaluate(async () => { const P = CanvasRenderingContext2D.prototype, o = P.clearRect; let n = 0; P.clearRect = function (...a) { n++; return o.apply(this, a); };
+    await new Promise(r => setTimeout(r, 1000)); const title = n; window.__ZG.go('settings'); await new Promise(r => setTimeout(r, 100)); n = 0; await new Promise(r => setTimeout(r, 500)); P.clearRect = o; window.__ZG.go('title'); return { title, away: n }; });
+  check(draws.title > 0 && draws.title <= 34 && draws.away === 0, 'one drawing loop at about 30 frames a second, none on another page', JSON.stringify(draws));
+  await sleep(200); await shot('title-01-desktop');
+  await page.setViewport({ width: 1920, height: 1080 }); await sleep(250); m = await measure(page);
+  check(m.width === 1920 && !m.sides && m.paint.width >= 1920, 'a 1920 px window is filled by the painting', JSON.stringify(m.paint));
+  await page.setViewport({ width: 2560, height: 1080 }); await sleep(250); m = await measure(page);
+  check(m.sides && m.paint.width / m.paint.height <= 3.61 && Math.abs(m.paint.left + m.paint.right - 2560) < 2, 'a very wide window keeps the shape of the painting, centred', JSON.stringify(m.paint));
   check(errors.length === 0, 'no page or console errors on desktop', errors.join(' | '));
   await ctx.browser.close();
 
   // reduced motion: a still picture
   ctx = await openGame({ width: 1100, height: 800 });
   ({ page, errors } = ctx);
-  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await sleep(100);
-  const still = await page.evaluate(() => ({ logo: getComputedStyle(document.querySelector('.ts-logo')).animationName,
-    clouds: getComputedStyle(document.querySelector('.ts-clouds')).animationName, flame: getComputedStyle(document.querySelector('.ts-flame')).animationName, sparks: getComputedStyle(document.querySelector('.ts-spark')).display }));
-  check(still.flame === 'none' && still.clouds === 'none' && still.sparks === 'none', 'with reduced motion nothing moves', JSON.stringify(still));
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await sleep(150);
+  const still = await page.evaluate(() => ({ moving: [...document.querySelectorAll('.title-stage *')].filter(e => getComputedStyle(e).animationName !== 'none').length,
+    lights: getComputedStyle(document.querySelector('.ts-ember')).display, canvas: getComputedStyle(document.querySelector('.ts-motion')).display, flame: document.querySelector('.ts-flame img').getBoundingClientRect().height > 0 }));
+  check(!still.moving && still.lights === 'none' && still.canvas === 'none' && still.flame, 'with reduced motion nothing moves', JSON.stringify(still));
   await ctx.browser.close();
 
   // phone
@@ -67,16 +78,19 @@ run(async () => {
   ({ page, errors, shot } = ctx);
   check(await page.evaluate(() => window.__ZG.S.mobile), 'a phone gets the phone layout by itself');
   m = await measure(page);
-  check(Math.abs(m.top) < 1, 'on a phone the scene also starts at the very top', `${m.top}`);
-  // the Android app draws under the status bar: the sky continues there and the art starts below it
+  check(Math.abs(m.top) < 1 && Math.abs(m.left - m.appLeft) < 1 && Math.abs(m.width - m.appW) < 1, 'on a phone the scene fills the column from the very top', JSON.stringify([m.top, m.left, m.width, m.appW]));
+  const top0 = m.logo.top;
+  // the Android app draws under the status bar: the sky continues there and the wordmark moves below it
   await page.evaluate(() => { document.documentElement.style.setProperty('--safe-area-inset-top', '32px'); window.__ZG.go('title'); }); await sleep(300);
-  const under = await page.evaluate(() => { const st = document.querySelector('.title-stage'), f = st.querySelector('.ts-frame').getBoundingClientRect(), r = st.getBoundingClientRect(); return { stage: Math.round(r.top), frame: Math.round(f.top) }; });
-  check(under.stage === 0 && under.frame === 32, 'under a 32 px status bar the scene starts at 0 and its art at 32 px', JSON.stringify(under));
+  const u = await measure(page);
+  check(Math.abs(u.paint.top) < 1 && u.logo.top >= top0 + 24, 'under a 32 px status bar the sky starts at 0 and the wordmark sits below the bar', JSON.stringify([u.paint.top, top0, u.logo.top]));
   await page.evaluate(() => { document.documentElement.style.removeProperty('--safe-area-inset-top'); window.__ZG.go('title'); }); await sleep(300);
   m = await measure(page);
-  check(m.s === 2 && Math.abs(m.left - m.appLeft) < 1 && Math.abs(m.width - m.appW) < 1, 'on a phone the scene fills the column at 2×', JSON.stringify([m.s, m.left, m.width, m.appW]));
-  check(m.logoW <= m.width - 8, 'on a phone the wordmark fits the screen', `${m.logoW} of ${m.width}`);
+  check(m.ribbon.left >= m.left + 4 && m.ribbon.right <= m.left + m.width - 4 && m.logo.bottom < m.fire.top, 'on a phone the wordmark and ribbon fit the screen, above the fire', JSON.stringify([m.ribbon, m.fire.top]));
   check(m.scrollW <= m.clientW, 'no sideways scrolling on a phone', `${m.scrollW} vs ${m.clientW}`);
+  const [tx, ty] = await page.evaluate(() => { const p = document.querySelector('.ts-painting').getBoundingClientRect(); return [p.left + p.width * .4, p.top + p.height * .69]; });
+  await page.touchscreen.tap(tx, ty); await sleep(150);
+  check(await ripples(page) === 1, 'a tap on the lake makes a ripple');
   await shot('title-02-phone');
   check(errors.length === 0, 'no page or console errors on a phone', errors.join(' | '));
   return ctx;

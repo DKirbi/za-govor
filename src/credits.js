@@ -38,6 +38,7 @@ function creditSources() {
       h('p', {}, 'Junaki in bitja izhajajo iz slovenskega ljudskega izročila (po delih Monike Kropej), iz slovanske mitologije in iz slovenske književnosti v javni domeni: Prešernov ', h('i', {}, 'Povodni mož'), ', Levstikov ', h('i', {}, 'Martin Krpan'), '.')),
     sec('Zvok, slike in programska oprema',
       h('p', {}, 'Zvočni učinki so sintetizirani z ZzFX (Frank Force, licenca MIT). Pikselne slike in ljudske poslikave so prototipne in narejene posebej za to igro.'),
+      h('p', {}, 'Kjer naprava nima pisave Georgia, je naslov izpisan s pisavo Gelasio (The Gelasio Project Authors, licenca SIL OFL 1.1).'),
       h('p', {}, 'Aplikacija za Android uporablja Capacitor (licenca MIT).'))];
 }
 // the sources take a lot of room: one line with © opens them
