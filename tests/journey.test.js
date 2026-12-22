@@ -173,12 +173,12 @@ run(async () => {
   check(await page.evaluate(() => { const sp = [...document.querySelectorAll('.travel .party .hero.spr')]; return sp[0].classList.contains('glow') && !sp[1].classList.contains('glow'); }),
     'at the well the hero with points glows, the others do not');
   await page.evaluate(() => window.__ZG.S.run.prompt.actions.find(a => /^Veščine/.test(a.label)).fn()); await sleep(300);
-  const train = await page.evaluate(() => ({ screen: window.__ZG.S.screen, btns: [...document.querySelectorAll('.train .sk-act .btn')].map(b => b.textContent), states: [...document.querySelectorAll('.train .sk')].map(e => e.className) }));
-  check(train.screen === 'train' && train.btns.length === 2 && train.btns[0].startsWith('Na stopnjo 2') && train.btns[1].startsWith('Nauči se') && /off/.test(train.states[2]),
+  const train = await page.evaluate(() => ({ screen: window.__ZG.S.screen, btns: [...document.querySelectorAll('.train button.dk-next')].map(b => b.textContent), states: [...document.querySelectorAll('.train .dk-skill')].map(e => e.className) }));
+  check(train.screen === 'train' && train.btns.length === 2 && train.btns[0].startsWith('Stopnja 2') && train.btns[1].startsWith('Nauči se') && /off/.test(train.states[2]),
     'Veščine: skill 1 can go to stopnja 2, skill 2 can be learned, skill 3 waits for skill 2', JSON.stringify(train));
   await shot('journey-03-skills');
-  await page.evaluate(() => [...document.querySelectorAll('.train .sk-act .btn')][1].click()); await sleep(150);
-  await page.evaluate(() => [...document.querySelectorAll('.train .sk-act .btn')][2].click()); await sleep(150);
+  await page.evaluate(() => [...document.querySelectorAll('.train button.dk-next')][1].click()); await sleep(150);
+  await page.evaluate(() => [...document.querySelectorAll('.train button.dk-next')][2].click()); await sleep(150);
   const spent = await page.evaluate(() => { const st = window.__ZG.S.heroes[0]; return { pts: st.pts, sk: st.sk.join() }; });
   check(spent.pts === 0 && spent.sk === '1,1,1', 'two points learn skills 2 and 3', JSON.stringify(spent));
   await page.keyboard.press('Escape'); await sleep(300);
@@ -188,10 +188,10 @@ run(async () => {
   const wellAfter = await page.evaluate(() => window.__ZG.S.run.prompt.actions.filter(a => /^Veščine/.test(a.label)).map(a => a.label));
   check(s.screen === 'travel' && /Vodnjak/.test(s.prompt || '') && wellAfter.length === 1 && wellAfter[0] === 'Veščine', 'back at the well with no points left, Veščine is still there, without a count', JSON.stringify({ prompt: s.prompt, wellAfter }));
   await page.evaluate(() => window.__ZG.S.run.prompt.actions.find(a => a.label === 'Veščine').fn()); await sleep(300);
-  const look = await page.evaluate(() => ({ screen: window.__ZG.S.screen, acts: document.querySelectorAll('.train .sk-act .btn').length, why: [...document.querySelectorAll('.train .sk-act .muted')].map(e => e.textContent),
-    states: [...document.querySelectorAll('.train .sk .sk-state')].map(e => e.textContent), cards: document.querySelectorAll('.train .sk > .sc-pic').length }));
-  check(look.screen === 'train' && look.acts === 0 && look.why.length === 0 && look.states.length === 3 && look.states.every(t => /^stopnja \d/.test(t)) && look.cards === 3,
-    'with no points Veščine shows the skills with their stopnje and the three skill cards, nothing to buy', JSON.stringify(look));
+  const look = await page.evaluate(() => ({ screen: window.__ZG.S.screen, acts: document.querySelectorAll('.train button.dk-next').length, why: [...document.querySelectorAll('.train .dk-none')].map(e => e.textContent),
+    states: [...document.querySelectorAll('.train .dk-level')].map(e => e.textContent) }));
+  check(look.screen === 'train' && look.acts === 0 && look.why.length === 0 && look.states.length === 3 && look.states.every(t => /^stopnja \d/.test(t)),
+    'with no points Veščine shows the skills with their stopnje, nothing to buy', JSON.stringify(look));
   await shot('journey-03b-skills-look');
   await page.keyboard.press('Escape'); await sleep(300);
   s = await state(page);
@@ -259,7 +259,7 @@ run(async () => {
   // stopnje: a point raises a known skill up to stopnja 3 and no further
   const ranks = await page.evaluate(() => { const Z = window.__ZG, st = Z.S.heroes[0]; st.sk = [1, 0, 0]; st.pts = 5;
     const r = [Z.spendPoint(0, 1), Z.spendPoint(0, 1), Z.spendPoint(0, 1), Z.spendPoint(0, 3), Z.spendPoint(0, 2)]; const out = { r, sk: st.sk.join(), pts: st.pts }; st.sk = [1, 1, 1]; st.pts = 0; return out; });
-  check(ranks.r.join() === 'true,true,false,false,true' && ranks.sk === '3,1,0' && ranks.pts === 2, 'points raise skill 1 to stopnja 3 (no further); skill 3 waits for skill 2', JSON.stringify(ranks));
+  check(ranks.r.join() === 'true,true,false,false,true' && ranks.sk === '3,1,0' && ranks.pts === 1, 'points raise skill 1 to stopnja 3 (one point, then two; no further); skill 3 waits for skill 2', JSON.stringify(ranks));
   const pre = await state(page), foeXp = await page.evaluate(() => { const B = window.__ZG.B; B.enemies.forEach(e => { e.maxHp = 40; }); return B.enemies.map(e => e.xp); });
   const preDown = await page.evaluate(() => window.__ZG.S.heroes.map(h => h.down));
   await winBattle(page);
@@ -270,7 +270,7 @@ run(async () => {
     'both defeated enemies drop gold and give each hero standing their own XP: attacks + damage + their levels', JSON.stringify({ xp: s.xp, was: pre.xp, foeXp, why, preDown, gold: [pre.gold, s.gold] }));
   // the hero screen after a battle: no Veščine button on a journey (balance E: only at wells and signposts), skills on the card, tap the hero for a skill
   for (let i = 0; i < 3 && (await state(page)).screen !== 'hero'; i++) { await page.keyboard.press('Enter'); await sleep(450); }
-  const after = await page.evaluate(() => ({ btn: !!document.querySelector('.hm .skillbtn'), foot: [...document.querySelectorAll('.hm .hm-foot .btn')].map(b => b.textContent), pills: [...document.querySelectorAll('.hm .face.front .mv em')].map(e => e.className) }));
+  const after = await page.evaluate(() => ({ btn: !!document.querySelector('.hm .skillbtn'), foot: [...document.querySelectorAll('.hm .hm-foot .btn')].map(b => b.textContent), pills: [...document.querySelectorAll('.hm .dk-slot .dk-skill')].map(e => e.className) }));
   check(!after.btn && !after.foot.some(t => /Veščine/.test(t)) && after.pills.length === 3, 'after a battle the hero screen shows no Veščine (only wells and signposts do); the card lists the three skills', JSON.stringify(after));
   // what the page shows (not the game's own source, which is inline in the page and has "tapni junaka" for remedies)
   const tapTip = await page.evaluate(() => { const shown = [...document.body.children].filter(e => e.tagName !== 'SCRIPT' && e.tagName !== 'STYLE').map(e => e.textContent).join(' ');

@@ -53,18 +53,18 @@ Krpan delivers two consecutive punches.
 - **CONFIRMED (Game Director, 18 Nov 2026):** 8 damage per punch, 16 in total.
 - Target handling is **OPEN**. The game aims both punches at the one targeted enemy (implementation reading).
 
-#### Rank 2 — Metanje vreč soli
+#### Rank 2 — Vreča soli
 
 When rank 2 activates, Martin Krpan starts alone, the salt bags appear in his hands, and he throws them. Do not show bags on the ground or a horse in the skill animation. Keep his established standing spirit scale; this action does not resize his other spirit poses.
 
 - **CONFIRMED (Game Director, 20 Nov 2026):** Krpan starts alone; the salt bags appear in his hands and he throws them. No ground bags or horse appear, and his established spirit size is unchanged.
 - **CONFIRMED (Game Director, 18 Nov 2026):** 20 damage to one target, resolved as one combined attack.
 
-#### Rank 3 — Ogromna skala
+#### Rank 3 — Dve vreči soli
 
-Krpan lifts and hurls an enormous boulder.
+**CONFIRMED (Game Director, 22 Dec 2026):** Krpan throws sacks of salt, not a boulder: salt is his signature. The numbers stay. One sack at rank 2 and two at rank 3 is the implementation reading.
 
-- The boulder can damage up to two enemies.
+- The two sacks can damage up to two enemies.
 - **CONFIRMED (Game Director, 18 Nov 2026):** 22 damage, split between the two enemies it hits (11 each); a single enemy takes all 22. The game takes the targeted enemy and the one beside it (implementation reading; the even split is the reading of "split").
 - Damage is high, immediate, flat direct damage.
 - This is **not** damage over time and does not apply bleed or another lingering damage status.
@@ -97,7 +97,7 @@ Single-target only. Bleed is a separate damage-over-time status, not part of the
 - **Lipov kij:** a readable, weighty cudgel swing.
 - **Kmečka moč R1:** two clear consecutive fist strikes.
 - **Kmečka moč R2:** Krpan starts alone, then the bags appear in his hands as he prepares to throw them. No bags lie on the ground and no horse appears. His ordinary spirit poses retain their established scale.
-- **Kmečka moč R3:** Krpan throws one enormous boulder. Make the possible two-target impact legible without obscuring the combat UI.
+- **Kmečka moč R3:** Krpan throws two sacks of salt. Make the possible two-target impact legible without obscuring the combat UI.
 - **Mesarica:** a strong, precise sword slash with a clear bleed-status cue.
 
 Keep animations economical and readable at the existing gameplay sprite scale. Prefer a few strong key poses and clear impact frames over complex multi-part animation.
@@ -140,7 +140,7 @@ The exact composition and execution will be developed during the full roster art
 ## 6. Open decisions
 
 - Kmečka moč R1: which enemy takes the punches (the game uses the one targeted).
-- Kmečka moč R3: which second enemy the boulder hits (the game uses the one beside the target).
+- Kmečka moč R3: which second enemy the second sack hits (the game uses the one beside the target).
 - Exact placement of the separate folk-art illustration of Krpan lifting his mare.
 - Animation timing and implementation details should follow the shared combat rules and be tested without changing the confirmed skill structure.
 
@@ -150,4 +150,4 @@ The exact composition and execution will be developed during the full roster art
 - [Slovenska biografija — Fran Levstik](https://www.slovenska-biografija.si/oseba/sbi322455/), biographical context for the author.
 - Scholarship on the possible historical and folkloric inspirations for the tale should be treated as interpretation and context, not proof that Martin Krpan was a historical person.
 
-**Interpretation boundary:** The cudgel, Mesarica, mare, salt trade, boulder-throwing gameplay skill and Brdavs duel belong to different layers: the cudgel, sword, mare, salt trade and duel are in Levstik's literary tale; the specific skill ranks, combat targets and numerical effects are game design. The Kmečka moč boulder throw is a game interpretation; the earlier mare-and-sacks art is retained only as historical artwork, not as the active rank-2 animation.
+**Interpretation boundary:** The cudgel, Mesarica, mare, salt trade, salt-throwing gameplay skill and Brdavs duel belong to different layers: the cudgel, sword, mare, salt trade and duel are in Levstik's literary tale; the specific skill ranks, combat targets and numerical effects are game design. The Kmečka moč salt throw is a game interpretation; the earlier mare-and-sacks art is retained only as historical artwork, not as the active rank-2 animation.

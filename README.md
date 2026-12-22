@@ -273,14 +273,14 @@ skills they know filled and the others outlined (a star for stopnja 2, two for s
 themselves, with what stopnja 2 and 3 add, are listed in *Veščine* at a well or a signpost (and in the
 codex in the menu). Tapping the hero plays the skills they know, one after another — a quiet extra that
 the game does not announce.
-*Dosežki in junaki* first lists the **achievements** (60 in six groups, bronze, silver and gold, with progress bars
+*Dosežki in junaki* first lists the **achievements** (112: 67 in seven groups and one for each signature card, bronze, silver and gold, with progress bars
 and two secrets; only real journeys count) and the **story cards** a hero earns by being alive when Lintvern falls.
 **First encounters** (since 0.39.0): the first time a hero comes into the party (the starter as a journey begins, a
-hero who joins) their card flashes in over the whole screen, and a skill's **painted folk card** (Codex) is won the first
-time the skill fires in a journey battle, a moment after the blow lands. While such a card is up the whole game holds;
+hero who joins) their card flashes in over the whole screen. A **signature card** (*mojstrska karta*) does so the first
+time its skill is raised to stopnja 3, which costs two points. While such a card is up the whole game holds;
 `Enter`, a click or tap beside the card, or *Naprej* (on a computer, with a nudging Enter key) go on. Each flashes in
-once on a device, never again. On the back of a hero's card each skill shows its card, and a tapped card opens full
-screen. In battle a hero's skill shows its painting; a skill that has no painting yet shows an
+once on a device, never again. A hero's screen is a deck of four cards: the hero's own and three
+signature cards, blank until their skill is at stopnja 3; swipe or use the arrow keys. In battle a hero's skill shows its painting; a skill that has no painting yet shows an
 empty board with ???. Enemies keep their
 hand-made boards.
 

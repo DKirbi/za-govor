@@ -993,11 +993,11 @@ const heroMaxHp = (id, lvl) => Math.round(baseHpAt(id, lvl) * (has('alatir') ? 1
 const heroState = (id, lvl = 1) => ({ id, hp: heroMaxHp(id, lvl), maxHp: heroMaxHp(id, lvl), lvl, xp: LV_XP[lvl - 1], pts: 0, sk: [1, 0, 0], down: false, leveled: false });
 // a hero's own unspent skill points on a journey, and whether hero `st` can spend one (a skill to learn or raise)
 const heroPts = st => (S.run && st && st.pts) || 0;
-const canGrow = st => !!(S.run && st && heroPts(st) > 0 && st.sk.some((r, i) => r ? r < MAX_RANK : i === 0 || st.sk[i - 1] > 0));
+const canGrow = st => !!(S.run && st && heroPts(st) > 0 && st.sk.some((r, i) => r ? r < MAX_RANK && heroPts(st) >= rankCost(r + 1) : i === 0 || st.sk[i - 1] > 0));
 // the party's unspent points, all heroes together (the signpost's and the well's Veščine button)
 const poolPts = () => S.run ? S.heroes.reduce((a, st) => a + (canGrow(st) ? heroPts(st) : 0), 0) : 0;
 const ptsWord = n => n === 1 ? 'točka veščin' : n === 2 ? 'točki veščin' : n < 5 ? 'točke veščin' : 'točk veščin';
-const MAX_RANK = 3;
+const MAX_RANK = 3, rankCost = r => r === MAX_RANK ? 2 : 1;   // points a stopnja costs: the last one two (Game Director, 22 Dec 2026)
 const RANK_POW = [0, 1, 1.2, 1.4], RANK_DUR = [0, 1, 1.5, 2];   // power and effect length by stopnja
 const skillLv = (st, t) => !S.run ? 1 : (st && st.sk ? st.sk[t - 1] : t === 1 ? 1 : 0);   // practice battles: every skill known
 const knows = (st, t) => skillLv(st, t) > 0;
@@ -1154,7 +1154,7 @@ const LORE = {
   krpan: { story: ['Martin Krpan z Vrha pri Sveti Trojici je silak iz povesti Frana Levstika (1858). S kobilico je tovoril angleško sol, kar je bilo pa že tistikrat ostro prepovedano.', 'Ko mu na ozki zasneženi poti naproti pripelje cesarska kočija, prenese kobilo skupaj z njenim tovorom na stran. Pozneje z lipovim kijem premaga velikana Brdavsa in si izbori dovoljenje za prevoz soli.'],
     skills: [
       { name: 'Lipov kij', text: 'Z močnim udarcem z lipovim kijem poškoduje enega nasprotnika.' },
-      { name: 'Kmečka moč', text: 'Po stopnjah: dva udarca s pestjo, vreči soli, nato balvan, ki lahko zadene še enega nasprotnika.' },
+      { name: 'Kmečka moč', text: 'Po stopnjah: dva udarca s pestjo, vreča soli, nato dve vreči, ki lahko zadeneta še enega nasprotnika.' },
       { name: 'Mesarica', text: 'Natančen udarec z mečem povzroči tudi krvavitev.' },
     ],
     trivia: ['Levstikova pripoved je bila prvič objavljena leta 1858.', 'Krpan tihotapi angleško sol z morja. Ob srečanju s cesarjevo kočijo prenese kobilo skupaj s tovorom na stran.', 'Pozneje premaga Brdavsa in si izbori dovoljenje za prevoz soli.'],
@@ -1272,28 +1272,6 @@ const LORE = {
     trivia: ['V Poznikovi kroparski različici se Vida vrne domov s pomočjo Sonca, vendar pesem njenega življenja po vrnitvi ne opiše.', 'Mnoge različice se začnejo z Vido, ki na morski obali pere perilo, in ladjo, ki se približa; njen konec se razlikuje.', 'Lepa Vida je junakinja ljudske balade, ne zgodovinsko potrjena oseba. Prešernova *Od lepe Vide* je ena od poznejših literarnih predelav.'],
     meet: 'Morda mi bo Sonce pokazalo pot domov.', after: 'Valovi so utihnili, hrepenenje še ostaja.' },
 };
-// The back of the hero's card on the hero screens: two tabs, Veščine (open first) and Zanimivosti (Game Director, 22 Dec 2026).
-// On a journey every skill shows its current stopnja, read only; outside one there is no level to show.
-// Each skill is one row, the card before its text (skillCardPic, src/achievements.js); three equal rows fill the tab, the
-// same size for every hero and wherever the card is shown, and nothing scrolls.
-// The whole back: used by the hero screens and the full-screen card (openHeroCard); pre keeps the two sets of ids apart.
-const heroCardBack = (id, st, pre = 'cb', note = null) => [h('h4', {}, CHARS.find(c => c.id === id).name, h('small', {}, ST_LABEL[CHAR_ST[id]][0].split(' · ')[0])), ...cardBackTabs(id, st, pre, note)];
-function cardBackTabs(id, st, pre, note) {
-  const ch = CHARS.find(c => c.id === id), L = LORE[id], inRun = !!(S.run && st && st.sk);
-  const level = t => { const l = st.sk[t - 1]; return h('span', { class: 'cb-level' + (l ? '' : ' off') }, l ? [`stopnja ${l}`, rankPips(l)] : 'še ni znana'); };
-  const parts = [
-    ['vescine', 'Veščine', L.skills.map((s, i) => h('div', { class: 'card-back-skill' }, skillCardPic(id, i + 1, st), h('div', { class: 'cb-text' }, h('div', { class: 'cb-head' }, h('b', {}, ch.moves[i]), inRun ? level(i + 1) : null), h('p', {}, s.text))))],
-    ['zanimivosti', L.trivia ? 'Zanimivosti' : 'Zgodba', [h('div', { class: 'rsub' }, ch.sub), ...(L.trivia || L.story || []).map(p => h('p', {}, p)), note ? h('small', { class: 'cb-note' }, note) : null]]];
-  const show = (k, focus) => { tabs.forEach((b, i) => { const on = i === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; panels[i].hidden = !on; if (on && focus) b.focus(); }); sfx('sel', { rate: .9, vol: .5 }); };
-  const tabs = parts.map(([key, label], i) => h('button', { class: 'cb-tab', role: 'tab', id: pre + 't-' + key, 'aria-controls': pre + 'p-' + key, 'aria-selected': String(!i), tabindex: i ? '-1' : '0', onclick: () => show(i),
-    onkeydown: e => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); show(1 - i, true); }
-      else if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();   // they pick the tab; they must not also press Na pot or turn the card
-    } }, label));
-  const panels = parts.map(([key, , body], i) => h('div', { class: 'cb-panel cb-' + key, role: 'tabpanel', id: pre + 'p-' + key, 'aria-labelledby': pre + 't-' + key, hidden: !!i }, body));
-  // a tap on the card turns it over; a tap in the row of tabs does not
-  return [h('div', { class: 'cb-tabs', role: 'tablist', 'aria-label': `Karta junaka: ${ch.name}`, onclick: e => e.stopPropagation() }, tabs), ...panels];
-}
 const HM_KIND = { look: 'Na poti', after: 'Po bitki', meet: 'Srečanje na poti', freed: 'Urok je zlomljen', codex: 'Junak' };
 function renderHeroMoment(arg) {
   arg = arg || S.heroArg; S.heroArg = arg;
@@ -1319,25 +1297,14 @@ function renderHeroMoment(arg) {
     // balance E: on a journey the skills are only shown at wells and signposts (src/skills.js); the codex shows them
     S.run && kind !== 'codex' ? null : h('button', { class: 'btn small skillbtn', onclick: () => openSkillInfo(id, sst) },
       h('span', { class: 'i', 'aria-hidden': 'true' }, 'i'), 'Veščine'));
-  const characterCard = BGX.characterCards[id];
-  const flip = h('div', { class: 'flip' + (characterCard ? ' folk-card-rework' : '') });
-  const front = h('div', { class: 'face front' + (characterCard ? ' folk-card-front' : '') });
-  if (characterCard) front.append(h('div', { class: 'character-card-art' }, h('img', { src: characterCard.src, alt: characterCard.alt, draggable: 'false' })));
-  else front.innerHTML = CardArt.svg(id, 1);
-  // The hero name and skills stay on the front; narrative skills and trivia live on the readable reverse.
-  front.append(h('div', { class: 'plate' }, h('b', {}, ch.name), h('div', { class: 'mv' }, ch.moves.map((m, i) => {
-    const on = !sst || !S.run || knows(sst, i + 1), ups = sst && S.run ? upsOf(sst, i + 1) : 0;
-    return h('em', { class: on ? 'on' : 'off', title: on ? `stopnja ${ups + 1} od ${MAX_RANK}` : 'še ni znana' }, m, ups ? h('i', {}, '★'.repeat(ups)) : null); }))));
-  const rear = h('div', { class: 'face rear hc-back' }, heroCardBack(id, sst));
-  rear.inert = true;   // the back's tabs take no focus while the painting is up
-  flip.append(h('div', { class: 'flip-in' }, front, rear));
-  const flipBtn = h('button', { class: 'btn', 'aria-pressed': 'false', onclick: () => { const b = flip.classList.toggle('back'); rear.inert = !b; flipBtn.setAttribute('aria-pressed', b ? 'true' : 'false'); flipBtn.lastChild.textContent = b ? ' Pokaži sliko' : ' Obrni karto'; sfx('sel', { rate: b ? .8 : 1.2 }); } }, '↻', ' Obrni karto');
-  flip.addEventListener('click', () => flipBtn.click());
+  // the hero's card and the three signature cards (src/cards.js); from the menu, every card ever won
+  const deck = heroDeck(id, sst, { all: kind === 'codex', info: kind === 'codex' ? h('button', { class: 'btn', onclick: () => openSkillInfo(id, sst) }, 'Vse stopnje') : null }); arg.key = deck.key;
+  const alone = kind === 'look' || kind === 'codex';   // opened to see the cards: the deck has the screen to itself
   const line = kind === 'freed' ? L.thanks || L.meet : kind === 'meet' || kind === 'codex' ? L.meet : hs && hs.down ? '…' : L.after;
   // belts (src/menu.js, Game Director 6 Dec 2026): the way back, the heading and the party's tabs stay at the top, the way on
   // at the bottom; the hero, their card and the notes scroll between them. The hero's line hovers over their legs.
   const acts = arg.actions ? arg.actions(arg) : arg.crumb ? [] : [{ label: arg.nextLabel || 'Naprej ', fn: () => arg.next(), primary: true }];
-  const wrap = belts({ style: { '--c': ch.c },
+  const wrap = belts({ cls: alone ? 'cards-only' : '', style: { '--c': ch.c },
     top: [arg.crumb ? crumb(arg.crumb, () => arg.next()) : null,
       h('div', {}, h('div', { class: 'kind' }, HM_KIND[kind]), h('h2', {}, ch.name, h('small', {}, ch.sub)),
         hs ? h('div', { class: 'hstat' }, hs.down ? 'Obležal. Obudi ga junak z zdravilno močjo, mrtva voda ali premagan bog; vodnjak ne.' : [`Raven ${hs.lvl} · zdravje ${hs.hp}/${hs.maxHp}`, hs.leveled ? h('b', {}, ' · nova raven: polno zdravje!') : null,
@@ -1347,9 +1314,9 @@ function renderHeroMoment(arg) {
     // what this moment means (unlocked, room in the party, a freed god) comes first, before the pictures
     mid: [kind === 'freed' ? h('div', { class: 'note' }, CHAR_ST[id] === 'konec' ? `${ch.name} se ti pridruži šele po koncu zgodbe — takrat lahko zaigraš tudi z njim.` : `${ch.name} se ti ne pridruži takoj: svojo moč ti posodi, ko se srečata na naslednji poti.`) : null,
       arg.info ? h('div', { class: 'note' }, arg.info(arg)) : null,
-      h('div', { class: 'hm-body' },
-        h('div', { class: 'stage says' }, spirit, h('div', { class: 'say over' }, h('b', {}, ch.name), '»' + line + '«')),
-        h('div', { class: 'hm-card' }, flip, h('div', { class: 'hm-actions' }, flipBtn)))],
+      h('div', { class: 'hm-body' + (alone ? ' alone' : '') },
+        alone ? null : h('div', { class: 'stage says' }, spirit, h('div', { class: 'say over' }, h('b', {}, ch.name), '»' + line + '«')),
+        deck.el)],
     // a page reached from a menu (arg.crumb) has one way back, the link at the top; no second button at the bottom
     foot: acts.length ? acts.map(a => footBtn(a.label, a.fn, a.primary)) : null });
   SCR.append(wrap);
@@ -2265,7 +2232,6 @@ function heroAct(a, w) {
   }
   const hero = HEROES[a.k], el = UI.heroEls[a.k];
   achSkillRank(hero.id, a.tier, skillLv(S.heroes[a.k], a.tier));   // Mojster veščine: a skill used at stopnja 3
-  encSkill(hero.id, a.tier);   // the skill's first use ever: its card is collected and flashes in, the game holds (src/achievements.js)
   const card = { tier: a.tier, c: hero.c, name: hero.name, move: hero.moves[a.tier - 1], word: UP(w), portrait: hero.ini, stack: a.n, art: hero.id };
   attackAnim(el, a.tier, UI.scene); S.lastHero = a.k;
   // Ajdovska deklica, Erazem, Kralj Matjaž, Kresnik and Kurent: their own kits with ranks 1–3 (src/progression.js)
@@ -3670,14 +3636,14 @@ document.addEventListener('keydown', e => {
   if (S.screen === 'title') { menuKey(e); return; }
   if (MENU_PAGES[S.screen] || S.screen === 'gallery') { pageKey(e); return; }
   if (S.screen === 'pick') { pickKey(e); return; }
-  if (S.screen === 'train') { if (e.key === 'Escape') { e.preventDefault(); S.trainArg.back(); } return; }
+  if (S.screen === 'train') { if (!(e.key === ' ' && e.target.closest && e.target.closest('button')) && S.trainArg.key(e)) return; if (e.key === 'Escape') { e.preventDefault(); S.trainArg.back(); } return; }
   if (S.screen === 'travel') { travelKey(e); return; }
   if (S.screen === 'ending') { if (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('button'))) { e.preventDefault(); leaveEnding('newrun'); } else if (e.key === 'Escape') { e.preventDefault(); leaveEnding('title'); } return; }
   if (S.screen === 'journeyend') { if (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('button'))) { e.preventDefault(); go('newrun'); } else if (e.key === 'Escape') { e.preventDefault(); go('title'); } return; }
   if (S.screen === 'shrine') { shrineKey(e); return; }
   if ((S.screen === 'godcome' || S.screen === 'godword') && e.key === 'Enter') { e.preventDefault(); const A = S.godArg; if (A) (A.go || A.next)(); return; }
   if (S.screen === 'result') { if (e.key === 'Enter') { e.preventDefault(); const w = !!(B && B.won); S.resultEl.remove(); afterResult(w); } return; }
-  if (S.screen === 'hero') { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); const A = S.heroArg, acts = A.actions ? A.actions(A) : null; if (!acts) { if (e.key === 'Escape' || !A.crumb) A.next(); } else { const a = e.key === 'Enter' ? acts.find(x => x.primary) : acts[acts.length - 1]; if (a) a.fn(); } } else if (e.key === ' ') { e.preventDefault(); const b = document.querySelector('.hm-actions .btn'); if (b) b.click(); } return; }
+  if (S.screen === 'hero') { if (S.heroArg.key && !(e.key === ' ' && e.target.closest && e.target.closest('button')) && S.heroArg.key(e)) return; if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); const A = S.heroArg, acts = A.actions ? A.actions(A) : null; if (!acts) { if (e.key === 'Escape' || !A.crumb) A.next(); } else { const a = e.key === 'Enter' ? acts.find(x => x.primary) : acts[acts.length - 1]; if (a) a.fn(); } } return; }
   if (S.screen === 'battle') { battleKey(e); return; }
   if (S.screen === 'darts') { dartsKey(e); return; }
   if (S.screen === 'chest') {
@@ -3711,7 +3677,7 @@ function frame(t) {
 requestAnimationFrame(frame);
 
 // test hook for automated checks (harmless in play)
-window.__ZG = { folkArt: () => ({ SPRITES, ICONS, ART, fxUrl, pxUrl }), ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, cardPainting, hasSkillCard, encSkill, openSkillCard, openHeroCard, openAchCard, achToast, ENC, encHero, encSkill, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
+window.__ZG = { folkArt: () => ({ SPRITES, ICONS, ART, fxUrl, pxUrl }), ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, cardPainting, hasSign, openSignCard, openSkillCard, rankCost, openHeroCard, openAchCard, achToast, ENC, encHero, achSign, heroDeck, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
 go('title');
 // The loading screen (#zgload, src/loader.css) has covered the page since its first bytes; the first screen is drawn,
 // so it goes. If it was shown, it fades out; from the browser's cache it has not appeared yet and simply goes.
