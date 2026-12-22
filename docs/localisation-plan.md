@@ -11,6 +11,11 @@ Asked for by the Game Director on 22 Dec 2026. Nothing here is built yet. Counts
   words with an English interface, or to play everything in English.
 - More languages will come, so the system must be able to grow.
 - The hardcoded Slovene texts are moved out first, in a Slovene-only pull request.
+- The language screen shows only once, at the very first start. The choice is then kept and changed in *Nastavitve*.
+- The learner version (English interface, Slovene words) can be released before the full English game.
+- Slovene names and words stay Slovene; nothing gets a major translation. Read as: heroes, creatures, gods, places, *zagovor*
+  and the title keep their Slovene form, with a short English explanation where a player needs one. Buttons, instructions and
+  descriptions are translated.
 
 Everything below is **PROPOSED** unless it says otherwise.
 
@@ -53,7 +58,7 @@ bonus letters.
 ## 3. The language screen
 
 - Shown on first start, after the loading screen and before the menu. The choice is remembered; later starts go to the menu, and
-  the language is changed in *Nastavitve*. OPEN: the alternative is to show it on every start.
+  the language is changed in *Nastavitve* (CONFIRMED).
 - One large button per language: flag, the language's own name, and for Slovene "privzeto". *Slovenščina · privzeto*,
   *English (UK)*. Names always stand beside flags: a flag alone is not readable by a screen reader, and flags mean countries.
 - Slovene has the focus, so Enter starts it. Arrow keys, touch and Tab work. Built as a list, so ten languages fit and scroll.
@@ -123,12 +128,10 @@ licence allows selling, letters and keyboard, about 1,500 clues, region words an
 - **While step 1 is open, other branches should not change texts,** or they will conflict. It should start when no large branch is open.
 - `english-localisation` waits for step 1, then takes `main` in. Each later step can merge to `main` on its own, because English stays
   hidden until it is ready.
-- Step 3 can be released before 4 and 5. It needs no new word list and no balance, and it is closest to what the game is for.
+- Step 3 can be released before 4 and 5 (CONFIRMED). It needs no new word list and no balance, and it is closest to what the game is for.
 
 ## 7. Open decisions (Game Director)
 
-1. Language screen: first start only (PROPOSED) or every start?
-2. Release the learner version (step 3) first, or wait for the whole English game?
-3. English bonus letters: J, Q, X, Z (PROPOSED), others, or none?
-4. Names: *Kurent*, *Ajdovska deklica*, *Zagovor* and the title stay Slovene with an English explanation (PROPOSED)?
-5. Who approves the English clues: the Game Director or a British reader?
+1. Bonus letters with English words: J, Q, X, Z (PROPOSED), others, or none? Needed only for step 4. With none, *Idrijska čipka*
+   needs another effect with English words, and the balance run makes up for the missing ×1.5 hits.
+2. Who approves the English clues: the Game Director or a British reader?
