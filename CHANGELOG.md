@@ -36,6 +36,26 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.48.0 — 23 Dec 2026 · zaprta alfa · Codex's cards as he designed them, and Veščine paid in diamonds
+
+Branch `feat/codex-card-design`. Game Director, 23 Dec 2026. 0.46.0 had taken Codex's paintings, shine and texts but kept
+the plain card layout of 0.45.0; this version brings in the design itself.
+
+- **Every card is Codex's design** (`src/cards.css`, from `art/previews/characters/martin-krpan/signature`): the hero's card
+  with its cover, red plate, level, health, attack and experience; the gilded signature cards with the skill's seal and what
+  it does on a coloured plate; parchment backs; opponents and items; the night over the village behind them. The full-screen
+  cards, *Junaki*, *Nasprotniki* and *Predmeti* follow.
+- **Veščine:** the hero's points are the **diamonds in the corner**. Each skill shows its stopnja in golden diamonds and, in
+  place of the arrow, a **button with the price**: one green diamond, two for stopnja 3. A step that cannot be bought leads to
+  the skill's card, which says why. Points are still spent only at a well or a signpost.
+- **A skill's own card,** gray until stopnja 3, says what the skill does now and what the next stopnja changes, and sells it
+  too. At stopnja 3 it turns into the signature card.
+- **The row over the deck:** the hero, a line, the three skills, then a card for each **item** (relic) the party carries.
+- **Numbers come from the game,** not from the prototype: the plates read the reviewed heroes' kits. The words of folklore are
+  in `data/deck.json`.
+- **Junaki → Več o junaku** (it was *Vse stopnje*) also keeps the story painting and the *Zanimivosti* that stood on the back.
+- **Fixed:** after a purchase the keyboard's focus stays on the button.
+
 ## 0.47.0 — 23 Dec 2026 · zaprta alfa · The folk theatre: painted battle animations
 
 Branch `feat/folk-combat-motion`, with Codex's studies (PR #87). Game Director, 23 Dec 2026. How it works:

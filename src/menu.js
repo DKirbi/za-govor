@@ -391,9 +391,11 @@ function renderHeroes() {
       h('h2', {}, 'Junaki', h('span', { class: 'tag' }, `spoznanih ${known} od ${CHARS.length}`)),
       h('p', { class: 'muted sec-lead' }, 'Na začetku poznaš tri. Ko koga srečaš na poti, ga spoznaš in z njim lahko začneš naslednjo pot. Izberi junaka za njegovo karto in zgodbo.'),
       h('ul', { class: 'pickgrid herogrid' }, CHARS.map(c => h('li', {}, UNLOCKED.has(c.id)
-        ? h('button', { class: 'pickcard' + (isGod(c.id) ? ' god' : ''), style: { '--c': c.c },
+        ? h('button', { class: 'pickcard pic', style: { '--c': c.c },
           onclick: () => go('hero', { kind: 'codex', ids: [c.id], crumb: 'Nazaj na junake', next: () => go('heroes'), nextLabel: 'Nazaj na junake ' }) },
-          h('i', { style: { 'background-image': `url(${SPRITES[c.id]})` } }), h('b', {}, c.name))
+          h('img', { src: heroCover(c.id).src, alt: '', loading: 'lazy' }), h('b', {}, c.name),
+          // the hero's three signature cards: lit once won
+          h('span', { class: 'pc-signs' }, [1, 2, 3].map(t => h('i', { class: hasSign(c.id, t) ? 'on' : '', title: c.moves[t - 1] }, skillIcon(c.id, t)))))
         : h('div', { class: 'pickcard locked', title: 'Še neznan: srečaš ga na poti' },
           h('i', { class: 'shade', style: { 'background-image': `url(${SPRITES[c.id]})` } }), h('b', {}, '???'), h('span', {}, 'še neznan')))))),
     nasprotniki: foesSection(),
@@ -451,8 +453,8 @@ function foesSection() {
     document.querySelectorAll('.foegrid .pickcard').forEach(c => c.classList.toggle('on', c.dataset.foe === k));
   };
   const grid = h('ul', { class: 'pickgrid herogrid foegrid' }, keys.map(k => h('li', {}, foeBeaten(k)
-    ? h('button', { class: 'pickcard' + (ENEMIES[k].boss ? ' boss' : ''), 'data-foe': k, onclick: () => { show(k); box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } },
-      foeSprite(k), h('b', {}, ENEMIES[k].name))
+    ? h('button', { class: 'pickcard pic' + (ENEMIES[k].boss ? ' boss' : ''), 'data-foe': k, onclick: () => { show(k); box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } },
+      collPic(k) || foeSprite(k), h('b', {}, ENEMIES[k].name))
     : h('div', { class: 'pickcard locked', title: 'Še neznan: spoznaš ga, ko ga prvič premagaš' }, foeSprite(k, 'shade'), h('b', {}, '???'), h('span', {}, 'še neznan')))));
   const sec = h('section', {},
     h('h2', {}, 'Nasprotniki', h('span', { class: 'tag' }, `spoznanih ${known.length} od ${keys.length}`)),

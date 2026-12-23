@@ -753,7 +753,7 @@ function renderHeroMoment(arg) {
     S.run && kind !== 'codex' ? null : h('button', { class: 'btn small skillbtn', onclick: () => openSkillInfo(id, sst) },
       h('span', { class: 'i', 'aria-hidden': 'true' }, 'i'), 'Veščine'));
   // the hero's card and the three signature cards (src/cards.js); from the menu, every card ever won
-  const deck = heroDeck(id, sst, { all: kind === 'codex', info: kind === 'codex' ? h('button', { class: 'btn', onclick: () => openSkillInfo(id, sst) }, 'Vse stopnje') : null }); arg.key = deck.key;
+  const deck = heroDeck(id, sst, { all: kind === 'codex', info: kind === 'codex' ? h('button', { class: 'dk-btn', onclick: () => openSkillInfo(id, sst, true) }, 'Več o junaku') : null }); arg.key = deck.key;
   const alone = kind === 'look' || kind === 'codex';   // opened to see the cards: the deck has the screen to itself
   const line = kind === 'freed' ? L.thanks || L.meet : kind === 'meet' || kind === 'codex' ? L.meet : hs && hs.down ? '…' : L.after;
   // belts (src/menu.js, Game Director 6 Dec 2026): the way back, the heading and the party's tabs stay at the top, the way on

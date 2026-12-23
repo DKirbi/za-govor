@@ -10,22 +10,28 @@ const collPic = (id, cls = '') => COLL.art[id] ? h('img', { class: cls, src: COL
 const itemFound = id => (ACHP.sets.items || []).includes(id);
 function noteItem(id) { if (!achOn() || itemFound(id)) return; achSetAdd('items', id); achSave(); }
 
-const collFace = (cls, name, sub, ...body) => h('div', { class: 'dk-f coll ' + cls }, h('div', { class: 'dk-name' }, h('b', {}, name), h('small', {}, sub)), ...body);
+// Codex's faces (src/cards.css): the painting, the plate in the kind's colour, the text under it; the reverse is a story card
+const collFront = (cls, id, name, sub, body) => h('div', { class: 'dk-f coll ' + cls }, h('div', { class: 'dk-pic' }, collPic(id)), h('div', { class: 'dk-name' }, dkOrn(sub), dkTitle(name)), h('div', { class: 'dk-text' }, body), dkCorners());
+const collBack = (cls, name, body) => { const f = storyFace(dkUse('flower', 'dk-prop'), null, name, body); f.className += ' coll ' + cls; return f; };
 function openFoeCard(id) {
   const C = COLL.foes[id]; if (!C) return false;
-  const sub = C.soon ? 'kmalu na poti' : ENEMIES[id].boss ? 'glavni nasprotnik' : 'nasprotnik';
+  const moves = Object.entries(C.moves);
   return cardViewer({ label: C.name, blocks: true, tone: 'port-cv coll-cv', kicker: `Karta nasprotnika · ${C.name}`,
-    front: collFace('foe', C.name, sub, h('div', { class: 'dk-pic' }, collPic(id)), h('div', { class: 'dk-stats sub' }, C.sub),
-      h('div', { class: 'dk-text' }, Object.entries(C.moves).map(([m, t]) => h('p', {}, h('b', {}, m), h('br'), t)))),
-    back: collFace('foe', C.name, sub, h('div', { class: 'dk-text' }, h('h5', {}, 'Iz pripovedk'), h('p', {}, C.lore), h('h5', {}, 'V boju'), h('p', {}, C.tactics),
-      C.soon ? h('p', { class: 'dk-when' }, `Na poti ${id === 'jaga-baba' ? 'je' : 'ga'} še ne srečaš.`) : null)) });
+    front: collFront('foe', id, C.name, C.sub, [dkOrn('Napadi'), h('div', { class: 'dk-moves n' + moves.length }, moves.map(([m, t]) => h('p', {}, h('b', {}, m), h('span', {}, t))))]),
+    back: collBack('foe', C.name, [dkOrn('Iz pripovedk'), h('p', {}, C.lore), dkOrn('V boju'), h('p', {}, C.tactics),
+      C.soon ? h('p', { class: 'dk-when' }, `Na poti ${id === 'jaga-baba' ? 'je' : 'ga'} še ne srečaš.`) : null]) });
+}
+// when an item works (Codex's wording), from its data in world.json
+const ITEM_WHEN = { passive: 'Vso pot', manual: 'Po izbiri', start: 'Ob začetku bitke', hurt: 'Ob poškodbi', fallen: 'Ob padcu junaka', locked: 'Ob zapori ali spanju' };
+const itemPrice = it => h('span', { class: 'dk-coin' }, h('i', { 'aria-hidden': 'true' }), it.price, h('span', { class: 'sr-only' }, ' zlatnikov'));
+function itemFaces(id) {
+  const it = ITEMS[id], cls = 'item ' + (it.kind === 'relic' ? 'relic' : it.kind === 'heal' ? 'heal' : it.poison ? 'poison' : 'use');
+  return [collFront(cls, id, it.name, itemTag(it), [dkOrn(ITEM_WHEN[it.kind === 'heal' ? 'manual' : it.when || 'passive'] || 'Na poti'), h('p', { class: 'dk-top' }, it.text), itemPrice(it)]),
+    collBack(cls, it.name, [dkOrn('Na poti'), h('p', {}, COLL.items[id]), dkOrn('Kje ga dobiš'), h('p', {}, `V skrinji ali pri krošnjarju za ${zlat(it.price)}.`)])];
 }
 function openItemCard(id) {
-  const it = ITEMS[id], sub = itemTag(it);
-  return cardViewer({ label: it.name, blocks: true, tone: 'port-cv coll-cv', kicker: `Karta predmeta · ${it.name}`,
-    front: collFace('item', it.name, sub, h('div', { class: 'dk-pic' }, collPic(id)), h('div', { class: 'dk-text' }, h('p', { class: 'dk-top' }, it.text))),
-    back: collFace('item', it.name, sub, h('div', { class: 'dk-text' }, h('h5', {}, 'Na poti'), h('p', {}, COLL.items[id]),
-      h('h5', {}, 'Kje ga dobiš'), h('p', {}, `V skrinji ali pri krošnjarju za ${zlat(it.price)}.`))) });
+  const it = ITEMS[id], F = itemFaces(id);
+  return cardViewer({ label: it.name, blocks: true, tone: 'port-cv coll-cv', kicker: `Karta predmeta · ${it.name}`, front: F[0], back: F[1] });
 }
 // a small card in a grid: the painting and the name, or gray with ???
 const collTile = (id, name, open, fn, why, tag) => h('li', {}, open
@@ -40,7 +46,7 @@ function itemsSection() {
     h('h2', {}, 'Predmeti', h('span', { class: 'tag' }, `najdenih ${known} od ${all.length}`)),
     h('p', { class: 'muted sec-lead' }, 'Karto predmeta dobiš, ko ga prvič najdeš v skrinji, kupiš pri krošnjarju ali dobiš od šefa.'),
     kinds.map(([title, is]) => h('div', { class: 'collgroup' }, h('h3', {}, title),
-      h('ul', { class: 'collgrid' }, all.filter(is).map(it => collTile(it.id, it.name, itemFound(it.id), () => openItemCard(it.id), 'Še nenajden predmet'))))));
+      h('ul', { class: 'collgrid' }, all.filter(is).map(it => collTile(it.id, it.name, itemFound(it.id), () => openItemCard(it.id), 'Še nenajden predmet', itemPrice(it)))))));
 }
 // under the opponents of the road (foesSection, src/menu.js): the painted ones still to come
 function soonFoes() {
