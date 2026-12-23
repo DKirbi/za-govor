@@ -20,7 +20,7 @@
   const SIM = window.__SIM = {};
   // Pure visuals and sound do nothing in the simulator (they change no game state); this makes a journey ~3× faster.
   // Function declarations of the game's classic scripts are properties of window, so the game calls these instead.
-  const quiet = ['sfx', 'chorus', 'floatOn', 'spawnCard', 'attackAnim', 'shakeEl', 'replay', 'fitScreen', 'fitSoon', 'cheerParty', 'renderLog', 'renderCoach', 'dartsVolley', 'layoutTravel', 'toast'];
+  const quiet = ['sfx', 'chorus', 'floatOn', 'actionNote', 'attackAnim', 'shakeEl', 'replay', 'fitScreen', 'fitSoon', 'cheerParty', 'renderLog', 'renderCoach', 'dartsVolley', 'layoutTravel', 'toast'];
   SIM.quiet = on => quiet.forEach(f => { if (typeof window[f] !== 'function') return; SIM['_' + f] = SIM['_' + f] || window[f]; window[f] = on ? () => {} : SIM['_' + f]; });
   SIM.quiet(true);
   // where the damage on enemies comes from: heroes' skills, burns and poison, or the rest (zagovor, gifts, the party's blow)

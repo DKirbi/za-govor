@@ -237,7 +237,7 @@ function giftStrike(id, p) {
     B.grid.forEach(t => { t.lockUntil = 0; t.lockWords = 0; t.flood = false; t.scorch = false; }); B.sleep = {}; renderPuzzle(); renderParty();
     card.value = `−${d} vsem`; card.extra = 'mreža je čista'; }
   else if (id === 'veles') { alive.forEach(e => applyBurn(e, p, 'zastrupljen')); card.value = 'strup vsem'; }
-  spawnCard(leadEl(), card); log(`Dar: ${G.name} — ${G.gift}.`);
+  actionNote(leadEl(), card); log(`Dar: ${G.name} — ${G.gift}.`);
   renderPartyHp(); renderEnemies();
 }
 
@@ -284,7 +284,7 @@ function godSpecial(e) {
   else if (id === 'dazbog') { d = hurtEach(L.map(() => e.atk * 0.75), e); e.atk += 1; extra = 'sonce se dviga: vsak udarec je močnejši'; }
   else if (id === 'stribog') { d = hurtEach(L.map(() => e.atk * 0.75), e); if (!B.cw) { B.grid.forEach((t, i) => { if (!isLocked(t)) B.grid[i] = newTile(); }); ensureSolvable(); clearWord(); renderPuzzle(); } extra = 'vihar premeša mrežo'; }
   else if (id === 'veles') { d = hurtEach(L.map(() => e.atk * 0.6), e); const n = lockTiles(4).length; extra = `korenine prerastejo ${n} ${n === 1 ? 'črko' : n === 2 ? 'črki' : n <= 4 ? 'črke' : 'črk'}`; }
-  spawnCard(e.el, { tier: 3, foe: true, name: e.name, move: mv, value: d ? `−${d}` : 'ščit ujame', extra });
+  actionNote(e.el, { tier: 3, foe: true, name: e.name, move: mv, value: d ? `−${d}` : 'ščit ujame', extra });
   log(`${e.name}: ${mv}! (−${d}) — ${extra}.`);
 }
 

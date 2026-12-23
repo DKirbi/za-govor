@@ -1,0 +1,49 @@
+// ============================================================ the collection: opponent and item cards (23 Dec 2026)
+// Codex's paintings of 13 opponents and all 25 items (art/exports/collection-cards.json), read in Dosežki in junaki:
+// Nasprotniki and Predmeti. They never show in a battle or on the road, only here (Game Director, 23 Dec 2026).
+//  - an opponent's card opens once the opponent is beaten on a journey, as its entry did before (foeBeaten, src/menu.js);
+//  - an item's card opens once the party has had the item on a journey (ACHP.sets.items, giveItem in src/journey.js);
+//  - an opponent marked `soon` is painted but not in the game yet: its card is open and says so.
+// The texts are in data/collection.json; an item's name, price and effect come from data/world.json, so they stay true.
+const COLL = BGX.collection;
+const collPic = (id, cls = '') => COLL.art[id] ? h('img', { class: cls, src: COLL.art[id].src, alt: '', draggable: 'false' }) : null;
+const itemFound = id => (ACHP.sets.items || []).includes(id);
+function noteItem(id) { if (!achOn() || itemFound(id)) return; achSetAdd('items', id); achSave(); }
+
+const collFace = (cls, name, sub, ...body) => h('div', { class: 'dk-f coll ' + cls }, h('div', { class: 'dk-name' }, h('b', {}, name), h('small', {}, sub)), ...body);
+function openFoeCard(id) {
+  const C = COLL.foes[id]; if (!C) return false;
+  const sub = C.soon ? 'kmalu na poti' : ENEMIES[id].boss ? 'glavni nasprotnik' : 'nasprotnik';
+  return cardViewer({ label: C.name, blocks: true, tone: 'port-cv coll-cv', kicker: `Karta nasprotnika · ${C.name}`,
+    front: collFace('foe', C.name, sub, h('div', { class: 'dk-pic' }, collPic(id)), h('div', { class: 'dk-stats sub' }, C.sub),
+      h('div', { class: 'dk-text' }, Object.entries(C.moves).map(([m, t]) => h('p', {}, h('b', {}, m), h('br'), t)))),
+    back: collFace('foe', C.name, sub, h('div', { class: 'dk-text' }, h('h5', {}, 'Iz pripovedk'), h('p', {}, C.lore), h('h5', {}, 'V boju'), h('p', {}, C.tactics),
+      C.soon ? h('p', { class: 'dk-when' }, `Na poti ${id === 'jaga-baba' ? 'je' : 'ga'} še ne srečaš.`) : null)) });
+}
+function openItemCard(id) {
+  const it = ITEMS[id], sub = itemTag(it);
+  return cardViewer({ label: it.name, blocks: true, tone: 'port-cv coll-cv', kicker: `Karta predmeta · ${it.name}`,
+    front: collFace('item', it.name, sub, h('div', { class: 'dk-pic' }, collPic(id)), h('div', { class: 'dk-text' }, h('p', { class: 'dk-top' }, it.text))),
+    back: collFace('item', it.name, sub, h('div', { class: 'dk-text' }, h('h5', {}, 'Na poti'), h('p', {}, COLL.items[id]),
+      h('h5', {}, 'Kje ga dobiš'), h('p', {}, `V skrinji ali pri krošnjarju za ${zlat(it.price)}.`))) });
+}
+// a small card in a grid: the painting and the name, or gray with ???
+const collTile = (id, name, open, fn, why, tag) => h('li', {}, open
+  ? h('button', { class: 'colltile', 'data-card': id, onclick: fn, 'aria-label': `${name}: odpri karto` }, collPic(id), h('b', {}, name), tag ? h('span', {}, tag) : null)
+  : h('div', { class: 'colltile locked', title: why }, h('i', { 'aria-hidden': 'true' }, '?'), h('b', {}, '???')));
+
+// the Predmeti tab
+function itemsSection() {
+  const kinds = [['Predmeti', it => it.kind === 'relic'], ['Napoji', it => it.kind === 'use' && !it.poison], ['Strupi', it => it.kind === 'use' && it.poison], ['Zdravila', it => it.kind === 'heal']];
+  const all = WORLD.items, known = all.filter(it => itemFound(it.id)).length;
+  return h('section', {},
+    h('h2', {}, 'Predmeti', h('span', { class: 'tag' }, `najdenih ${known} od ${all.length}`)),
+    h('p', { class: 'muted sec-lead' }, 'Karto predmeta dobiš, ko ga prvič najdeš v skrinji, kupiš pri krošnjarju ali dobiš od šefa.'),
+    kinds.map(([title, is]) => h('div', { class: 'collgroup' }, h('h3', {}, title),
+      h('ul', { class: 'collgrid' }, all.filter(is).map(it => collTile(it.id, it.name, itemFound(it.id), () => openItemCard(it.id), 'Še nenajden predmet'))))));
+}
+// under the opponents of the road (foesSection, src/menu.js): the painted ones still to come
+function soonFoes() {
+  const ids = Object.keys(COLL.foes).filter(k => COLL.foes[k].soon);
+  return ids.length ? h('div', { class: 'collgroup' }, h('h3', {}, 'Še prihajajo'), h('ul', { class: 'collgrid' }, ids.map(k => collTile(k, COLL.foes[k].name, true, () => openFoeCard(k), '', 'kmalu na poti')))) : null;
+}

@@ -136,8 +136,8 @@ run(async () => {
   for (let i = 0; i <= first.length; i++) { await vkBack(); await sleep(30); }
   await page.evaluate(() => { window.__ZG.B.cw.cur.p = 0; });
   await vk(first); await sleep(250);
-  const right = await page.evaluate(() => { const C = window.__ZG.B.cw; return { solved: C ? C.solved.size : -1, green: document.querySelectorAll('.cell.ok').length, cards: document.querySelectorAll('.card').length }; });
-  check(right.solved >= 1 && right.green >= first.length && right.cards > 0, 'a correct entry turns green and fires an attack card', first);
+  const right = await page.evaluate(() => { const C = window.__ZG.B.cw; return { solved: C ? C.solved.size : -1, green: document.querySelectorAll('.cell.ok').length, fired: /Napad sprožen/.test(document.querySelector('.battle').textContent) }; });
+  check(right.solved >= 1 && right.green >= first.length && right.fired, 'a correct entry turns green and fires an attack', first);
   await shot('phone-02-crossword');
 
   // Naprej moves to the next unsolved word

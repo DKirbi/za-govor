@@ -43,8 +43,7 @@ const playTiles = (page, k, n) => page.evaluate(async (k, n) => {
   const chip = (() => { Z.renderWordForTest(); const c = document.querySelector('.wordbar .chips .chip'); return c ? c.textContent : ''; })();
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
   await new Promise(r => setTimeout(r, 450));
-  const card = [...document.querySelectorAll('.cards .card .cap b, .cards .card .mv')].map(e => e.textContent).pop() || '';
-  return { dmg: hp0 - Z.B.enemies[0].hp, chip, card };
+  return { dmg: hp0 - Z.B.enemies[0].hp, chip };
 }, k, n);
 
 run(async () => {
@@ -276,8 +275,8 @@ run(async () => {
   const tapTip = await page.evaluate(() => { const shown = [...document.body.children].filter(e => e.tagName !== 'SCRIPT' && e.tagName !== 'STYLE').map(e => e.textContent).join(' ');
     const m = /.{0,60}(tapni junaka|klikni junaka).{0,30}/.exec(shown); return { tip: !!document.querySelector('.spirit-tip'), m: m && m[0] }; });
   check(!tapTip.tip && !tapTip.m, 'the hero screen does not tell the player to tap the hero', JSON.stringify(tapTip));
-  await page.click('.hm .spirit-hit'); await sleep(300);
-  check(await page.evaluate(() => document.querySelectorAll('.hm .spirit .cards .card').length) === 1, 'tapping the hero plays a skill card');
+  await page.click('.hm .spirit-hit'); await sleep(100);
+  check(await page.evaluate(() => !!document.querySelector('.hm .spirit .hero.atk')), 'tapping the hero plays a skill');
   for (let i = 0; i < 4 && (await state(page)).screen !== 'travel'; i++) { await page.keyboard.press('Enter'); await sleep(450); }
 
   // Bled: Perun's shrine (pinned above). Svetišče shows the god's sign, not the god; praying lends his gift
@@ -305,10 +304,10 @@ run(async () => {
     const all = [...Z.allWords().keys()], w = all.find(x => x.length === 4) || all.find(x => x.length >= 4), path = Z.findPath(w);
     path.forEach((i, j) => { B.grid[i].owner = j < 3 ? 0 : -1; B.grid[i].lockUntil = 0; B.grid[i].lockWords = 0; });
     B.enemies.forEach(e => { e.hp = e.maxHp = 999; }); B.target = 0; B.path = path; B.typed = w;
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await wait(1100);
-    return { meta, hurt: B.enemies.map(e => 999 - e.hp), card: [...document.querySelectorAll('.cards .card')].some(c => /dar: Perun/.test(c.textContent)) };
+    let said = false; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); for (let t = 0; t < 22; t++) { await wait(50); said = said || B.logLines.some(l => /Dar: Perun/.test(l)); }
+    return { meta, hurt: B.enemies.map(e => 999 - e.hp), said };
   });
-  check(/dar: Perun/.test(gift.meta) && gift.card && gift.hurt.every(d => d > 0), 'with the gift, a third skill also chains Perun\'s lightning to every enemy', JSON.stringify(gift));
+  check(/dar: Perun/.test(gift.meta) && gift.said && gift.hurt.every(d => d > 0), 'with the gift, a third skill also chains Perun\'s lightning to every enemy', JSON.stringify(gift));
   await winBattle(page);
   for (let i = 0; i < 4 && (await state(page)).screen !== 'travel'; i++) { await page.keyboard.press('Enter'); await sleep(450); }
   // Game Director, 21 Nov: the god comes at the end of the region where you prayed, before the signpost (not after
@@ -377,9 +376,9 @@ run(async () => {
     B.enemies[0].hp = B.enemies[0].maxHp = 999; B.enemies[0].charge = -5; B.path = path; B.typed = w; Z.renderWordForTest();
     const chip = (document.querySelector('.wordbar .chips .chip') || {}).textContent || '';
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    // the card comes and goes: watch for it a while (a fixed 700 ms missed it once under the full suite's load)
-    let cards = ''; for (let t = 0; t < 30 && !/Skupni udarec/.test(cards); t++) { await wait(50); cards += [...document.querySelectorAll('.cards .card')].map(c => c.textContent).join(' | '); }
-    return { title: B.node.title, foe: B.enemies[0].name, chip, common: /Skupni udarec/.test(cards) };
+    // the party's common blow hurts him, and Perun himself does not move
+    let moved = false; for (let t = 0; t < 30 && B.enemies[0].hp === 999; t++) { await wait(50); moved = moved || !!document.querySelector('.party .hero.atk'); }
+    return { title: B.node.title, foe: B.enemies[0].name, chip, common: B.enemies[0].hp < 999 && !moved };
   });
   check(own.title === 'Izziv' && own.foe === 'Gromovnik Perun' && /ne udari/.test(own.chip) && own.common, 'Perun in the party does not strike his godly version (a word of his letters is only the party\'s common blow)', JSON.stringify(own));
   const pts = await page.evaluate(() => window.__ZG.S.heroes[0].pts);

@@ -8,9 +8,9 @@
 // card. The first time ever it is won it flashes in over the screen and is an achievement, for good (ACHP.cards.sign);
 // on later journeys it opens in the deck without a flash. Dosežki in junaki → Junaki shows every card ever won.
 // Stopnja 3 is bought only in Veščine (a well, a signpost), so no card interrupts a battle.
-// The paintings: art/exports/characters/signature-cards.json (docs/art-workflow/SIGNATURE_CARDS_SPEC.md); until a card
-// has its own, the skill's battle painting stands in.
-const signArt = (id, t) => BGX.signCards[skillCardKey(id, t)] || BGX.cards[skillCardKey(id, t)] || null;
+// The paintings: art/exports/characters/signature-cards.json (docs/art-workflow/SIGNATURE_CARDS_SPEC.md).
+// Over the front goes the shine (src/foil.js).
+const signArt = (id, t) => BGX.signCards[skillCardKey(id, t)] || null;
 const hasSign = (id, t) => !!ACHP.cards.sign[skillCardKey(id, t)];
 // all: the collection (Junaki), where a card once won stays open whatever the skill's stopnja is now
 const signOpen = (id, t, st, all = false) => !!(S.run && st && st.sk && st.sk[t - 1] >= MAX_RANK) || ((all || !(S.run && st)) && hasSign(id, t));
@@ -39,7 +39,7 @@ function nextLine(id, t, st, buy) {
 // buy (Veščine only): buys a skill's next stopnja; dot: the colour of the hero's letters
 function heroFaces(id, st, { buy = null, dot = null } = {}) {
   const ch = CHARS.find(c => c.id === id), L = LORE[id], P = BGX.characterCards[id], inRun = !!(S.run && st && st.sk);
-  const pic = h('div', { class: 'dk-pic' }); if (P) pic.append(h('img', { src: P.src, alt: P.alt, draggable: 'false' })); else pic.innerHTML = CardArt.svg(id, 1);
+  const pic = h('div', { class: 'dk-pic' }); if (P) pic.append(h('img', { src: P.src, alt: P.alt, draggable: 'false' })); 
   const top = () => h('div', { class: 'dk-name' }, h('b', {}, ch.name), h('small', {}, kindLabel(id)));
   const level = l => h('span', { class: 'dk-level' }, l ? [`stopnja ${l}`, rankPips(l)] : 'še ni znana');
   return [
@@ -53,10 +53,10 @@ function heroFaces(id, st, { buy = null, dot = null } = {}) {
     h('div', { class: 'dk-f', style: { '--c': ch.c } }, top(), h('div', { class: 'dk-stats sub' }, ch.sub), h('div', { class: 'dk-text' }, h('h5', {}, L.trivia ? 'Zanimivosti' : 'Zgodba'), triviaOf(id)))];
 }
 function signFaces(id, t) {
-  const ch = CHARS.find(c => c.id === id), name = ch.moves[t - 1], P = signArt(id, t), own = !!BGX.signCards[skillCardKey(id, t)], won = ACHP.cards.sign[skillCardKey(id, t)];
+  const ch = CHARS.find(c => c.id === id), name = ch.moves[t - 1], P = signArt(id, t), won = ACHP.cards.sign[skillCardKey(id, t)];
   return [
-    h('div', { class: 'dk-f sign' + (own ? '' : ' stand-in'), style: { '--c': ch.c } }, h('div', { class: 'dk-body' },
-      h('div', { class: 'dk-art' }, P ? [own ? null : h('img', { class: 'dk-blur', src: P.src, alt: '', 'aria-hidden': 'true', draggable: 'false' }), h('img', { src: P.src, alt: P.alt || `${name} — ${ch.name}`, draggable: 'false' })] : null),
+    h('div', { class: 'dk-f sign', style: { '--c': ch.c } }, h('div', { class: 'dk-body' },
+      h('div', { class: 'dk-art' }, P ? [h('img', { src: P.src, alt: `${name} — ${ch.name}`, draggable: 'false' }), foilEl(id, t)] : null),
       h('div', { class: 'dk-plate' }, h('b', {}, name), h('span', {}, `${ch.name} · mojstrska karta`)))),
     h('div', { class: 'dk-f', style: { '--c': ch.c } }, h('div', { class: 'dk-name' }, h('b', {}, name), h('small', {}, 'mojstrska karta')), h('div', { class: 'dk-stats sub' }, ch.name),
       h('div', { class: 'dk-text' }, h('p', {}, LORE[id].skills[t - 1].text), h('p', { class: 'dk-top' }, h('small', {}, `Stopnja ${MAX_RANK}`), fxText(skillNow(id, t, MAX_RANK))),
@@ -85,6 +85,7 @@ function heroDeck(id, st, { all = false, buy = null, dot = null, info = null } =
       e.style.zIndex = 10 - Math.round(a * 2); e.style.filter = c === cur ? '' : `brightness(${Math.max(.45, .74 - .12 * a)})`;
       e.inert = c !== cur; e.classList.toggle('turned', turned[c]); [...e.querySelectorAll('.dk-face')].forEach((f, i) => { f.inert = !!i !== turned[c]; }); });
     tabs.forEach((b, c) => { b.setAttribute('aria-selected', String(c === cur)); b.tabIndex = c === cur ? 0 : -1; });
+    foilStart();
     prev.disabled = cur === 0; next.disabled = cur === 3; flip.disabled = !open[cur]; flip.setAttribute('aria-pressed', String(turned[cur]));
   };
   const to = c => { c = clamp(c, 0, 3); if (c !== cur) { cur = c; sfx('sel', { rate: .9 + c * .08, vol: .5 }); } place(); };
@@ -113,5 +114,6 @@ function openHeroCard(id, opt = {}) {
 }
 function openSignCard(id, t, opt = {}) {
   const ch = CHARS.find(c => c.id === id), F = signFaces(id, t);
+  setTimeout(foilStart, 0);
   return cardViewer({ label: `${ch.moves[t - 1]} (${ch.name})`, reveal: !!opt.reveal, onClose: opt.onClose, blocks: true, tone: 'port-cv sign-cv', kicker: opt.reveal ? 'Nova mojstrska karta' : `Mojstrska karta · ${ch.name}`, front: F[0], back: F[1] });
 }

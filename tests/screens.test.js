@@ -167,15 +167,11 @@ run(async () => {
   const two = await ev(() => { const Z = window.__ZG; Z.go('battle', { id: 'ptuj', bg: Z.WORLD.regions[0].bg, title: 'Ptuj', sub: '', battle: { enemies: ['mora', 'skrat'], scale: null, tips: [] } }); Z.B.paused = true;
     return { foes: document.querySelector('.enemies').classList.contains('form3'), party: document.querySelector('.party').classList.contains('form3') }; });
   check(!two.foes && two.party, 'two enemies still stand in a row; three heroes stand in the formation', JSON.stringify(two));
-  // attack cards: the skill's name on the plate, the numbers and badges on the painting, no other text
-  const card = await ev(() => { spawnCard(UI.heroEls[2], { tier: 2, c: '#36c', name: 'Kralj Matjaž', move: 'Kraljeva vojska', word: 'VIJE', value: '{atk+} +3 vsem', art: 'matjaz' });
-    spawnCard(UI.heroEls[0], { tier: 3, c: '#c33', name: 'Martin Krpan', move: 'Mesarica', word: 'MESO', value: '−12 · +5 zdravja · ščit +4', extra: 'vsem nasprotnikom', art: 'krpan' });
-    const cs = [...document.querySelectorAll('.cards .card.folk')].slice(-2);
-    return cs.map(c => ({ cap: c.querySelector('.cap').textContent, figs: [...c.querySelectorAll('.pic .figs .fig')].map(f => [f.className.replace('fig ', ''), f.textContent, f.querySelectorAll('img.fxi').length]),
-      text: c.textContent })); });
-  check(card.length === 2 && card[0].cap === 'Kraljeva vojska' && JSON.stringify(card[0].figs) === JSON.stringify([['up', '+3', 1]]) && !/VIJE|vsem/.test(card[0].text)
-    && card[1].cap === 'Mesarica' && JSON.stringify(card[1].figs) === JSON.stringify([['dmg', '−12', 0], ['heal', '+5', 0], ['up', '+4', 1]]) && !/MESO|vsem|zdravja|ščit/.test(card[1].text),
-    'an attack card shows the skill\'s name on its plate and only numbers with badges on the painting (no word, no »vsem«)', JSON.stringify(card));
+  // no attack cards (Game Director, 23 Dec 2026): over the actor floats only what the damage and healing numbers leave out
+  const note = await ev(() => { const F = UI.floats, say = o => { F.innerHTML = ''; actionNote(UI.heroEls[0], { tier: 2, art: 'krpan', ...o }); return [...F.children].map(f => f.textContent + '|' + f.querySelectorAll('img.fxi').length); };
+    return { bonus: say({ move: 'Kraljeva vojska', value: '{atk+} +3 vsem' }), numbers: say({ move: 'Mesarica', value: '−12 · +5 zdravja · ščit +4' }), name: say({ foe: true, move: 'Uspavanka' }), block: say({ foe: true, move: 'Ugriz', value: 'ščit ujame' }), cards: document.querySelectorAll('.battle .card').length }; });
+  check(note.bonus.join() === '+3|1' && !note.numbers.length && note.name.join() === 'Uspavanka|0' && note.block.join() === 'ščit ujame|0' && !note.cards,
+    'an action shows no card: a bonus floats with its badge, damage and healing keep their own numbers, an action without a number says its name', JSON.stringify(note));
   await ev(() => { window.__ZG.B.over = true; window.__ZG.go('title'); });
 
   check(errors.length === 0, 'no page or console errors', errors.join(' | '));

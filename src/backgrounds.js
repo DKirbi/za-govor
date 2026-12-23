@@ -11,7 +11,8 @@
 // slik is gone. The pictures A (tools/art_extra.py) stay in the repository and the build, for ?ozadje=A and as the
 // fallback of a region without a pack.
 // The variant goes into the tester statistics (src/stats.js), so the rows of A and B can be compared.
-const BGX = (() => { try { const v = JSON.parse($('#bgdata').textContent); return { tests: v.tests || {}, packs: v.packs || {}, cards: v.cards || {}, signCards: v.signCards || {}, characterCards: v.characterCards || {} }; } catch (e) { return { tests: {}, packs: {}, cards: {}, signCards: {}, characterCards: {} }; } })();
+const NO_COLL = { foes: {}, items: {}, art: {} };   // the opponent and item cards (src/collection.js)
+const BGX = (() => { try { const v = JSON.parse($('#bgdata').textContent); return { tests: v.tests || {}, packs: v.packs || {}, signCards: v.signCards || {}, characterCards: v.characterCards || {}, collection: v.collection || NO_COLL }; } catch (e) { return { tests: {}, packs: {}, signCards: {}, characterCards: {}, collection: NO_COLL }; } })();
 const AB_KEY = 'zg-ab';
 const AB = (() => { try { const v = JSON.parse(localStorage.getItem(AB_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } })();
 let bgForce = (() => { try { const v = (new URLSearchParams(location.search).get('ozadje') || '').toUpperCase(); return /^[A-Z]$/.test(v) ? v : null; } catch (e) { return null; } })();
@@ -37,11 +38,6 @@ function bgTestVariant(key) {
   return AB[key];
 }
 const bgVariant = key => bgTestVariant(key);
-// ---------------------------------------------------------------- Codex's painted skill cards (BGX.cards, "hero:tier")
-// The default for every hero's skill since 0.21.0 (Game Director, 26 Nov 2026): the A/B
-// test against the hand-made SVG boards is over. A hero's skill without a painting shows an empty board with ??? (spawnCard
-// in src/game.js; the hero screen's collection in src/achievements.js). Enemies keep their hand-made boards.
-const cardPainting = (id, tier) => BGX.cards[`${id}:${tier}`] || null;
 // for src/stats.js: ozadje-ptuj=B, or B(predogled) when the address chose it
 const bgStatTags = () => Object.keys(BGX.tests).map(k => `ozadje-${k}=${bgVariant(k)}${bgForced(k) ? '(predogled)' : ''}`);
 

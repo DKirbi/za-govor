@@ -94,7 +94,7 @@ function endGather(e) {
 function breakGather(e) {
   const i = e.gather.i; e.gather = null; e.evDone = Math.max(e.evDone || 0, i + 1);
   if (e.hp > 0) {
-    spawnCard(leadEl(), { tier: 3, c: 'var(--gold)', name: 'Družina', move: 'Napad prekinjen', extra: `${evName(e)} · ${i + 1}. vrstica zdravja je padla`, portrait: '✶' });
+    actionNote(leadEl(), { tier: 3, c: 'var(--gold)', name: 'Družina', move: 'Napad prekinjen', extra: `${evName(e)} · ${i + 1}. vrstica zdravja je padla`, portrait: '✶' });
     log(`${e.name} ne zbere moči: napad ${evName(e)} je prekinjen, ${i + 1}. vrstica zdravja je padla brez križanke.`);
     sfx('ok', { rate: .8 });
     if (e.phase2 && !e.phase2on && e.hp / e.maxHp <= e.phase2.at) enterPhase2(e);   // the Lintvern enrages now, as after an event
@@ -136,7 +136,7 @@ function openBossEvent(e) {
   if (!D || !D.entries.length) { e.evDone = i + 1; return; }   // no puzzle could be made: the bar is fought on the mesh
   // the event's words share what the charge left of the bar
   openCrossword('boss', id, { enemy: e, D, boss: { evI: i, share: Math.max(1, e.hp - evEnd(e, i)), letters: D.entries.reduce((s, x) => s + [...x.answer].length, 0), hitT: 0, sent: 0 } });
-  spawnCard(e.el, { tier: 3, foe: true, name: e.name, move: evName(e), extra: `${i + 1}. od ${e.bars}: sestavi besede, preden te premaga`, portrait: e.name[0] });
+  actionNote(e.el, { tier: 3, foe: true, name: e.name, move: evName(e), extra: `${i + 1}. od ${e.bars}: sestavi besede, preden te premaga`, portrait: e.name[0] });
   log(`${e.name}: ${evName(e)}! ${S.mode === 'real' ? 'Minuta časa: vsakih 15 sekund udari vso družino.' : 'Na vsake tri besede udari vso družino.'} Besede s kolesa mu vzamejo preostanek ${i + 1}. vrstice zdravja.`);
   sfx('bad', { rate: .7 });
 }
@@ -153,7 +153,7 @@ function bossEventHit(e) {
   if (e.god) godSpecial(e);
   else {
     const d = hurtEach(living().map(() => Math.round(e.atk * BOSS_EVENT.hit)), e);
-    spawnCard(e.el, { tier: 3, foe: true, name: e.name, move: evName(e), value: d ? `−${d} vsem` : 'ščit ujame', portrait: e.name[0] });
+    actionNote(e.el, { tier: 3, foe: true, name: e.name, move: evName(e), value: d ? `−${d} vsem` : 'ščit ujame', portrait: e.name[0] });
     log(d ? `${e.name}: ${evName(e)} (−${d} vsem).` : `${e.name}: ${evName(e)} — ščit ujame udarec.`);
   }
   renderEnemies(); renderPartyHp(); if (B.cw) cwPaint();   // the wheel or the typed crossword
@@ -175,7 +175,7 @@ function bossEventDone(C, won) {
   e.evDone = Math.max(e.evDone || 0, C.evI + 1);
   if (won && e.hp > 0) { const rest = e.hp - evEnd(e, C.evI); if (rest > 0) damageEnemy(e, rest, { event: true, last: true }); }
   if (e.hp > 0) {
-    spawnCard(leadEl(), { tier: 3, c: 'var(--gold)', name: 'Družina', move: won ? `${evName(e)} premagan` : `${evName(e)} mine`, extra: won ? `${C.evI + 1}. vrstica zdravja je padla` : 'preostanek vrstice na mreži', portrait: '✶' });
+    actionNote(leadEl(), { tier: 3, c: 'var(--gold)', name: 'Družina', move: won ? `${evName(e)} premagan` : `${evName(e)} mine`, extra: won ? `${C.evI + 1}. vrstica zdravja je padla` : 'preostanek vrstice na mreži', portrait: '✶' });
     log(won ? `${evName(e)} premagan: ${e.name} izgubi ${C.evI + 1}. vrstico zdravja.` : `Čas je potekel: preostanek ${C.evI + 1}. vrstice zdravja ${e.f ? 'ji' : 'mu'} vzameš na mreži.`);
     if (e.phase2 && !e.phase2on && e.hp / e.maxHp <= e.phase2.at) enterPhase2(e);   // the Lintvern enrages after the event, not in it
     e.charge = Math.min(e.charge, 0.3);   // a breath before the mesh's fight goes on

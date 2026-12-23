@@ -15,7 +15,7 @@ const ACH = (() => { try { return JSON.parse($('#achdata').textContent); } catch
 // second edit. PROPOSED: all of them srebrna, since each asks for the same.
 const skillCardKey = (id, tier) => `${id}:${tier}`, signAchId = (id, t) => `mojstrska-${id}-${t}`;
 CHARS.forEach(c => c.moves.forEach((m, i) => ACH.achievements.push({ id: signAchId(c.id, i + 1), title: m, text: `${c.name}: na poti dvigni veščino ${m} na 3. stopnjo.`,
-  group: 'Mojstrske karte', tier: 'srebrna', rule: { event: 'skillMastered', hero: c.id, skill: i + 1 }, sign: [c.id, i + 1], icon: (BGX.signCards[`${c.id}:${i + 1}`] || BGX.cards[`${c.id}:${i + 1}`] || {}).src || null })));
+  group: 'Mojstrske karte', tier: 'srebrna', rule: { event: 'skillMastered', hero: c.id, skill: i + 1 }, sign: [c.id, i + 1], icon: (BGX.signCards[`${c.id}:${i + 1}`] || {}).src || null })));
 const ACH_KEY = 'zg-dosezki', ACH_WORDS_MAX = 5000;   // enough for Tisoč obrazov with room; the list stays a few tens of KB
 const achBlank = () => ({ v: 1, counters: {}, sets: {}, words: [], unlocked: {}, cards: { sign: {}, story: {}, rival: {} }, seen: { hero: {}, foe: {} } });
 // a card achievement: a story card (Zgodbe, a hero's) or a duel card (Spopadi, ally-rival: Spopad bogov, 30 Nov 2026)
@@ -271,7 +271,6 @@ function achResetButton() {
   return b;
 }
 
-const heroHasPaintings = id => [1, 2, 3].some(t => BGX.cards[skillCardKey(id, t)]);
 // ---------------------------------------------------------------- what a journey unlocked, all of it again at its end
 // Game Director, 28 Nov 2026: the toasts are short, so the end of a journey — the Lintvern won (renderEnding) or the
 // last battle lost (renderJourneyEnd) — shows every achievement and new card of the journey. Kept in the save (R.got).
@@ -331,15 +330,6 @@ function cardViewer({ label, front, back, kicker = '', reveal = false, tone = ''
   if (reveal) setTimeout(() => { if (ov.isConnected) chorus(); }, 0);   // the short chorus of a new level, as the card lands
   return true;
 }
-// a skill's battle painting (Liki in karte): on the back the skill and what it does at each stopnja
-function openSkillCard(id, t) {
-  const ch = CHARS.find(c => c.id === id), P = BGX.cards[skillCardKey(id, t)], name = ch.moves[t - 1];
-  const ranks = isReviewed(id) ? [1, 2, 3].map(r => h('li', {}, h('b', {}, `${r}. stopnja`), ' ', fxText(rankText(id, t, r)))) : [h('li', {}, fxText(SKILL_TEXT[id][t - 1]))];
-  return cardViewer({ label: `${name} (${ch.name})`, kicker: `Karta veščine · ${ch.name}`,
-    front: [h('img', { src: P.src, alt: `${name} — ${ch.name}`, draggable: 'false' }), h('span', { class: 'cv-plate' }, h('b', {}, name), ` · ${ch.name}`)],
-    back: h('span', { class: 'cv-sheet', style: { '--c': ch.c } }, h('small', {}, `${ch.name} · veščina ${t}`), h('b', { class: 'cv-name' }, name),
-      h('ul', { class: 'cv-ranks' }, ranks)) });
-}
 // an achievement (or a story card) as a card: its medal in front, what it asks and how far you are on the back
 function openAchCard(a) {
   if (a.sign && ACHP.unlocked[a.id]) return openSignCard(...a.sign);
@@ -351,16 +341,4 @@ function openAchCard(a) {
     back: h('span', { class: 'cv-sheet' }, h('small', {}, a.group), h('b', { class: 'cv-name' }, title), h('span', { class: 'cv-text' }, text),
       p && !got && !secret ? h('span', { class: 'ach-bar' }, h('i', { style: { width: (100 * p[0] / p[1]) + '%' } }), h('span', {}, `${p[0]}/${p[1]}`)) : null,
       h('small', { class: 'cv-when' }, got ? 'Doseženo ' + new Date(got).toLocaleDateString('sl-SI') : 'Še ni doseženo')) });
-}
-// Liki in karte (developer gallery): all of Codex's skill cards, collected or not
-function galleryPaintedCards() {
-  const keys = Object.keys(BGX.cards);
-  if (!keys.length) return [];
-  return [h('h2', {}, 'Ljudske karte veščin (Codex)'),
-    h('p', { class: 'lead' }, `Vseh ${keys.length} slik kart veščin. V bitki jih junaki pokažejo pri vsaki kakovosti slik; veščina brez slike pokaže prazno karto z ???. Na zaslonu junaka se zbirajo.`),
-    h('div', { class: 'gpaint' }, CHARS.filter(c => heroHasPaintings(c.id)).map(c => [1, 2, 3].map(t => {
-      const P = BGX.cards[skillCardKey(c.id, t)]; if (!P) return null;
-      return h('figure', {}, h('button', { class: 'sc-open', onclick: () => openSkillCard(c.id, t) }, h('img', { src: P.src, alt: '', loading: 'lazy' })),
-        h('figcaption', {}, `${c.name}: ${c.moves[t - 1]}`));
-    })))];
 }
