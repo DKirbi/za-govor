@@ -179,7 +179,7 @@ h1, h2, h3 { margin: 0; }
 .partyhp { position: absolute; left: 22px; bottom: 14px; width: 324px; display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; font-size: 12px; color: var(--dim); }
 .partyhp .hpbar i { background: var(--good); }
 .partyhp .sh { color: #9fc3ff; }
-.cards, .floats { position: absolute; inset: 0; pointer-events: none; }
+.floats { position: absolute; inset: 0; pointer-events: none; }
 @keyframes windup { from { transform: translateX(0) } to { transform: translateX(-3px) rotate(-1deg) } }
 @keyframes shake { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-6px) } 75% { transform: translateX(6px) } }
 .shake { animation: shake .28s; }
@@ -1266,7 +1266,6 @@ body.mobile .car-slide { padding: 14px 14px 16px; }
 /* ---------- Hero screens: tap the hero for a skill, the Veščine button ---------- */
 .spirit-hit { position: relative; z-index: 1; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 12px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .spirit-hit:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
-.spirit .cards { z-index: 3; }
 .skillbtn { position: absolute; top: 8px; right: 8px; z-index: 4; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; background: color-mix(in srgb, var(--panel) 85%, transparent); }
 .skillbtn .i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid currentColor; font: italic 700 12px/1 Georgia, serif; }
 .ptsbadge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; display: inline-grid; place-items: center; background: var(--gold); color: #1d1608; font-size: 11px; font-weight: 800; }
@@ -1484,7 +1483,7 @@ body.mobile .report .rp-close { min-height: 44px; }
 .scene.pbg-noroad > .road { display: none; }
 /* a foreground layer stands in front of the heroes and enemies, never in front of the battle UI */
 .scene.pbg > .pbg-l.front { z-index: 1; }
-.scene.pbg > .partyhp, .scene.pbg > .cards, .scene.pbg > .floats { z-index: 2; }
+.scene.pbg > .partyhp, .scene.pbg > .floats { z-index: 2; }
 .scene.pbg .foewrap > :not(.spr) { position: relative; z-index: 2; }   /* an enemy's name, health and pips stay over a front layer */
 .scene.travel.pbg > .pbg-l.front { z-index: 3; }
 /* near trees the party walks past (`passing`, Triglav): only on the road, never over a battle or the gallery; while the
@@ -1904,7 +1903,7 @@ body.mobile .belt-toasts { left: 10px; right: 10px; }
 .form3 > .slot-fm { --x: 1.4; --y: .5; --z: 2; } .form3 > .slot-bn { --x: .55; --y: 0; --z: 3; } .form3 > .slot-bf { --x: 0; --y: 1; --z: 1; }
 .battle .scene .form3 > * > .spr { z-index: var(--z); }
 .battle .scene .form3 > * > :not(.spr) { position: relative; z-index: 4; }
-.battle .scene > .cards, .battle .scene > .floats { z-index: 6; }   /* attack cards and numbers over every name and bar */
+.battle .scene > .floats { z-index: 6; }   /* attack cards and numbers over every name and bar */
 /* on a phone the scene can be 170 px tall: both rows stand lower (the line of notes under the party stays clear) */
 body.mobile .battle .scene .party, body.mobile .battle .scene .enemies { bottom: 26px; }
 body.mobile .battle .scene .partyhp { bottom: 6px; }
@@ -2184,6 +2183,12 @@ button.colltile:hover { border-color: #ffe39a; } .colltile:focus-visible, .foepi
 .foepic { align-self: start; padding: 0; border: 2px solid #6e5a30; border-radius: 8px; overflow: hidden; background: none; cursor: pointer; } .foepic img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 body.mobile .cv2.coll-cv { --dh: 540px; } .coll .dk-pic, body.mobile .coll .dk-pic { height: auto; aspect-ratio: 3 / 2; } .coll .dk-text { font-size: 15px; } .coll .dk-text p b { font-size: 16px; }
 .gboards > .colltile { max-width: 240px; } .gboard.skill .sc-open img { aspect-ratio: 2 / 3; }
+
+/* ---------- The painted battle animations (src/stage.js; Game Director, 23 Dec 2026) ---------- */
+.stagefx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.stagefx.front { z-index: 3; }   /* over the actors, under their names, health and the numbers (4 and 6) */
+.spr.staged > .sp { animation: none !important; transform-origin: 50% 98%; }
+.spr.staged.bare > .sp { clip-path: polygon(0 0, 69.6% 0, 69.6% 37.1%, 82.5% 39.2%, 82.5% 48.8%, 68.8% 50.8%, 68.3% 70%, 100% 70%, 100% 100%, 0 100%); }   /* Martin Krpan without the club in his hand */
 
 /* ---------- Title scene: "Za govor!" over a painted dusk landscape (src/title.js; Codex's menu redesign, PR #83) ----------
    title.js sets --w and --art-h (the scene's width, and its height under the status bar), --pw (the painting's), --sat-px (the status bar) and --t (the shared clock). */
@@ -3161,7 +3166,7 @@ const xpNeed = () => 100 * S.level;
 const letterEq = (tile, typed) => tile === typed;
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.46.0", "stage": "zaprta alfa", "commit": "0e35914"};
+const BUILD = {"version": "0.47.0", "stage": "zaprta alfa", "commit": "332991c"};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
@@ -3366,7 +3371,6 @@ function renderHeroMoment(arg) {
   const spirit = h('div', { class: 'spirit' + (kind === 'freed' ? ' cursed' : '') + (hs && hs.down ? ' down' : '') + (id === 'veles' ? ' grand' : ''), ref: el => ctx.scene = el },
     h('button', { class: 'spirit-hit', 'aria-label': `${ch.name}: pokaži veščino`, title: 'Pokaži veščino', onclick: demo }, heroEl = spriteEl(id, ch.c, '')),
     [18, 34, 52, 68, 82].map((x, i) => h('span', { class: 'mote', style: { left: x + '%', 'animation-delay': (-i * .8) + 's', 'animation-duration': (3.4 + (i % 3) * .7) + 's' } })),
-    h('div', { class: 'cards', ref: el => ctx.cards = el }),
     // balance E: on a journey the skills are only shown at wells and signposts (src/skills.js); the codex shows them
     S.run && kind !== 'codex' ? null : h('button', { class: 'btn small skillbtn', onclick: () => openSkillInfo(id, sst) },
       h('span', { class: 'i', 'aria-hidden': 'true' }, 'i'), 'Veščine'));
@@ -3414,9 +3418,9 @@ function renderGallery() {
     const ctx = {};
     const hero = spriteEl(ch.id, ch.c), dummy = spriteEl('dummy', '#8a8f6a');
     const stage = h('div', { class: 'scene gstage', ref: el => ctx.scene = el },
-      h('div', { class: 'party' }, hero), h('div', { class: 'enemies' }, dummy), h('div', { class: 'cards', ref: el => ctx.cards = el }));
+      h('div', { class: 'party' }, hero), h('div', { class: 'enemies' }, dummy));
     const play = tier => {
-      attackAnim(hero, tier, ctx.scene); replay(dummy, 'hit');
+      if (bgMotion()) Stage.show(ctx.scene, hero, ch.id, tier, dummy); else attackAnim(hero, tier, ctx.scene);
       actionNote(hero, { tier, c: ch.c, name: ch.name, move: ch.moves[tier - 1], word: ch.words[tier - 1], value: ch.vals[tier - 1], extra: tier === 3 ? ch.extra : null, art: ch.id }, ctx);
     };
     wrap.append(h('section', { class: 'gchar', style: { '--c': ch.c } },
@@ -3434,7 +3438,7 @@ function renderGallery() {
     const ctx = {}, c = '#c0506a';
     const foe = spriteEl(ch.id, c, 'flip'), dummy = spriteEl('dummy', '#8a8f6a');
     const stage = h('div', { class: 'scene gstage', ref: el => ctx.scene = el },
-      h('div', { class: 'party' }, dummy), h('div', { class: 'enemies' }, foe), h('div', { class: 'cards', ref: el => ctx.cards = el }));
+      h('div', { class: 'party' }, dummy), h('div', { class: 'enemies' }, foe));
     const play = ([move, tier, value, extra]) => {
       attackAnim(foe, tier, ctx.scene); replay(dummy, 'hit');
       actionNote(foe, { tier, foe: true, name: ch.name, move, value, extra, art: ch.id }, ctx);
@@ -3499,7 +3503,7 @@ function startBattle(node) {
   for (let i = 0; i < ROWS * COLS; i++) B.grid.push(newTile());
   ensureSolvable();
   plantStarters();
-  buildBattleDom();
+  buildBattleDom(); Stage.warm();
   log(`${node.title}: ${B.enemies.map(e => e.name).join(', ')}.`);
   if (B.starters.length) log(starterLine());
   { const b = B; later(() => { if (B === b && !B.over) autoItems('start'); }, 700); }
@@ -3540,7 +3544,6 @@ function buildBattleDom() {
       h('div', { class: 'party', ref: el => UI.party = el }),
       h('div', { class: 'partyhp', ref: el => UI.partyhp = el }),
       h('div', { class: 'enemies', ref: el => UI.enemies = el }),
-      h('div', { class: 'cards', ref: el => UI.cards = el }),
       h('div', { class: 'floats', ref: el => UI.floats = el })),
     h('div', { class: 'deck', ref: el => UI.deck = el },
     h('div', { class: 'wordbar' },
@@ -3638,10 +3641,10 @@ function renderEnemies() {
     if (e.hp > 0 && ((e.burn && e.burn.until > B.time) || e.burnTurns > 0)) statuses.push(e.dot || 'gori');
     if (e.hp > 0) statuses.push(...reviewedStatuses(e));
     const isT = i === B.target && e.hp > 0;
-    const since = performance.now() - (e.atkT || -1e9), atk = e.hp > 0 && since < 600;
+    const since = performance.now() - (e.atkT || -1e9), atk = e.hp > 0 && since < 600, falls = e.fallAt > performance.now();   // falls: beaten or struck, but the blow is still on its way over the stage
     const giant = foeGiant(e.key);
-    e.el = h('div', { class: 'actor foe spr' + (giant ? ' giant' : '') + foeTurned(foeArt(e)) + (atk ? (e.atkTier === 3 ? ' atk atk3' : ' atk') : '') + (e.boss ? ' boss' : '') + (e.strong ? ' strong' : '') + (e.charging && e.hp > 0 ? ' charging' : '') + (e.gather && e.hp > 0 ? ' gathering' : '') + (e.hp <= 0 ? ' dead' : '') + (isT ? ' target' : '') +
-        (statuses.includes('omamljen') ? ' stunned' : '') + (e.hp > 0 && performance.now() - (e.hitT || -1e9) < 250 ? ' hit' : ''),
+    e.el = h('div', { class: 'actor foe spr' + (giant ? ' giant' : '') + foeTurned(foeArt(e)) + (atk ? (e.atkTier === 3 ? ' atk atk3' : ' atk') : '') + (e.boss ? ' boss' : '') + (e.strong ? ' strong' : '') + (e.charging && e.hp > 0 ? ' charging' : '') + (e.gather && e.hp > 0 ? ' gathering' : '') + (e.hp <= 0 && !falls ? ' dead' : '') + (isT ? ' target' : '') +
+        (statuses.includes('omamljen') ? ' stunned' : '') + (e.hp > 0 && !falls && performance.now() - (e.hitT || -1e9) < 250 ? ' hit' : ''),
       style: { '--art': Math.round(SPR_SIZE[foeArt(e)] * (e.scale || 1) * (e.strong ? 1.12 : 1)) }, title: e.name, onclick: () => setTarget(i) },
       h('i', { class: 'sp', style: { 'background-image': `url(${foeImage(e.key, foeArt(e))})`, filter: e.tint ? e.tint + ' var(--encounter-light, )' : '', 'animation-delay': atk ? (-since) + 'ms' : (-(i * 400)) + 'ms' } }),
       e.boss && e.hp > 0 ? (e.gather ? gatherRing(e) : bossCrown()) : null,   // a boss wears a floating crown (src/journey.js); gathering strength, a gold ring (src/bosses.js)
@@ -3781,13 +3784,14 @@ function bonusNote(value) {
   return parts.length ? fxText(parts.join(' ')) : null;
 }
 function floatOn(el, text, kind) {
-  if (!el || !UI.floats) return;
+  if (REC) { if (el) REC.floats.push([refOf(el), text, kind]); return; }   // an action on the stage: with its blow (src/stage.js)
+  if (!el || !el.isConnected || !UI.floats) return;
   const p = actorCenter(el);
   const f = h('div', { class: 'float ' + kind, style: { left: (p.x + (Math.random() * 24 - 12)) + 'px', top: (p.top + 6) + 'px' } }, text);
   UI.floats.append(f); setTimeout(() => f.remove(), 1000);
   if (kind === 'heal' && el !== UI.party) healArrows(el);   // a hero or an enemy healed: green arrows rise (src/journey.js)
 }
-function shakeEl(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+function shakeEl(el) { if (!el || REC) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
 
 // ------------------------------------------------------------ grid helpers
 const rc = i => [Math.floor(i / COLS), i % COLS];
@@ -4220,7 +4224,7 @@ function resolveWord(w, path) {
   // Volkodlak feeds on repeated words
   if (uses) B.enemies.filter(e => e.feedsOnRepeat && e.hp > 0).forEach(e => {
     e.atk += 2; log(`${e.name} se hrani s ponovitvijo (+2 napad).`);
-    actionNote(e.el, { tier: 2, foe: true, name: e.name, move: 'Hrani se s ponovitvijo', value: `napad ${e.atk}` });
+    staged({ foe: e, act: 'howl' }, () => actionNote(e.el, { tier: 2, foe: true, name: e.name, move: 'Hrani se s ponovitvijo', value: `napad ${e.atk}` }));
   });
 
   const wn = B.words + 1;   // this word's number (B.words counts it below): a boss's charge opens after its last blow (src/bosses.js)
@@ -4244,7 +4248,12 @@ function resolveWord(w, path) {
   renderPuzzle(); renderSide(); renderCoach(); renderParty();
 }
 
+// the rules of one hero's action, and its scene (src/stage.js)
 function heroAct(a, w) {
+  const k = a.k >= 0 ? a.k : (refOf(leadEl()).k ?? 0), t = B.enemies[B.target];
+  staged({ k, key: a.k >= 0 ? HEROES[a.k].id : 'common', tier: a.tier, rank: a.rank, target: t && t.hp > 0 ? t : B.enemies.find(e => e.hp > 0) }, () => heroActs(a, w));
+}
+function heroActs(a, w) {
   const target = B.enemies[B.target] && B.enemies[B.target].hp > 0 ? B.enemies[B.target] : B.enemies.find(e => e.hp > 0);
   if (!target) return;
   const p = a.power;
@@ -4256,7 +4265,7 @@ function heroAct(a, w) {
   const hero = HEROES[a.k], el = UI.heroEls[a.k];
   achSkillRank(hero.id, a.tier, skillLv(S.heroes[a.k], a.tier));   // Mojster veščine: a skill used at stopnja 3
   const card = { tier: a.tier, c: hero.c, name: hero.name, move: hero.moves[a.tier - 1], word: UP(w), portrait: hero.ini, stack: a.n, art: hero.id };
-  attackAnim(el, a.tier, UI.scene); S.lastHero = a.k;
+  if (!REC) attackAnim(el, a.tier, UI.scene); S.lastHero = a.k;
   // Ajdovska deklica, Erazem, Kralj Matjaž, Kresnik and Kurent: their own kits with ranks 1–3 (src/progression.js)
   if (hero.kit === 'reviewed') { reviewedAct(a, target, card); actionNote(el, card); noteHit(hero.id, card); renderEnemies(); return; }
   noteAttack(target, a.k);   // the party's XP counts every hero's attacks (src/progression.js)
@@ -4387,7 +4396,8 @@ function damageEnemy(e, amount, opts = {}) {
 function enterPhase2(e) {
   e.phase2on = true; e.pattern = e.phase2.pattern.slice(); e.step = 0;
   if (e.charging) { e.spd0 = e.phase2.speed; e.cs0 = e.phase2.calmStep; } else { e.speed = e.phase2.speed; e.calmStep = e.phase2.calmStep; e.charge = 0.4; }
-  const calls = e.phase2.summon ? summonAdds(e) : 0;
+  const before = B.enemies.slice(), calls = e.phase2.summon ? summonAdds(e) : 0, come = B.enemies.filter(x => !before.includes(x)), b = B;
+  setTimeout(() => { if (B === b && !B.over && e.hp > 0) staged({ foe: e, act: 'rally', come }, () => {}); }, 0);
   actionNote(e.el, { tier: 3, foe: true, name: e.name, move: `${e.name} pobesni!`, extra: 'druga faza: hitrejši napadi' + (calls ? ` · prileti ${calls} ${calls === 1 ? 'zmajček' : 'zmajčka'}` : '') });
   log(`${e.name} pobesni — druga faza!` + (calls ? ` Prileti ${calls === 1 ? 'zmajček' : 'še ' + calls + ' zmajčka'}.` : ''));
 }
@@ -4483,7 +4493,8 @@ function addXp(i, n) {
 }
 
 // ------------------------------------------------------------ enemies
-function enemyAct(e) {
+function enemyAct(e) { staged({ foe: e }, () => enemyActs(e)); }
+function enemyActs(e) {
   if (B.over || e.hp <= 0) return;
   // Okamnitev (src/progression.js): turned to stone, the enemy lets this attack pass; burns and poison go on
   e.dlAmt = 0;   // Kurent's delays (src/progression.js) count again from here
@@ -4495,6 +4506,7 @@ function enemyAct(e) {
   // a vila beside Povodni mož heals him (escort); with him down or unhurt she strikes instead
   const healed = act === 'heal' ? B.enemies.find(x => x.hp > 0 && x.key === e.healOf && x.hp < x.maxHp) : null;
   if (act === 'heal' && !healed) act = 'attack';
+  if (REC) REC.act = act;
   if (healed) {
     const n = Math.min(healed.maxHp - healed.hp, Math.max(1, Math.round(healed.maxHp * (e.healPart || 0.05)))); healed.hp += n;
     floatOn(healed.el, `+${n}`, 'heal'); sfx('heal', { vol: .6 });
@@ -4503,8 +4515,8 @@ function enemyAct(e) {
     renderEnemies(); return;
   }
   const mv = e.moves[act] || e.moves.attack;
-  e.atkT = performance.now(); e.atkTier = act === 'attack' || act === 'gust' ? 1 : 3;
-  if (act !== 'attack' && act !== 'gust' && UI.scene) { replay(UI.scene, 'flash'); setTimeout(() => UI.scene && UI.scene.classList.remove('flash'), 420); }
+  if (!REC) { e.atkT = performance.now(); e.atkTier = act === 'attack' || act === 'gust' ? 1 : 3; }
+  if (!REC && act !== 'attack' && act !== 'gust' && UI.scene) { replay(UI.scene, 'flash'); setTimeout(() => UI.scene && UI.scene.classList.remove('flash'), 420); }
   setTimeout(() => { if (e.el) e.el.classList.remove('atk', 'atk3'); }, 660);
   if (act === 'scratch') {   // Lintvern's Kremplji: one hero
     const d = hurtParty(e.atk, e);
@@ -4577,6 +4589,7 @@ function startCharge(e) {
   e.charging = true; e.spd0 = e.speed; e.cs0 = e.calmStep; e.charge = 0;
   e.speed = e.breath.sec[d] || 8; e.calmStep = 1 / (e.breath.words[d] || 3);
   actionNote(e.el, { tier: 3, foe: true, name: e.name, move: e.moves.breath, extra: 'zajema sapo …', portrait: e.name[0] });
+  Stage.wake();   // the warning is drawn while he charges
   log(`${e.name} zajema sapo za ${e.moves.breath.toLowerCase()}! Ničesar ga ne ustavi — pripravi se.`);
   fb(`${e.name} zajema sapo: kmalu bo bruhnil ogenj!`, 'warn');
   renderEnemies();
@@ -4585,8 +4598,8 @@ function startCharge(e) {
 function breathe(e) {
   const T = e.breath;
   e.charging = false; e.speed = e.spd0; e.calmStep = e.cs0; e.charge = 0;
-  e.atkT = performance.now(); e.atkTier = 3;
-  if (UI.scene) { replay(UI.scene, 'flash'); setTimeout(() => UI.scene && UI.scene.classList.remove('flash'), 420); }
+  if (REC) REC.act = 'breath'; else { e.atkT = performance.now(); e.atkTier = 3; }
+  if (!REC && UI.scene) { replay(UI.scene, 'flash'); setTimeout(() => UI.scene && UI.scene.classList.remove('flash'), 420); }
   const d = hurtEach(living().map(() => Math.round(e.atk * T.hit)), e);
   living().forEach(k => { B.heroBurn[k] = (B.heroBurn[k] || 0) + T.burn; });
   const n = scorchTiles(T.scorch);
@@ -4658,7 +4671,7 @@ function scorchedUsed(path) {
   const names = [...who.keys()].map(k => HEROES[k].name).join(', ');
   if (names) { log(`Ožgane črke (${burnt.length}): ${names} ${who.size > 1 ? 'se opečejo' : 'se opeče'}.`); fb(`Ožgane črke: ${names} gori${who.size > 1 ? 'jo' : ''}!`, 'warn'); }
 }
-function enemyActFallback(e) { const d = hurtParty(e.atk, e); actionNote(e.el, { tier: 1, foe: true, name: e.name, move: e.moves.attack, value: `−${d}` }); }
+function enemyActFallback(e) { if (REC) REC.act = 'attack'; const d = hurtParty(e.atk, e); actionNote(e.el, { tier: 1, foe: true, name: e.name, move: e.moves.attack, value: `−${d}` }); }
 
 function calmAfterWord() {
   // statuses tick per word in calm mode
@@ -5174,7 +5187,8 @@ function cwEntrySolved(e, hidden = 0, aided = false) {
   if (C.kind === 'finisher') {
     const fx = FINISHER_FX[C.id], hk = fxHero(fx), hero = HEROES[hk];
     const card = { tier: 2, c: hero.c, name: hero.name, move: fx.move, word, art: hero.id };
-    attackAnim(UI.heroEls[hk], 2, UI.scene);
+    staged({ k: hk, key: hero.id, tier: 2, rank: 3, strike: true, target: t }, () => {
+    if (!REC) attackAnim(UI.heroEls[hk], 2, UI.scene);
     if (C.id === 'mokos') {
       const heal = Math.round(1.5 * len * lv * pw), got = healParty(heal, HEAL_CAP);
       renderPartyHp(); if (got) floatOn(UI.party, `+${got}`, 'heal');
@@ -5184,6 +5198,7 @@ function cwEntrySolved(e, hidden = 0, aided = false) {
       if (C.id === 'kres') { applyBurn(t, 1.5); card.extra = 'nasprotnik gori'; }
     }
     actionNote(UI.heroEls[hk], card);
+    });
   } else if (C.kind === 'ambush') {
     const d = Math.round(2.5 * len * lv * pw);
     B.enemies.filter(x => x.hp > 0).forEach(x => damageEnemy(x, d));
@@ -5208,6 +5223,8 @@ function cwComplete() {
     const alive = B.enemies.filter(e => e.hp > 0);
     const t = cwTarget();
     let shown = 0;
+    staged({ k: hk, key: hero.id, tier: 3, rank: 3, strike: true, target: t }, () => {
+    if (!REC) attackAnim(UI.heroEls[hk], 3, UI.scene);
     if (C.id === 'perun') alive.forEach(e => { shown = Math.max(shown, damageEnemy(e, power * 0.8)); });
     else if (C.id === 'kres') { alive.forEach(e => { shown = Math.max(shown, damageEnemy(e, power * 0.6)); applyBurn(e, 3); }); }
     else if (C.id === 'mokos') {
@@ -5221,7 +5238,7 @@ function cwComplete() {
     // experience comes only from beaten enemies: a crossword gives none of its own
     const gk = D.entries.find(e => e.geslo);
     actionNote(UI.heroEls[hk], { tier: 3, c: hero.c, name: 'ZAGOVOR', move: gk ? `${D.title}: ${UP(gk.answer)}` : D.title, value: `−${shown}`, extra: C.gesloHidden ? 'geslo uganjeno prej' : fx.text, portrait: '✶', art: hero.id });
-    attackAnim(UI.heroEls[hk], 3, UI.scene);
+    });
     log(`${D.title}: ${fx.text}`);
     fb(`${D.title}! ${fx.text}`, 'ok');
   } else if (C.kind === 'ambush') {
@@ -8543,7 +8560,7 @@ function revHits(hits, src) {
       const m = v3(RK.erazem[2].counter, rov.rank);
       if (m && src.hp > 0) {
         const st = S.heroes[rov.k], base = v3(RK.erazem[0].dmg, Math.max(1, st.sk[0] || 1));
-        noteAttack(src, rov.k);
+        noteAttack(src, rov.k); if (REC) REC.counter = rov.k;   // its own scene, after the enemy's (src/stage.js)
         const d = damageEnemy(src, base * m * heroMult(rov.k, 4), { by: rov.k });
         actionNote(UI.heroEls[rov.k], { tier: 2, c: HEROES[rov.k].c, name: HEROES[rov.k].name, move: 'Protinapad', value: `−${d}`, art: HEROES[rov.k].id });
         log(`${HEROES[rov.k].name} udari nazaj (−${d}).`);
@@ -9095,7 +9112,8 @@ function shrineKey(e) {
 // ------------------------------------------------------------ the gods' gifts in battle
 // called after a word: `p` is the power of the strongest third skill the word fired
 const giftsNow = () => !S.run || !B ? [] : (S.run.gifts || []).filter(g => !(B.node.challenge && B.node.challenge.god === g));
-function giftStrike(id, p) {
+function giftStrike(id, p) { staged({ k: refOf(leadEl()).k ?? 0, key: id, tier: 3, gift: true, target: B.enemies[B.target] }, () => giftBlow(id, p)); }
+function giftBlow(id, p) {
   achGift();   // a shrine's gift used on this journey (src/achievements.js: Brez božjega daru)
   const G = GOD[id], ch = CHARS.find(c => c.id === id), alive = B.enemies.filter(e => e.hp > 0);
   if (!alive.length) return;
@@ -10584,7 +10602,7 @@ function startGather(e, i) {
   e.gather = { i, left: max, max, word: B.actWord || 0 }; e.charge = 0;   // no blow builds while it gathers
   log(`${e.name} zbira moč za ${evName(e)} (${S.mode === 'real' ? max + ' s' : max + ' ' + wordsWord(max)}): ta čas ne napada.`);
   sfx('bad', { rate: .55 });
-  renderEnemies();
+  renderEnemies(); Stage.wake();   // the warning grows behind the actors
   showTut('naboj');   // the first time on a journey, if the duel's intro was not shown (the clock stops)
 }
 // a word's own blows (heroAct, giftStrike from playWord in src/game.js) run under its number, for bossFloor
@@ -10668,14 +10686,17 @@ function bossWordHit(C, x, aided) {
 // the boss strikes during its event: a god with their special, the others with a blow on every hero
 function bossEventHit(e) {
   if (!e || e.hp <= 0 || !B || B.over) return;
-  e.atkT = performance.now(); e.atkTier = 3;
+  staged({ foe: e, act: e.god ? 'special' : 'event' }, () => bossEventBlow(e));
+  renderEnemies(); renderPartyHp(); if (B.cw) cwPaint();   // the wheel or the typed crossword
+}
+function bossEventBlow(e) {
+  if (!REC) { e.atkT = performance.now(); e.atkTier = 3; }
   if (e.god) godSpecial(e);
   else {
     const d = hurtEach(living().map(() => Math.round(e.atk * BOSS_EVENT.hit)), e);
     actionNote(e.el, { tier: 3, foe: true, name: e.name, move: evName(e), value: d ? `−${d} vsem` : 'ščit ujame', portrait: e.name[0] });
     log(d ? `${e.name}: ${evName(e)} (−${d} vsem).` : `${e.name}: ${evName(e)} — ščit ujame udarec.`);
   }
-  renderEnemies(); renderPartyHp(); if (B.cw) cwPaint();   // the wheel or the typed crossword
 }
 function bossEventTick(dt) {   // real time (battleTick)
   const C = B.cw; if (!C || C.kind !== 'boss') return;
@@ -10725,6 +10746,950 @@ function bossStrip() {
     h('div', { class: 'bsparty' }, HEROES.map((hr, k) => { const st = S.heroes[k];
       return h('span', { class: 'bsh' + (st.down ? ' down' : ''), style: { '--c': ownC(k) } }, h('b', {}, hr.name.split(' ').pop()), h('i', {}, h('u', { style: { width: (100 * st.hp / Math.max(1, st.maxHp)) + '%' } }))); })));
 }
+// ============================================================ the painted props of the battle animations (Codex, PR #87)
+// Flat shapes with a dark outline and a little fixed grain, as cut from a painted board: weapons, clouds, notes, flames.
+// Taken over from docs/art-benchmarks/folk-motion (props.js, part1.js, part2-art.js, part3-art.js), where they are drawn
+// and explained; pieces only heroes who are not in the game use stay there. Each prop is painted once, the first time a
+// scene needs it (stageProp), at twice its size. src/stage.js moves them.
+const STAGE_PROPS = (() => {
+const defs = {}, done = {};
+const ink='#4c2b1d', cream='#ffe6b6', gold='#ffc634', red='#b93419', blue='#48647a';
+const paint = (name, w, h, draw) => { defs[name] = { w, h, draw }; };
+function sheet(name) {
+  if (done[name]) return done[name];
+  const { w, h, draw } = defs[name], c0 = document.createElement('canvas'), c = c0.getContext('2d');
+  c0.width = w * 2; c0.height = h * 2; c.scale(2, 2); c.lineJoin = c.lineCap = 'round';
+  const path = (d, color, edge = ink, weight = 2.8) => { const p = new Path2D(d);
+    if (color) { c.fillStyle = color; c.fill(p); } if (edge) { c.strokeStyle = edge; c.lineWidth = weight; c.stroke(p); } };
+  draw(path, (d, color, width) => path(d, null, color, width), c);
+  c.globalCompositeOperation = 'source-atop';   // a sparse, fixed dry-brush grain
+  let seed = 23; const roll = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < w * h * .125; i++) { c.fillStyle = i % 2 ? '#66350819' : '#fff3c723'; c.fillRect(roll() * w, roll() * h, roll() * 6 + .6, .3 + roll() * .8); }
+  return done[name] = c0;
+}
+for(const [id,color,light] of [['carmine',red,'#f78140'],['ochre','#e9a226',cream],['indigo','#345977','#92cbd1']]){
+  paint(id,48,59,(p,s)=>{
+    const d='M25 42Q21 39 15 41C2 45 4 57 16 55Q30 53 30 43L30 20Q42 22 41 34C50 19 35 15 31 5L25 5Z';
+    s(d,'#fbe4b7',7);p(d,color);
+    s('M11 49Q13 45 18 45 M28 10L28 17',light,2.4);
+  });
+}
+paint('pair',65,60,(p,s)=>{
+  const d='M20 43C7 40 0 52 9 56Q24 59 26 45L26 23L52 16L52 36C41 33 33 45 41 49Q57 52 58 38L58 5L20 14Z';
+  s(d,cream,7);p(d,red);s('M24 17L54 10 M10 50L14 47 M42 43L46 40','#ff9943',2);
+});
+paint('vibration',52,66,(p,s)=>{
+  for(let i=0;i<3;i++){
+    const x=6+13*i,y=17-6*i;
+    const d='M'+x+' '+y+' Q'+(x+17+i*4)+' 33 '+x+' '+(66-y);
+    s(d,'#562b1f',8);s(d,[gold,'#f17921',red][i],5);
+  }
+});
+paint('kick',48,22,(p,s)=>{
+  s('M4 20Q16 3 35 14 M12 9Q29 -3 45 9',ink,3.8);
+});
+// The same two cutouts serve both sides of the stage. Grip at (16, 44).
+paint('sword',155,64,(p,s)=>{
+  p('M27 37Q100 43 149 5Q126 54 28 56Z','#a0b7bc',ink,4);
+  s('M41 49Q100 49 134 24','#fff5d0',5);
+  p('M5 38L29 37L29 52L4 53Z','#995427');
+  p('M25 25L33 24L36 59L26 60Z',gold);
+  p('M4 35L12 37L12 53L4 56Z',gold);
+});
+paint('club',155,64,(p,s)=>{
+  p('M5 37Q54 36 111 19Q141 10 148 23Q154 37 144 54Q138 62 110 56Q69 48 6 52Z','#c77a2c',ink,4);
+  p('M6 38Q84 36 137 19Q123 26 126 32L7 43Z','#ffcb63',null);
+  p('M131 27Q145 11 147 32Q142 62 132 51Q125 43 131 27Z','#eda94a');
+  s('M137 31L135 42M55 43Q87 40 95 36M105 44L119 46','#965029',3);
+  s('M26 37L29 50M34 36L37 50',ink,3);
+  p('M105 25L114 34L106 42L99 35Z',gold,ink,2);
+});
+paint('sweep',128,119,(p,s)=>{
+  p('M6 4Q111 31 119 112Q94 46 6 4Z','#fff2c4',ink,3);
+  s('M76 11Q109 31 120 62',cream,5);
+  s('M76 11Q109 31 120 62',ink,2);
+});
+paint('fangs',92,60,(p,s)=>{
+  p('M4 7Q48 18 88 7L74 51L63 21Q45 26 29 21L18 51Z',cream,ink,4);
+  s('M7 6Q43 17 85 6',red,5);
+});
+paint('bolt',74,136,(p,s)=>{
+  p('M44 3H69L42 52L69 43L7 132L31 66L7 74Z',gold,'#633818',3);
+  s('M48 9L17 63L31 58 M38 72L24 99','#ffeba2',3);
+});
+paint('fork',292,180,(p,s)=>{
+  p('M142 3H174L145 44L169 37L150 61L183 91L222 99L237 126L258 130L285 174L251 144L228 138L213 110L179 106L144 78L121 120L97 128L82 155L90 119L109 112L128 75L85 86L65 105L36 111L6 149L27 98L60 90L78 73L133 60L113 65Z',gold,'#65401b',3);
+  s('M148 9L125 56L145 48 M119 69L83 79L64 98 M174 91L185 99L217 105','#ffed9d',3);
+});
+paint('thunder',128,63,(p,s)=>{
+  p('M4 25L62 4L58 19L122 6L53 37L55 22Z',cream);
+  p('M29 52L74 33L72 45L113 37L64 60L65 47Z',gold);
+});
+for(const storm of [true,false]){
+  paint(storm?'storm':'cloud',236,84,(p,s)=>{
+    p('M4 74Q9 55 31 56Q44 27 71 38Q82 6 120 6Q148 7 162 33Q198 23 207 52Q225 52 233 74Q128 80 4 74Z',storm?'#314b60':'#edb974','#4b3730');
+    p('M6 69Q18 47 39 59Q53 32 79 46Q93 10 126 12Q151 15 160 42Q190 28 204 58Q218 56 229 69Q168 60 146 69Q106 56 81 67Q31 60 6 69Z',storm?'#617d8b':'#f9d9a3',null);
+    s('M52 51Q65 38 84 53Q91 32 106 26 M161 47Q183 33 196 55',storm?'#8aa2a6':'#fff0c6',4);
+  });
+}
+paint('rain',180,107,(p,s)=>{
+  for(let i=0;i<5;i++)for(let j=0;j<3;j++){
+    const x=21+34*i+8*(j%2),y=4+j*35+i%2*4;
+    s('M'+x+' '+y+'l-10 21','#385570',5);
+    s('M'+x+' '+y+'l-10 21','#b2cfdb',2.4);
+  }
+});
+paint('gust',216,98,(p,s)=>{
+  p('M4 62C68 61 85 1 152 6Q195 7 210 45C178 14 147 17 111 33C66 55 43 70 4 62Z',cream,blue,3);
+  p('M6 66C85 77 103 16 166 32C204 42 204 90 172 92C142 95 137 61 158 57Q176 54 175 70Q167 61 161 70C161 83 185 80 181 62C171 21 91 82 6 66Z',cream,blue,3);
+  p('M18 72C84 83 102 55 146 54Q125 61 119 74Q79 94 18 72Z',cream,blue,2.6);
+  s('M99 35Q138 7 175 18 M91 57Q145 29 173 44','#fff4d6',3);
+});
+paint('curl',112,81,(p,s)=>{
+  p('M4 44C50 44 44 3 80 5C109 6 112 39 89 43C67 47 64 24 78 22Q89 22 87 30Q84 26 80 30C79 38 102 31 91 21C70 3 60 46 37 44C68 36 94 55 78 71C63 86 43 66 57 59Q64 56 65 64C77 58 60 48 36 52Z',cream,blue,3);
+});
+paint('wave',195,128,(p,s)=>{
+  p('M3 121C48 96 24 27 97 10Q139 1 176 44Q136 30 125 64Q113 101 190 120Z','#365d74',ink);
+  p('M13 109Q37 91 40 63Q60 5 113 12Q66 17 57 68Q47 107 13 109 M38 118Q86 97 79 61Q80 27 121 32Q89 38 96 71Q100 108 38 118 M91 119Q127 100 112 80Q99 41 135 44Q115 51 129 78Q140 102 177 117Z','#6994a6',null);
+  p('M24 81C44 2 139 -31 187 55Q172 52 164 60Q154 43 138 52Q129 38 110 46Q97 31 82 45Q71 39 59 58Q50 53 44 74Z',cream,blue,3);
+  s('M76 22Q118 0 150 28','#fff8dc',5);
+});
+for(const [id,color] of [['leaf','#a4a228'],['russet','#c45122']]){
+  paint(id,35,23,(p,s)=>{
+    p('M3 20Q6 1 31 3Q28 21 3 20Z',color,ink,2.3);s('M4 20L22 9',ink,1.8);
+  });
+}
+paint('snowman',89,113,(p,s,c)=>{
+  p('M24 64Q7 46 19 23Q44 1 62 25Q76 40 59 60Q91 75 78 104Q41 116 9 104Q-2 80 24 64Z','#ffefd1','#594431');
+  p('M23 27Q14 55 44 60L32 62Q3 86 33 106L10 101Q3 83 26 64Q11 46 23 27Z','#91aab5',null);
+  for(const [x,y] of [[37,35],[53,35],[43,73],[43,89]]){c.fillStyle=ink;c.beginPath();c.arc(x,y,3.8,0,Math.PI*2);c.fill()}
+  p('M47 42L83 49L45 51Z','#d46425');s('M31 53Q42 60 50 55',ink,2);
+  p('M16 19L26 15L25 5L53 4L56 13L69 13L69 17L16 23Z','#634333');
+});
+paint('snow',140,28,(p,s)=>{
+  p('M3 19Q12 10 39 11Q53 2 76 9Q93 2 107 12Q131 10 137 19Q120 28 80 22Q44 29 3 19Z','#a0bac4','#52677c',2);
+  p('M7 18Q27 8 39 13Q49 4 77 11Q97 5 105 13Q124 12 132 18Q113 14 92 19Q70 15 45 21Z','#fff0d3',null);
+});
+paint('sprig',72,52,(p,s)=>{
+  p('M33 47Q27 22 5 21Q8 42 33 47 M37 47Q38 25 68 20Q63 43 37 47','#818927',ink,2.2);
+  s('M36 46L34 16',ink,4);
+  p('M35 11Q43 -6 47 10Q64 9 49 23Q51 38 35 27Q21 40 21 23Q6 11 22 11Q23 -5 35 11Z',red);
+  p('M28 17A7 7 0 1 1 42 17A7 7 0 1 1 28 17',gold);
+});
+{
+  const sun='#ed9522',iron='#615049',olive='#8b992b',aqua='#60acbf';
+  const circle=(p,x,y,r,color,edge=ink,width=3)=>p('M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 1 '+r*2+' 0a'+r+' '+r+' 0 1 1 -'+r*2+' 0',color,edge,width);
+  function radial(c,n,draw){
+    for(let i=0;i<n;i++){c.save();c.rotate(i*2*Math.PI/n);draw(i);c.restore()}
+  }
+  for(const name of ['shield','wheel','sun']){
+    paint(name,144,144,(p,s,c)=>{
+      c.translate(72,72);
+      if(name==='shield'){
+        circle(p,0,0,66,'#956742');circle(p,0,0,55,iron);
+        radial(c,14,()=>circle(p,0,60,2.7,'#f3bf78',ink,1));
+      }
+      if(name==='wheel'){
+        circle(p,0,0,65,red);circle(p,0,0,56,gold);circle(p,0,0,48,'#81351d');
+        radial(c,10,()=>p('M-3 10L-5 47H5L3 10Z',sun,ink,2));
+        circle(p,0,0,16,gold);circle(p,0,0,6,red);return;
+      }
+      if(name==='shield')c.scale(.7,.7);
+      radial(c,10,()=>p('M-10 -28Q-18 -44 -8 -55Q-6 -44 1 -46Q10 -49 5 -67Q22 -55 10 -30Z',sun,'#612f12',2.6));
+      circle(p,0,0,34,gold);circle(p,0,0,26,'#ffb62b','#df7620',2);
+      s('M-21 -10Q-13 -23 3 -23',cream,4);
+    });
+  }
+  paint('anvil',163,85,(p,s)=>{
+    p('M7 6H157Q144 29 112 32L108 51L132 75H35L56 52L49 35L14 27Z',iron);
+    p('M7 6H157L151 16H11Z','#93715e');s('M54 68L67 55L63 37L97 37','#c09270',4);
+    p('M29 73H139V81H29Z','#815030');
+  });
+  paint('iron',88,38,(p,s)=>{
+    p('M3 9L75 4L85 28L13 34Z','#df5021');p('M13 16L74 10L81 24L16 29Z',gold,null);
+    s('M17 20L66 15',cream,4);
+  });
+  paint('rays',100,55,(p,s)=>{
+    for(let i=0;i<5;i++){
+      const a=i*.57-1.14,x=Math.sin(a),y=Math.cos(a);
+      p('M'+(50+12*x-3*y)+' '+(54-12*y-3*x)+' L'+(50+48*x)+' '+(54-48*y)+' L'+(50+12*x+3*y)+' '+(54-12*y+3*x)+'Z',gold,ink,2);
+    }
+  });
+  paint('beam',300,76,(p,s)=>{
+    p('M5 38L291 4L295 70Z','#ffdf72','#c88521',2.5);
+    p('M5 38L291 24L293 53Z','#ffefae',null);
+  });
+  paint('cart',240,104,(p,s)=>{
+    p('M8 9Q32 37 108 33Q134 41 156 7Q158 49 139 60L229 34L234 42L127 80H42Z',red);
+    s('M15 19Q86 61 146 28M88 73L135 67',gold,6);
+    s('M119 51Q124 62 136 48M152 19L230 25',cream,3.8);
+  });
+  paint('pony',149,131,(p,s)=>{
+    p('M36 58Q14 39 5 61Q18 57 8 85Q25 89 36 61 M77 52Q79 13 113 12L96 42Z','#dda564');
+    p('M35 64L57 89L28 114L38 120L72 94L72 73L91 70L114 96L111 114L126 113L129 93L103 62Z','#bc8b5a');
+    p('M37 50Q47 42 79 48Q94 39 103 20L102 5L114 13L123 6L122 19L144 39Q147 52 132 49L114 41L105 63L135 66L143 89L131 90L123 78L88 82L58 78L42 95L16 98L11 87L31 82Q21 61 37 50Z','#ffefcc');
+    s('M100 25L115 35L133 28M89 46L107 55M75 48L74 78','#9b321f',5);
+    circle(p,118,26,2,ink);circle(p,99,51,6,gold);
+    s('M13 89L16 95M33 114L38 117M115 113L122 113M135 89L140 88',ink,6);
+  });
+  for(const [id,col] of [['bead',aqua],['venom','#92aa30']]){
+    paint(id,42,58,(p,s)=>{
+      p('M21 3C18 17 4 25 4 37A17 17 0 1 0 38 37C38 24 26 17 21 3Z',col);
+      s('M17 25Q9 35 15 42','#fff2c9',4);
+    });
+  }
+  paint('spring',170,111,(p,s)=>{
+    p('M6 97Q9 61 36 67Q50 12 96 16Q145 7 162 89Z','#b69266');
+    p('M86 89Q102 17 153 38L164 92Z','#d4b481');
+    p('M34 91Q45 57 18 73Q25 45 63 58L70 93Z','#e5c498');
+    p('M104 39Q81 13 69 83C-15 80 4 110 89 106Q173 104 126 86L91 82Q88 46 104 39Z','#408299');
+    s('M94 41Q79 53 80 84M71 88Q37 90 61 96Q96 100 117 93','#cce9d9',5);
+  });
+  paint('rainbow',360,149,(p,s)=>{
+    for(let i=0;i<5;i++){
+      const r=177-i*12;
+      p('M'+(180-r)+' 146Q180 '+(-139+24*i)+' '+(180+r)+' 146L'+(168+r)+' 146Q180 '+(-115+24*i)+' '+(192-r)+' 146Z',[red,sun,'#ffdb67','#79883b','#5b8b9b'][i],null);
+    }
+  });
+  paint('dawn',372,146,(p,s,c)=>{
+    for(let i=0;i<4;i++){
+      const top=5+23*i;
+      p('M3 141Q105 '+top+' 213 '+top+'Q312 '+top+' 369 141Z',['#ce7062','#f08d53','#f5ae56','#fbc860'][i],null);
+    }
+    circle(p,201,112,29,'#ffe287',null);
+    p('M3 143L65 95L119 115L193 89L247 119L297 100L369 143Z',blue,ink,2);
+    p('M131 112L193 89L243 118L204 103L211 114L191 100L176 110L179 103Z',cream,null);
+    s('M24 142Q127 116 171 142T349 142','#727736',5);
+  });
+  paint('thread',221,88,(p,s)=>{
+    const d='M6 12C21 106 88 104 107 49S193 -8 214 47';
+    s(d,ink,10);s(d,cream,6);
+  });
+  paint('heart',56,52,(p,s)=>{
+    p('M28 49Q-9 24 8 8Q18 0 28 13Q39 -1 49 11Q60 28 28 49Z',red);
+    s('M12 20Q12 11 19 13',cream,3);
+  });
+  paint('paw',109,107,(p,s,c)=>{
+    p('M53 40C32 40 30 63 14 73Q3 100 33 97Q56 90 76 98Q112 102 95 71C78 56 74 40 53 40Z','#914520');
+    s('M26 85Q33 74 47 62','#da8b42',5);
+    for(let i=0;i<4;i++){
+      c.save();c.translate(16+25*i,i===0||i===3?39:23);c.rotate((i-1.5)*.24);
+      p('M-8 -3Q0 -32 7 -3Z',cream,ink,2);
+      p('M-9 0Q-4 -14 5 -9Q17 5 3 14Q-7 19 -9 0Z','#b66630');c.restore();
+    }
+  });
+  paint('serpent',205,72,(p,s)=>{
+    p('M3 40C41 51 39 -5 82 23S126 28 147 16Q168 3 187 26Q184 34 162 31C126 39 114 75 78 45S43 57 3 40Z',olive);
+    s('M35 42Q55 23 72 35T105 50Q127 47 148 31','#f3cd55',4);
+    circle(p,168,18,3,ink);
+    s('M181 30L193 34L201 31M193 34L200 41',red,3);
+  });
+  paint('roots',200,96,(p,s)=>{
+    p('M4 83Q25 50 53 51Q77 50 81 20L74 3L97 25L116 6L111 35Q143 35 158 15L151 42Q176 48 195 78L165 62L176 87L136 56L112 58Q98 66 109 88L87 62L63 69L42 89L46 71Z','#996038');
+    s('M23 70Q74 58 89 45L85 71M114 43Q153 46 173 62M98 37L107 21','#e7ad6e',4);
+  });
+  paint('blaze',79,110,(p,s)=>{
+    p('M41 106C3 105 -5 70 17 40Q13 61 28 61Q51 38 25 5Q64 15 56 52Q72 44 66 27Q93 73 59 99Z','#ce3515');
+    p('M41 101Q16 91 19 65L34 73Q54 59 45 29Q68 48 57 75L68 62Q66 96 41 101Z','#ff9620',null);
+    p('M37 96Q28 85 43 68Q60 89 37 96Z','#fff2a1',null);
+  });
+  paint('fireline',164,48,(p,s)=>{
+    const d='M8 25Q20 4 34 25T61 25T89 25T116 25T155 25';
+    s(d,ink,17);s(d,'#d94615',14);s(d,'#ffca28',7);
+  });
+  paint('branch',196,96,(p,s)=>{
+    const d='M6 87Q75 43 187 35M65 56L78 15M110 46L151 80M129 43L158 9M44 69L42 36';
+    s(d,ink,8);s(d,'#e2c38d',4);
+    s('M27 73l3 5M85 47l3 6M117 40l3 5M144 32l-5 -3',ink,2);
+  });
+  paint('bud',46,74,(p,s)=>{
+    p('M19 69Q18 50 28 33Q43 51 19 69 M18 62Q-4 58 5 40L20 52Z',olive);
+    p('M23 45Q1 23 25 4Q51 26 23 45Z',gold);s('M24 13Q12 25 22 37',cream,4);
+  });
+  paint('foam',127,68,(p,s)=>{
+    p('M5 58Q40 52 45 32Q53 2 88 8C130 14 127 61 90 52Q74 44 87 36Q88 48 102 40C112 27 91 19 80 34Q68 69 5 58Z','#5197a4');
+    p('M26 51Q41 35 38 26Q41 15 56 15Q65 0 80 7Q97 0 107 12Q123 14 119 35Q107 40 98 29Q85 24 79 35Q71 28 64 42Q48 38 26 51Z','#ffedcd',blue);
+    circle(p,27,24,6,cream,blue);circle(p,15,37,4,cream,blue);
+  });
+  paint('gull',68,35,(p,s)=>{
+    p('M3 10Q19 3 34 20Q46 1 65 6Q43 10 34 31Q25 16 3 10Z',cream,blue,2);
+  });
+}
+{
+  const crimson='#b63521', dark='#2a4967';
+  const dot=(p,x,y,r,col,edge=ink,w=2)=>p('M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 1 '+r*2+' 0a'+r+' '+r+' 0 1 1 -'+r*2+' 0',col,edge,w);
+
+  paint('salt',86,105,(p,s)=>{
+    p('M26 25L15 9L35 11L43 4L54 12L70 8L59 26C98 68 83 99 51 100Q-26 104 26 25Z','#d6ae77',ink,4);
+    s('M24 24L60 23M23 30L58 29',ink,4);s('M28 40Q7 71 26 83',cream,6);
+    p('M29 70L44 46L60 70Z',cream);s('M51 65L56 61M54 82L58 83','#946038',3);
+  });
+  paint('stone',129,102,(p,s)=>{
+    p('M4 63L21 23L73 6L109 22L125 63L104 90L40 98L12 87Z','#837572',ink,4);
+    p('M11 61L26 27L71 10L98 22L79 48L42 45L25 69Z','#cdbca7',null);
+    p('M40 95L73 77L119 62L102 87Z','#574c4a',null);
+    s('M100 23L86 46L93 60L70 72M20 70L45 48L65 50','#625352',3);
+  });
+  paint('dust',121,44,(p,s)=>{
+    p('M4 37Q9 23 25 29Q24 6 48 14Q67 -5 82 24Q107 12 117 38Z','#c39865');
+    s('M27 25Q32 17 42 21M53 16Q69 6 76 25',cream,4);
+  });
+  paint('standard',92,161,(p,s)=>{
+    p('M11 150V12H81L64 43L84 77H11Z',crimson,ink,4);
+    s('M11 156V7',ink,9);s('M11 155V8','#b77536',4);
+    dot(p,11,8,6,gold);
+    p('M27 54L23 34L34 43L43 26L52 43L63 34L58 54Z',gold);
+    s('M28 61H57',cream,4);
+  });
+  paint('crest',100,116,(p,s,c)=>{
+    p('M5 17Q50 -6 95 17Q97 80 51 111Q2 77 5 17Z',gold,ink,4);
+    p('M14 23Q50 5 86 23Q86 73 51 100Q13 67 14 23Z',dark);
+    c.translate(50,49);
+    for(let i=0;i<6;i++){p('M0 0Q-16 -14 0 -29Q16 -14 0 0Z',gold,ink,1.7);c.rotate(Math.PI/3)}
+    dot(p,0,0,7,'#ef9722');
+  });
+  paint('round',98,98,(p,s)=>{
+    dot(p,49,49,46,'#843721',ink,4);dot(p,49,49,39,'#793621',gold,3);
+    s('M49 13V85M13 49H85',gold,5);dot(p,49,49,12,gold);
+  });
+  paint('cherries',80,84,(p,s)=>{
+    s('M18 56Q51 46 49 6Q66 32 59 59',ink,6);
+    p('M49 8Q18 2 7 20Q31 32 49 8Z','#858627');
+    for(const [x,y] of [[56,62],[24,56]]){
+      dot(p,x,y,17,'#ad251b',ink,3);s('M'+(x-10)+' '+(y-2)+'q2 -8 10 -8','#ff9f61',4);
+    }
+  });
+  paint('arch',194,170,(p,s)=>{
+    p('M4 163L9 92L31 34L74 10L126 5L167 43L189 163Z','#7c7368',ink,4);
+    p('M36 162L47 73L86 44L119 49L145 85L157 162Z','#37262a');
+    p('M18 77L37 39L78 16L114 13L91 33L60 38Z','#d4b992',null);
+    s('M11 120L42 114M13 74L44 84M74 12L86 43M163 48L137 74M179 106L154 115',ink,4);
+    s('M13 160H182','#584635',6);
+  });
+  paint('faceplate',95,121,(p,s)=>{
+    p('M7 49L22 14L60 5L85 27L89 81L58 116L31 112L18 90Z','#94877a',ink,4);
+    p('M12 44L27 17L60 10L79 28L48 23L34 34L31 58Z','#d8caba',null);
+    s('M21 49L41 58L64 46M30 80L42 83L40 59M35 94L56 90M68 8L54 26L68 36L59 45',ink,4);
+  });
+  paint('trunk',182,201,(p,s)=>{
+    p('M18 178L67 155L80 108L75 60L103 49L102 100L119 157L162 183L112 175L130 195L88 175L51 195L66 169Z','#a45a24',ink,4);
+    s('M80 159L93 108L89 49M111 165L99 148','#e7a94c',5);
+    p('M80 80Q49 112 34 85Q2 89 9 58Q-2 29 44 31Q38 6 74 15Q100 -10 125 20Q166 8 155 46Q189 54 167 78Q151 112 125 89Q90 111 80 80Z','#747425',ink,4);
+    s('M22 51Q31 36 52 43Q66 18 84 33M112 40Q138 23 147 51M45 73Q62 57 74 64','#b9ac3a',7);
+  });
+  paint('stump',93,100,(p,s)=>{
+    p('M20 25L82 26L76 65L89 91L42 85L5 96L16 65Z','#9a522a',ink,4);
+    p('M16 24Q19 -7 77 13Q106 34 48 41Q15 41 16 24Z','#e7aa59');
+    s('M29 24Q47 11 67 22Q71 32 42 31M44 46L36 75M59 50L63 70',ink,3);
+  });
+  paint('fist',53,46,(p,s)=>{
+    p('M5 31L4 13L16 6Q22 1 27 6Q35 1 39 8Q46 6 46 14Q54 18 47 27L39 37L24 42L11 37Z','#e8994e',ink,3.8);
+    s('M26 7L30 15M38 9L40 17M45 15L46 21M11 25Q18 15 31 22L36 26L26 31L20 30',ink,2.4);
+    s('M10 15L17 11','#ffca81',3);
+  });
+}
+{
+  const plum='#583552',violet='#976283',sea='#2f758d',pale='#9cd5c9';
+  paint('moon',102,101,(p,s)=>{
+    p('M70 6C11 4 25 86 95 59C78 116 5 103 5 52Q10 -3 70 6Z',gold);
+    s('M17 35Q8 61 34 78',cream,5);
+    p('M73 11L78 25L92 29L79 33L73 46L68 33L54 29L68 25Z',cream);
+  });
+  paint('eye',108,69,(p,s)=>{
+    p('M4 35Q49 -26 104 35Q49 93 4 35Z',cream,plum,5);
+    p('M32 34A22 22 0 1 1 76 34A22 22 0 1 1 32 34Z',gold);
+    p('M54 15Q37 36 54 54Q71 36 54 15Z',plum);
+    s('M46 29L51 25',cream,5);
+  });
+  paint('lid',98,54,(p,s)=>{
+    const d='M6 9Q47 59 92 9M24 26L14 38M40 33L36 48M57 33L62 48M73 26L84 38';
+    s(d,cream,12);s(d,plum,6);
+  });
+  paint('veil',138,96,(p,s)=>{
+    p('M5 22Q27 -3 58 14T132 6L120 52Q97 87 69 70T9 91Q26 54 5 22Z',plum);
+    s('M16 24Q30 11 57 25T118 26M20 74Q42 47 68 60T114 49',violet,5);
+    p('M57 41L67 31L82 44L71 53Z',cream);
+  });
+  paint('hex',134,85,(p,s)=>{
+    p('M129 7C93 10 92 73 46 69C3 67 -8 19 29 9C67 -2 69 45 39 40Q56 28 36 24C9 28 32 79 74 34Q98 2 129 7Z',plum,cream,4);
+    s('M21 21Q2 47 32 58M51 62Q78 60 91 33',violet,5);
+    p('M84 8L89 18L100 20L88 24L84 32L79 24L69 19L80 17Z',gold);
+  });
+  paint('riverWheel',182,182,(p,s,c)=>{
+    c.translate(91,91);
+    p('M-80 0A80 80 0 1 1 80 0A80 80 0 1 1 -80 0Z',sea,ink,4);
+    for(let i=0;i<4;i++){
+      p('M-8 -8Q-28 -49 22 -69Q47 -80 47 -88Q54 -57 16 -45Q-5 -38 -8 -8Z',pale,blue);
+      s('M-15 -28Q-7 -61 19 -68',cream,6);c.rotate(Math.PI/2);
+    }
+    p('M-12 0L0 -12L12 0L0 12Z',gold);
+  });
+  paint('river',224,61,(p,s)=>{
+    p('M0 17Q28 -3 56 17T112 17T168 17T224 17V60H0Z',sea,blue);
+    s('M0 17Q28 -3 56 17T112 17T168 17T224 17',cream,6);
+    s('M0 34Q28 14 56 34T112 34T168 34T224 34',pale,4);
+  });
+  paint('talons',130,113,(p,s,c)=>{
+    for(let i=0;i<3;i++){
+      p('M8 4Q13 54 58 89Q16 74 5 32Z',red,ink,3);
+      s('M12 32Q19 56 41 75',cream,3);c.translate(32,9);
+    }
+  });
+  paint('crack',224,43,(p,s)=>{
+    const d='M4 18L59 24L38 8L92 22L113 15L142 24L129 39L173 19L218 16';
+    s(d,ink,8);s(d,'#d49150',3);
+  });
+  paint('spark',59,66,(p,s)=>{
+    p('M30 3L38 23L56 30L39 39L29 62L20 39L3 31L21 23Z',gold);
+    p('M29 15L36 31L29 46L22 31Z',cream,null);
+  });
+  paint('breath',241,114,(p,s)=>{
+    p('M236 53C178 67 178 -3 73 6Q111 10 119 35Q77 12 30 24L66 42Q28 31 4 53Q38 48 52 65L21 83Q76 105 111 80L75 109Q135 106 156 82Q184 57 236 69Z',red,ink,4);
+    p('M216 61Q180 56 140 39L150 54Q110 29 72 33L104 49Q60 39 32 55Q79 55 60 76Q85 79 132 64L108 85Q166 61 216 61Z','#ff9620',null);
+    p('M183 60Q129 65 88 55L108 64L65 64Q132 78 183 60Z','#fff2ab',null);
+    s('M37 78Q59 91 101 78M102 15Q137 21 148 34',gold,4);
+  });
+  paint('crestFire',123,73,(p,s)=>{
+    p('M20 67L5 14L43 39L60 4L79 39L118 14L104 67Z',red);
+    s('M23 55L31 49L45 57L60 39L76 56L91 49L102 55',gold,6);
+  });
+}
+return { defs, sheet };
+})();
+// ============================================================ the folk theatre: painted battle animations (23 Dec 2026)
+// Game Director, 23 Dec 2026: Codex's scenes (PR #87) in the battle, without the painted cards; the numbers stay.
+// Direction: docs/art-workflow/FOLK_COMBAT_ANIMATION.md, FOLK_COMBAT_ROSTER.md. How it is built: docs/combat-stage.md.
+//
+//  staged(info, fn)  runs one action's rules (fn) and only looks: it compares the battle before and after, so the scene
+//                    shows who was really hit, healed, raised, shielded, blocked or missed. It never decides anything.
+//                    The floating numbers of the action are held back until its blow lands on the picture.
+//  Stage.play(p)     plays a scene on two canvases, one behind the actors and one in front of them. The actors stay the
+//                    battle's own elements: a scene only leans, lifts or turns them to their attack picture.
+//
+// The scenes keep Codex's drawing board: the attacker at x 190, the enemies at 566, 719 and 889, feet at about 391, a
+// hero 198 tall (enemy turns: the enemy at 758–810, the party at 344, 142 and −60). spot() finds where the same actors
+// stand now, and at() moves every point of the board there: near an actor nothing is stretched, only the empty middle is.
+// One clock, 24 held pictures a second; it stops with the game's pause and ends with the battle. With reduced motion no
+// scene plays: the actor holds the attack picture and the numbers show at once.
+const STAGE_SPEED = 1.2, STAGE_HERO = 198;
+let REC = null;   // the action being noted, or null
+const stageOn = () => bgMotion() && S.screen === 'battle' && !!(B && UI.scene && UI.scene.isConnected);
+const heroRef = k => ({ k }), foeRef = e => ({ e });
+const refEl = r => r === 'party' ? UI.party : r.el || (r.e ? r.e.el : (UI.heroEls || [])[r.k]);
+const refOf = el => { if (el === UI.party) return 'party'; const k = (UI.heroEls || []).indexOf(el); if (k >= 0) return heroRef(k); const e = B && B.enemies.find(x => x.el === el); return e ? foeRef(e) : { el }; };
+
+function staged(info, fn) {
+  if (REC || !stageOn()) return fn();
+  const foes = B.enemies.filter(e => e.hp > 0), heroes = HEROES.map((_, k) => S.heroes[k]);
+  const was = { foes: foes.map(e => [e, e.hp, e.stone || 0, e.burn, e.burnTurns, !!e.weak]), hp: heroes.map(st => [st.hp, st.down]), shield: B.shield, ward: B.ward || 0, evade: B.evade, rov: B.rov, guard: B.guard && B.guard.left, sleep: { ...B.sleep }, double: B.double };
+  const at = new Map(); foes.forEach(e => at.set(e, Stage.spot(foeRef(e)))); heroes.forEach((_, k) => at.set(k, Stage.spot(heroRef(k))));
+  const r = REC = { ...info, floats: [] }, b = B;
+  try { return fn(); } finally {
+    REC = null;
+    if (B === b && stageOn()) {
+      r.hit = was.foes.filter(([e, hp]) => e.hp < hp).map(x => x[0]);
+      r.stoned = was.foes.filter(([e, , s]) => (e.stone || 0) > s).map(x => x[0]);
+      r.burning = was.foes.filter(([e, , , u, n]) => e.hp > 0 && (e.burn !== u || e.burnTurns > n)).map(x => x[0]);
+      r.cured = was.foes.filter(([e, hp]) => e.hp > hp).map(x => x[0]);
+      r.wounded = []; r.healed = []; r.raised = [];
+      was.hp.forEach(([hp, down], k) => { const st = S.heroes[k]; if (!st) return; if (down && !st.down) r.raised.push(k); else if (st.hp > hp && !down) r.healed.push(k); else if (st.hp < hp) r.wounded.push(k); });
+      r.shielded = B.shield > was.shield || (B.ward || 0) > was.ward;
+      r.blocked = B.shield < was.shield || (B.ward || 0) < was.ward;
+      r.dodged = B.evade < was.evade || (!!was.rov && !B.rov);
+      r.guard = was.guard && (B.guard ? B.guard.left : 0) < was.guard ? r.wounded.find(k => !was.hp[k][1]) : null;
+      r.slept = Object.keys(B.sleep).filter(k => !was.sleep[k]).map(Number);
+      r.brighter = B.double > (was.double || 1);
+      r.at = at;
+      try { Stage.record(r); } catch (err) { console.error(err); r.floats.forEach(f => floatOn(refEl(f[0]), f[1], f[2])); }
+    } else r.floats.forEach(f => floatOn(refEl(f[0]), f[1], f[2]));
+  }
+}
+
+const Stage = (() => {
+const { sin, cos, PI, max, min, floor, hypot, atan2 } = Math;
+const INK = '#4c2b1d', RED = '#b93419';
+let list = [], raf = 0, last = 0, frame = -1, posed = new Set(), g = null, P = null, depth = 0;
+const layers = new Map();   // scene element -> its two canvases
+
+// ---------------------------------------------------------------- time, as in Codex's player
+const unit = v => max(0, min(1, v)), phase = (v, a, b) => unit((v - a) / (b - a)), ease = t => t * t * (3 - 2 * t), go = (t, a, b) => ease(phase(t, a, b));
+const win = (t, a, b, fade = .14) => phase(t, a, a + fade) * (1 - phase(t, b - fade, b)), arch = f => 4 * f * (1 - f);
+
+// ---------------------------------------------------------------- places
+function spot(ref, scene = UI.scene) {
+  const el = refEl(ref); if (!el || !el.isConnected || !scene) return null;
+  const c = actorCenter(el, scene), hgt = c.bottom - c.top; return { x: c.x, y: c.bottom, h: hgt };
+}
+// [board x, board y of the feet, place in the scene], from left to right on the board
+function anchors(p) {
+  p.pins.forEach(a => { const s = spot(a.ref, p.scene); if (s) a.at = s; });   // someone who left the stage keeps the last place
+  return p.pins.filter(a => a.at).sort((a, b) => a.x - b.x);
+}
+function at(x, y) {
+  const A = P.A, k = P.k; let i = 0;
+  while (i < A.length - 1 && x > A[i + 1].x) i++;
+  const a = A[i], b = A[i + 1];
+  const from = q => [q.at.x + (x - q.x) * k, q.at.y - (q.y - y) * k];
+  if (x <= a.x || !b) return from(a);
+  const s = ease((x - a.x) / (b.x - a.x)), p = from(a), q = from(b);
+  return [p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s];
+}
+function place(x, y, r, scale, opacity = 1) {
+  g.save();
+  if (!depth++) { const [X, Y] = at(x, y); g.translate(X, Y); g.scale(P.k, P.k); } else g.translate(x, y);
+  g.rotate(r); g.scale(scale, scale); g.globalAlpha *= unit(opacity);
+}
+const un = () => { depth--; g.restore(); };
+function prop(id, x, y, scale = 1, r = 0, opacity = 1, flip = false) {
+  if (!(opacity > 0) || !(scale > 0)) return;
+  const img = STAGE_PROPS.sheet(id);
+  place(x, y, r, scale, opacity); if (flip) g.scale(-1, 1);
+  g.drawImage(img, -img.width / 4, -img.height / 4, img.width / 2, img.height / 2); un();
+}
+// lean (radians), lift and shift (board units) and the attack picture, on the battle's own element
+function pose(ref, { lean = 0, lift = 0, dx = 0, act = false, bare = false, fade = 1 } = {}) {
+  const el = refEl(ref); if (!el || !el.isConnected || el.classList.contains('down')) return;
+  const q = P.poses.get(el) || { lean: 0, lift: 0, dx: 0, act: false, bare: false, fade: 1 };
+  q.lean += lean; q.lift += lift; q.dx += dx; q.act = q.act || act; q.bare = q.bare || bare; q.fade = min(q.fade, fade); q.k = P.k; P.poses.set(el, q);
+}
+
+// ---------------------------------------------------------------- the shared gestures
+const pivot = (t, angle = .06) => { const u = go(t, .06, .26) - go(t, P.len - .56, P.len - .22); pose(P.src, { lean: u * angle, dx: u * 8, act: u > .53 }); };
+// the attacker stays planted: a small preparation and one held picture
+function planted(t, hit, act = true, extra = {}) {
+  const a = t - hit, wind = go(a, -.38, -.22) - go(a, -.22, -.08), push = go(a, -.2, -.04) - go(a, .08, .32);
+  pose(P.src, { act: act && a >= -.18 && a < .16, lean: .045 * push - .038 * wind, ...extra });
+}
+// one sword and one club for everyone, over whoever is really struck
+function impact(kind, t, hit, [x, y], mirror = false) {
+  const f = Math.round(t * 24) - Math.ceil(hit * 24 - .0001); if (f < -7 || f > 7) return;
+  const blunt = kind === 'club', fall = go(f, blunt ? -5 : -4, 0), stop = go(f, 1, 5);
+  place(x, y - 72, 0, 1, win(f, -7, 7, 3)); if (mirror) g.scale(-1, 1);
+  if (kind === 'sword' || blunt) {
+    place(-81, -19 + fall * 13, -1.05 + 1.55 * fall - .11 * stop + (blunt ? -.22 : 0), 1.04);
+    if (f >= -3 && f <= 3) { place(0, 0, blunt ? 0 : -.24, 1); prop('sweep', 73, -59, 1, 0, win(f, -3, 4, 2)); un(); }
+    prop(kind, 61.5, -12); un();
+  } else { const u = go(f, -4, 0) - .36 * stop; prop(kind, -55 + 54 * u, -27 + 25 * u, kind === 'fist' ? 1.48 : 1, -.28 + .37 * u, go(f, -5, -3)); }
+  un();
+}
+function fly(id, t, start, end, x, y, tx, ty, height, size = 1, spin = 0, angle = 0) {
+  const u = phase(t, start, end); if (u === 0 || u === 1) return;
+  prop(id, x + (tx - x) * u, y + (ty - y) * u - height * arch(u), size, angle + spin * u, win(u, 0, 1, .1));
+}
+function sign(id, x, y, age, duration = 1, k = 1) { prop(id, x, y - 28 * go(age, 0, duration), k * (.74 + .26 * go(age, 0, .15)), .1 * sin(age * 7), win(age, 0, duration, .13)); }
+function ray(x, y, tx, ty, w, alpha) {
+  if (!alpha) return; const [a, b] = at(x, y), [c, d] = at(tx, ty), img = STAGE_PROPS.sheet('beam');
+  g.save(); g.translate(a, b); g.rotate(atan2(d - b, c - a)); g.globalAlpha *= unit(alpha); g.drawImage(img, 0, -38 * w * P.k, hypot(c - a, d - b), 76 * w * P.k); g.restore();
+}
+function cloud(x, t, start, end, scale, storm = true) { const a = go(t, start, start + .35), l = go(t, end - .3, end); prop(storm ? 'storm' : 'cloud', x + 12 * (a - l), -60 + (a - l) * 122, scale); }
+const guard = (t, start, end, x, type = 'crest', size = .74) => { const u = win(t, start, end, .24); prop(type, x, 373 - 61 * u, size, 0, u); };
+const each = fn => P.F.forEach((f, i) => fn(f, i, P.hits[i]));   // every enemy the action really reached: f = [x, y] on the board
+
+// ---------------------------------------------------------------- the heroes. t: seconds, front: before or behind the actors
+const HERO = {
+  perun(t, front, tier) {
+    if (!front) {
+      if (tier === 1) cloud(587, t, 0, 1.12, .76, false);
+      if (tier === 2) cloud(582, t, 0, 1.43, 1.36);
+      if (tier === 3) each(([x], i) => { cloud(x - 24, t, .12 * i, 1.63 + i * .12, 1.22 - i * .05); prop('rain', x - 24 - 24 * t, 133 + ((t + i * .3) * 84) % 35, 1, 0, win(t, .32 + i * .12, 1.31 + i * .12, .16)); });
+      return;
+    }
+    const h0 = P.hits[0], cue = go(t, .06, .22) - go(t, tier === 3 ? 1.13 : h0 + .16, tier === 3 ? 1.48 : h0 + .4);
+    pose(P.src, { act: cue > .53, lean: -.075 * cue, dx: 12 * cue });
+    if (tier === 1) { const u = go(t, .28, .46); prop('bolt', 610 - 34 * u, 92 + 92 * u, 1.28, .04, win(t, .27, .76, .065)); }
+    else if (tier === 2) {
+      for (let i = 0; i < 2; i++) { const u = phase(t, .24 + i * .2, .75 + i * .2); prop('thunder', 311 + 224 * u, 198 - 59 * sin(u * PI) + 20 * i, 1.08, -.08 + .38 * u, win(u, 0, 1, .18)); }
+      prop('bolt', 590, 163, 1.32, -.05, win(t, .64, 1.04, .08));
+    } else each(([x], i, hit) => { const age = t - hit; prop(i === 1 ? 'fork' : 'bolt', x + [6, 0, 31][i], 80 + go(age, -.12, 0) * 82, i === 1 ? .93 : 1.28, i === 2 ? .07 : 0, win(age, -.12, i === 1 ? .35 : .28, .08)); });
+  },
+  kurent(t, front, tier) {
+    if (!front) return;
+    if (tier === 1) { planted(t, P.hits[0]); return impact('club', t, P.hits[0], P.F[0]); }
+    if (tier === 3) {   // the snowman slips below the snow, a flower takes his place
+      const melt = go(t, .91, 1.72), up = go(t, 0, .32);
+      place(434, 388, 0, 1); g.beginPath(); g.rect(-89, -183, 158, 183); g.clip();
+      prop('snowman', 0, 65 - 123 * up + 122 * melt, 1.1, -melt * .22); prop('sprig', -2, 32 - 58 * go(t, 1.42, 2), 1.2, 0, 1 - go(t, 2.45, 2.75)); un();
+      prop('snow', 434, 388, 1 - .38 * melt, 0, win(t, 0, 2.75, .22));
+    }
+    const beats = P.beats, count = (t - beats[0]) / (beats[1] - beats[0]), on = go(t, 0, .14) * (1 - go(t, beats[4], beats[4] + .32));
+    const sway = cos(PI * count) * on, hop = sin(PI * count) ** 2 * on * 29, f = count - floor(count), beat = win(f, 0, .65, .16) * on;
+    pose(P.src, { lean: sway * .145, lift: hop, dx: -sway * 9 });
+    if (beat > 0) { const x = 189 - sway * 9; for (const s of [-1, 1]) { const d = 208 * (.35 + .12 * f); prop('vibration', x + d * s, 393 - hop - 64 + s * sway * .145 * d, .98 * (.88 + .12 * beat), sway * .145, beat, s < 0); } prop('kick', x - 47 * sway, 397, .8, -sway * .27, beat, sway < 0); }
+    each(([x, y], i, end) => { for (let k = 0; k < 2; k++) {   // two notes to each enemy the song reaches
+      const f2 = phase(t, beats[i] + k * .135, end + k * .135); if (f2 <= 0 || f2 >= 1) continue;
+      const u = 1 - (1 - f2) ** 1.17, hgt = (119 + i * 24 - k * 46) * arch(u);
+      prop(['carmine', 'indigo', 'pair', 'ochre', 'indigo', 'carmine'][i * 2 + k], 205 + (x - 203) * u, 320 + (y - 409) * u - hgt + 13 * sin(PI * u * 4 + i), (k ? .84 : 1.12) * (.6 + .4 * go(f2, 0, .18)), .25 * sin(f2 * PI * 3 + i) - .1, win(f2, 0, 1, .12)); } });
+  },
+  stribog(t, front, tier) {
+    if (!front && tier !== 3) return;
+    const blow = t > .16 && t < P.len - .45, m = tier + 5; if (front) pose(P.src, { act: blow, lean: blow ? .045 : 0 });
+    for (let i = 0; i < (tier === 1 ? 1 : 2); i++) {
+      const f = phase(t, .2 + i * .45, m === 8 ? 1.78 + i * .43 : 1.36 + i * .45), a = win(f, 0, 1, .18); if (!a) continue;
+      if (!front) { prop('wave', 285 + 700 * f, 354 - 49 * arch(f), 1.31 - i * .29, -.06, a); continue; }
+      const x = 296 + 672 * f, y = 218 + 22 * sin(f * PI * 2 - i) - 38 * i;
+      prop(i || m === 6 ? 'curl' : 'gust', x, y, [.92, 1.08, 1.24][tier - 1] * (.65 + .33 * go(f, 0, .23)), .26 * cos(f * PI * 2 - i), a);
+      for (let j = 0; j < 4; j++) { const r = f * PI * 2.7 + j * 1.72; prop(j === 1 ? 'russet' : 'leaf', x + 54 * cos(r) + j * 23 - 63, y + 71 * sin(r), .85 + .22 * (j % 2), r, a); }
+    }
+  },
+  svarog(t, front, tier) {
+    if (!front) return; const hit = P.hits[0], strike = tier === 3 ? .48 : .34;
+    if (tier === 1) { planted(t, hit); return impact('club', t, hit, P.F[0]); }
+    const down = go(t, strike - .12, strike) - go(t, strike + .23, strike + .45), hot = win(t, .08, strike + .76, .17);
+    if (tier === 3) { cloud(380, t, .04, 2.1, 1.1, true); for (let i = 0; i < 5; i++) prop('rays', 338 + i * 36, 119 + 18 * sin(i), .34, 0, win(t, .19 + i * .04, 1.67, .2)); }
+    pose(P.src, { act: down > .54, lean: down * .02 - (1 - down) * .065 * hot });
+    prop('anvil', 272, 419 - 35 * hot, 1, 0, hot); prop('iron', 268, 346, .86, 0, win(t, .11, strike + .16, .09)); prop('rays', 286, 318, .9, .32, win(t, strike - .03, strike + .3, .07));
+    fly(tier === 3 ? 'sun' : 'iron', t, strike, hit, 285, 340, 564, 314, 77, tier === 3 ? .68 : .8, PI * 1.35);
+  },
+  mokos(t, front, tier) {
+    const hit = P.hits[0];
+    if (!front) { if (tier === 3) prop('rainbow', 285, 218 - 117 * go(t, .23, 1.15), 1.42, 0, win(t, .2, 2.48, .35)); return; }
+    pivot(t, -.04); fly('bead', t, .23, hit, 241, 231, 556, 309, 62, .93, 1); prop('foam', 554, 327, .63, -.18, win(t, hit - .05, hit + .38, .12));
+    if (tier === 2) { const s = win(t, .19, 1.95, .28); prop('spring', 289, 424 - 64 * s, 1, 0, s); }
+    if (tier === 3) { const s = win(t, .6, 1.84, .22); prop('thread', 82, 307 - 99 * s, 1.12, -.14, s); }
+    P.al.forEach(([x], i) => { for (let j = 0; j < tier; j++) fly('bead', t, .41 + j * .16 + i * .1, 1.06 + j * .16 + i * .1, 287, 341, x, 282, 120, .55 + j * .06, -1); });
+  },
+  veles(t, front, tier) {
+    if (!front) { if (tier === 3) each(([x], i) => { const u = win(t, .25 + i * .26, 2.22, .25); prop('roots', x, 414 - 63 * u, 1.19, i * .07, u, i === 1); }); return; }
+    pivot(t);
+    if (tier === 1) fly('serpent', t, .2, .77, 271, 211, 545, 302, 31, 1, .32, -.06);
+    if (tier === 2) { const d = go(t, .43, .67); prop('paw', 347 + 179 * go(t, .15, .65), 149 + 184 * d, 1.12, -.57 + .66 * d, win(t, .13, 1.12, .18)); prop('rays', 594, 251, 1, .45, win(t, .62, .99, .09)); }
+    if (tier === 3) {
+      for (let i = 0; i < 4; i++) { const u = win(t, .16 + i * .18, 1.65 + i * .12, .22); prop('roots', 337 + i * 60, 397 - 15 * u, .82, .04, u, i % 2); }
+      each(([x, y], i) => { const u = win(t, .64 + i * .28, 2.18, .19); prop('serpent', x, y + 5 - 43 * u, .83, -.12, u, i === 1); });
+    }
+  },
+  dazbog(t, front, tier) {
+    const hit = P.hits[0], u = go(t, .12, hit), x = [466, 401, 45 + t * 367][tier - 1], y = [104, 240 - 126 * u, 111 - 29 * sin(PI * t / 2.6)][tier - 1], a = win(t, .02, P.len - .12, .31);
+    if (!front) {
+      if (tier === 2) prop('dawn', 401, y + 45, 1.22, 0, a);
+      prop('sun', x, y, tier === 1 ? .79 : 1.04, t * .64, a);
+      if (tier === 3) { prop('pony', x + 151, y + 26 - sin(t * 16) * 6, .94, .06, a); prop('cart', x + 46, y + 22, .91, .03, a); prop('wheel', x - 11, y + 49, .61, t * 5, a); prop('cloud', x + 45, y + 121, 1.36, 0, a); }
+      return;
+    }
+    pivot(t); if (tier === 1) fly('sun', t, .14, .53, 253, 278, x, y, 39, .4, 1.2);
+    ray(x, y + 21, 529, 277, tier === 1 ? .68 : .92, win(t, hit - .22, hit + .35, .155));
+    if (P.r.brighter) { fly('sun', t, hit, hit + .53, x, y, 174, 152, 45, .51, 1.42); sign('sun', 178, 151, t - hit - .4, .78, .44); }
+  },
+  kresnik(t, front, tier) {
+    if (!front) return;
+    if (tier === 1) { planted(t, P.hits[0]); return impact('sword', t, P.hits[0], P.F[0]); }
+    pivot(t); if (tier !== 2) return;
+    each(([x, y], i) => { const [fx, fy] = i ? [P.F[0][0], 325] : [253, 350], f = phase(t, i ? .71 : .24, i ? 1.03 : .71); prop('fireline', fx + (x - fx) * f, fy + (y - 62 - fy) * f - 60 * arch(f), 1, -.8 + 1.54 * f, win(f, 0, 1, .21)); });
+  },
+  jurij(t, front, tier) {
+    if (!front) return; const hit = P.hits[0];
+    pivot(t, -.055); fly('leaf', t, .2, hit, 282, 208, 572, 314, 33, 1.52, 3.8);
+    P.al.forEach(([x], i) => { fly('bud', t, .24 + i * .12, 1 + i * .12, 268, 230, x, 307, 100, .96, -.95, .72); if (tier > 1) for (let j = 0; j < 3; j++) fly('leaf', t, .4 + .16 * j, 1.04 + .16 * j, 326, 108, x, 285, 58, 1, 3 + j); });
+    if (tier === 1) return;
+    const b = win(t, .14, P.len - .08, .32); prop('branch', 334, 166 - 42 * b, 1.23, -.27 * b, b);
+    [[347, 146], [373, 112], [413, 140], [456, 170], [439, 130], [458, 84], [491, 122], [521, 104]].forEach(([x, y], j) => prop('leaf', x - 70, y - 25, 1.03 * go(t, .26 + j * .109, .5 + j * .109), j % 2 ? -.61 : 1.2, b));
+    for (let i = 0; i < (tier === 3 ? 6 : 3); i++) sign('sprig', 40 + i * 55, 413, t - .65 - i * .115, 1.09, .75 + i % 2 * .25);
+  },
+  vida(t, front, tier) {
+    if (!front) return; pivot(t, -.065); prop('rays', 252, 224, .55, 1.43, win(t, .19, P.len - .35, .18));
+    if (tier === 2) { const f = phase(t, .22, 1.16); prop('foam', 237 + 380 * f, 361 - 18 * sin(f * PI), 1.25, -.06, win(f, 0, 1, .16)); }
+    if (tier === 3) for (let j = 0; j < 3; j++) fly('gull', t, .2 + j * .24, 1.82 + j * .22, 260, 197, 958, 135 + 22 * j, 91 - j * 16, .85, .39, -.23);
+    for (let i = 0; i < [2, 3, 5][tier - 1]; i++) { const st = P.beats[i], f = phase(t, st, min(P.len - .04, st + .66 + .12 * i)), [x, y] = P.F[tier === 3 ? min(P.F.length - 1, i) : 0];
+      prop(['indigo', 'pair', 'carmine', 'ochre', 'indigo'][i], 222 + (x - 222) * f, 220 + (y - 313) * f - 74 * arch(f) + 18 * sin(PI * 3 * f + i), 1.02, .16 * sin(7 * f), win(f, 0, 1, .13)); }
+  },
+  krpan(t, front, tier) {
+    if (!front) return; const hit = P.hits[0];
+    if (tier === 1) { planted(t, hit); impact('club', t, hit, P.F[0]); return sign('dust', 547, 392, t - hit, .58, 1.25); }
+    if (tier === 3) { planted(t, hit, false, { bare: true }); return impact('sword', t, hit, P.F[0]); }
+    if (P.rank === 1) { const beats = [.45, .82]; pose(P.src, { bare: true, lean: beats.reduce((s, b) => s + .062 * win(t, b - .13, b + .16, .12), 0) }); return beats.forEach(b => impact('fist', t, b, P.F[0])); }
+    planted(t, .4, false, { bare: true });   // stopnja 2: one sack of salt; stopnja 3: two (Game Director, 22 Dec 2026)
+    for (let j = 0; j < P.rank - 1; j++) { const f = phase(t, .4 + j * .13, .87 + j * .13), [x, y] = P.F[min(j, P.F.length - 1)];
+      prop('salt', 268 + 31 * j + (x - 32 - (268 + 31 * j)) * f, 278 + j * 18 - 161 * arch(f) + (y - 51 - 278 - j * 18) * f, .83, .31 - j * .53 + f * 1.85, win(t, .1 + j * .05, 1.14 + j * .13, .11)); sign('dust', x - 14, 390, t - .9 - j * .13, .57, 1.26); }
+  },
+  matjaz(t, front, tier) {
+    if (tier === 1) { if (front) { planted(t, P.hits[0]); impact('sword', t, P.hits[0], P.F[0]); } return; }
+    if (tier === 2) {
+      if (front) { pose(P.src, { lean: -.055 * arch(phase(t, 0, 1.5)) }); return sign('rays', 190, 181, t - .34, 1.36); }
+      for (let i = 0; i < 2; i++) { const u = win(t, .32 + i * .24, 2.08, .32); prop('standard', 72 + 247 * i, 311 - 82 * u, .88, .07 * sin(8 * t + i), u, i === 1); } return;
+    }
+    if (!front) { const up = go(t, .72, 1.28); prop('trunk', 110, 316 - 63 * up, .78 + .61 * up, 0, win(t, .05, 2.45, .32)); return; }
+    pose(P.src, { act: t > 1.36 && t < 1.89 }); leaves(t, 1.09, 105, 149); each(([x], i) => fly('sun', t, 1.23, P.hits[i], 210, 222, x, 302, 59, .55, 2));
+  },
+  erazem(t, front, tier) {
+    if (tier === 1) { if (front) { planted(t, P.hits[0]); impact('sword', t, P.hits[0], P.F[0]); } return; }
+    if (tier === 2) { if (!front) return; pose(P.src, { act: t > .19 && t < .69 }); fly('cherries', t, .24, .87, 250, 224, 568, 318, 107, 1.06, 1); return P.al.forEach(([x]) => fly('leaf', t, .81, 1.31, 548, 291, x, 229, 107, 1.54, 2)); }
+    const u = win(t, .1, P.len - .1, .33); if (!front) return prop('arch', 197, 455 - 133 * u, 1.18, 0, u);   // the way under the rock is open
+    if (P.counter) { planted(t, P.hits[0]); impact('sword', t, P.hits[0], P.F[0]); } else pose(P.src, { fade: 1 - .55 * u });
+  },
+  ajda(t, front, tier) {
+    if (tier === 1) {
+      if (!front) return; pose(P.src, { act: t > .16 && t < .45, lean: -.1 * arch(phase(t, 0, .5)) }); const f = phase(t, .42, .94);
+      prop('stone', 266 + 305 * f, 230 - 142 * arch(f) + 97 * f, .53 + .4 * f, f * 2, win(t, .38, 1.14, .11));
+      return each(([x, y], i) => { sign('dust', x, y, t - .92 - i * .12, .59); if (i) fly('stone', t, .93, 1.13 + i * .08, 558, 321, x, y - 54, 83, .36, i * 2); });
+    }
+    if (tier === 2) { const u = win(t, .2, P.len - .1, .35); if (!front) prop('arch', 190, 391 - 134 * u, 1.39, 0, u); else pose(P.src, { lean: -.05 * u }); return; }
+    if (!front) return; pose(P.src, { lean: .11 * arch(phase(t, .12, 1.17)) });
+    each(([x], i) => { fly('stone', t, .25 + i * .12, .8 + i * .24, 245, 305, x, 339, 32, .4, 1.8); sign('dust', x, 386, t - .76 - i * .24, .67); });
+  },
+  klepec(t, front, tier) {
+    if (!front) return; const hit = P.hits[0]; planted(t, hit, false); if (tier === 2) leaves(t, hit, 566, 325);
+    if (tier === 3) {
+      const k = go(t, hit, hit + .38);
+      for (const s of [-1, 1]) { place(566 + s * 64 * k, 361 + 12 * k, s * k * .62, 1, win(t, .49, 1.83, .21)); g.beginPath(); g.rect(s < 0 ? -50 : 0, -56, 50, 112); g.clip(); prop('stump', 0, 0); un(); }
+      sign('rays', 205, 181, t - 1.32, .79, 1.14);
+    }
+    impact('club', t, hit, P.F[0]);
+  },
+  // the party's common blow (no hero's letters in the word): a fist from nobody in particular
+  common(t, front) { if (front) impact('fist', t, P.hits[0], P.F[0]); },
+};
+function leaves(t, start, x, y, n = 5) { for (let j = 0; j < n; j++) { const f = phase(t, start + .04 * j, start + .04 * j + .63); prop(j % 2 ? 'leaf' : 'russet', x + 100 * sin(j * 3.1 + 1) * f, y - 78 * arch(f) + 50 * f, 1, j + f * 3, win(f, 0, 1, .15)); } }
+// [seconds, when each enemy is struck, the beats of a song]
+const TIME = {
+  perun: [[1.18, [.46]], [1.55, [.72]], [1.98, [.58, .78, .98]]], kurent: [[1.29, [.51]], [2, [.83, 1.26, 1.68], [.2, .56, .92, 1.28, 1.64]], [2.76, [1.15, 1.66, 2.14], [.43, .88, 1.33, 1.78, 2.2]]],
+  stribog: [[1.65, [.65, .87, 1.12]], [2.02, [.68, .9, 1.16]], [2.35, [.91, 1.18, 1.48]]], svarog: [[1.45, [.66]], [1.95, [.69]], [2.45, [.89]]], mokos: [[1.73, [.72]], [2.12, [.85]], [2.65, [.75]]],
+  veles: [[1.54, [.65]], [1.72, [.67]], [2.42, [.82, 1.1, 1.38]]], dazbog: [[1.43, [.64]], [2.17, [.96]], [2.61, [1.12]]], kresnik: [[1.54, [.53]], [1.85, [.7, 1.02]], [1.9, [.48, .69, .9]]],
+  jurij: [[1.75, [.67]], [2.15, [.79]], [2.76, [.91]]], vida: [[1.73, [.87], [.27, .63]], [2.08, [.89], [.21, .56, .89]], [2.64, [.94, 1.2, 1.46], [.22, .58, .94, 1.32, 1.64]]], krpan: [[1.45, [.56]], [1.7, [.45]], [1.62, [.61]]],
+  matjaz: [[1.64, [.57]], [2.24, []], [2.64, [1.62, 1.68, 1.74]]], erazem: [[1.47, [.55]], [1.95, [.81]], [1.3, []]], ajda: [[1.97, [.94, 1.06, 1.18]], [1.6, []], [2.29, [.78, 1.02, 1.26]]], klepec: [[1.79, [.78]], [1.95, [.86]], [2.14, [1.07]]],
+  common: [[1, [.4]]],
+};
+const GUARD = { svarog: ['shield', .8], matjaz: ['round', .9] };
+// what the action really left behind, over the ones it left it on
+function outcome(t) {
+  const r = P.r, h0 = P.hits[0] || .5;
+  P.al.forEach(([x, , k], i) => { if (r.raised.includes(k)) for (let j = 0; j < 3; j++) sign('sprig', x - 50 + j * 50, 405, t - h0 - .3 - j * .12, .72, .72); if (r.raised.includes(k) || r.healed.includes(k)) sign('heart', x, 179, t - h0 - .2 - i * .08, .8, .9); });
+  if (r.healed.includes(P.src.k)) sign('heart', 190, 179, t - h0 - .2, .8, .9);
+  if (r.shielded) guard(t, h0 + .1, h0 + .1 + .95, 300, ...(GUARD[P.key] || ['crest', .74]));
+  each(([x, y], i, hit) => {
+    const e = P.foes[i], a = win(t, hit - .02, hit + .79, .14); if (!e) return;
+    if (r.burning.includes(e)) {
+      if (e.dot === 'zastrupljen') sign('venom', x + 34, y - 160, t - hit, .78, .85);
+      else if (e.dot === 'krvavi') for (let j = 0; j < 2; j++) { place(x, y - 61 + 8 * j, -.44, 1, win(t, hit + .1 + j * .06, hit + .7, .14)); g.fillStyle = RED; g.fill(new Path2D('M-34 0Q-5 -14 32 -2Q-8 -5 -34 0')); un(); }
+      else prop('blaze', x + 26, y - 28 - 15 * a, .85 + .05 * sin(18 * t), .1 * sin(t * 12), a);
+    }
+    if (r.stoned.includes(e)) { const s = win(t, hit - .1, P.len - .15, .14); prop('stone', x, y - 38, 1.05, 0, s); prop('faceplate', x, y - (i ? 111 : 96), .84, 0, s); }
+  });
+}
+// an enemy (or, on the other side, a hero) tips back as the blow lands
+function flinch(ref, t, hit, x, y, dir) {
+  const a = t - hit, u = go(a, 0, .1) - go(a, .14, .38); if (u <= 0) return;
+  pose(ref, { lean: .15 * u * dir, dx: 11 * u * dir, lift: 6 * u }); if (a < .29) prop('kick', x + 34 * dir, y - 161 - 16 * u, .9, .42 * dir, win(a, 0, .29, .055), dir < 0);
+}
+
+// ---------------------------------------------------------------- the enemies' turns. P.F: the heroes reached, P.miss: they slipped away
+const FOE = {
+  bite(t, id) { if (id === 'zmajcek') sign('spark', 708, 235, t - .09, .52, .57); if (id === 'mladic') sign('dust', 704, 352, t - .1, .64, .65); each(([x, y], i, hit) => impact('fangs', t, hit, [x, y + (id === 'pesjan' ? 26 : 0)], true)); },
+  teeth(t) { sign('moon', 761, 168, t - .12, .94, .71); each((f, i, hit) => impact('fangs', t, hit, f, true)); },
+  hunt(t) { for (let j = 0; j < 2; j++) sign('paw', 591 - j * 125, 382, t - .16 - .29 * j, .58, .58); FOE.bite(t, 'pesjan'); },
+  pick(t) { each((f, i, hit) => impact('club', t, hit, f, true)); },
+  howl(t) { sign('moon', 651, 147, t - .09, 1.77, 1.06); for (let j = 0; j < 3; j++) fly('vibration', t, .28 + .24 * j, .87 + .24 * j, 698, 248, 603, 158, 24, .8, -.52, 2.9); sign('crestFire', 758, 188, t - .76, 1.23, .77); },
+  veil(t) { const [x] = P.F[0], h = P.hits[0]; fly('veil', t, .19, h + .07, 694, 285, x, 298, 80, 1.02, -.36, .16); prop('veil', x, 313, .98, .15, win(t, .75, 1.45, .17)); },
+  curse(t) { const [x] = P.F[0], h = P.hits[0]; fly('hex', t, .19, h + .07, 694, 285, x, 298, 80, 1.02, -.36, .16); sign('hex', x, 302, t - .74, .74, .72); },
+  song(t) { const [x] = P.F[0]; sign('moon', 491, 168, t - .12, 1.88); for (let j = 0; j < 3; j++) fly(['indigo', 'pair', 'carmine'][j], t, .18 + .33 * j, 1.01 + .32 * j, 725, 238, x + 24, 246, 92 - j * 17, 1.13, -.61, .3); sign('lid', x + 31, 190, t - P.hits[0] + .12, 1, .96); },
+  gaze(t) { const [x] = P.F[0]; sign('eye', 701, 211, t - .09, .94, .82); fly('eye', t, .49, 1.18, 685, 190, x + 19, 178, 41, .85); sign('lid', x + 31, 190, t - P.hits[0] + .12, 1, .96); },
+  sparks(t) { for (let j = 0; j < 5; j++) fly('spark', t, .22 + .08 * j, 1.05, 711, 284, P.F[j % P.F.length][0] + 23 * cos(j * 3), 311 + 18 * sin(j * 4), 112 - j * 14, .58 + .13 * (j % 3), 2); each(([x]) => sign('spark', x, 320, t - .9, .53, 1.05)); },
+  rockfall(t, id) { const dust = id === 'mladic'; for (let j = 0; j < 4; j++) { const st = .23 + .17 * j, x = 450 - j * 107; fly(dust ? 'dust' : 'stone', t, st, st + .57, dust ? 698 : x + 21, dust ? 244 : 95, x, 392, dust ? 98 : 0, dust ? .85 : .47, dust ? .43 : 1.87); prop('stone', x, 399, .48, -.17 + j * .18, win(t, st + .46, P.len - .04, .16)); sign('dust', x, 390, t - st - .48, .55, .72); } },
+  heal(t) { const [x] = P.F[0]; for (let i = 0; i < 3; i++) fly('bead', t, .22 + .18 * i, .96 + .18 * i, 683, 266, x, 305, 147 - i * 22, .82, .59, -.34); sign('heart', x, 149, t - 1.08, .98); sign('foam', x, 398, t - .86, .93, 1.19); },
+  flood(t) { const a = win(t, .28, P.len - .06, .37); waterline(490 - 56 * a + 5 * sin(7 * t), 127 * go(t, .21, 1.64), a); for (let i = 0; i < 2; i++) { const f = phase(t, .18 + .37 * i, 1.48 + .38 * i); prop('wave', 698 - 811 * f, 359 - 35 * arch(f), .89, -.06, win(f, 0, 1, .17), true); } },
+  wave(t) { const [x] = P.F[0], f = go(t, .22, .83); prop('wave', 685 - (657 - x) * f, 320 - 27 * arch(f), .95, -.16 * (1 - f), win(t, .23, 1.32, .19), true); sign('foam', x, 338, t - .76, .77, 1.04); },
+  embrace(t) { const [x] = P.F[0], f = go(t, .22, .94); prop('wave', 685 - (657 - x) * f, 320 - 27 * arch(f), .95, -.16 * (1 - f), win(t, .23, 1.32, .19), true); prop('wave', x - 113 + 73 * f, 320, .94, 0, win(t, .62, 1.41, .2)); sign('foam', x, 338, t - .76, .77, 1.04); },
+  claws(t) { const [x] = P.F[0], f = go(t, .47, .77); prop('talons', x + 62 - 68 * f, 231 + 84 * f, 1.26, .21, win(t, .45, 1.3, .16)); },
+  stomp(t) { for (let i = 0; i < 3; i++) prop('crack', 598 - i * 210, 395, 1, 0, win(t, .83 + i * .087, 1.96, .14)); sign('dust', 740, 400, t - .82, .81, 1.2);
+    P.al.forEach(([x]) => { for (const s of [-1, 1]) prop('spark', x + s * 36 * cos(t * 6), 183 + s * 14 * sin(t * 6), .54, t * 3, win(t, 1.12, 2.1, .15)); }); },
+  breath(t) {
+    prop('breath', 570, 275, .85, -.32, win(t, 1.39, 2.38, .14));
+    for (let j = 0; j < 4; j++) { const f = phase(t, 1.41 + .135 * j, 2.34 + .135 * j); prop('breath', 639 - 750 * f, 271 + (P.miss ? 118 : 65) * go(f, 0, .62) + 8 * sin(7 * f + j), .65 + (P.miss ? .18 : .34) * go(f, 0, .39), -.29 * (1 - f), win(f, 0, 1, .17)); }
+    if (!P.miss) each(([x], i) => sign('blaze', x + 44, 373, t - 2.17 - .22 * i, 1.02, .72));
+  },
+  whirl(t) { event(t, 'riverWheel'); }, firestorm(t) { event(t, 'blaze'); },
+  rally(t) { sign('crestFire', 808, 122, t - .09, 2.32, 1.04); for (let j = 0; j < 3; j++) fly('vibration', t, .27 + .22 * j, .84 + .22 * j, 707, 165, 544, 115, 22, .95, .56, 2.78);
+    P.come.forEach((e, i) => { const u = 1 - go(t, .88 + i * .2, 1.55 + i * .2); pose(foeRef(e), { dx: 110 * u, lift: 90 * u, fade: go(t, .85 + i * .2, 1.35 + i * .2) }); }); },
+  chain(t, id, front) { each(([x], i, hit) => { if (!front) cloud(x, t, .12 * i, 1.84 + .11 * i, 1.09); else prop('bolt', x + 10, 110 + 80 * go(t, hit - .16, hit), max(.6, 1.27 - .32 * i), .04, win(t, hit - .16, hit + .49, .1)); }); },
+  forge(t, id, front) { if (!front) return; const s = win(t, .04, P.len - .13, .26); prop('anvil', 653, 382, .97, 0, s); prop('iron', 654, 335, .94, 0, win(t, .14, .53, .09)); sign('rays', 650, 318, t - .38, .54); impact('club', t, P.hits[0], P.F[0], true);
+    for (let j = 0; j < 3; j++) { fly('iron', t, .51 + .11 * j, 1.14 + .15 * j, 657, 327, 154 + 82 * j, 403, 83, .68, -2.14); prop('iron', 154 + 82 * j, 403, .68, 0, win(t, 1.04 + .15 * j, 2.28, .19)); } },
+  drain(t, id, front) { if (!front) return; each(([x], i) => { const st = .53 + .34 * i; prop('foam', x, 340, .78, 0, win(t, st - .08, st + .32, .1)); if (P.r.cured.length) for (let j = 0; j < 2; j++) fly('bead', t, st + .14 * j, st + .98 + .14 * j, x, 302, 734, 218, 108 - j * 31, 1 - j * .25, .56, -.41); }); if (P.r.cured.length) sign('heart', 794, 143, t - 1.58, 1.05, 1.06); },
+  chariot(t, id, front) { const u = go(t, .1, 1.78), x = 731 - 510 * u, y = 119 - 31 * arch(u), s = win(t, .04, P.len - .13, .26);
+    if (!front) { prop('pony', x - 136, y + 9 + 5 * sin(17 * t), .83, .07, s, true); prop('cart', x - 36, y + 25, .82, .05, s, true); prop('wheel', x + 15, y + 48, .55, -5 * t, s); return prop('sun', x, y, .83 + .27 * u, -t, s); }
+    each(([tx]) => ray(x, y + 32, tx, 297, .68, win(t, .83, 1.53, .21))); sign('sun', 796, 149, t - 1.46, 1.13, .57); },
+  breeze(t, id, front) { gale(t, false, front); }, tempest(t, id, front) { gale(t, true, front); },
+  root(t, id, front) { if (!front) return; for (let j = 0; j < 5; j++) { const f = win(t, .18 + j * .19, 2.25, .23); prop('roots', 656 - j * 137, 417 - 50 * f, .95, 0, f, j % 2); } each(([x]) => prop('serpent', x, 343, .81, -.12, win(t, 1.02, 2.13, .22), true)); },
+};
+function gale(t, big, front) {
+  if (!front) { if (big) prop('wave', 706 - 794 * phase(t, .19, 1.81), 326, 1.22, 0, win(t, .04, P.len - .13, .26), true); return; }
+  for (let j = 0; j < (big ? 2 : 1); j++) { const f = phase(t, .18 + .38 * j, (big ? 1.66 : 1.26) + .33 * j), x = 692 - 787 * f, y = 259 - 63 * arch(f) + j * 61, a = win(f, 0, 1, .16);
+    prop(big ? 'gust' : 'curl', x, y, big ? 1.24 : 1.01, .22 * cos(f * 6), a, true); for (let i = 0; i < 3; i++) prop(i === 1 ? 'russet' : 'leaf', x + 83 * cos(i * 2 + f * 7), y + 61 * sin(i * 2 + f * 7), 1, i + f * 6, a); }
+}
+// one unbroken strip of water across the whole scene, whatever its width
+function waterline(y, drift, alpha) {
+  const img = STAGE_PROPS.sheet('river'), k = P.k, Y = at(262, y)[1];
+  g.save(); g.globalAlpha *= unit(alpha); for (let x = -224 - drift % 224; x * k < P.scene.clientWidth; x += 223) g.drawImage(img, x * k, Y - 30 * k, 224 * k, 61 * k); g.restore();
+}
+function event(t, what) {
+  const fire = what === 'blaze', fade = 1 - go(t, 1.55, 2.31), x = 396;
+  if (fire) for (let j = 0; j < 6; j++) prop('blaze', 627 - 103 * j, 126 - 26 * sin(j * 1.9 + t * 3), .82, -.23, fade); else prop('riverWheel', x, 153, 1.22, t * 3.1, fade);
+  each(([tx]) => { if (fire) fly('blaze', t, 1.25, 1.79, tx + 53, 124, tx - 17, 369, 0, .91, .33, -.1); else fly('foam', t, 1.16, 1.83, x, 164, tx, 367, 32, 1.05, -.56, .36); sign(fire ? 'spark' : 'foam', tx, 370, t - 1.53, .81, .94); });
+}
+// scene: [seconds, when the heroes are struck, when it starts (a real charge has already shown the rest)]
+const FTIME = { bite: [1.42, [.58, .66, .74]], teeth: [1.56, [.65]], hunt: [1.98, [1.03, 1.03, 1.03]], pick: [1.55, [.62]], howl: [2.04, []], veil: [1.69, [.81]], curse: [1.73, [.82]], song: [2.45, [1.43]], gaze: [2.18, [1.26]], sparks: [1.94, [.95, .95, .95]], rockfall: [2.12, []],
+  heal: [2.13, []], flood: [2.15, []], wave: [1.67, [.83]], embrace: [1.92, [.94]], claws: [1.67, [.71]], stomp: [2.25, [1.03, 1.11, 1.19]], breath: [3.4, [1.84, 2.17, 2.3], 1.3], whirl: [2.6, [1.57, 1.57, 1.57], 1.1], firestorm: [2.6, [1.58, 1.58, 1.58], 1.1], rally: [2.58, []],
+  chain: [2.34, [.78, 1.01, 1.24]], forge: [2.41, [.84, 1.09, 1.2]], drain: [2.65, [.64, .98, 1.32]], chariot: [2.69, [1.02, 1.02, 1.02]], breeze: [1.71, [.68, .96, 1.1]], tempest: [2.38, [.85, 1.18, 1.35]], root: [2.43, [.72, .96, 1.2]] };
+// these keep the quiet picture: the attack picture shows a tool the blow does not use, or (the dragons) the flame of the breath
+const STILL = new Set(['bite', 'teeth', 'howl', 'hunt', 'claws', 'stomp', 'rally', 'firestorm']);
+const FOE_SCENE = { skrat: { attack: 'bite' }, mora: { attack: 'veil', sleep: 'song' }, volkodlak: { attack: 'teeth' }, vila: { attack: 'wave' }, vesca: { attack: 'curse', sleep: 'gaze' }, perkmandeljc: { attack: 'pick' }, pesjan: { attack: 'bite', heavy: 'hunt' }, zmajcek: { attack: 'bite', heavy: 'sparks' }, mladic: { attack: 'bite' },
+  povodni: { attack: 'embrace', event: 'whirl' }, lintvern: { attack: 'claws', scratch: 'claws', stomp: 'stomp', breath: 'breath', event: 'firestorm' }, bog: { perun: 'chain', svarog: 'forge', mokos: 'drain', dazbog: 'chariot', stribog: 'tempest', veles: 'root' } };
+const foeScene = (e, act) => e.god ? (act === 'gust' ? 'breeze' : act === 'special' ? FOE_SCENE.bog[e.god] : 'bite') : (FOE_SCENE[e.key] || {})[act] || { heal: 'heal', flood: 'flood', lock: 'rockfall', sleep: 'song', howl: 'howl', rally: 'rally' }[act] || 'bite';
+
+// ---------------------------------------------------------------- from a noted action to a scene
+const FX = [[566, 387], [719, 367], [889, 397]], PX = [344, 142, -60];
+function record(r) {
+  if (r.foe && !r.act) return flush(r.floats, 0);
+  const p = { r, scene: UI.scene, t: 0, poses: null, al: [], come: r.come || [] };
+  if (r.foe) {
+    const e = r.foe, key = foeScene(e, r.act); p.src = foeRef(e); p.key = key; p.id = e.key; p.fn = FOE[key]; p.foeTurn = true;
+    const [len, hits, from = 0] = FTIME[key]; p.len = len; p.t = from;
+    const all = ['hunt', 'sparks', 'stomp', 'breath', 'whirl', 'firestorm', 'chain', 'forge', 'drain', 'chariot', 'breeze', 'tempest', 'root'].includes(key), up = [...r.at.keys()].filter(k => typeof k === 'number' && r.at.get(k) && (!S.heroes[k].down || r.wounded.includes(k)));
+    p.miss = r.dodged && !r.wounded.length;
+    let who = key === 'song' || key === 'gaze' ? r.slept : all ? up : r.wounded.slice(0, 1);
+    if (!who.length) who = up.slice(-1);   // the shield took it, or everyone slipped away
+    who = who.slice().sort((a, b) => r.at.get(b).x - r.at.get(a).x);
+    if (key === 'heal') { p.F = [[517, 393]]; p.pins = [{ x: 517, y: 393, ref: foeRef(r.cured[0] || e), at: r.at.get(r.cured[0] || e) }]; p.heroes = []; }
+    else { p.F = who.map((k, i) => [who.length === 1 ? 262 : PX[i], 391]); p.heroes = who; p.pins = who.map((k, i) => ({ x: p.F[i][0], y: 391, ref: heroRef(k), at: r.at.get(k) })); }
+    p.al = p.F.filter((_, i) => r.slept.includes(who[i]));
+    p.pins.push({ x: key === 'claws' || key === 'stomp' || key === 'breath' || key === 'rally' ? 810 : 770, y: 393, ref: p.src, at: r.at.get(e) });
+    p.hits = p.F.map((_, i) => hits[i] ?? (hits.length ? hits[hits.length - 1] : 99));
+    p.contact = hits[0] ?? .4;
+  } else {
+    let key = r.key, tier = r.tier || 1; const k = r.k;
+    if (!TIME[key]) key = 'common';
+    if (r.strike && ['matjaz2', 'erazem3', 'ajda2', 'ajda3'].includes(key + tier)) tier = 1;   // a crossword's word always strikes
+    p.src = r.el ? { el: r.el } : heroRef(k); p.key = key; p.tier = tier; p.rank = r.rank || 1; p.counter = r.counter; p.fn = HERO[key];
+    let [len, hits, beats] = TIME[key][min(tier, TIME[key].length) - 1];
+    if (key === 'krpan' && tier === 2) [len, hits] = p.rank === 1 ? [1.7, [.45]] : [1.96, [.89, 1.02]];
+    if (r.counter) { [len, hits] = [1.7, [.8]]; p.t = -(r.wait || 0); }
+    p.len = len; p.beats = beats;
+    p.foes = [...new Set([...r.hit, ...r.stoned, ...(r.target ? [r.target] : [])])].slice(0, 3);
+    if (r.target && r.hit.includes(r.target)) p.foes = [r.target, ...p.foes.filter(e => e !== r.target)];
+    else if (r.hit.length || r.stoned.length) p.foes = p.foes.filter(e => e !== r.target || r.stoned.includes(e));
+    p.F = p.foes.map((_, i) => FX[i]);
+    p.hits = p.F.map((_, i) => hits[i] ?? (hits.length ? hits[hits.length - 1] + .12 * (i - hits.length + 1) : 99)); if (!p.hits.length) p.hits = [hits[0] ?? .5];
+    const seat = r.el ? r.seat : r.at.get(k) || spot(heroRef(k));
+    p.pins = [{ x: 190, y: 391, ref: p.src, at: seat }, ...p.foes.map((e, i) => ({ x: FX[i][0], y: FX[i][1], ref: e.el instanceof Element && r.el ? { el: e.el } : foeRef(e), at: r.at.get(e) }))];
+    (r.el ? [] : [...r.raised, ...r.healed.filter(j => j !== k)]).forEach((j, i) => { p.al.push([-40 - 120 * i, 391, j]); p.pins.push({ x: -40 - 120 * i, y: 391, ref: heroRef(j), at: r.at.get(j) || spot(heroRef(j)) }); });
+    p.contact = hits[0] ?? .4;
+    if (!p.F.length && !['matjaz2', 'erazem3', 'ajda2'].includes(key + tier)) return flush(r.floats, 0);   // nobody was reached: nothing to show
+    // a beaten or struck enemy falls or flickers when the blow lands on the picture, not before
+    if (!r.el) r.hit.forEach(e => { const i = p.foes.indexOf(e), s = secs2(p, i < 0 ? p.contact : p.hits[i]); e.fallAt = performance.now() + s * 1000; if (e.el) e.el.classList.remove('hit', 'dead'); p.fall = p.fall || []; p.fall.push([e, i < 0 ? p.contact : p.hits[i]]); });
+  }
+  if (p.key === 'krpan' && p.tier === 2 && p.rank === 1) p.second = .82;
+  // Skrivni rov: the hero who slipped away strikes back in a scene of his own, once the enemy's blow has passed
+  if (r.foe && r.counter != null) {
+    const back = r.floats.filter(([ref]) => ref.e === r.foe); r.floats = r.floats.filter(f => !back.includes(f));
+    if (r.hit.includes(r.foe)) record({ k: r.counter, key: 'erazem', tier: 3, rank: 3, counter: true, wait: p.contact - p.t, target: r.foe, hit: [r.foe], stoned: [], burning: [], cured: [], wounded: [], healed: [], raised: [], slept: [], floats: back, at: r.at });
+  }
+  p.floats = r.floats.map(([ref, text, kind]) => ({ ref, text, kind, at: when(p, ref) }));
+  play(p);
+}
+const secs2 = (p, t) => max(0, (t - p.t) / STAGE_SPEED);
+function when(p, ref) {
+  if (ref.e) { const i = (p.foes || []).indexOf(ref.e); let t = i >= 0 ? p.hits[i] : p.contact; p.seen = p.seen || new Map(); const n = p.seen.get(ref.e) || 0; p.seen.set(ref.e, n + 1); if (n && p.second) t = p.second; return t; }
+  if (ref.k != null && p.foeTurn) { const i = p.heroes.indexOf(ref.k); return i >= 0 ? min(p.hits[i], p.len) : p.contact; }
+  return p.contact;
+}
+const flush = (floats, now) => floats.forEach(f => { const [ref, text, kind] = Array.isArray(f) ? f : [f.ref, f.text, f.kind]; floatOn(refEl(ref), text, kind); });
+function play(p) {
+  // the same actor again: the older scene has landed its blows by now, its trailing leaves can go
+  list = list.filter(q => q.scene !== p.scene || refEl(q.src) !== refEl(p.src) || (end(q), false));
+  while (list.filter(q => q.scene === p.scene).length >= 4) { const q = list.find(x => x.scene === p.scene); end(q); list.splice(list.indexOf(q), 1); }
+  list.push(p); wake();
+}
+function land(p) {   // numbers and falls whose moment has come
+  if (p.floats) p.floats = p.floats.filter(f => p.t < f.at || (flush([f]), false));
+  if (p.fall) p.fall = p.fall.filter(([e, at0]) => { if (p.t < at0) return true; e.fallAt = 0; if (e.el && e.el.isConnected) { if (e.hp <= 0) e.el.classList.add('dead'); } return false; });
+}
+const end = p => { p.t = 99; land(p); };
+function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+
+// ---------------------------------------------------------------- a boss getting ready: drawn from the real charge, gone the moment it breaks
+function warnings() {
+  if (!stageOn() || B.over) return [];
+  return B.enemies.filter(e => e.hp > 0 && (e.charging || (e.gather && !e.god))).map(e => ({ src: foeRef(e), scene: UI.scene, warn: true, e, pins: [{ x: 262, y: 391, ref: heroRef(living().slice(-1)[0] ?? 0) }, { x: 810, y: 393, ref: foeRef(e) }] }));
+}
+function warn(p, t, front) {
+  const e = p.e;
+  if (e.charging) { if (!front) return;   // he draws breath: smoke curls in, one flame grows in his throat
+    const u = unit(e.charge); for (let i = 0; i < 3; i++) { const v = (t * .9 + i / 3) % 1; prop('curl', 560 + 154 * v, 154 + 14 * i - 42 * arch(v), .94 - .66 * v, .5 * v, win(v, 0, 1, .18) * .9); }
+    prop('blaze', 731, 186, .3 + .6 * u, -.35, .95); return pose(p.src, { lean: .05 * sin(t * 3) * u }); }
+  if (front) return; const u = 1 - unit(e.gather.left / e.gather.max);   // behind the actors, so names and health stay readable
+  if (e.key === 'lintvern') for (let j = 0; j < 6; j++) { const a = unit(u * 7 - j); prop('blaze', 627 - 103 * j, 126 - 26 * sin(j * 1.9 + t * 3), .82 * a, -.23, a * .9); }
+  else prop('riverWheel', 578 - 182 * u, 153, .35 + .87 * u, t * 3.1, .85);
+}
+
+// ---------------------------------------------------------------- drawing
+function canvases(scene) {
+  let L = layers.get(scene);
+  if (!L) {
+    const mk = cls => { const c = h('canvas', { class: 'stagefx ' + cls, 'aria-hidden': 'true' }); return { c, x: c.getContext('2d') }; };
+    L = [mk('back'), mk('front')]; scene.insertBefore(L[0].c, scene.querySelector('.party')); scene.append(L[1].c); layers.set(scene, L);
+  }
+  const w = scene.clientWidth, hgt = scene.clientHeight, d = min(2, window.devicePixelRatio || 1);
+  if (L.w !== w || L.h !== hgt || L.d !== d) { L.w = w; L.h = hgt; L.d = d; L.forEach(l => { l.c.width = w * d; l.c.height = hgt * d; }); }
+  return L;
+}
+function draw(now) {
+  const all = [...warnings(), ...list], scenes = new Set(all.map(p => p.scene)), poses = new Map();
+  for (const [s, L] of layers) if (!s.isConnected) layers.delete(s); else if (!scenes.has(s)) L.forEach(l => l.x.clearRect(0, 0, l.c.width, l.c.height));
+  scenes.forEach(s => { const L = canvases(s); L.forEach(l => { l.x.setTransform(1, 0, 0, 1, 0, 0); l.x.clearRect(0, 0, l.c.width, l.c.height); l.x.setTransform(L.d, 0, 0, L.d, 0, 0); l.x.imageSmoothingQuality = 'high'; }); });
+  for (const p of all) {
+    p.A = anchors(p); if (!p.A.length) continue;
+    const hero = p.pins.find(a => a.ref.k != null || a.ref.el), body = hero && hero.at ? hero.at.h : min(...p.A.map(a => a.at.h));
+    p.k = body / STAGE_HERO * 1.08; p.poses = poses; P = p;
+    const t = p.warn ? now / 1000 : floor(p.t * 24 + .0001) / 24;
+    [false, true].forEach((front, i) => {
+      g = layers.get(p.scene)[i].x; depth = 0; g.save();
+      if (p.warn) warn(p, t, front);
+      else if (p.foeTurn) {
+        if (front) { const act = win(t, (p.hits[0] > 90 ? .5 : p.hits[0]) - .34, p.key === 'breath' ? 2.5 : (p.hits[0] > 90 ? .5 : p.hits[0]) + .22, .1); pose(p.src, { lean: -.09 * act, act: act > .4 && !STILL.has(p.key) && !(p.id === 'mladic' && p.key === 'rockfall'), lift: p.key === 'stomp' ? 18 * (go(t, .26, .72) - go(t, .72, .92)) : 0 }); }
+        if (p.fn.length > 2 || front) p.fn(t, p.id, front);
+        if (front) p.heroes.forEach((k, i2) => { const [x, y] = p.F[i2]; if (p.miss) { const a = win(t, p.hits[i2] - .35, p.hits[i2] + .4, .2); pose(heroRef(k), { dx: -46 * a, lift: 30 * a, lean: -.2 * a }); }
+          else if (p.r.wounded.includes(k)) flinch(heroRef(k), t, p.hits[i2], x, y, -1);
+          else if (p.r.blocked && i2 === 0) prop('crest', x + 92, 310, 1.05, 0, win(t, p.hits[0] - .3, p.hits[0] + .5, .15)); });
+      } else {
+        p.fn(t, front, p.tier);
+        if (front) { outcome(t); if (p.r.hit.length) p.foes.forEach((e, i2) => { if (p.r.hit.includes(e)) { flinch(p.pins[1 + i2].ref, t, p.hits[i2], ...p.F[i2], 1); if (p.second && !i2) flinch(p.pins[1].ref, t, p.second, ...p.F[0], 1); } }); }
+      }
+      g.restore(); while (depth > 0) { g.restore(); depth--; }
+    });
+  }
+  // the poses go on together, so two scenes can move the same actor; an actor nobody moves any more gets its own animation back
+  posed.forEach(el => { if (!poses.has(el)) { el.classList.remove('staged', 'bare'); const i = el.querySelector('.sp'); if (i) { i.style.transform = i.style.backgroundPosition = i.style.opacity = ''; } } });
+  poses.forEach((q, el) => { const i = el.querySelector('.sp'); if (!i) return; const turned = el.classList.contains('turned') ? -1 : 1;
+    el.classList.add('staged'); el.classList.toggle('bare', q.bare);
+    i.style.transform = `translate(${(q.dx * q.k * turned).toFixed(1)}px, ${(-q.lift * q.k).toFixed(1)}px) rotate(${(q.lean * turned).toFixed(3)}rad)`;
+    i.style.backgroundPosition = q.act ? '100% 0' : '0 0'; i.style.opacity = q.fade < 1 ? q.fade.toFixed(2) : ''; });
+  posed = new Set(poses.keys());
+}
+function tick(now) {
+  const dt = min(.1, (now - last) / 1000); last = now;
+  if (!(held() || (B && B.paused))) {
+    list.forEach(p => { p.t += dt * STAGE_SPEED; if (p.scene.isConnected) land(p); });
+    list = list.filter(p => p.scene.isConnected && p.t < p.len);
+  }
+  const f = floor(now * .024); if (f !== frame) { frame = f; try { draw(now); } catch (err) { console.error(err); list.forEach(end); list = []; } }
+  if (list.length || warnings().length) raf = requestAnimationFrame(tick); else { raf = 0; draw(now); }
+}
+// Liki in karte: a skill of a hero on the gallery's little stage, at stopnja 3
+function show(scene, el, key, tier, foeEl) {
+  const at0 = r => spot(r, scene), foe = { el: foeEl, hp: 1, dot: key === 'veles' ? 'zastrupljen' : key === 'krpan' ? 'krvavi' : 'gori' }, tag = key + tier;
+  const r = { el, key, tier, rank: 3, hit: [foe], stoned: tag === 'ajda3' ? [foe] : [], burning: ['veles1', 'veles2', 'veles3', 'krpan3', 'kresnik1', 'kresnik2', 'kresnik3'].includes(tag) ? [foe] : [], healed: [], raised: [], wounded: [], cured: [], slept: [], shielded: ['svarog1', 'svarog2', 'svarog3', 'matjaz1'].includes(tag), brighter: key === 'dazbog' && tier > 1, floats: [], seat: at0({ el }), at: new Map([[foe, at0({ el: foeEl })]]) };
+  const keep = UI.scene; UI.scene = scene; try { record(r); } finally { UI.scene = keep; }
+}
+// as a battle opens: paint the props its actors use one by one between frames, so the first blow does not stutter
+function warm() {
+  const uses = f => [...String(f).matchAll(/'(\w+)'/g)].map(m => m[1]).filter(n => STAGE_PROPS.defs[n]);
+  const fns = [impact, flinch, outcome, ...HEROES.map(x => HERO[x.id]), ...B.enemies.flatMap(e => [...new Set([...e.pattern, 'event'])].map(a => FOE[foeScene(e, a)]))].filter(Boolean);
+  const todo = [...new Set([...fns.flatMap(uses), 'sword', 'club', 'fangs', 'crest'])], b = B;
+  const next = () => { if (B !== b || B.over || !todo.length) return; if (!list.length) STAGE_PROPS.sheet(todo.shift()); setTimeout(next, 40); };
+  if (bgMotion()) setTimeout(next, 600);
+}
+// tests: hold the scenes at t seconds of their own clock (the battle paused) and draw them
+function seek(t) { list.forEach(p => { p.t = t; land(p); }); draw(t * 1000); }
+return { spot, record, play, wake, warm, seek, show, get list() { return list; }, clear() { list.forEach(end); list = []; }, foeScene, TIME, FTIME, HERO, FOE };
+})();
 // ============================================================ title scene: "Za govor!" over a painted dusk landscape
 // Codex's folk-art menu redesign (PR #83): docs/art-benchmarks/folk-title-menu holds the masters and the handoff.
 // TITLE_PAINT (build.py, from art/exports/title) has the painting and the four flame poses.
@@ -10953,7 +11918,7 @@ function frame(t) {
 requestAnimationFrame(frame);
 
 // test hook for automated checks (harmless in play)
-window.__ZG = { openFoeCard, openItemCard, itemFound, COLL, folkArt: () => ({ SPRITES, ICONS, ART, fxUrl, pxUrl }), ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, hasSign, openSignCard, rankCost, openHeroCard, openAchCard, achToast, ENC, encHero, achSign, heroDeck, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
+window.__ZG = { Stage, staged, openFoeCard, openItemCard, itemFound, COLL, folkArt: () => ({ SPRITES, ICONS, ART, fxUrl, pxUrl }), ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, hasSign, openSignCard, rankCost, openHeroCard, openAchCard, achToast, ENC, encHero, achSign, heroDeck, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
 go('title');
 // The loading screen (#zgload, src/loader.css) has covered the page since its first bytes; the first screen is drawn,
 // so it goes. If it was shown, it fades out; from the browser's cache it has not appeared yet and simply goes.

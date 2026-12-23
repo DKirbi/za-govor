@@ -31,6 +31,7 @@ Inputs:  src/index.src.html (template), src/game.css + src/title.css,
              signature cards), src/collection.js (opponent and item cards),
            src/wheel.js (Kolo črk: every crossword on a letter wheel, and the Nastavitve choice),
            src/bosses.js (bosses' health bars and timed letter-wheel events),
+           src/stage-props.js + src/stage.js (the painted battle animations and their props, docs/combat-stage.md),
            src/title.js (the painted "Za govor!" title scene; its pictures and font from art/exports/title,
              tools/art_title_folk.py, inlined as base64),
          data/lexicon.bin (word list from tools/build_lexicon.py, inlined as base64),
@@ -255,7 +256,7 @@ for name, text in data.items():
 
 js = read('src/game.js')
 for mark, rels in (('/*__LEXICON__*/', ['src/lexicon.js']), ('/*__ART_EXTRA__*/', ['src/art-extra.js', 'src/art-folk.js', 'src/folk.js']),
-                   ('/*__JOURNEY__*/', ['src/journey.js', 'src/backgrounds.js', 'src/playtest.js', 'src/mobile.js', 'src/credits.js', 'src/report.js', 'src/stats.js', 'src/menu.js', 'src/effects.js', 'src/progression.js', 'src/skills.js', 'src/shrines.js', 'src/save.js', 'src/achievements.js', 'src/foil.js', 'src/cards.js', 'src/collection.js', 'src/wheel.js', 'src/bosses.js', 'src/title.js'])):
+                   ('/*__JOURNEY__*/', ['src/journey.js', 'src/backgrounds.js', 'src/playtest.js', 'src/mobile.js', 'src/credits.js', 'src/report.js', 'src/stats.js', 'src/menu.js', 'src/effects.js', 'src/progression.js', 'src/skills.js', 'src/shrines.js', 'src/save.js', 'src/achievements.js', 'src/foil.js', 'src/cards.js', 'src/collection.js', 'src/wheel.js', 'src/bosses.js', 'src/stage-props.js', 'src/stage.js', 'src/title.js'])):
     assert js.count(mark) == 1, f'{mark} must appear exactly once in src/game.js'
     js = js.replace(mark, ''.join(read(rel) for rel in rels))
 

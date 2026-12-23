@@ -278,7 +278,7 @@ function revHits(hits, src) {
       const m = v3(RK.erazem[2].counter, rov.rank);
       if (m && src.hp > 0) {
         const st = S.heroes[rov.k], base = v3(RK.erazem[0].dmg, Math.max(1, st.sk[0] || 1));
-        noteAttack(src, rov.k);
+        noteAttack(src, rov.k); if (REC) REC.counter = rov.k;   // its own scene, after the enemy's (src/stage.js)
         const d = damageEnemy(src, base * m * heroMult(rov.k, 4), { by: rov.k });
         actionNote(UI.heroEls[rov.k], { tier: 2, c: HEROES[rov.k].c, name: HEROES[rov.k].name, move: 'Protinapad', value: `−${d}`, art: HEROES[rov.k].id });
         log(`${HEROES[rov.k].name} udari nazaj (−${d}).`);

@@ -36,6 +36,19 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.47.0 — 23 Dec 2026 · zaprta alfa · The folk theatre: painted battle animations
+
+Branch `feat/folk-combat-motion`, with Codex's studies (PR #87). Game Director, 23 Dec 2026. How it works:
+`docs/combat-stage.md`.
+
+- **Every skill has its own scene:** 45 for the fifteen heroes. The attacker stays planted; one sword and one club land on
+  whoever is really struck, and clouds, notes, waves, roots and suns cross the stage. Krpan throws sacks of salt.
+- **Enemies, bosses and gods too:** a scene for each action of the eleven enemies and the six gods as challengers. The
+  Lintvern's breath, Vrtinec and Ognjeni vihar build up with the real charge and vanish when it is broken.
+- **The numbers land with the blow,** and a beaten enemy falls then. Health, targets, damage and turns are unchanged.
+- **Out:** the jump forward, the blinking target and the white flash (they stay with reduced motion and *?liki=piksel* off
+  the stage). *Liki in karte* plays the same scenes.
+
 ## 0.46.0 — 23 Dec 2026 · zaprta alfa · Codex's signature paintings, the collection, no cards over a battle
 
 Branch `feat/card-collection`. Game Director, 23 Dec 2026.
