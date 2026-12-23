@@ -109,7 +109,7 @@ h1, h2, h3 { margin: 0; }
 .partyhp { position: absolute; left: 22px; bottom: 14px; width: 324px; display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; font-size: 12px; color: var(--dim); }
 .partyhp .hpbar i { background: var(--good); }
 .partyhp .sh { color: #9fc3ff; }
-.cards, .floats { position: absolute; inset: 0; pointer-events: none; }
+.floats { position: absolute; inset: 0; pointer-events: none; }
 @keyframes windup { from { transform: translateX(0) } to { transform: translateX(-3px) rotate(-1deg) } }
 @keyframes shake { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-6px) } 75% { transform: translateX(6px) } }
 .shake { animation: shake .28s; }
@@ -1196,7 +1196,6 @@ body.mobile .car-slide { padding: 14px 14px 16px; }
 /* ---------- Hero screens: tap the hero for a skill, the Veščine button ---------- */
 .spirit-hit { position: relative; z-index: 1; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 12px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .spirit-hit:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
-.spirit .cards { z-index: 3; }
 .skillbtn { position: absolute; top: 8px; right: 8px; z-index: 4; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; background: color-mix(in srgb, var(--panel) 85%, transparent); }
 .skillbtn .i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid currentColor; font: italic 700 12px/1 Georgia, serif; }
 .ptsbadge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; display: inline-grid; place-items: center; background: var(--gold); color: #1d1608; font-size: 11px; font-weight: 800; }
@@ -1414,7 +1413,7 @@ body.mobile .report .rp-close { min-height: 44px; }
 .scene.pbg-noroad > .road { display: none; }
 /* a foreground layer stands in front of the heroes and enemies, never in front of the battle UI */
 .scene.pbg > .pbg-l.front { z-index: 1; }
-.scene.pbg > .partyhp, .scene.pbg > .cards, .scene.pbg > .floats { z-index: 2; }
+.scene.pbg > .partyhp, .scene.pbg > .floats { z-index: 2; }
 .scene.pbg .foewrap > :not(.spr) { position: relative; z-index: 2; }   /* an enemy's name, health and pips stay over a front layer */
 .scene.travel.pbg > .pbg-l.front { z-index: 3; }
 /* near trees the party walks past (`passing`, Triglav): only on the road, never over a battle or the gallery; while the
@@ -1834,7 +1833,7 @@ body.mobile .belt-toasts { left: 10px; right: 10px; }
 .form3 > .slot-fm { --x: 1.4; --y: .5; --z: 2; } .form3 > .slot-bn { --x: .55; --y: 0; --z: 3; } .form3 > .slot-bf { --x: 0; --y: 1; --z: 1; }
 .battle .scene .form3 > * > .spr { z-index: var(--z); }
 .battle .scene .form3 > * > :not(.spr) { position: relative; z-index: 4; }
-.battle .scene > .cards, .battle .scene > .floats { z-index: 6; }   /* attack cards and numbers over every name and bar */
+.battle .scene > .floats { z-index: 6; }   /* attack cards and numbers over every name and bar */
 /* on a phone the scene can be 170 px tall: both rows stand lower (the line of notes under the party stays clear) */
 body.mobile .battle .scene .party, body.mobile .battle .scene .enemies { bottom: 26px; }
 body.mobile .battle .scene .partyhp { bottom: 6px; }
@@ -2114,3 +2113,9 @@ button.colltile:hover { border-color: #ffe39a; } .colltile:focus-visible, .foepi
 .foepic { align-self: start; padding: 0; border: 2px solid #6e5a30; border-radius: 8px; overflow: hidden; background: none; cursor: pointer; } .foepic img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 body.mobile .cv2.coll-cv { --dh: 540px; } .coll .dk-pic, body.mobile .coll .dk-pic { height: auto; aspect-ratio: 3 / 2; } .coll .dk-text { font-size: 15px; } .coll .dk-text p b { font-size: 16px; }
 .gboards > .colltile { max-width: 240px; } .gboard.skill .sc-open img { aspect-ratio: 2 / 3; }
+
+/* ---------- The painted battle animations (src/stage.js; Game Director, 23 Dec 2026) ---------- */
+.stagefx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.stagefx.front { z-index: 3; }   /* over the actors, under their names, health and the numbers (4 and 6) */
+.spr.staged > .sp { animation: none !important; transform-origin: 50% 98%; }
+.spr.staged.bare > .sp { clip-path: polygon(0 0, 69.6% 0, 69.6% 37.1%, 82.5% 39.2%, 82.5% 48.8%, 68.8% 50.8%, 68.3% 70%, 100% 70%, 100% 100%, 0 100%); }   /* Martin Krpan without the club in his hand */

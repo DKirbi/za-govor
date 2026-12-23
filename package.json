@@ -35,6 +35,7 @@
     "test:encounter": "node tests/encounter.test.js",
     "test:riverbank": "node tests/riverbank.test.js",
     "test:folk": "node tests/folk-sprites.test.js",
+    "test:stage": "node tests/stage.test.js",
     "test:demo": "node tests/demo.test.js",
     "screenshots": "node tools/readme-shots.js",
     "android:sync": "python3 build.py && cap sync android",

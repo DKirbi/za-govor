@@ -65,7 +65,7 @@ function startGather(e, i) {
   e.gather = { i, left: max, max, word: B.actWord || 0 }; e.charge = 0;   // no blow builds while it gathers
   log(`${e.name} zbira moč za ${evName(e)} (${S.mode === 'real' ? max + ' s' : max + ' ' + wordsWord(max)}): ta čas ne napada.`);
   sfx('bad', { rate: .55 });
-  renderEnemies();
+  renderEnemies(); Stage.wake();   // the warning grows behind the actors
   showTut('naboj');   // the first time on a journey, if the duel's intro was not shown (the clock stops)
 }
 // a word's own blows (heroAct, giftStrike from playWord in src/game.js) run under its number, for bossFloor
@@ -149,14 +149,17 @@ function bossWordHit(C, x, aided) {
 // the boss strikes during its event: a god with their special, the others with a blow on every hero
 function bossEventHit(e) {
   if (!e || e.hp <= 0 || !B || B.over) return;
-  e.atkT = performance.now(); e.atkTier = 3;
+  staged({ foe: e, act: e.god ? 'special' : 'event' }, () => bossEventBlow(e));
+  renderEnemies(); renderPartyHp(); if (B.cw) cwPaint();   // the wheel or the typed crossword
+}
+function bossEventBlow(e) {
+  if (!REC) { e.atkT = performance.now(); e.atkTier = 3; }
   if (e.god) godSpecial(e);
   else {
     const d = hurtEach(living().map(() => Math.round(e.atk * BOSS_EVENT.hit)), e);
     actionNote(e.el, { tier: 3, foe: true, name: e.name, move: evName(e), value: d ? `−${d} vsem` : 'ščit ujame', portrait: e.name[0] });
     log(d ? `${e.name}: ${evName(e)} (−${d} vsem).` : `${e.name}: ${evName(e)} — ščit ujame udarec.`);
   }
-  renderEnemies(); renderPartyHp(); if (B.cw) cwPaint();   // the wheel or the typed crossword
 }
 function bossEventTick(dt) {   // real time (battleTick)
   const C = B.cw; if (!C || C.kind !== 'boss') return;

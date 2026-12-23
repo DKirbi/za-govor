@@ -223,7 +223,8 @@ function shrineKey(e) {
 // ------------------------------------------------------------ the gods' gifts in battle
 // called after a word: `p` is the power of the strongest third skill the word fired
 const giftsNow = () => !S.run || !B ? [] : (S.run.gifts || []).filter(g => !(B.node.challenge && B.node.challenge.god === g));
-function giftStrike(id, p) {
+function giftStrike(id, p) { staged({ k: refOf(leadEl()).k ?? 0, key: id, tier: 3, gift: true, target: B.enemies[B.target] }, () => giftBlow(id, p)); }
+function giftBlow(id, p) {
   achGift();   // a shrine's gift used on this journey (src/achievements.js: Brez božjega daru)
   const G = GOD[id], ch = CHARS.find(c => c.id === id), alive = B.enemies.filter(e => e.hp > 0);
   if (!alive.length) return;
