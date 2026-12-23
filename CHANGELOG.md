@@ -54,7 +54,7 @@ the plain card layout of 0.45.0; this version brings in the design itself.
   hints at it (supersedes the gray cards of 22 Dec). Then it joins the deck, on top.
 - **The row over the deck:** the hero, a line, the signature cards won, then a card for each **item** (relic) the party
   carries. A hero with no other card has no row and no side buttons; the card stands in the same place.
-- **Gods:** the hero's card of a god carries the purple tag of the road, *bog* or *boginja*, beside the title. Empty diamonds are fainter, so the stopnje reached
+- **Gods:** the hero's card of a god says *bog* or *boginja* in purple after the title. Empty diamonds are fainter, so the stopnje reached
   stand out.
 - **Type:** the names of the characters are set in the cards' serif everywhere in the game; skills, values, labels and effects in
   the sans. Folklore and the title of a signature card stay in the serif.

@@ -98,7 +98,7 @@ function heroFaces(id, st, deck = null) {
     rows.forEach((r, i) => { if (r.hasAttribute('aria-expanded')) r.setAttribute('aria-expanded', String(i + 1 === shown)); }); if (deck.onNote) deck.onNote(shown); };
   const front = h('div', { class: 'dk-f dk-hero' },
     h('div', { class: 'dk-over' }, h('div', { class: 'dk-pic' }, P ? h('img', { src: P.src, alt: ch.name, draggable: 'false' }) : null),
-      h('div', { class: 'dk-name' }, dkOrn(D.subtitle, isGod(id) ? h('span', { class: 'godtag dk-god' }, heroF(id) ? 'boginja' : 'bog') : null), dkTitle(ch.name)), deck ? note : null),
+      h('div', { class: 'dk-name' }, dkOrn(D.subtitle, isGod(id) ? h('span', { class: 'dk-god' }, heroF(id) ? 'boginja' : 'bog') : null), dkTitle(ch.name)), deck ? note : null),
     h('div', { class: 'dk-stats' }, heroStats(id, st)), dkOrn('Veščine'),
     h('div', { class: 'dk-skills' }, ch.moves.map((m, i) => { const t = i + 1, l = inRun ? st.sk[i] : 0, won = !!(deck && deck.has(t));
       // outside a journey there are no stopnje to show
