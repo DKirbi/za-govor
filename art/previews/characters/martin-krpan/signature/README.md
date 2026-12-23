@@ -1,4 +1,4 @@
-# Za govor! · Signature cards
+# Za govor! · Card collection
 
 Open [index.html](index.html) for Martin Krpan or [the roster](index.html#roster) for all 15 heroes. Any roster key can be used as the fragment, such as `#vida`. Add a skill number to open its portrait directly, for example [Kmečka moč](index.html#krpan2), [Prebujenje](index.html#matjaz3), or [Nevihta](index.html#perun3). The prototype has no storage or game dependencies at runtime. Reload to restore all cards.
 
@@ -8,6 +8,14 @@ Open [index.html](index.html) for Martin Krpan or [the roster](index.html#roster
 - **Ponovi odklepanje** below the roster opens the [skill progression demo](index.html#levels) for the selected hero. Tap the green diamond to review requirements over the card. A level-nine hero begins with one learned skill and eight available points. Learning a skill requires the previous skill. Each upgrade costs one point, and reaching rank three unlocks the card. Other heroes keep their cards.
 
 [Skill sprites](../../../../exports/ui/cards/skills) and [rank sprites](../../../../exports/ui/cards/levels) are separate transparent SVG files used by the preview and inlined in the standalone builds.
+
+## Opponents and items
+
+Select **Nasprotniki** for [13 opponents](index.html#foes) or **Predmeti** for [23 shop and chest items](index.html#items). Each entry opens a swipeable portrait deck. Tap the painting to flip it. For direct links, use the entry ID, for example [Jaga baba](index.html#card-jaga-baba) or [Krpanova sol](index.html#card-krpanova-sol).
+
+- Opponent fronts show the named moves and their effects. Reverses give folklore and encounter context. Villain stats and skill ranks are intentionally unspecified. The two newer spirits from the design pass are included independently of the battle engine.
+- Filter relics, consumables and poisons on the item shelf. Item fronts show prices and effects. The backs explain activation and availability. This collection does not sell items or spend gold.
+- [Artwork inventory](../../../../manifests/opponents-and-items.json) · [All opponent and item fronts](catalog.jpg). The item list matches `data/world.json`. Check the preview with `node check.cjs` in this directory.
 
 ## Foil overlays
 

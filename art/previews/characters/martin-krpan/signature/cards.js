@@ -251,6 +251,7 @@ function show(i, reward = false) {
 }
 
 function move(step) {
+  if (shelf !== 'heroes') return browse(position+step);
   const pages = unlocked();
   show(pages[(pages.indexOf(current)+step+pages.length)%pages.length]);
 }
@@ -258,16 +259,24 @@ function move(step) {
 function navigate(to) {
   screen = to;
   document.body.dataset.view = to;
+  document.body.dataset.shelf = shelf;
+  shelfHeader();
   resetLight();
   deck.replaceChildren();
   startFoil();
   document.querySelectorAll('main section').forEach(el => el.hidden = el.id !== to);
-  $('h1 span').textContent = {collection:'Zbirka kart',roster:'Junaki',training:'Vadišče'}[to];
-  $('#back').innerHTML = icon('arrow') + (to === 'collection' ? 'Junaki' : 'Karte');
-  $('#battle').hidden = to === 'training';
+  $('h1 span').textContent = {collection:'Zbirka kart',roster:shelves[shelf],training:'Vadišče'}[to];
+  $('#back').innerHTML = icon('arrow') + (to === 'collection' ? shelves[shelf] : 'Karte');
+  $('#battle').hidden = to === 'training' || shelf !== 'heroes';
   $('#battle').title = hero.name;
-  if (to === 'collection') show(0);
-  if (to === 'roster') {
+  if (to === 'collection') {
+    if (shelf==='heroes') {
+      $('#collection').setAttribute('aria-label',hero.name);
+      show(0);
+    } else browse(position);
+  }
+  if (to === 'roster' && shelf!=='heroes') library();
+  else if (to === 'roster') {
     $('#roster').innerHTML = `<div class="grid">${Object.values(roster).map(h =>
       `<button data-hero="${h.key}" aria-pressed="${hero.key === h.key}">
         <img src="${picture(0,h)}" alt="">
@@ -334,6 +343,7 @@ $('#collection').onclick = e => {
   const pick = e.target.closest('button[data-index], .slot:not(.active)');
   if (pick) {
     const i = Number(pick.dataset.index);
+    if (shelf !== 'heroes') return browse(i);
     if (i && ranks[i-1] < 3) return requirements(i-1);
     show(i);
     if (!pick.closest('nav')) $('#turn').focus({preventScroll:true});
@@ -345,7 +355,7 @@ let gesture = null, dragged = false;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = n => Math.max(0, Math.min(1,n));
 function light(e) {
-  if (!e.isPrimary || reduceMotion.matches) return;
+  if (!e.isPrimary || reduceMotion.matches || upgrade.open) return;
   const box = deck.getBoundingClientRect();
   const x = clamp((e.clientX-box.left)/box.width);
   const y = clamp((e.clientY-box.top)/box.height);
@@ -402,8 +412,9 @@ deck.onpointerup = e => {
 document.onkeydown = e => {
   if (modal.open || upgrade.open || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === 'Escape') {
-    if (screen !== 'collection' || current) navigate('collection');
-    else if (flipped) turn();
+    if (screen==='collection' && flipped) turn();
+    else if (screen==='collection' && shelf!=='heroes') navigate('roster');
+    else if (screen !== 'collection' || current) navigate('collection');
     else navigate('roster');
   } else if (screen === 'collection') {
     if (e.key === 'ArrowLeft') move(-1);
@@ -449,13 +460,31 @@ function training() {
   });
 }
 reduceMotion.addEventListener('change', () => { resetLight(); startFoil(); });
-const initial = location.hash.slice(1);
-const directSkill = Object.hasOwn(foilPlates,initial);
-const initialHero = directSkill ? initial.slice(0,-1) : initial;
-selectHero(Object.hasOwn(roster,initialHero) ? initialHero : 'krpan');
-navigate(initial === 'roster' ? 'roster' : 'collection');
-if (directSkill) show(Number(initial.slice(-1)));
-if (initial === 'levels') {
-  ranks.splice(0,3,1,0,0);
-  navigate('collection');
+function openLink() {
+  const initial = location.hash.slice(1) || 'krpan';
+  if (upgrade.open) upgrade.close('cancel');
+  if (modal.open) modal.close();
+  filter = 'all';
+  if (!hero) selectHero('krpan');
+  if (initial==='foes' || initial==='items') return openShelf(initial);
+  if (initial.startsWith('card-')) {
+    const id = initial.slice(5);
+    openShelf(opponents.some(e=>e.id===id) ? 'foes' : 'items');
+    const index = book.findIndex(e=>e.id===id);
+    if (index!==-1) {
+      position=index;
+      navigate('collection');
+    }
+    return;
+  }
+  shelf = 'heroes';
+  const directSkill = Object.hasOwn(foilPlates,initial);
+  const key = directSkill ? initial.slice(0,-1) : initial;
+  selectHero(Object.hasOwn(roster,key) ? key : 'krpan');
+  if (initial === 'levels') ranks.splice(0,3,1,0,0);
+  navigate(initial === 'roster' ? 'roster' : 'collection');
+  const index = Number(initial.slice(-1));
+  if (directSkill && unlocked().includes(index)) show(index);
 }
+window.addEventListener('hashchange', openLink);
+openLink();

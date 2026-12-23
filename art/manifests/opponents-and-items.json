@@ -1,0 +1,651 @@
+{
+  "pack": "opponents-and-items",
+  "status": "Prototype for Game Director review. All 36 paintings compared at 330 × 220.",
+  "preview": "art/previews/characters/martin-krpan/signature/index.html",
+  "generationTool": "ImageGen (built-in)",
+  "styleReference": "art/source/characters/zeleni-jurij/folk-art/skills/brstenje/skill-card-concept-v2.png",
+  "existing": "enemy-folk-cards.json",
+  "templates": {
+    "foe": "Use case: illustration-story. Paint one fully opaque 3:2 landscape artwork (target 1536 × 1024) for Za govor! Image 1 is the approved Brstenje rendering reference. Any other input is an identity reference only. Draw one focal opponent. Use a medium-wide pulled-back view with a compact focal group. Leave the entire top fifth and bottom fifth for simple scene background and foreground that can be trimmed. Fit the subject’s head, signature gesture and prop within the middle three-fifths of the canvas height. If the scene depicts a small figure, keep their entire body inside that band. This safe area is necessary for the wide 240 × 104 battle-card crop. Keep the forms bold inside it and paint the setting naturally to the canvas edge. Use a few simple landscape or interior shapes. No spectators, targets, letter tiles, writing, borders or extra figures. Let the card’s title and move stay outside the painted image.\nCreate an illustration for a Slovenian folk-tale game card, in the collection's consistent panjske-končnice-inspired folk-art style, matching the simplified tempera treatment of the game's battle-card paintings. Use clean, stylized flat color shapes, rounded folk figures, consistent dark umber outlines, limited modest shading, and one subtle, even horizontal wood-grain / wear treatment. Keep detail level and texture restrained and uniform. Preserve the supplied character design, approved costume colors, signature props, and folklore constraints. Use a shared base of ochre, cream, dark umber, brick red, leaf green, and lake / sky blue; allow controlled fire, night, storm, or sea accents. No lettering, logos, UI, or card frame in the painting layer. Avoid painterly realism, photorealism, 3D, generic clip-art, sticker figures, anime, pixel art, glossy gradients, and heavy texture.",
+    "item": "Make one fully opaque full bleed 3:2 horizontal landscape still life illustration, 1536 by 1024, for a Slovenian folk game. The Brstenje image is for the visual style only. No person, no animals, no reference character or face in this still life. Exactly one central featured item, a large graphic silhouette, fills 65% of image height, surrounded by an extremely simple setting extending to the edges. Warm, even daylight unless specified otherwise. Keep entire object inside central 70% of canvas width and height. Simple, bold, charming tempera still life visible clearly even as a tiny thumbnail. No frame or label, no writing or letters, no UI, no photorealism. \nCreate an illustration for a Slovenian folk-tale game card, in the collection's consistent panjske-končnice-inspired folk-art style, matching the simplified tempera treatment of the game's battle-card paintings. Use clean, stylized flat color shapes, rounded folk figures, consistent dark umber outlines, limited modest shading, and one subtle, even horizontal wood-grain / wear treatment. Keep detail level and texture restrained and uniform. Preserve the supplied character design, approved costume colors, signature props, and folklore constraints. Use a shared base of ochre, cream, dark umber, brick red, leaf green, and lake / sky blue; allow controlled fire, night, storm, or sea accents. No lettering, logos, UI, or card frame in the painting layer. Avoid painterly realism, photorealism, 3D, generic clip-art, sticker figures, anime, pixel art, glossy gradients, and heavy texture."
+  },
+  "assets": [
+    {
+      "key": "skrat",
+      "use": "Opponent · Škrat",
+      "file": "art/source/creatures/skrat/folk-art/skills/ugriz/skill-card-concept.png",
+      "export": "art/exports/creatures/skrat/folk-art/collection.jpg",
+      "template": "existing",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "vesca",
+      "use": "Opponent · Vešča",
+      "file": "art/source/creatures/vesca/folk-art/skills/zli-pogled/skill-card-concept.png",
+      "export": "art/exports/creatures/vesca/folk-art/collection.jpg",
+      "template": "existing",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "perkmandeljc",
+      "use": "Opponent · Perkmandeljc",
+      "file": "art/source/creatures/perkmandeljc/folk-art/skills/kramp/skill-card-concept.png",
+      "export": "art/exports/creatures/perkmandeljc/folk-art/collection.jpg",
+      "template": "existing",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "pesjan",
+      "use": "Opponent · Pesjan",
+      "file": "art/source/creatures/pesjan/folk-art/skills/lov/skill-card-concept.png",
+      "export": "art/exports/creatures/pesjan/folk-art/collection.jpg",
+      "template": "existing",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "vila",
+      "use": "Opponent · Vodna vila",
+      "file": "art/source/creatures/vodna-vila/folk-art/skills/val/skill-card-concept.png",
+      "export": "art/exports/creatures/vila/folk-art/collection.jpg",
+      "template": "existing",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "mora",
+      "use": "Opponent · Mora",
+      "file": "art/source/creatures/mora/folk-art/skills/dusenje/skill-card-concept.png",
+      "export": "art/exports/creatures/mora/folk-art/collection.jpg",
+      "template": "existing",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "volkodlak",
+      "use": "Opponent · Volkodlak",
+      "file": "art/source/creatures/volkodlak/folk-art/skills/zobje/skill-card-concept.png",
+      "export": "art/exports/creatures/volkodlak/folk-art/collection.jpg",
+      "template": "existing",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "mladic",
+      "use": "Opponent · Zmajev mladič",
+      "file": "art/source/creatures/zmajev-mladic/folk-art/skills/jamski-prah/skill-card-concept.png",
+      "export": "art/exports/creatures/mladic/folk-art/collection.jpg",
+      "template": "existing",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "povodni",
+      "use": "Opponent · Povodni mož",
+      "file": "art/source/creatures/povodni-moz/folk-art/skills/vrtinec/skill-card-concept.png",
+      "export": "art/exports/creatures/povodni/folk-art/collection.jpg",
+      "template": "existing",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "lintvern",
+      "use": "Opponent · Lintvern",
+      "file": "art/source/creatures/lintvern/folk-art/skills/ognjeni-dih/skill-card-concept.png",
+      "export": "art/exports/creatures/lintvern/folk-art/collection.jpg",
+      "template": "existing",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "zmajcek",
+      "use": "Opponent · Zmajček",
+      "file": "art/source/creatures/zmajcek/folk-art/skills/iskre/skill-card-concept.png",
+      "export": "art/exports/creatures/zmajcek/folk-art/collection.jpg",
+      "template": "existing",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "jaga-baba",
+      "use": "Opponent · Jaga baba",
+      "file": "art/source/creatures/jaga-baba/folk-art/skills/sunek-s-tolkacem/skill-card-concept.png",
+      "export": "art/exports/creatures/jaga-baba/folk-art/collection.jpg",
+      "template": "foe",
+      "scene": "Jaga baba, an elderly stern Slavic woman with grey hair wearing a burgundy kerchief and plum blouse, riding inside a single airborne large wooden mortar with a small straw broom trailing behind. She swings her heavy wooden pestle low in front of her, scattering pale ash, eyes narrowed. Moonlit Trnovski forest clearing. A compact, fully visible group. No other people.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "crni-pes",
+      "use": "Opponent · Črni pes",
+      "file": "art/source/creatures/crni-pes/folk-art/skills/skok-iz-megle/skill-card-concept.png",
+      "export": "art/exports/creatures/crni-pes/folk-art/collection.jpg",
+      "template": "foe",
+      "scene": "Črni pes, a single charcoal-black spectral hound on four legs with a pale rim, a muted amber eye and trailing paws dissolving into curls of pale mist. Show a long low pounce to the right, a dark silhouette against misty blue-grey wetland of Ljubljansko barje, a few tall brown reeds. Dangerous, alert, no collar.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "perunova-sekira",
+      "use": "Item · Perunova sekira",
+      "file": "art/source/items/perunova-sekira/folk-art/collection.png",
+      "export": "art/exports/items/perunova-sekira/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Perun’s single axe, crescent silver steel blade mounted on a sturdy brown wooden handle, golden ferrule, angled, lying in grass. Small oak leaves.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "svarogovo-kladivo",
+      "use": "Item · Svarogovo kladivo",
+      "file": "art/source/items/svarogovo-kladivo/folk-art/collection.png",
+      "export": "art/exports/items/svarogovo-kladivo/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Svarog’s short handled broad square dark iron smith hammer set on a grey anvil, brick red hearth behind.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "velesov-rog",
+      "use": "Item · Velesov rog",
+      "file": "art/source/items/velesov-rog/folk-art/collection.png",
+      "export": "art/exports/items/velesov-rog/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Veles’s one large curved hollow ivory animal horn with two simple bronze bands on a mossy stone with oak leaves.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "mokosino-vreteno",
+      "use": "Item · Mokošino vreteno",
+      "file": "art/source/items/mokosino-vreteno/folk-art/collection.png",
+      "export": "art/exports/items/mokosino-vreteno/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Mokoš’s one carved wooden spindle with a whorl and a rounded coil of cream wool yarn, loose brick-red thread curling to the side. Meadow.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "stribogova-piscal",
+      "use": "Item · Stribogova piščal",
+      "file": "art/source/items/stribogova-piscal/folk-art/collection.png",
+      "export": "art/exports/items/stribogova-piscal/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Stribog’s slim honey colored wooden shepherd flute with six black finger holes lying diagonally on a smooth stone, two leaves blowing past. Sky blue.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "dazbogov-kolut",
+      "use": "Item · Dažbogov kolut",
+      "file": "art/source/items/dazbogov-kolut/folk-art/collection.png",
+      "export": "art/exports/items/dazbogov-kolut/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Dažbog’s golden sun disk with simple embossed radiant geometric sun motif resting on a low stone, golden wheat field.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "zlatorogova-roza",
+      "use": "Item · Zlatorogova roža",
+      "file": "art/source/items/zlatorogova-roza/folk-art/collection.png",
+      "export": "art/exports/items/zlatorogova-roza/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Pink crimson alpine flower of Zlatorog with five broad petals and yellow center growing from rock in front of pale mountain peaks.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "alatir",
+      "use": "Item · Kamen Alatir",
+      "file": "art/source/items/alatir/folk-art/collection.png",
+      "export": "art/exports/items/alatir/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "The magical Alatir stone, one large luminous ivory-white faceted stone resting in green moss near water with small golden rays.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "kurentov-zvonec",
+      "use": "Item · Kurentov zvonec",
+      "file": "art/source/items/kurentov-zvonec/folk-art/collection.png",
+      "export": "art/exports/items/kurentov-zvonec/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "One large polished brass cowbell of Kurent with a dark iron clapper hanging under a simple arched thick brown leather strap in snowy countryside.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "krpanova-sol",
+      "use": "Item · Krpanova sol",
+      "file": "art/source/items/krpanova-sol/folk-art/collection.png",
+      "export": "art/exports/items/krpanova-sol/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Krpan’s plump off-white cloth sack filled with salt, double brick-red horizontal stripe, gathered neck tied with string. A few grains of salt beside it on a wooden table.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "idrijska-cipka",
+      "use": "Item · Idrijska čipka",
+      "file": "art/source/items/idrijska-cipka/folk-art/collection.png",
+      "export": "art/exports/items/idrijska-cipka/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Round fine white Idrija bobbin lace doily with bold symmetrical petal loops and scallops on a dark blue cloth, seen from above with two small wooden bobbins at the side. Bold simple lace.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "praprotno-seme",
+      "use": "Item · Praprotno seme",
+      "file": "art/source/items/praprotno-seme/folk-art/collection.png",
+      "export": "art/exports/items/praprotno-seme/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "One bright magical golden fern seed above a small open leaf green pouch and a curling fern frond, in an evening forest glade.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "pisanica",
+      "use": "Item · Belokranjska pisanica",
+      "file": "art/source/items/pisanica/folk-art/collection.png",
+      "export": "art/exports/items/pisanica/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Single Bela krajina pisanica Easter egg, dark red and black with bold white folk-art geometric diamond and striped wax patterns, upright on a small nest of straw on a table.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "ziva-voda",
+      "use": "Item · Živa voda",
+      "file": "art/source/items/ziva-voda/folk-art/collection.png",
+      "export": "art/exports/items/ziva-voda/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Living water. One short round stoppered clear glass flask of vivid turquoise blue healing water with a fresh green sprig beside it, at a woodland spring.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "mrtva-voda",
+      "use": "Item · Mrtva voda",
+      "file": "art/source/items/mrtva-voda/folk-art/collection.png",
+      "export": "art/exports/items/mrtva-voda/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Water of revival. One squat corked round flask of deep violet magical water with pale crescent reflection and a few small star motes on a rock beside a moonlit pool.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "perunova-medica",
+      "use": "Item · Perunova medica",
+      "file": "art/source/items/perunova-medica/folk-art/collection.png",
+      "export": "art/exports/items/perunova-medica/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Perun’s honey mead in one stout wooden tankard, two iron bands and a handle, creamy foam and a small piece of golden honeycomb on a wood table.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "triglavov-napoj",
+      "use": "Item · Triglavov napoj",
+      "file": "art/source/items/triglavov-napoj/folk-art/collection.png",
+      "export": "art/exports/items/triglavov-napoj/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Triglav potion. One round glass bottle of amber golden elixir with cork stopper on a stone with simple three-peaked snowy mountain landscape behind.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "vesnin-venec",
+      "use": "Item · Vesnin venec",
+      "file": "art/source/items/vesnin-venec/folk-art/collection.png",
+      "export": "art/exports/items/vesnin-venec/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Vesna’s wreath. A single round braided green leafy wreath studded with small pink flowers, propped almost upright against a simple low stone in a spring meadow.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "rusalkina-solza",
+      "use": "Item · Rusalkina solza",
+      "file": "art/source/items/rusalkina-solza/folk-art/collection.png",
+      "export": "art/exports/items/rusalkina-solza/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Rusalka’s tear. One large crystal teardrop jewel of clear sky blue balanced on a green lily pad in a calm lake, white ripples.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "velesov-strup",
+      "use": "Item · Velesov strup",
+      "file": "art/source/items/velesov-strup/folk-art/collection.png",
+      "export": "art/exports/items/velesov-strup/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Veles’s poison. One narrow tall green glass potion vial with cork and a small twist of brown cord, bright leaf green liquid on a stump in a dark forest.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "volcja-jagoda",
+      "use": "Item · Volčja jagoda",
+      "file": "art/source/items/volcja-jagoda/folk-art/collection.png",
+      "export": "art/exports/items/volcja-jagoda/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "One large single inky purple black belladonna berry held in star-shaped green calyx, two leaves and small purple bell-shaped flower on a short stem, deep forest.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "morin-prah",
+      "use": "Item · Morin prah",
+      "file": "art/source/items/morin-prah/folk-art/collection.png",
+      "export": "art/exports/items/morin-prah/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Mora’s powder. Small open purple linen pouch on a wooden table, pale lavender powder and tiny silver specks trickling out, night blue sky behind.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "kresna-zerjavica",
+      "use": "Item · Kresna žerjavica",
+      "file": "art/source/items/kresna-zerjavica/folk-art/collection.png",
+      "export": "art/exports/items/kresna-zerjavica/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Embers of the midsummer bonfire. A small mound of three black charred wood coals glowing with vivid red, gold and orange fissures and a few sparks, dark blue evening hills.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    }
+  ]
+}

@@ -16,8 +16,11 @@ def asset(path):
 
 
 def build():
-    manifest = json.loads((art / 'manifests/signature-cards.json').read_text())
-    images = {a['key']: asset(art.parent / a['export']) for a in manifest['assets']}
+    images = {}
+    for name in ['signature-cards', 'opponents-and-items']:
+        manifest = json.loads((art / 'manifests' / (name+'.json')).read_text())
+        for a in manifest['assets']:
+            images[a['key']] = asset(art.parent / a['export'])
     root = art / 'exports/ui/cards'
     sprites = {str(p.relative_to(root).with_suffix('')): asset(p) for p in root.rglob('*.svg')}
     html = (here / 'index.html').read_text()
@@ -35,4 +38,4 @@ if __name__ == '__main__':
     html = build()
     Path(sys.argv[1]).write_text(html)
     if len(sys.argv) > 2:
-        Path(sys.argv[2]).write_text(html.replace('location.hash.slice(1);', "location.hash.slice(1) || 'roster';"))
+        Path(sys.argv[2]).write_text(html.replace("location.hash.slice(1) || 'krpan'", "location.hash.slice(1) || 'roster'"))
