@@ -140,6 +140,11 @@ button.dk-row[aria-expanded="true"] b { color: #963820; }
 .dk-text > * { flex-shrink: 0; } .dk-text > .dk-prop, .dk-text > svg.dk-prop { width: 15cqw; height: 15cqw; }
 .dk-text .dk-title { color: var(--ink); } .dk-text p { font: 500 max(12.5px, 4.5cqw)/1.32 var(--dk-serif); }
 .dk-story .dk-text { background: radial-gradient(#fff4d5, #eec681); }
+/* a skill card's back: the effect, the story under it in italics, the diamonds of stopnja 3 at the bottom */
+.dk-story.sign .dk-text { gap: 2.5cqw; padding-bottom: 13cqw; } .dk-story.sign .dk-text > .dk-prop { width: 13cqw; height: 13cqw; }
+.dk-text .dk-effect { font: 550 max(14px, var(--fs))/1.28 var(--dk-sans); color: #3a170c; }
+.dk-text .dk-lore { font-style: italic; font-size: max(12.5px, 4.15cqw); line-height: 1.34; color: #6b3a22; }
+.dk-story.sign > .dk-level { position: absolute; left: 0; right: 0; bottom: 6.6cqw; z-index: 1; justify-content: center; gap: 1.8cqw; } .dk-story.sign > .dk-level .dk-gem { width: 7.4cqw; height: 7.4cqw; }
 .dk-auto { width: 42cqw; height: 11cqw; color: var(--ink); }
 .dk-auto.signed { width: auto; height: auto; font: italic var(--fs)/1.25 "Snell Roundhand", "Apple Chancery", "Segoe Script", cursive; transform: rotate(-5deg); border-bottom: .36cqw solid; border-radius: 40% 0; white-space: nowrap; }
 .dk-letters { display: inline-flex; align-items: center; gap: 1.6cqw; font: 600 max(11px, 3.1cqw)/1.2 system-ui, sans-serif; color: #7a4a2c; }

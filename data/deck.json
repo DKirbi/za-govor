@@ -11,17 +11,17 @@
     {
      "name": "Lipov kij",
      "icon": "lipov-kij",
-     "story": "Brdavsov meč se je pri udarcu zagozdil v mehki lipov les. Krpan je zasukal kij in velikana razorožil."
+     "story": "Za boj z Brdavsom Krpan poseka cesarjevo najlepšo lipo. Mehak les se zdi slabo orožje, a prav v njem Brdavsov meč obtiči in velikan ostane praznih rok. Zato je Krpanova prva veščina kij in ne meč."
     },
     {
      "name": "Kmečka moč",
      "icon": "kmecka-moc-sol",
-     "story": "Krpan je tihotapil angleško sol. Ko je na ozki poti srečal cesarsko kočijo, je kobilico s tovorom vred prestavil s poti."
+     "story": "Ko na ozki zasneženi poti sreča cesarsko kočijo, Krpan kobilico s tovorom vred prenese na stran, kakor bi kdo prestavil stol. V tovoru je prepovedana angleška sol, zato v igri meče prav vreče soli."
     },
     {
      "name": "Mesarica",
      "icon": "mesarica",
-     "story": "Krpan si je mesarico skoval sam. V cesarski kovačnici je pograbil najtežje kladivo in iz železa izdelal rezilo, podobno mesarski sekiri."
+     "story": "Meči iz cesarske orožarne se Krpanu lomijo v rokah, zato si v dvorni kovačnici sam skuje mesarico. Toporišče ji naredi iz iste lipe kakor kij. Z njo na koncu premaga Brdavsa, zato njena rana v igri še dolgo krvavi."
     }
    ]
   },
@@ -35,17 +35,17 @@
     {
      "name": "Popek",
      "icon": "popek",
-     "story": "V Črnomlju v sprevodu za okrašenim drevesom hodi človek, ki ga prekrivajo brezove veje."
+     "story": "Zeleni Jurij je od glave do peta odet v zelenje. V Črnomlju so ga okoli leta 1830 ovili v brezove veje, ravno ko je pomlad šele dobro pognala. Zato se tudi njegovo zdravljenje začne pri najmanjšem: pri popku."
     },
     {
      "name": "Brstenje",
      "icon": "brstenje",
-     "story": "Jurijeva zelena obleka je od kraja do kraja drugačna. Na karti se ob dotiku veje izpod slane pokažejo prvi poganjki."
+     "story": "Pred Zelenim Jurijem so nosili smreko ali brezo, okrašeno z zelenjem, venci in pisanimi trakovi. Obred naj bi okrepil sonce in prinesel rodovitnost. Zato brstenje v igri odpre, kar je zima zaklenila, tudi črke."
     },
     {
      "name": "Jurjevo",
      "icon": "jurjevo",
-     "story": "V nekaterih belokranjskih vaseh so otroci vodili Jurija od hiše do hiše. Za pesem so dobili jajca ali drobiž."
+     "story": "V Črnomlju se je sprevod končal pri mostu, kjer so Zelenega Jurija na videz vrgli v reko. V vodi je pristala le njegova zelena obleka, fant pa je ostal živ in zdrav. Zato jurjevo v igri obudi padlega junaka."
     }
    ]
   },
@@ -59,17 +59,17 @@
     {
      "name": "Ježevka",
      "icon": "jezevka",
-     "story": "Ježevka je palica, ki jo kurent nosi v roki. Ime je dobila po ježevi koži, oviti okoli njenega konca."
+     "story": "Ježevka je palica, na koncu ovita z ježevo kožo. Dekleta nanjo privezujejo robčke, nekdaj pa je prišla prav tudi v pretepih, ko so se na poti srečale sprte skupine kurentov. Zato je v igri njegovo prvo orožje."
     },
     {
      "name": "Zvonci",
      "icon": "zvonci",
-     "story": "Veliki zvonci so pripeti okoli pasu. Ko kurent poskoči, se zanihajo in njihov glas se razlega daleč naokrog."
+     "story": "Kurent ves čas poskakuje, da težki zvonci za pasom čim glasneje zvonijo. Po ljudskem verovanju s tem odganja vse slabo. Zato zvonjenje v igri nasprotnikom vzame moč."
     },
     {
      "name": "Pregon zime",
      "icon": "pregon-zime",
-     "story": "Kurenti na pustnih obhodih obiskujejo domačije. Njihov hrup oznanja slovo od zime."
+     "story": "Kurenti hodijo v skupinah od hiše do hiše in po izročilu s poskakovanjem in truščem preganjajo zimo. Zato ta veščina zadene vse nasprotnike hkrati, duhove in bitja mraza pa še posebej."
     }
    ]
   },
@@ -83,17 +83,17 @@
     {
      "name": "Meč",
      "icon": "mec",
-     "story": "V ljudskem izročilu je Matjaž dober in pravičen kralj. V igri zato tudi med napadom varuje svojo družino."
+     "story": "V koroški pripovedki kralj pred začudenim voznikom sabljo le malo potegne iz nožnice in speča vojska že dviguje glave. Ko jo bo izvlekel do konca, bo vsa vstala v bran. Zato njegov meč v igri ne le udari, ampak tudi varuje druščino."
     },
     {
      "name": "Kraljeva vojska",
      "icon": "kraljeva-vojska",
-     "story": "V votlini pod Peco kralj ni sam. Tam počiva tudi njegova zvesta vojska in čaka na njegov klic."
+     "story": "Voznik, ki v pripovedki kralju pogleda čez desno ramo, zagleda široko polje oboroženih vojakov s konji. Vse je tiho, kakor da bi spali. Vojska čaka le na kraljevo znamenje, v igri pa njeno moč dobi vsak junak."
     },
     {
      "name": "Prebujenje",
      "icon": "prebujenje",
-     "story": "Po eni od pripovedk se bo kralj zbudil, ko se mu bo brada devetkrat ovila okoli kamnite mize."
+     "story": "Pod Peco kralj spi za kamnito mizo. Ko se mu bo brada devetkrat ovila okoli nje, se bo zbudil in prinesel boljše čase. Število ovojev se v pripovedkah razlikuje, upanje pa ostaja. Zato njegovo prebujenje v igri postavi na noge tudi padle."
     }
    ]
   },
@@ -107,17 +107,17 @@
     {
      "name": "Zamah z mečem",
      "icon": "zamah-z-mecem",
-     "story": "V zgodovinskih virih srečamo viteza tudi pod imenoma Erazem Jamski in Erazem Lueger."
+     "story": "Po izročilu je Erazem v dvoboju ubil maršala Pappenheima, ker je ta žalil spomin na njegovega prijatelja Andreja Baumkircherja. S tem si je nakopal cesarjevo jezo. Njegova zgodba se torej začne z mečem, zato se z njim začnejo tudi njegove veščine."
     },
     {
      "name": "Češnje",
      "icon": "cesnje",
-     "story": "Oblegovalci so pričakovali, da bo gradu zmanjkalo hrane. Erazem jim je po legendi v posmeh poslal sveže češnje."
+     "story": "Po stari pripovedi je Erazem oblegovalcem poslal zrele češnje, ko je v vasi sadno drevje komaj odcvetelo. Pokazal jim je, da v gradu nihče ne strada. Zato češnje v igri zadenejo nasprotnika, sopotnikoma ob Erazmu pa vrnejo nekaj zdravja."
     },
     {
      "name": "Skrivni rov",
      "icon": "skrivni-rov",
-     "story": "Za gradom se res razpredajo kraške jame. Legenda pravi, da je po skrivnem rovu med obleganjem prihajala hrana."
+     "story": "Oblegovalci so čakali, da bo gradu zmanjkalo hrane, ta pa je po legendi prihajala po skrivnem rovu, menda celo z Vipavskega. Pod gradom se res razpreda kraška jama. Zato se Erazem v igri izmakne napadu in udari od drugod."
     }
    ]
   },
@@ -131,17 +131,17 @@
     {
      "name": "Pastirska palica",
      "icon": "pastirska-palica",
-     "story": "Preden je zaslovel kot silak, je bil Peter pastir. Na karti ga ob ovci prepoznaš po zaviti pastirski palici."
+     "story": "V najstarejših zapisih Petru moči ne podari vila, ampak kresnik v podobi vola, ki mu pastir s šibami pomaga v boju s tekmecem. Preden je postal silak, je bil torej deček s palico. Zato je palica njegova prva veščina."
     },
     {
      "name": "Izruvano drevo",
      "icon": "izruvano-drevo",
-     "story": "V eni od zgodb iz Osilnice Peter svojo novo moč pokaže tako, da iz zemlje izruje celo bukev."
+     "story": "Z izruvanim drevesom je Peter pregnal Turke iz doline. V Osilnici pripovedujejo, da je bila to bukev, v Malem Lugu pa češnja. Drevo se od vasi do vasi spreminja, podoba junaka z njim v rokah pa ostaja."
     },
     {
      "name": "Vilin dar",
      "icon": "vilin-dar",
-     "story": "Ko je sonce pripekalo na speče vile, jim je pastir z vejami naredil senco. Veje na karti spominjajo na to uslugo."
+     "story": "Peter je z vejami naredil senco vilam, ki so zaspale na soncu. V zahvalo so slabotnemu pastirju podarile nadnaravno moč. Ker je iz šibkega dečka zrasel silak, tudi ta veščina raste z vsako uporabo."
     }
    ]
   },
@@ -155,17 +155,17 @@
     {
      "name": "Hrepenenje",
      "icon": "hrepenenje",
-     "story": "V dolenjski različici balade Vida na tujem dvoru pogreša svojega otroka, moža in dom."
+     "story": "V dolenjski različici balade Vida na španskem dvoru sprašuje sonce in luno, kaj dela njen bolni otrok, in ob odgovoru zajoka še huje. Hrepenenje je srce te pesmi, zato je tudi Vidina prva veščina."
     },
     {
      "name": "Morska pena",
      "icon": "morska-pena",
-     "story": "Pesmi o Vidi poznajo več koncev. V eni od različic iz Krope ji sonce pomaga, da se vrne domov."
+     "story": "Balada se začne na obali: Vida pere plenice, ko pripluje ladja in jo odpelje. Odtlej jo morje loči od otroka in doma. Zato v igri prav morska pena nasprotniku zapre pot in zadrži njegov napad."
     },
     {
      "name": "Pesem z obale",
      "icon": "pesem-z-obale",
-     "story": "Ljudsko balado je po svoje prepesnil tudi France Prešeren. Svojo pesem je naslovil Od lepe Vide."
+     "story": "Lepo Vido so ljudje peli: ohranjenih je 19 različic z različnimi konci, po svoje jo je prepesnil tudi France Prešeren. Zato njena najmočnejša veščina ni orožje, ampak pesem."
     }
    ]
   },
@@ -179,17 +179,17 @@
     {
      "name": "Metanje skal",
      "icon": "metanje-skal",
-     "story": "V skalah nad Vršičem lahko od daleč razločiš čelo, oči in usta. Po tem obrazu je znana Ajdovska deklica."
+     "story": "Ajdi so v izročilu velikani, ki si z vrha na vrh podajajo kladiva in sekire. O drugi ajdovski deklici, iz Mežiške doline, pripovedujejo, da je v predpasniku nosila kamenje za cerkev. Iz te velikanske moči je igra izpeljala metanje skal."
     },
     {
      "name": "Varstvo popotnikov",
      "icon": "varstvo-popotnikov",
-     "story": "Kadar so popotniki v snegu izgubili pot čez gore, jim je po pripovedki velikanka pokazala, kje lahko varno hodijo."
+     "story": "Ko je popotnike pod Prisankom zajel metež, je Ajdovska deklica pred njimi gazila visoki sneg in jim kazala pot v Trento. V zahvalo so ji puščali hrano. Zato tudi v igri stopi pred druge in prestreže udarec."
     },
     {
      "name": "Okamnitev",
      "icon": "okamnitev",
-     "story": "Ajdovska deklica je napovedala Zlatorogovo smrt. Po pripovedki so jo druge velikanke za kazen spremenile v kamen."
+     "story": "Novorojenčku v Trenti je napovedala, da bo ustrelil Zlatoroga in obogatel z njegovimi rogovi. Sestre so jo zato preklele in okamnela je v steni Prisanka, kjer njen obraz vidimo še danes. V igri svojo usodo obrne proti nasprotnikom."
     }
    ]
   },
@@ -203,17 +203,17 @@
     {
      "name": "Ognjeni meč",
      "icon": "ognjeni-mec",
-     "story": "Med Kresnikovimi nasprotniki se pojavljata kača in zmaj. V nekaterih zgodbah jima iztrga ukradeno živino."
+     "story": "Na jurjevo je grof Kresnik s svetlim mečem prišel pred grad Vurberk in premagal krilato kačo, ki je prežala na kraljično. Zato je ta meč proti kačam in zmajem močnejši. Plamen mu je dodala igra, saj je Kresnik povezan s soncem in kresom."
     },
     {
      "name": "Kresna strela",
      "icon": "kresna-strela",
-     "story": "Kresnik je povezan s kresno nočjo, ko se na gričih prižigajo kresovi. Njegova strela je v igri iz ognja."
+     "story": "V pripovedki Kresnik od kačje kraljice odide z zlatom in se po nebu odpelje proti Vurberku. Kraljica nadenj pošlje vse svoje kače, on pa jih postreli z gromsko strelo. Zato strela v igri preskoči še na sosednjega nasprotnika."
     },
     {
      "name": "Kresna moč",
      "icon": "kresna-moc",
-     "story": "V nekaterih pripovedih po zmagi nad zmajem pade dež ali pa na poljih dozori zlato žito."
+     "story": "Ko je Kresnik premagal kačo, je na polja padala sama zlata pšenica, kmetice pa so jo z rokami lovile skozi okna. Njegova zmaga je torej prinesla obilje. Zato mu kresna moč v igri vrača zdravje in prinaša zlato."
     }
    ]
   },
@@ -227,17 +227,17 @@
     {
      "name": "Blisk",
      "icon": "blisk",
-     "story": "V stari kroniki so zapisane prisege, v katerih so ljudje klicali Peruna za pričo."
+     "story": "Že v 6. stoletju je bizantinski pisec Prokopij poročal, da Slovani častijo boga, ki ustvarja bliske. Imena ni navedel, mnogi pa v njem vidijo Peruna. Zato se njegove veščine začnejo z bliskom."
     },
     {
      "name": "Grom",
      "icon": "grom",
-     "story": "Hrast v ozadju se upogiba v vetru. V izročilu se s Perunom povezujejo tudi hrastovi gaji."
+     "story": "V poljščini beseda »piorun« še danes pomeni strelo, Perunovo ime pa razlagajo kot »tisti, ki udarja«. Zato je grom en sam, a težak udarec."
     },
     {
      "name": "Nevihta",
      "icon": "nevihta",
-     "story": "V eni od razlag slovanskega izročila se gromovnik visoko na nebu spopada z Velesom pri koreninah drevesa."
+     "story": "Po znanstveni rekonstrukciji Perun s strelami preganja Velesa, ki se skriva zdaj za drevo, zdaj za kamen, dokler se ne ulije dež. Zato nevihta v igri skače z nasprotnika na nasprotnika."
     }
    ]
   },
@@ -251,17 +251,17 @@
     {
      "name": "Kladivo",
      "icon": "kladivo",
-     "story": "V starem zapisu o Svarogu ima pomembno mesto obdelovanje železa. Na karti železo pod kladivom še žari."
+     "story": "Kronika pod letom 1114 pripoveduje, da so v Svarogovem času z neba padle klešče in so ljudje začeli kovati orožje. Prej so se bojevali s kiji in kamenjem. Kladivo je nebeškim kleščam dodala igra."
     },
     {
      "name": "Kovani ščit",
      "icon": "kovani-scit",
-     "story": "Sončni znak na ščitu spominja na zapis, v katerem je sonce Dažbog sin nebeškega kovača."
+     "story": "Ščita stari zapis ne omenja, pove pa, da je bil Svarog kovač in da je sonce Dažbog njegov sin. Zato kovač v igri skuje tudi zaščito, na ščitu pa žari sinov sončni znak."
     },
     {
      "name": "Nebeška kovačnica",
      "icon": "nebeska-kovacnica",
-     "story": "V igri je kovačnica odprta proti nebu. Iskre, ki odletijo s sončnega diska, postanejo zvezde."
+     "story": "V kroniki se za Svarogom skriva grški Hefajst, kovač bogov, čigar zgodbo je pisec prenesel v slovanski svet. Nekateri jezikoslovci Svarogovo ime povezujejo tudi z nebom. Od tod v igri kovačnica pod oblaki."
     }
    ]
   },
@@ -275,17 +275,17 @@
     {
      "name": "Kapljica",
      "icon": "kapljica",
-     "story": "Poznejše vzhodnoslovansko izročilo povezuje Mokoš s predenjem in volno. Zato tudi ob studencu nosi preslico."
+     "story": "Ime Mokoš jezikoslovci pogosto povezujejo z besedo »moker«. Boginja vode in rodovitnosti zato začne s kapljico: majhna je, a hkrati udari in zdravi."
     },
     {
      "name": "Vir",
      "icon": "vir",
-     "story": "Nekateri raziskovalci povezujejo Mokoš z vlažno zemljo. Na karti se voda med kamni zbira v bistrem tolmunu."
+     "story": "Raziskovalci Mokoš povezujejo z vodo, predenjem in pranjem, ob studencih pa v izročilu srečamo tudi duhove peric. Kar speremo v viru, je spet čisto, zato ta veščina očisti zaklenjene črke."
     },
     {
      "name": "Materina roka",
      "icon": "materina-roka",
-     "story": "Na karti Mokoš pod mavrico združi pretrgano nit. S to podobo predice igra ponazori vrnitev v življenje."
+     "story": "Po štajerskem izročilu je Mokoška, ki jo povezujejo z Mokošjo, odnašala otroke, za katere starši niso skrbeli. V igri njena roka ne odnaša, ampak dviguje: padlega junaka postavi nazaj na noge."
     }
    ]
   },
@@ -299,17 +299,17 @@
     {
      "name": "Kačji pik",
      "icon": "kacji-pik",
-     "story": "Po eni od razlag izročila se Veles pred Perunom skriva pri koreninah drevesa. Od tod tudi podzemni svet na njegovih kartah."
+     "story": "Leta 971 je knez Svjatoslav prisegel pri Perunu in Volosu: če prelomi besedo, naj porumeni kakor zlato. V tem mnogi vidijo kazen z boleznijo. Zato Velesov pik v igri zastruplja, kača pa je ena od podob, ki mu jih pripisujejo."
     },
     {
      "name": "Medvedja šapa",
      "icon": "medvedja-sapa",
-     "story": "Nekateri raziskovalci povezujejo Velesa tudi z medvedom. Na karti mu iz gozda odgovori dvignjena šapa."
+     "story": "Kronika Velesa pozna kot boga živine, po poznejših razlagah pa je tudi gospodar divjine, ki mu pripisujejo podobo medveda. Medvedja šapa v igri zato sledi razlagi in ne zapisani zgodbi."
     },
     {
      "name": "Korenine sveta",
      "icon": "korenine-sveta",
-     "story": "V Pesmi o Igorjevem pohodu je pevec Bojan imenovan Velesov vnuk. Zato Veles na svoji prvi karti igra na liro."
+     "story": "Po znanstveni rekonstrukciji Perun gospoduje na vrhu svetovnega drevesa, Veles pa pri njegovih koreninah, v podzemlju. Korenine segajo na vse strani, zato ta veščina doseže vse nasprotnike."
     }
    ]
   },
@@ -323,17 +323,17 @@
     {
      "name": "Žarek",
      "icon": "zarek",
-     "story": "V pripovedi, zapisani v kroniki pod letom 1114, nosi sonce ime Dažbog."
+     "story": "Kronika pod letom 1114 pravi naravnost: Sonce je Svarogov sin in ime mu je Dažbog. Zato je njegovo prvo orožje sončni žarek."
     },
     {
      "name": "Jutranja zarja",
      "icon": "jutranja-zarja",
-     "story": "Dažbogovo ime najdemo tudi na seznamu božanstev, katerih kipi so nekoč stali v Kijevu."
+     "story": "Ime Dažbog pogosto razlagajo kot »bog, ki daje«. Zato njegova zarja v igri ne le zadene, ampak podari moč tudi naslednji besedi."
     },
     {
      "name": "Sončni voz",
      "icon": "soncni-voz",
-     "story": "Sonce v igri potuje na vozu. Njegovo zlato kolo ponovi obliko sončnega kroga za Dažbogovo glavo."
+     "story": "O Dažbogovem vozu stari viri ne govorijo. Sonce se po nebu vozi v grškem izročilu, pri nas pa se na zlatih kolih pelje Kresnik. Igra je to podobo posodila Dažbogu."
     }
    ]
   },
@@ -347,17 +347,17 @@
     {
      "name": "Sapica",
      "icon": "sapica",
-     "story": "Stribogovo ime je zapisano med imeni božanstev, ki jim je dal knez Vladimir postaviti kipe v Kijevu."
+     "story": "Pesem o Igorjevem pohodu vetrove imenuje Stribogovi vnuki. Sapica je v igri najmlajša med njimi: komaj jo čutiš, a doseže vse nasprotnike."
     },
     {
      "name": "Burja",
      "icon": "burja",
-     "story": "Ob burji se upogibajo bori. Na Krasu so ljudje pred močnim vetrom strešnike zavarovali s kamni."
+     "story": "Stribog prihaja iz vzhodnoslovanskih virov, burja pa je doma pri nas. Na Krasu so pred njo strehe obtežili s kamni. Zato ima med Stribogovimi vetrovi v igri svojo veščino."
     },
     {
      "name": "Vihar",
      "icon": "vihar",
-     "story": "V starem epu se vetrovi z morja zaganjajo kakor puščice. Na karti lahko njihovo moč razbereš iz nagnjenega jadra."
+     "story": "V Pesmi o Igorjevem pohodu vetrovi z morja kakor puščice letijo nad vso Igorjevo vojsko. Zato vihar ne izbira tarče, ampak zadene vse."
     }
    ]
   }
