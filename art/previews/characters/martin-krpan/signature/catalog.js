@@ -434,5 +434,23 @@ const items = [
     "when": "start",
     "effect": "Vsi sovražniki zagorijo.",
     "tip": "Žerjavica ob začetku bitke zajame vse žive nasprotnike. Ogenj jim še nekaj časa jemlje zdravje."
+  },
+  {
+    "id": "zeliscni-caj",
+    "name": "Zeliščni čaj",
+    "price": 15,
+    "kind": "heal",
+    "when": "manual",
+    "effect": "Izbranemu junaku povrne 40 % zdravja.",
+    "tip": "Čaj lahko ponudiš junaku na poti ali med bitko. Če je le malo ranjen, se bo pozdravil do konca."
+  },
+  {
+    "id": "arnikino-mazilo",
+    "name": "Arnikino mazilo",
+    "price": 30,
+    "kind": "heal",
+    "when": "manual",
+    "effect": "Izbranemu junaku povrne vse zdravje.",
+    "tip": "Mazilo lahko uporabiš na poti ali med bitko. Najbolj koristi junaku, ki je izgubil veliko zdravja in še stoji na nogah."
   }
 ];

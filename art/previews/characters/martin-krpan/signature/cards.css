@@ -265,7 +265,7 @@ body[data-view=roster] #shelves,.filters{display:flex;align-items:center;justify
 #shelves{background:#071420de;border:1px solid #bf9b5b;border-radius:32px;padding:4px;box-shadow:0 6px 24px #020711aa}
 #shelves button{font-size:clamp(14px,3.8vw,22px);padding:0 clamp(11px,3vw,31px)}
 #shelves [aria-pressed=true]{color:#451906;background:linear-gradient(#fff0b5,#e8b155);text-shadow:0 1px #fff3bd;box-shadow:inset 0 0 0 2px #a97635}
-.filters{gap:clamp(10px,4vw,25px)}
+.filters{gap:clamp(7px,3vw,25px);flex-wrap:wrap}
 .filters button{font-size:clamp(15px,3.8vw,19px);padding:8px 0;color:#eadabe;border-bottom:2px solid transparent;text-shadow:0 1px 5px #000}
 .filters [aria-pressed=true]{color:#ffdc81;border-color:currentColor}
 .grid.library .sub{font:650 5.3cqw/1.6 system-ui;color:#efc674;display:flex;align-items:center;gap:12cqw}
@@ -277,6 +277,7 @@ body:not([data-shelf=heroes]) nav button{aspect-ratio:1.28}
 body:not([data-shelf=heroes]) nav{height:min(18vw,var(--thumb))}
 .entry{--ink:#562840}
 .entry.relic{--ink:#72431c}
+.entry.heal{--ink:#35572d}
 .entry.use{--ink:#17594d}
 .entry.poison{--ink:#492c5a}
 .entry .nameplate{background:linear-gradient(90deg,#0003,transparent 50%,#0003),var(--ink)}

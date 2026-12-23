@@ -5,16 +5,16 @@ Open [index.html](index.html) for Martin Krpan or [the roster](index.html#roster
 - **Junaki** opens the roster. Select a portrait to see the hero's level-nine stats and three skills.
 - Select a skill row or thumbnail, swipe, or press the arrow keys to browse. Drag slowly to move the highlight. Tap the card, press F or use **Obrni karto** for the reverse.
 - **V boj** opens the practice field. Each fully upgraded skill reveals a full-screen portrait when played.
-- **Ponovi odklepanje** below the roster opens the [skill progression demo](index.html#levels) for the selected hero. Tap the green diamond to review requirements over the card. A level-nine hero begins with one learned skill and eight available points. Learning a skill requires the previous skill. Each upgrade costs one point, and reaching rank three unlocks the card. Other heroes keep their cards.
+- **Ponovi odklepanje** below the roster opens the [skill progression demo](index.html#levels) for the selected hero. Tap the green diamond to review requirements over the card. A level-nine hero begins with one learned skill and eight available points. Learning a skill requires the previous skill. Learning a skill and reaching rank two each cost one point. Rank three costs two points and unlocks the card. The default gallery shows the full collection across journeys. Other heroes keep their cards.
 
 [Skill sprites](../../../../exports/ui/cards/skills) and [rank sprites](../../../../exports/ui/cards/levels) are separate transparent SVG files used by the preview and inlined in the standalone builds.
 
 ## Opponents and items
 
-Select **Nasprotniki** for [13 opponents](index.html#foes) or **Predmeti** for [23 shop and chest items](index.html#items). Each entry opens a swipeable portrait deck. Tap the painting to flip it. For direct links, use the entry ID, for example [Jaga baba](index.html#card-jaga-baba) or [Krpanova sol](index.html#card-krpanova-sol).
+Select **Nasprotniki** for [13 opponents](index.html#foes) or **Predmeti** for [25 shop and chest items](index.html#items). Each entry opens a swipeable portrait deck. Tap the painting to flip it. For direct links, use the entry ID, for example [Jaga baba](index.html#card-jaga-baba) or [Krpanova sol](index.html#card-krpanova-sol).
 
 - Opponent fronts show the named moves and their effects. Reverses give folklore and encounter context. Villain stats and skill ranks are intentionally unspecified. The two newer spirits from the design pass are included independently of the battle engine.
-- Filter relics, consumables and poisons on the item shelf. Item fronts show prices and effects. The backs explain activation and availability. This collection does not sell items or spend gold.
+- Filter relics, potions, poisons and remedies on the item shelf. Item fronts show prices and effects. The backs explain activation and availability. This collection does not sell items or spend gold.
 - [Artwork inventory](../../../../manifests/opponents-and-items.json) · [All opponent and item fronts](catalog.jpg). The item list matches `data/world.json`. Check the preview with `node check.cjs` in this directory.
 
 ## Foil overlays

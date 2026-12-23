@@ -51,7 +51,7 @@ for (const item of world.items) {
   assert.equal(card.name,item.name);
   assert.equal(card.price,item.price);
   assert.equal(card.kind,item.poison?'poison':item.kind);
-  assert.equal(card.when,item.when||'passive');
+  assert.equal(card.when,item.kind==='heal'?'manual':item.when||'passive');
   assert(card.effect && card.tip);
 }
 assert.equal(assets.size,0);

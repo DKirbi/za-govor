@@ -1,6 +1,6 @@
 {
   "pack": "opponents-and-items",
-  "status": "Prototype for Game Director review. All 36 paintings compared at 330 × 220.",
+  "status": "Prototype for Game Director review. All 38 paintings compared at 330 × 220.",
   "preview": "art/previews/characters/martin-krpan/signature/index.html",
   "generationTool": "ImageGen (built-in)",
   "styleReference": "art/source/characters/zeleni-jurij/folk-art/skills/brstenje/skill-card-concept-v2.png",
@@ -636,6 +636,42 @@
       "export": "art/exports/items/kresna-zerjavica/folk-art/collection.jpg",
       "template": "item",
       "scene": "Embers of the midsummer bonfire. A small mound of three black charred wood coals glowing with vivid red, gold and orange fissures and a few sparks, dark blue evening hills.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "zeliscni-caj",
+      "use": "Item · Zeliščni čaj",
+      "file": "art/source/items/zeliscni-caj/folk-art/collection.png",
+      "export": "art/exports/items/zeliscni-caj/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "A single fresh leaf-green ceramic mug with a dark green loop handle on the right, cream rim, filled with golden herbal tea, two small wisps of steam. It rests on a wooden table, with a tiny sprig of mint beside it. Bright mountain meadow and blue sky behind.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "arnikino-mazilo",
+      "use": "Item · Arnikino mazilo",
+      "file": "art/source/items/arnikino-mazilo/folk-art/collection.png",
+      "export": "art/exports/items/arnikino-mazilo/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "One small squat apothecary glass vial of thick golden yellow arnica ointment, with a thick brown cork and short narrow neck. Beside it lies one bright yellow arnica flower with a green leaf. The vial is centered on a wood table with a simple summer meadow and mountains behind. No label.",
       "size": [
         1536,
         1024

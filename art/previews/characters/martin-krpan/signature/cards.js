@@ -301,28 +301,29 @@ $('#battle').onclick = () => navigate('training');
 $('#turn').onclick = () => turn();
 $('.prev').onclick = () => move(-1);
 $('.next').onclick = () => move(1);
-// As in src/skills.js, one point learns or raises one skill.
+// Follow rankCost in src/game.js. The first rank of skill one is free.
 // Each replay is an independent level-nine preview with eight free points.
-const freePoints = () => 9 - ranks.reduce((sum,n)=>sum+n,0);
+const rankCost = rank => rank === 3 ? 2 : 1;
+const freePoints = () => 9 - ranks.reduce((sum,n)=>sum+n+(n===3?1:0),0);
 function requirements(i) {
   const skill = skills[i], rank = ranks[i], next = rank+1;
   const previous = !rank && i>0;
   const ready = !previous || ranks[i-1]>0;
-  const points = freePoints();
+  const points = freePoints(), cost = rankCost(next);
   const need = previous ? skills[i-1].name + ' · 1. stopnja' : skill.name + ' · '+rank+'. stopnja';
   const condition = (met,label) => `<li class="${met?'met':'missing'}">${met?'✓':'×'} <span>${label}</span></li>`;
   resetLight();
   upgrade.innerHTML = `<form method="dialog">
     ${stamp(i)}${ornament('Pogoji za '+next+'. stopnjo')}
     <h2 id="up-title">${skill.name}</h2>
-    <ul>${condition(ready,need)}${condition(points>0,'1 točka veščin')}</ul>
+    <ul>${condition(ready,need)}${condition(points>=cost,cost===2?'2 točki veščin':'1 točka veščin')}</ul>
     <p>Na voljo <b>${points}</b> · ${next===3?'Odkleneš karto veščine.':'Najvišja stopnja je 3.'}</p>
     <div><button value="cancel">Prekliči</button>
-    <button class="confirm" value="confirm" ${ready && points>0?'':'disabled'}>${rank?'Nadgradi':'Nauči se'}</button></div>
+    <button class="confirm" value="confirm" ${ready && points>=cost?'':'disabled'}>${rank?'Nadgradi':'Nauči se'}</button></div>
   </form>`;
   upgrade.returnValue = '';
   upgrade.onclose = () => {
-    if (upgrade.returnValue !== 'confirm' || !ready || !points || ranks[i]!==rank) return;
+    if (upgrade.returnValue !== 'confirm' || !ready || points<cost || ranks[i]!==rank) return;
     ranks[i] = next;
     if (next === 3) {
       show(i+1,true);
