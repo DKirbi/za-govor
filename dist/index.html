@@ -3264,7 +3264,7 @@ function setLook(v) { LOOK = v === 'svetlo' ? 'svetlo' : 'temno'; try { localSto
 applyLook();
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.47.1", "stage": "zaprta alfa", "commit": ""};
+const BUILD = {"version": "0.48.0", "stage": "zaprta alfa", "commit": ""};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
@@ -7298,7 +7298,7 @@ function fitDeck() {
     const [full, tight] = deckRef(deck), room = document.body.classList.contains('tight') ? tight : full, grid = deck.querySelector('.cwgrid:not(.wgrid)');
     deck.style.setProperty('--deck', full + 'px'); deck.style.setProperty('--deck-tight', tight + 'px');
     // a crossword with many rows gets smaller cells before it pushes the scene
-    for (let c = grid ? parseInt(getComputedStyle(grid).getPropertyValue('--cell'), 10) : 0; c > 24 && deck.getBoundingClientRect().height > room + 1; c--) grid.style.setProperty('--cell', (c - 1) + 'px');
+    for (let c = grid ? parseInt(getComputedStyle(grid).getPropertyValue('--cell'), 10) : 0; c > 22 && deck.getBoundingClientRect().height > room + 1; c--) grid.style.setProperty('--cell', (c - 1) + 'px');
     return;
   }
   if (S.screen !== 'battle' || !B || B.cw || B.over || !HEROES.length) return;

@@ -36,14 +36,23 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
-## 0.47.1 — 23 Dec 2026 · zaprta alfa · The hero choice stands still
+## 0.48.0 — 23 Dec 2026 · zaprta alfa · One width, bigger letters, a sepia light mode
 
-Branch `fix/hero-pick-shift`. Game Director, 23 Dec 2026: the middle of the screen and the heights stay the same.
+Branch `feat/one-width-light-mode`. Game Director, 23 Dec 2026.
 
-- **Fullscreen keeps its scale:** *Kdo gre na pot?* shrank to its unscaled size at the first choice of another hero.
-- **One height for every hero:** the panel is as tall as the tallest of the fifteen characters needs, on a computer and on
-  phones, so the buttons and the cards no longer jump between heroes with one, two or three special effects.
-- **The middle stays in the middle:** where the scrollbar takes up room, a page that scrolls sat half its width to the left.
+- **One screen width everywhere on a computer.** The window alone sets the column's width and scale, and every screen follows
+  it: the menu pages, the hero choice, the road, battles, Svetišče, the gods, Veščine, the events and the ending. Before, each
+  screen was scaled by its own content (fullscreen 1920×1080: 760 px on Svetišče, 984 on the road, 1404 at a chest), and the
+  hero choice lost its scale at the first click. A page with a scrollbar keeps the same middle.
+- **Nothing jumps:** the hero panel has one height for all fifteen characters; in a battle the scene and the deck stay put when
+  a crossword opens or a hero joins. A short window gets a compact board; the scene gives up sky before anything is scaled.
+- **Bigger letters in the mesh:** 78 px tiles with 44 px letters (62 and 27 before); 64 and 36 px in a short window.
+- **Light keycaps,** and Enter is the picture of the return key.
+- **Svetli prikaz** (*Nastavitve → Zaslon*): sepia paper with the gold buttons; letters and keycaps turn dark on light and light
+  on dark. The painted scenes and cards stay as they are. Remembered.
+- **Notifications stand above the buttons,** never on them; on the hero and god screens in a row of their own.
+- **Piranske soline:** the sky no longer shows between the pans. The holes in the water are filled with its own paint
+  (`whole` in `tools/art_folk_parallax.py`).
 
 ## 0.47.0 — 23 Dec 2026 · zaprta alfa · The folk theatre: painted battle animations
 

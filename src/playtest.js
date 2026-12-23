@@ -386,7 +386,7 @@ function fitDeck() {
     const [full, tight] = deckRef(deck), room = document.body.classList.contains('tight') ? tight : full, grid = deck.querySelector('.cwgrid:not(.wgrid)');
     deck.style.setProperty('--deck', full + 'px'); deck.style.setProperty('--deck-tight', tight + 'px');
     // a crossword with many rows gets smaller cells before it pushes the scene
-    for (let c = grid ? parseInt(getComputedStyle(grid).getPropertyValue('--cell'), 10) : 0; c > 24 && deck.getBoundingClientRect().height > room + 1; c--) grid.style.setProperty('--cell', (c - 1) + 'px');
+    for (let c = grid ? parseInt(getComputedStyle(grid).getPropertyValue('--cell'), 10) : 0; c > 22 && deck.getBoundingClientRect().height > room + 1; c--) grid.style.setProperty('--cell', (c - 1) + 'px');
     return;
   }
   if (S.screen !== 'battle' || !B || B.cw || B.over || !HEROES.length) return;
