@@ -36,6 +36,38 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.47.0 — 23 Dec 2026 · zaprta alfa · The folk theatre: painted battle animations
+
+Branch `feat/folk-combat-motion`, with Codex's studies (PR #87). Game Director, 23 Dec 2026. How it works:
+`docs/combat-stage.md`.
+
+- **Every skill has its own scene:** 45 for the fifteen heroes. The attacker stays planted; one sword and one club land on
+  whoever is really struck, and clouds, notes, waves, roots and suns cross the stage. Krpan throws sacks of salt.
+- **Enemies, bosses and gods too:** a scene for each action of the eleven enemies and the six gods as challengers. The
+  Lintvern's breath, Vrtinec and Ognjeni vihar build up with the real charge and vanish when it is broken.
+- **The numbers land with the blow,** and a beaten enemy falls then. Health, targets, damage and turns are unchanged.
+- **Out:** the jump forward, the blinking target and the white flash (they stay with reduced motion and *?liki=piksel* off
+  the stage). *Liki in karte* plays the same scenes.
+
+## 0.46.0 — 23 Dec 2026 · zaprta alfa · Codex's signature paintings, the collection, no cards over a battle
+
+Branch `feat/card-collection`. Game Director, 23 Dec 2026.
+
+- **No card over a battle any more.** Painted cards show only when a hero is met and when a signature card is won. The
+  damage and healing numbers stay; what they leave out floats over the actor: a bonus with its badge, or the name of an
+  action without a number (*Uspavanka*, *Poplava*). Supersedes the battle cards of 26 Nov and 6 Dec.
+- **Signature cards have their own paintings:** all 45, portrait, from Codex (PR #85), with his hand-traced **shine** that
+  sweeps over the focal thing of each card (`src/foil.js`). With reduced motion it is a still, faint tint.
+- **Nasprotniki:** each opponent shows its painting, and *Odpri karto* opens the card: the attacks in front, the folklore
+  and a hint for the battle on the back. It opens once the opponent is beaten, as before. Jaga baba and Črni pes are
+  painted but not in the game yet; they stand under *Še prihajajo*.
+- **Predmeti,** a new tab in *Dosežki in junaki*: a card for each of the 25 items, open once the item was found or bought
+  on a journey (counted from this version on).
+- **Texts** of the cards are Codex's (`data/collection.json`), corrected where the game has changed since: Povodni mož and
+  the Lintvern challenge on the letter wheel, not with a lock crossword. Names, prices and effects come from `world.json`.
+- **Out:** the 45 landscape skill paintings and the hand-made SVG boards are no longer in the build. The page is 25.1 MB
+  (22.8 MB before).
+
 ## 0.45.0 — 22 Dec 2026 · zaprta alfa · The hero's deck: a portrait hero card and three signature cards
 
 Branch `feat/hero-card-tabs`, PR #85. Game Director's reviews of 22 Dec. (0.44.0 is PR #84.)
