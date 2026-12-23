@@ -60,7 +60,7 @@
       "order": 3,
       "file": "art/exports/environments/peca-ljudska/distant-hills.webp",
       "width": 1986,
-      "height": 84,
+      "height": 145,
       "x": -990,
       "y": 220,
       "alpha": true,
@@ -76,6 +76,7 @@
       ],
       "fit": "fill",
       "mirrored": "left side",
+      "floor": 0.5,
       "sink": 30
     },
     {

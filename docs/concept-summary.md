@@ -100,10 +100,12 @@ The roster summary below is the high-level direction; it is not a substitute for
 
 ## Title and name (12 Nov 2026)
 - **Name:** *Za govor!*, with an exclamation mark (tab title, start screen, credits, Android app name). In running Slovene text it is set in italics: *Za govor!* je nastal …
-- **Wordmark:** hand-drawn pixel letters (149 × 39 art px): gold-to-ember bands, a white top edge, a 3 px dark-ember extrusion, dark outline; the dot of the exclamation mark is a red lect heart. Under it a parchment ribbon with its own tiny pixel font: *Besedna igra s slovansko mitologijo*. Both stand still.
-- **Scene** (480 × 160, reference: the Evoland title): dusk over a Slovene valley. Triglav in the middle with the sun setting behind it, the Julian Alps, a lake with an island church, a linden framing the left, a kozolec (toplar) on the right, a kres (bonfire) with two people in the middle of the shore where the path ends, stars and a crescent moon.
-- **Motion (calmed down after feedback, 12 Nov evening):** the wordmark and ribbon are static, with a slowly breathing warm glow behind them. The kres flickers slowly and its embers rise; some are carried higher, past Triglav, and fade behind the wordmark. Clouds and mist barely creep (one pixel every few seconds, seamless loop), stars and the light on the water fade gently, a few fireflies and linden leaves. Whatever travels moves in whole art pixels; reduced motion shows a still picture.
-- **Layout:** full window width at a whole-number scale (2× phone, 3× at 1280 px, 4× at 1920 px); the bottom fades into the dark page so the menu keeps its contrast. On the start menu it sits on top, takes at most 56% of the screen height (the faded bottom is cropped first) and the menu items start inside its faded bottom, so all of them fit on a 1280×800 screen and on a phone. `titleStage({ maxVh })` in `src/title.js`.
+- **Start screen (IMPLEMENTED in 0.44.0, 22 Dec 2026; supersedes the pixel scene of 12 Nov):** Codex's folk-art menu redesign (PR #83), masters and handoff in `docs/art-benchmarks/folk-title-menu`.
+- **Wordmark:** Georgia Bold in cream with an ember edge (Gelasio Bold where Georgia is missing); the dot of the exclamation mark is a red lect heart. Under it a folded parchment ribbon: *Besedna igra slovenskih pripovedk*.
+- **Scene:** a painted dusk over a Slovene lake: Triglav in the middle, the island church, a linden on the left, a kozolec on the right, three travellers at a fire, stars and a crescent moon.
+- **Motion:** one 24-second loop for clouds, lake reflections, stars, fire and embers; the pointer shifts it slightly and a tap on the lake makes a ripple. The wordmark stands still; the ribbon sways by a pixel. Reduced motion shows a still picture.
+- **Layout:** full window width, at most 56% of the screen height; it gives way so that the menu fits on a 1280×800 screen and on a phone. `titleStage({ maxVh })` in `src/title.js`.
+- **OPEN:** the loading screen still has the pixel wordmark and road.
 
 ## Audio (11 Nov 2026)
 - **What Words for Evil used:** its credits list music by Kevin MacLeod (incompetech.com) — calm royalty-free tracks; no separate sound-effects credit is listed. Reviews describe the soundtrack as calm, changing with the region.

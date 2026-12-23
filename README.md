@@ -1,6 +1,6 @@
 # Za govor!
 
-<p><img src="docs/images/title.gif" alt="Title screen: the gold pixel wordmark Za govor! with a red heart as the dot, a ribbon reading Besedna igra s slovansko mitologijo, over Triglav at dusk; a lake with an island church, a linden, a kozolec and a bonfire in the middle whose sparks rise towards the title" width="720"></p>
+<p><img src="docs/images/title.png" alt="Start screen: the wordmark Za govor! with a red heart as the dot and a ribbon reading Besedna igra slovenskih pripovedk, over a painted dusk with Triglav, a lake with an island church, a linden, a kozolec and three travellers at a fire; the main menu below" width="720"></p>
 
 **A Slovene word-puzzle RPG with heroes from Slavic mythology and Slovene folklore.** Walk
 across Slovenia from Ptuj to Ljubljana castle, chain letters into Slovene words to make
@@ -537,7 +537,8 @@ The generated data files are committed, so this is all you need. To regenerate t
 python3 tools/build_lexicon.py ~/Downloads/SlovenianResource   # word list -> data/lexicon.bin (~1.5 min the first time)
 python3 tools/xref_sources.py ~/Downloads/SlovenianResource    # what each dictionary has that the game does not accept
 python3 tools/cluebank.py     # crossword clues   -> data/clues.json (validates every clue on every level)
-python3 tools/art_title.py    # title scene       -> src/art-title.js (--preview writes test-output/title-scene.png)
+python3 tools/art_title_folk.py # painted title scene -> art/exports/title/
+python3 tools/art_title.py    # the loading screen's pixel wordmark (the old title scene) -> src/art-title.js
 python3 tools/art_loader.py   # loading screen    -> src/art-loader.json (--preview writes test-output/loader-preview.png)
 python3 build.py
 ```
@@ -588,7 +589,7 @@ CHROME_PATH=/path/to/chrome npm test      # if Chrome isn't found automatically
 | `tests/flow.test.js` | Hero screens keep the way on in view (also on a 360×640 phone), stops name their puzzle, the signpost walks on by itself, an ambush is announced, *Kako igrati* ends in the menu |
 | `tests/journey.test.js` | The road: the first hero, three heroes per journey (Ptuj and two random regions, each place favouring its own hero), only a hero who joins is unlocked, XP only from beaten enemies, levels bring skill points and heal fully, *Znanje* sets the losing rules, *Veščine* at the well (learn, stopnja 2 and 3, never past 3), a word fires the strongest skill the hero knows, a higher stopnja hits harder, the hero screen's *Veščine* button and the unannounced tap-to-demo, wells that heal but no longer raise the fallen, the chest's gold and item, the pedlar's four things each sold once, a battle's little gold, potions, three shrines per journey each of another god, *Svetišče* with the god's sign (never the god), the prayer's answer and gift, Perun coming for the challenge as the ending is left, his chain of lightning, the god's last word, unlock, raised heroes and next-journey gift, a party god's godly version (not struck by the party god, a point and XP when beaten), heroes with points glowing on the road, the three difficulties (enemy health, withdrawing on Lahka, the end on Srednja, the fallen leaving on Težka), a full party swap, spikes that only hurt (spread over the heroes, never fatal), every hero's three skills at stopnja 3, and the dragon |
 | `tests/lexicon.test.js` | The word list in the browser: over a million forms accepted and a common part suggested, the 217-word coverage set accepted and its non-words (Croatian, English, made up) refused, the reported words (*jasa*, *loj*, *runa*, *seks*) and *ritem*/*ritual*/*riti*, vulgar words accepted but never suggested, mythology names, *deny.json*, non-standard forms, base forms (*ljudje* → *človek*), headwords Sloleks lacks (*zborišča*, *sedemkotnik*), and at 4× slower CPU a mesh walk under 50 ms and a lookup under 20 µs |
-| `tests/title.test.js` | The title scene: the *Za govor!* heading and tab title, whole-number scaling (3× at 1280 px, 4× at 1920, 2× on a phone), square wordmark pixels, full width with no sideways scrolling (also at an odd width), starting at the top of the page (below a phone's status bar), room left for the menu, the wordmark standing still, sparks rising in whole art pixels and not restarting when the start screen is rebuilt, a still picture with reduced motion |
+| `tests/title.test.js` | The painted title scene: the *Za govor!* heading and tab title, painting, flame and fallback font loaded, full width with no sideways scrolling, starting at the top of the page (the sky continues under a phone's status bar, the wordmark below it), the wordmark standing still, the lake moving, a ripple on the lake and none on the bank, the loop not restarting when the start screen is rebuilt, one drawing loop at a time, wide windows, a still picture with reduced motion |
 | `tests/desktop.test.js` | A keyboard playthrough: c/s/z are not accepted for č/š/ž, first battle, result and hero screens, chest, finisher, the Lintvern's breath and his second health-bar event typed on the letter wheel, ambush (the crosswords on Kolo črk, typed letters and Enter), rock slide, and no console errors anywhere |
 | `tests/parallax.test.js` | Codex's folk parallax packs (variant B of all ten regions): built and decoded; the lane at exactly 1.0; no layer slower than the one behind it; layers at 0.2 or faster tile; no slice floats over the lane (far layers never show between a slice and the lane's top, measured over many scroll positions); every hill and mountain stands on land (no sky under a layer's base in more than 1 % of columns; trees and Piran's sky-lit salt pans aside); the wooded regions' passing trees (Triglav, Peca, Trnovski gozd, Ljubljanski grad) in front of the walking party, faded while it stands, never in battle; after a known walk every tiling layer moved by distance × speed; in battle every actor stands on the painted lane and front layers stay under the feet, on a desktop and a phone; layers that stand on one another share a speed |
 | `tests/parallax-phone.test.js` | The ten folk packs on four phone screens (360×640, 390×844, 412×915 portrait, 844×390 landscape) while the game itself walks the party: every tiling layer moves frame by frame by the walked distance × its speed; chests, enemies and the signpost keep their place on the painted lane; the heroes stay put on screen, run, and keep their feet on the lane, whose top does not jump; front layers never cover a foot; no hole behind the layers (magenta check) at the start, middle and end of each region and in battle; seamless tiles, and ground and water bands without a gap where they repeat; only the clouds drift, at their rate. Writes start/middle/end/battle screenshots per screen (about 9 minutes; `ZG_REGIONS=piran,grad` and `ZG_SCREENS=360x640` run some) |
@@ -630,9 +631,9 @@ za-govor/
 │   ├── art-extra.js          # generated pixel art (tools/art_extra.py)
 │   ├── art-folk.js           # generated: Codex's painted sprites (tools/art_folk_sprites.py)
 │   ├── folk.js               # lays them over the pixel art; ?liki=piksel shows the pixel art
-│   ├── art-title.js          # generated title art: scene layers, wordmark, ribbon (tools/art_title.py)
+│   ├── art-title.js          # generated pixel title art; only its wordmark is used, on the loading screen (tools/art_title.py)
 │   ├── art-loader.json       # generated loading-screen road: sky, mountains, forest, road (tools/art_loader.py)
-│   ├── title.js              # the title scene: whole-pixel scaling, sparks, fireflies, layout
+│   ├── title.js              # the painted title scene: layout, moving clouds and lake, ripples
 │   ├── title.css             # the title scene's layers and motion
 │   └── game.css              # styles, desktop and phone layouts
 ├── android/                  # Capacitor 8 Android project (npm run android:open)
@@ -665,7 +666,8 @@ za-govor/
 │   ├── meanings_sheet.py     # Kaj pomeni? requests → the Sheet's Pomeni tab → data/meanings.json (docs/meanings-sheet.md)
 │   ├── cluebank.py           # the three clue banks; validates and builds data/clues.json
 │   ├── art_extra.py          # draws the new heroes, road objects, item icons, backgrounds and knowledge-level figures (needs Pillow)
-│   ├── art_title.py          # draws the title scene, the Za govor! wordmark and its ribbon (needs Pillow)
+│   ├── art_title.py          # draws the old pixel title scene; its wordmark is on the loading screen (needs Pillow)
+│   ├── art_title_folk.py     # game copies of Codex's painted title scene and the wordmark's fallback font (needs Pillow)
 │   ├── art_loader.py         # draws the loading screen's dusk road in four parallax layers (needs Pillow)
 │   ├── art_folk_parallax.py  # game layers (WebP) of Codex's ten folk parallax studies, their manifests and placement
 │   ├── art_folk_sprites.py   # game copies of Codex's painted heroes, gods, enemies, objects, items and signs; the large Lintvern

@@ -146,7 +146,7 @@ run(async () => {
         await sleep(300);
         const meta = await ev(pid => { const Z = window.__ZG, R = Z.S.run, sc = document.querySelector('.scene'), P = Z.BGX.packs[pid];
           return { pbg: sc.classList.contains('pbg'), W: sc.clientWidth, H: sc.clientHeight, endX: R.endX, stops: R.stops.map(s => s.x), k: Z.S.mobile ? 0.62 : 1,
-            s: Math.max(sc.clientHeight / P.canvas.h, sc.clientWidth / P.canvas.w),
+            s: sc.clientHeight / P.canvas.h,
             layers: P.layers.map(l => ({ id: l.id, speed: l.speed, tileX: l.tileX, front: !!l.front, passing: !!l.passing, stand: l.stand, drift: l.drift || 0, w: l.w, scale: l.scale || 1 })) }; }, pid);
         check(meta.pbg, `${tag}: the folk pack draws the road`);
         // trees the party walks past (`passing`) are meant to cover it while it walks: not part of the feet rule

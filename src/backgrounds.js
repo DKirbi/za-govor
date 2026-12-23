@@ -97,8 +97,8 @@ function bgLayers(scene, key, where) {
   if (where !== 'travel') { bgPlace(M, null, 0, performance.now()); BG_STILL.add(M); }   // the road places its layers in layoutTravel
   return M;
 }
-// Where each layer's picture sits. The pack's canvas is fitted to the scene: to its height, or to its width when the
-// scene is wider than the canvas (a short window), then kept on the scene's bottom, where the actors stand. Every
+// Where each layer's picture sits. The pack's canvas is fitted to the scene: to its height, or (a pack without `whole`) to
+// its width when the scene is wider than the canvas, then kept on the scene's bottom, where the actors stand. Every
 // layer is registered on that canvas (x, y and its own scale, in canvas pixels) and the canvas is centred, as in battle.
 // camX = how far the walk has gone in CSS pixels (travel): a tiling layer scrolls camX × its speed; a layer that does
 // not tile pans once across the region with progress, from the centre towards its right edge × its pan (1 = all the
@@ -130,10 +130,11 @@ function bgPlace(M, camX, progress, now) {
   const sc = M.scene, W = sc.clientWidth, H = sc.clientHeight;
   if (!H || !W) return;
   M.floor = floorLayer(M.P) ? actorFloor(sc, floorNeck(M.P)) : null;
-  // focusY: where a scene wider than the view crops it (1 = keeps its bottom, as before; less keeps more of the top, so a
-  // wide desktop scene still shows the landmark — the ground follows the actors' feet anyway)
-  const P = M.P, s = Math.max(H / P.canvas.h, W / P.canvas.w), cw = P.canvas.w * s, c0 = (W - cw) / 2;
-  let oy = (H - P.canvas.h * s) * (P.focusY ?? 1);
+  // whole (the folk packs; Game Director, 23 Dec 2026: the whole sky visible): always the canvas's full height, from the
+  // top of the sky to the road, as on a phone. A computer's scene is wider than 16:9, more so in a short window; until
+  // then the canvas was enlarged to its width and up to half of the height was cut off. The tiling layers fill the sides.
+  const P = M.P, s = P.whole ? H / P.canvas.h : Math.max(H / P.canvas.h, W / P.canvas.w), cw = P.canvas.w * s, c0 = (W - cw) / 2;
+  let oy = H - P.canvas.h * s;
   // Keep the three landings level with the promenade when a high battle row lifts the promenade.
   const bank = M.floor && M.key === 'ljubljanica' && P.layers.find(L => L.id === 'promenade');
   let bankSpeed, pan;
@@ -170,6 +171,11 @@ function bgPlace(M, camX, progress, now) {
     // the party always walks between them, never over their roots): its tile's bottom sits `root` canvas pixels under
     // the scene's bottom edge on any screen, so it is always nearer than the party
     if (L.root != null) y = H - L.h * k * s + L.root * s;
+    // a sky that does not repeat, in a scene wider than the canvas: enlarged to the scene's width from its top edge
+    if (P.whole && !L.tileX && L.w * k >= P.canvas.w && tw < W) {
+      el.style.backgroundSize = `${W}px ${Math.round(L.h * W / L.w)}px`; el.style.backgroundPosition = '0px 0px'; el.style.imageRendering = 'auto';
+      return;
+    }
     el.style.backgroundSize = `${tw}px ${Math.round(L.h * k * s)}px`;
     el.style.backgroundPosition = `${Math.round(x)}px ${Math.round(y)}px`;
     if (L.stand != null) { el.style.backgroundRepeat = 'repeat'; el.style.clipPath = `inset(${Math.max(0, Math.round(y))}px 0 0 0)`; }

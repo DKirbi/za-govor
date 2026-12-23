@@ -9,7 +9,8 @@ background packs a demo player can see (the default pack of each region on its r
 
 Inputs:  src/index.src.html (template), src/game.css + src/title.css,
          src/loader.css + src/art-loader.json (the loading screen in the page's first bytes, art from tools/art_loader.py;
-           its heroes, kažipot and wordmark are taken from src/game.js, src/art-extra.js and src/art-title.js),
+           its heroes, kažipot and wordmark are taken from src/game.js, src/art-extra.js and src/art-title.js; the pixel
+           wordmark lives on only there),
          src/game.js (battles, crosswords, events) with generated/added parts spliced in:
            src/lexicon.js (reads the word list) at the top,
            src/art-extra.js (pixel art from tools/art_extra.py), src/art-folk.js + src/folk.js (Codex's painted sprites laid
@@ -29,7 +30,8 @@ Inputs:  src/index.src.html (template), src/game.css + src/title.css,
            src/cards.js (the hero's deck: the hero's card and the three signature cards),
            src/wheel.js (Kolo črk: every crossword on a letter wheel, and the Nastavitve choice),
            src/bosses.js (bosses' health bars and timed letter-wheel events),
-           src/art-title.js + src/title.js (the "Za govor!" title scene, art from tools/art_title.py),
+           src/title.js (the painted "Za govor!" title scene; its pictures and font from art/exports/title,
+             tools/art_title_folk.py, inlined as base64),
          data/lexicon.bin (word list from tools/build_lexicon.py, inlined as base64),
          data/clues.json (crossword clue bank), data/world.json (regions and items of the journey),
          data/words.json (words of each region: chests, rock slides, themes), data/meanings.json (word meanings)
@@ -189,7 +191,7 @@ def background_packs():
                            'src': f'data:{mime};base64,' + base64.b64encode(raw).decode('ascii')})
             size += len(raw)
         packs[pid] = {'name': pc.get('name') or man.get('name') or pid, 'version': man.get('version', ''), 'status': man.get('status', 'draft'),
-                      'canvas': {'w': cw, 'h': ch}, 'hideRoad': bool(pc.get('hideRoad')), **({'focusY': pc['focusY']} if 'focusY' in pc else {}), 'layers': layers}
+                      'canvas': {'w': cw, 'h': ch}, 'hideRoad': bool(pc.get('hideRoad')), 'whole': bool(pc.get('whole')), 'layers': layers}
         fmt = ' WebP' if all(L['src'].startswith('data:image/webp') for L in layers) else ''
         notes.append(f"background pack {pid}: {len(layers)} layers, {cw}×{ch}, {size // 1024} KB{fmt}, status {packs[pid]['status']}"
                      + (' — large for a single-file build' if size > 1536 * 1024 else ''))
@@ -276,10 +278,21 @@ for name, text in data.items():
     assert '</script' not in text, f'{name} would close its <script> tag'
 
 js = read('src/game.js')
-for mark, rels in (('/*__LEXICON__*/', ['src/lexicon.js']), ('/*__ART_EXTRA__*/', ['src/art-extra.js', 'src/art-folk.js', 'src/folk.js', 'src/art-title.js']),
+for mark, rels in (('/*__LEXICON__*/', ['src/lexicon.js']), ('/*__ART_EXTRA__*/', ['src/art-extra.js', 'src/art-folk.js', 'src/folk.js']),
                    ('/*__JOURNEY__*/', ['src/journey.js', 'src/backgrounds.js', 'src/playtest.js', 'src/mobile.js', 'src/credits.js', 'src/report.js', 'src/stats.js', 'src/menu.js', 'src/effects.js', 'src/progression.js', 'src/skills.js', 'src/shrines.js', 'src/save.js', 'src/achievements.js', 'src/cards.js', 'src/wheel.js', 'src/bosses.js', 'src/title.js'])):
     assert js.count(mark) == 1, f'{mark} must appear exactly once in src/game.js'
     js = js.replace(mark, ''.join(read(rel) for rel in rels))
+
+# The painted title scene (src/title.js, src/title.css): the picture, the flame poses and the wordmark's fallback font
+def title_uri(name, mime):
+    return f'data:{mime};base64,' + base64.b64encode((root / 'art/exports/title' / name).read_bytes()).decode('ascii')
+
+
+assert js.count("/*__TITLE_PAINT__*/ {}") == 1, '/*__TITLE_PAINT__*/ {} must appear exactly once in src/title.js'
+js = js.replace("/*__TITLE_PAINT__*/ {}", json.dumps({'land': title_uri('landscape.webp', 'image/webp'), 'fire': title_uri('fire.webp', 'image/webp')}))
+title_css = read('src/title.css')
+assert title_css.count('/*__TITLE_FONT__*/') == 1, '/*__TITLE_FONT__*/ must appear exactly once in src/title.css'
+title_css = title_css.replace('/*__TITLE_FONT__*/', title_uri('gelasio-bold.woff2', 'font/woff2'))
 
 # The version shown in the game (start screen, O igri, missing-word reports): package.json is the one source.
 # "version" follows semantic versioning (see CHANGELOG.md); "config.stage" is the release stage players see.
@@ -328,7 +341,7 @@ def loader_css():
     return css
 
 
-out = template.replace('/*__LOADER_CSS__*/', loader_css()).replace('/*__CSS__*/', read('src/game.css') + read('src/title.css'))
+out = template.replace('/*__LOADER_CSS__*/', loader_css()).replace('/*__CSS__*/', read('src/game.css') + title_css)
 for mark, text in data.items():
     out = out.replace(mark, text)
 out = out.replace('/*__JS__*/', js)

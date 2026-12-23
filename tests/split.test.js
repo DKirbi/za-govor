@@ -59,6 +59,32 @@ run(async () => {
     check(!errors.length, 'fullscreen: no page or console errors', errors.join(' | '));
   }
 
+  // ---- the whole painting shows, from the top of the sky to the road, however short the window (Game Director, 23 Dec 2026)
+  for (const [w, hgt] of [[1069, 1132], [1440, 800], [1280, 720]]) {
+    const { page, errors } = await openGame({ width: w, height: hgt });
+    const bad = await page.evaluate(async () => {
+      const Z = window.__ZG, out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+      Z.newRun('krpan');
+      for (let i = 0; i < Z.WORLD.regions.length; i++) {
+        Z.enterRegion(i);
+        for (const where of ['travel', 'battle']) {
+          if (where === 'travel') Z.go('travel'); else Z.stopBattle(Z.S.run.stops.find(s => s.enemies && !s.done));
+          await wait(200);
+          const key = Z.WORLD.regions[i].bg, sc = document.querySelector('.split > .scene'), P = Z.BGX.packs[Z.BGX.tests[key].variants.B], s = sc.clientHeight / P.canvas.h;
+          for (const L of P.layers) {
+            const st = sc.querySelector(`[data-layer="${L.id}"]`).style, y = parseFloat(st.backgroundPositionY), tw = parseFloat(st.backgroundSize);
+            const placed = L.stand != null || L.below != null || L.root != null || (key === 'ljubljanica' && where === 'battle');   // these follow the feet or the bottom edge
+            if (!placed && Math.abs(y - L.y * s) > 1) out.push(`${key} ${where} ${L.id}: top at ${y}, not ${Math.round(L.y * s)}`);
+            if (/^sky/.test(L.id) && (y > 0 || (!L.tileX && tw < sc.clientWidth))) out.push(`${key} ${where} ${L.id}: does not cover the scene`);
+          }
+        }
+      }
+      return out;
+    });
+    check(!bad.length, `${w}×${hgt}: every region shows its whole painting, on the road and in battle`, bad.slice(0, 6).join(' | '));
+    check(!errors.length, `${w}×${hgt}: no page or console errors in any region`, errors.join(' | '));
+  }
+
   // ---- a phone: the road is as tall as the screen, like the battle, and its header has the battle's two rows
   {
     const { page, errors, shot } = await openGame({ phone: true });
