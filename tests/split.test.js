@@ -69,7 +69,8 @@ run(async () => {
         Z.enterRegion(i);
         for (const where of ['travel', 'battle']) {
           if (where === 'travel') Z.go('travel'); else Z.stopBattle(Z.S.run.stops.find(s => s.enemies && !s.done));
-          await wait(200);
+          // the layers follow a new scene size on the next drawn frame, which can be late on a busy machine
+          await wait(200); for (let n = 0, H = -1; n < 20 && H !== (H = document.querySelector('.split > .scene').clientHeight); n++) { await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); await wait(30); }
           const key = Z.WORLD.regions[i].bg, sc = document.querySelector('.split > .scene'), P = Z.BGX.packs[Z.BGX.tests[key].variants.B], s = sc.clientHeight / P.canvas.h;
           for (const L of P.layers) {
             const st = sc.querySelector(`[data-layer="${L.id}"]`).style, y = parseFloat(st.backgroundPositionY), tw = parseFloat(st.backgroundSize);
