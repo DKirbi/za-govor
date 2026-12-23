@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Za govor! · Folk theatre</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#1f1618;--gold:#ffce7f;--dim:#b3b6c4;--line:#393c49;--tint:#ffcc7b;--wash:#53311e}
+body{margin:0;color:#ffefcf;background:radial-gradient(ellipse at 50% 10%,#503931,transparent 70%),var(--ink);min-height:100vh;font:15px system-ui,sans-serif}
+body.bells{--tint:#ffce7f;--wash:#493427}
+main{width:min(920px,95vw,110vh);margin:auto;padding:clamp(12px,3vh,32px) 0}
+header,.row,.transport,.switch,.hero,.mode{display:flex;align-items:center}
+header{gap:12px;margin:0 2px 20px}
+h1{font:bold italic 29px Georgia,serif;letter-spacing:-1px;margin:0}
+header>svg{color:var(--gold);width:32px;height:32px}
+.sub{font-size:11px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;margin-left:4px;border-left:1px solid #525769;padding:4px 0 4px 16px}
+button{color:inherit;background:none;border:0;cursor:pointer;font:inherit;touch-action:manipulation;transition:background .15s,color .15s}
+button:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:2px}
+button:hover{background:#ffffff0b}
+.switch{margin-left:auto;background:#11141dbb;padding:3px;border-radius:9px}
+.mode{border-radius:7px;gap:7px;font-size:13px;font-weight:600;padding:9px 13px;color:var(--dim)}
+.mode[aria-pressed=true]{color:var(--gold);background:#38333a}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.frame{border:1px solid #625748;border-radius:16px;box-shadow:0 16px 35px #0a0c1440;overflow:hidden;background:#151923}
+.stage{display:block;width:100%;padding:0;position:relative}
+canvas{width:100%;display:block}
+.transport{gap:10px;padding:8px 14px;min-height:58px}
+.icon{display:grid;place-items:center;min-width:36px;height:38px;border-radius:50%;color:#e6ded5}
+#play{background:var(--gold);color:#2e2627;width:38px}
+#play svg{fill:currentColor}
+input{width:100%;min-width:32px;accent-color:var(--tint);cursor:pointer;height:28px}
+#time{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap;margin:0 5px}
+#speed{font-weight:bold;font-size:13px;min-width:49px;padding:7px;border:1px solid var(--line);border-radius:7px}
+#sound[aria-pressed=true]{color:var(--tint)}
+.row{gap:16px;margin:14px 0}
+.hero{font: bold 22px Georgia,serif;gap:7px;color:var(--dim);border-bottom:2px solid transparent;padding:4px 12px 7px 3px}
+.hero[aria-pressed=true]{border-color:var(--tint);color:var(--tint)}
+.portrait{width:42px;height:44px;background-size:200% 100%;image-rendering:auto}
+#cycle{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--dim);padding:10px;border-radius:7px}
+#cycle[aria-pressed=true]{color:var(--tint);background:var(--wash)}
+#skills{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.skill{background:#32252a;border:1px solid var(--line);border-radius:11px;padding:9px;display:grid;align-items:center;grid-template-columns:42% 1fr;gap:4px 12px;text-align:left}
+.skill img{grid-row:span 2;width:100%;border:1px solid #663a1e;border-radius:4px}
+.skill b{font:bold 20px Georgia,serif}
+.skill small{font-size:12px;color:var(--dim)}
+.skill[aria-pressed=true]{background:var(--wash);border-color:var(--tint)}
+.skill[aria-pressed=true] b{color:var(--tint)}
+[hidden]{display:none!important}
+#test{text-align:center}
+#clue{font:bold 19px Georgia,serif;margin:20px auto 10px}
+#grid{display:grid;grid-template-columns:repeat(9,1fr);width:min(88vw,322px);margin:auto;gap:3px}
+#grid span,#letters button{display:grid;place-items:center;border-radius:4px;font-weight:bold;aspect-ratio:1}
+#grid span{background:#363c4d;color:#ced1de}
+#grid .key{background:#574336;color:var(--gold)}
+#grid .current{outline:2px solid var(--gold);background:var(--gold);color:var(--ink)}
+#grid .miss{background:#fe8877}
+#letters{display:flex;gap:7px;margin:15px auto 4px;justify-content:center}
+#letters button{width:min(13vw,49px);background:#ffdfaa;color:#27212a;font-size:19px;border-bottom:3px solid #b3834d}
+#letters .again{width:auto;aspect-ratio:auto;padding:9px 16px;font-size:15px}
+footer{color:var(--dim);font-size:13px;text-align:center;line-height:1.5;margin:16px 4px 0}
+@media(min-width:681px){
+ main:has(#test:not([hidden])){width:min(920px,95vw,87vh);padding-top:12px}
+ #test:not([hidden]){display:grid;grid-template-columns:1fr 1fr;align-items:center;margin-top:18px}
+ #grid{grid-row:1/3;width:min(34vw,34vh,322px)}
+ #clue{align-self:end}
+ #letters{align-self:start}
+ #letters button{width:min(4.5vw,5.4vh,49px)}
+}
+@media(max-width:680px){
+ main{width:96vw}header{margin-bottom:12px;gap:6px}header>svg{width:24px}h1{font-size:23px}
+ .sub{display:none}.mode{padding:9px 8px;font-size:12px}.mode svg{display:none}
+ .frame{border-radius:10px}.transport{padding:5px 7px;gap:4px;min-height:49px}
+ .icon,#play{min-width:32px;width:32px;height:32px}#speed{min-width:40px;padding:7px 3px}
+ #time{font-size:11px;margin:0 3px}#time span{display:none}.row{gap:5px;margin:10px 0}
+ .hero{font-size:18px;padding:3px 6px 6px 0;gap:3px}.portrait{width:34px;height:34px}
+ #cycle{font-size:12px;padding:8px 4px;gap:4px}#cycle svg{width:16px}
+ #skills{gap:6px}.skill{padding:11px 1px;display:flex;flex-direction:column;gap:7px;text-align:center}
+ .skill img{width:94%}.skill b{font-size:16px}.skill small{font-size:11px}
+ footer{margin-top:12px;font-size:12px}#clue{font-size:17px}
+}
+@media(max-width:820px){
+  .row{gap:3px;justify-content:space-between}
+  .hero{font-size:clamp(14px,4vw,18px);padding:3px 1px 5px;gap:0}
+  .portrait{width:clamp(24px,8vw,40px);height:clamp(24px,8vw,40px)}
+  #cycle{font-size:11px;padding:8px 0;margin-left:0}
+  #cycle svg{display:none}
+  .skill b{font-size:16px}
+}
+@media(max-width:365px){.hero .portrait{width:21px;height:21px}.skill b{font-size:14px}}
+body.full .row{margin:5px 0 9px;justify-content:space-between}
+#current{font: bold 18px Georgia,serif;color:#ffdfa9}
+#cast{display:grid;grid-template-columns:repeat(10,1fr);margin:0 0 12px;gap:3px}
+#cast .hero{display:flex;flex-direction:column;padding:2px 0 5px;gap:3px;font-size:14px;min-width:0}
+#cast .hero[aria-pressed=true]{background:#ffcf7710;border-radius:6px 6px 0 0}
+#cast .portrait{width:46px;height:46px}
+@media(min-width:851px) and (max-height:810px){
+  body.full main{padding:9px 0;width:min(95vw,105vh)}
+  body.full header{margin-bottom:9px}
+  body.full #cast .portrait{height:36px;width:36px}
+  body.full #cast .hero{font-size:12px}
+  body.full .row{margin:0}
+  body.full footer{margin-top:7px}
+}
+body.full .skill{min-width:0;gap:3px 8px}
+body.full .skill b{font-size:clamp(14px,1.7vw,18px)}
+@media(max-width:850px){
+ #cast{grid-template-columns:repeat(5,1fr)}
+ #cast .hero{font-size:clamp(11px,3vw,14px)}
+ #cast .portrait{width:37px;height:37px}
+ #current{font-size:15px}
+ body.full .skill small{font-size:10px}
+}
+#ranks{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:12px}
+#ranks button{font-size:13px;border:1px solid #695141;padding:9px;border-radius:8px}
+#ranks [aria-pressed=true]{color:var(--gold);background:var(--wash);border-color:var(--gold)}
+.skill canvas{grid-row:span 2;width:100%;border:1px solid #663a1e;border-radius:4px}
+body.second .skill b{overflow-wrap:anywhere;line-height:1.08}
+@media(max-width:680px){
+  .skill canvas{width:94%}
+  body.second .skill b{font-size:clamp(12px,3.55vw,16px)}
+  #ranks button{font-size:12px;padding:8px 6px}
+}
+#troupes{display:flex;gap:4px;margin:0 0 7px;background:#1a121688;border-radius:8px;padding:3px}
+#troupes button{flex:1;padding:6px 2px;font-size:13px;border-radius:6px;color:var(--dim)}
+#troupes [aria-pressed=true]{color:var(--gold);background:#493427}
+body.third #cast{display:flex;justify-content:center;flex-wrap:wrap}
+body.third #cast .hero{width:clamp(74px,10.5%,116px);overflow-wrap:anywhere}
+body.third #skills{grid-template-columns:repeat(var(--columns),minmax(0,1fr));max-width:calc(var(--columns)*305px);margin:auto}
+body.third #current{overflow-wrap:anywhere}
+body.third #cycle{flex-shrink:0}
+body.third .skill b{overflow-wrap:anywhere;line-height:1.12}
+body.third #ranks:empty{display:none}
+@media(max-width:850px){
+ body.third #cast .hero{width:19%;font-size:clamp(10px,2.95vw,14px)}
+ body.third #cast .portrait{width:32px;height:32px}
+ body.third .skill b{font-size:clamp(12px,3.55vw,16px)}
+ body.third #skills{max-width:calc(var(--columns)*180px)}
+ body.third #current{font-size:14px}
+ body.third #cast{margin-bottom:7px}
+ body.third .skill{padding:5px 2px}
+ body.third .skill small{line-height:1.25}
+ body.third #ranks{margin-top:7px}
+}
+@media(min-width:851px){
+ body.third main{width:min(920px,95vw,94vh);padding:10px 0}
+ body.third header{margin-bottom:10px}
+ body.third #skills.many{grid-template-columns:repeat(5,minmax(0,1fr));max-width:none}
+ body.third .many .skill{display:flex;flex-direction:column;justify-content:center;text-align:center;padding:6px;gap:3px}
+ body.third .many .skill b{font-size:15px}
+ body.third .many canvas{max-width:13vh}
+ body.third #cast{margin-bottom:7px}
+ body.third #cast .portrait{width:36px;height:36px}
+ body.third #cast .hero{font-size:13px}
+}
+body.third #cast .hero{hyphens:auto}
+body.third #cast:has(.hero:nth-child(10):not([hidden])) .hero{width:30%;max-width:142px}
+body.third #cast:has(.hero:nth-child(12):not([hidden])) .hero{width:15%}
+@media(max-width:850px){
+ body.third #cast:has(.hero:nth-child(12):not([hidden])) .hero{width:16%;font-size:clamp(10px,2.75vw,14px)}
+ body.third .many .skill:nth-child(4){grid-column:2/4}
+ body.third .many{grid-template-columns:repeat(6,1fr)!important}
+ body.third .many .skill{grid-column:span 2}
+}
+</style>
+<main>
+<header>
+<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1l4 11 11 4-11 4-4 11-4-11-11-4 11-4Z M5 5l8 4m6 0 8-4-4 8m0 6 4 8-8-4m-6 0-8 4 4-8m0-6L5 5"/><path d="M16 12l4 4-4 4-4-4Z" fill="currentColor"/></svg>
+<h1>Za govor!</h1><span class="sub">Folk theatre</span>
+<div class="switch"><button class="mode" id="studio" aria-pressed="true">Animation</button><button class="mode" id="cross" aria-pressed="false">Crossword</button></div>
+</header>
+<div class="frame">
+<button class="stage" id="stage" aria-label="Replay animation"><canvas id="scene" width="1000" height="460"></canvas></button>
+<div class="transport">
+<button class="icon" id="play" aria-label="Pause"></button>
+<button class="icon" id="replay" aria-label="Replay" title="Replay"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>
+<input type="range" min="0" max="1000" value="0" id="seek" aria-label="Animation time">
+<div id="time"></div>
+<button id="speed" title="Change playback speed">1×</button>
+<button class="icon" id="sound" aria-label="Sound" aria-pressed="false" title="Sound"></button>
+</div></div>
+<section id="studioPanel">
+<div class="row"><button id="perun" class="hero"><span class="portrait"></span>Perun</button><button id="kurent" class="hero"><span class="portrait"></span>Kurent</button><button id="stribog" class="hero"><span class="portrait"></span>Stribog</button>
+<button id="cycle" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 11V8a3 3 0 0 1 3-3h14m-4-4 4 4-4 4M21 13v3a3 3 0 0 1-3 3H4m4-4-4 4 4 4"/></svg>Cycle all</button></div>
+<div id="skills"></div>
+<div id="ranks" hidden></div>
+</section>
+<section id="test" hidden><div id="clue" aria-live="polite"></div><div id="grid"></div><div id="letters"></div></section>
+<footer id="hint"></footer>
+</main>
+<script src="props.js"></script>
+<script src="part1.js"></script>
+<script src="part2-art.js"></script>
+<script src="part2.js"></script>
+<script src="part3.js"></script>
+<script src="part3-art.js"></script>
+<script src="motion.js"></script>
+<script src="controls.js"></script>
+</html>
