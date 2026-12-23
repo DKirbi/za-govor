@@ -36,6 +36,22 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.44.0 — 22 Dec 2026 · zaprta alfa · The painted start screen
+
+Branch `feat/folk-title-menu`, on top of `codex/menu-redesign` (PR #83). Follows the handoff in
+`docs/art-benchmarks/folk-title-menu/README.md`.
+
+- **The scene:** Codex's painted dusk (linden, Bled island, Triglav, kozolec, three travellers at a fire) replaces the
+  pixel scene. Clouds, stars, firelight and the lake move in one 24-second loop that a rebuilt start screen does not
+  restart. The pointer shifts them a little; a click or tap on the lake makes a ripple. Reduced motion: a still picture.
+- **The wordmark** is set in Georgia Bold. Devices without it (Android, Linux) get Gelasio Bold, which has the same
+  metrics (9 KB, SIL OFL 1.1, credited on *O igri*). The heart is drawn, because a ♥ character is an emoji on phones.
+- **The ribbon** now reads *Besedna igra slovenskih pripovedk* (it was *Besedna igra s slovansko mitologijo*).
+- **The menu** keeps its items, order, keys and diamonds. On a computer the items are slightly smaller, as in the
+  design; on a phone they keep their size. The scene gives way when the menu would not fit.
+- **Wide windows:** past 3.6:1 the painting's sides fade into the page instead of stretching.
+- **Not changed:** the loading screen still shows the pixel wordmark and road.
+
 ## 0.43.0 — 22 Dec 2026 · zaprta alfa · Every hero card: 15 character cards, all 45 skill cards
 
 Same branch. Game Director: "we want all of the hero cards that have been created for our heroes".
