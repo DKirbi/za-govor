@@ -881,7 +881,7 @@ function startBattle(node) {
   for (let i = 0; i < ROWS * COLS; i++) B.grid.push(newTile());
   ensureSolvable();
   plantStarters();
-  buildBattleDom();
+  buildBattleDom(); Stage.warm();
   log(`${node.title}: ${B.enemies.map(e => e.name).join(', ')}.`);
   if (B.starters.length) log(starterLine());
   { const b = B; later(() => { if (B === b && !B.over) autoItems('start'); }, 700); }

@@ -3503,7 +3503,7 @@ function startBattle(node) {
   for (let i = 0; i < ROWS * COLS; i++) B.grid.push(newTile());
   ensureSolvable();
   plantStarters();
-  buildBattleDom();
+  buildBattleDom(); Stage.warm();
   log(`${node.title}: ${B.enemies.map(e => e.name).join(', ')}.`);
   if (B.starters.length) log(starterLine());
   { const b = B; later(() => { if (B === b && !B.over) autoItems('start'); }, 700); }
@@ -11678,9 +11678,17 @@ function show(scene, el, key, tier, foeEl) {
   const r = { el, key, tier, rank: 3, hit: [foe], stoned: tag === 'ajda3' ? [foe] : [], burning: ['veles1', 'veles2', 'veles3', 'krpan3', 'kresnik1', 'kresnik2', 'kresnik3'].includes(tag) ? [foe] : [], healed: [], raised: [], wounded: [], cured: [], slept: [], shielded: ['svarog1', 'svarog2', 'svarog3', 'matjaz1'].includes(tag), brighter: key === 'dazbog' && tier > 1, floats: [], seat: at0({ el }), at: new Map([[foe, at0({ el: foeEl })]]) };
   const keep = UI.scene; UI.scene = scene; try { record(r); } finally { UI.scene = keep; }
 }
+// as a battle opens: paint the props its actors use one by one between frames, so the first blow does not stutter
+function warm() {
+  const uses = f => [...String(f).matchAll(/'(\w+)'/g)].map(m => m[1]).filter(n => STAGE_PROPS.defs[n]);
+  const fns = [impact, flinch, outcome, ...HEROES.map(x => HERO[x.id]), ...B.enemies.flatMap(e => [...new Set([...e.pattern, 'event'])].map(a => FOE[foeScene(e, a)]))].filter(Boolean);
+  const todo = [...new Set([...fns.flatMap(uses), 'sword', 'club', 'fangs', 'crest'])], b = B;
+  const next = () => { if (B !== b || B.over || !todo.length) return; if (!list.length) STAGE_PROPS.sheet(todo.shift()); setTimeout(next, 40); };
+  if (bgMotion()) setTimeout(next, 600);
+}
 // tests: hold the scenes at t seconds of their own clock (the battle paused) and draw them
 function seek(t) { list.forEach(p => { p.t = t; land(p); }); draw(t * 1000); }
-return { spot, record, play, wake, seek, show, get list() { return list; }, clear() { list.forEach(end); list = []; }, foeScene, TIME, FTIME, HERO, FOE };
+return { spot, record, play, wake, warm, seek, show, get list() { return list; }, clear() { list.forEach(end); list = []; }, foeScene, TIME, FTIME, HERO, FOE };
 })();
 // ============================================================ title scene: "Za govor!" over a painted dusk landscape
 // Codex's folk-art menu redesign (PR #83): docs/art-benchmarks/folk-title-menu holds the masters and the handoff.

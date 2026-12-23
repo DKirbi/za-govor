@@ -54,6 +54,7 @@ run(async () => {
   await ev(() => { const Z = window.__ZG; Z.ACHP.seen.hero.krpan = Z.ACHP.seen.hero.kurent = 1; Z.resetRun(); Z.S.testMode = false; Z.newRun('krpan'); Z.joinHero('kurent'); });
   await battle(false); await sleep(300);
   const w1 = await playWord(); await sleep(120);
+  await page.waitForSelector('.float.dmg, .float.crit', { timeout: 3000 }).catch(() => {});   // the number comes with the blow (src/stage.js)
   const over = await ev(() => ({ cards: document.querySelectorAll('.battle .card, .battle .scene img[src^="data:image/webp"]').length, nums: [...document.querySelectorAll('.float.dmg, .float.crit')].map(f => f.textContent) }));
   await sleep(500);
   const p1 = await prof(), toast1 = await ev(() => { const t = document.querySelector('.ach-stack .ach-toast'); return t ? t.getAttribute('aria-label') : ''; });

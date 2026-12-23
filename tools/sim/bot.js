@@ -23,6 +23,7 @@
   const quiet = ['sfx', 'chorus', 'floatOn', 'actionNote', 'attackAnim', 'shakeEl', 'replay', 'fitScreen', 'fitSoon', 'cheerParty', 'renderLog', 'renderCoach', 'dartsVolley', 'layoutTravel', 'toast'];
   SIM.quiet = on => quiet.forEach(f => { if (typeof window[f] !== 'function') return; SIM['_' + f] = SIM['_' + f] || window[f]; window[f] = on ? () => {} : SIM['_' + f]; });
   SIM.quiet(true);
+  window.staged = (info, fn) => fn();   // no scenes: only the rules (src/stage.js)
   // where the damage on enemies comes from: heroes' skills, burns and poison, or the rest (zagovor, gifts, the party's blow)
   const DMG = SIM.dmg = { hero: 0, burn: 0, other: 0 };
   if (!SIM._damageEnemy) {
