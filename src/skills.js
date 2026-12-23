@@ -98,8 +98,10 @@ function skillPanel(id, st) {
 }
 
 // the hero screens' "Veščine" button: the same list in a window, without spending
-function openSkillInfo(id, st) {
+// more: Junaki also shows the hero's story painting and the facts about them (Zanimivosti)
+function openSkillInfo(id, st, more = false) {
   if (S.bagEl) return;
+  const P = BGX.characterCards[id];
   const ch = CHARS.find(c => c.id === id);
   const close = () => { ov.remove(); S.bagEl = null; S.overlayKey = null; };
   const where = st && S.run ? `Vsaka nova raven junaku prinese točko veščine. Porabi jo pri vodnjaku ali na kažipotu na koncu pokrajine.` : 'Prva veščina je znana od začetka. Točke novih ravni odklenejo drugo in tretjo ter jih dvignejo do stopnje 3; zadnja stopnja stane 2 točki.';
@@ -107,6 +109,7 @@ function openSkillInfo(id, st) {
     h('h2', {}, `Veščine: ${ch.name}`),
     skillPanel(id, st),
     h('p', { class: 'muted sk-where' }, where),
+    more ? h('section', { class: 'sk-more' }, h('h3', {}, 'Zanimivosti'), P ? h('img', { src: P.src, alt: P.alt }) : null, triviaOf(id)) : null,
     h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: close }, 'Zapri ', h('kbd', {}, 'Esc')))));
   document.body.append(ov); S.bagEl = ov;
   S.overlayKey = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); close(); } };
@@ -129,20 +132,20 @@ function refreshTrain(back) {
   const old = R.prompt.actions.find(a => a.train), t = trainAction(back, !!(old && old.always));
   R.prompt.actions = R.prompt.actions.filter(a => !a.train).concat(t ? [t] : []);
 }
-// Game Director, 22 Dec 2026: Veščine is the hero's own deck. On the hero's card each skill says what it does now and, under
-// it, what the next stopnja changes; with the points for it that line is the button that buys it.
+// Veščine is the hero's own deck (Game Director, 22 and 23 Dec 2026): the points are the diamonds in its corner, and the
+// button at each skill, with one or two diamonds, buys the next stopnja. What it changes is a note over the painting.
 function renderTrain(arg) {
   arg = arg || S.trainArg; S.trainArg = arg;
   if (arg.sel == null) arg.sel = Math.max(0, S.heroes.findIndex(st => canGrow(st)));
   const k = clamp(arg.sel, 0, HEROES.length - 1), hr = HEROES[k], st = S.heroes[k], again = () => { mountShell(); renderTrain(arg); };
-  const buy = t => { if (spendPoint(k, t)) { sfx('heal', { rate: 1.1, vol: .7 }); again(); } };
-  const deck = heroDeck(hr.id, st, { buy, dot: ownC(k) }); arg.key = deck.key;
+  // a skill raised to stopnja 3 shows the card it has just opened; otherwise the deck stays where it was
+  const buy = t => { if (!spendPoint(k, t)) return; sfx('heal', { rate: 1.1, vol: .7 }); if (st.sk[t - 1] >= MAX_RANK) { arg.card = 's' + t; arg.note = 0; } again();
+    const b = SCR.querySelector(`.dk-slot.cur .dk-buy[data-t="${t}"]`); if (b) b.focus({ preventScroll: true }); };
+  const deck = heroDeck(hr.id, st, { buy, at: arg.card, onAt: c => { arg.card = c; }, noteAt: arg.note, onNote: t => { arg.note = t; } }); arg.key = deck.key;
   SCR.append(belts({ cls: 'train', style: { '--c': hr.c },
-    top: [crumb('Nazaj na pot', () => arg.back()),
-      h('div', { class: 'train-head' }, h('h1', { class: 'page-h1', tabindex: '-1' }, 'Veščine'), h('span', { class: 'hstat' }, st.lvl < MAX_LV ? `do ravni ${st.lvl + 1} še ${xpToNext(st)} XP` : 'najvišja raven'), h('span', { class: 'sk-pts' + (heroPts(st) ? ' on' : '') }, `Točke: ${heroPts(st)}`)),
-      HEROES.length > 1 ? h('div', { class: 'hm-tabs' }, HEROES.map((x, i) => h('button', { class: 'btn small' + (i === k ? ' on' : ''), style: { '--c': x.c }, 'aria-pressed': i === k ? 'true' : 'false', onclick: () => { arg.sel = i; again(); } },
+    top: [h('div', { class: 'train-head' }, crumb('Nazaj na pot', () => arg.back()), h('h1', { class: 'page-h1', tabindex: '-1' }, 'Veščine')),
+      HEROES.length > 1 ? h('div', { class: 'hm-tabs' }, HEROES.map((x, i) => h('button', { class: 'btn small' + (i === k ? ' on' : ''), style: { '--c': x.c }, 'aria-pressed': i === k ? 'true' : 'false', onclick: () => { arg.sel = i; arg.card = 'hero'; arg.note = 0; again(); } },
         h('i', { style: { 'background-image': `url(${SPRITES[x.id]})` } }), h('span', {}, x.name), canGrow(S.heroes[i]) ? h('span', { class: 'ptsbadge', 'aria-label': 'lahko napreduje' }, '+') : null))) : null],
-    mid: [h('div', { class: 'hm-body alone' }, deck.el),
-      h('p', { class: 'sk-legend' }, h('span', { class: 'sk-dots', 'aria-hidden': 'true', style: { '--c': ownC(k) } }, h('i'), h('i')), ' = koliko črk junakove barve ima beseda')] }));
+    mid: h('div', { class: 'hm-body alone' }, deck.el) }));
   focusPage();
 }

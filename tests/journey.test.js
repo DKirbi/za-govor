@@ -172,12 +172,12 @@ run(async () => {
   check(await page.evaluate(() => { const sp = [...document.querySelectorAll('.travel .party .hero.spr')]; return sp[0].classList.contains('glow') && !sp[1].classList.contains('glow'); }),
     'at the well the hero with points glows, the others do not');
   await page.evaluate(() => window.__ZG.S.run.prompt.actions.find(a => /^Veščine/.test(a.label)).fn()); await sleep(300);
-  const train = await page.evaluate(() => ({ screen: window.__ZG.S.screen, btns: [...document.querySelectorAll('.train button.dk-next')].map(b => b.textContent), states: [...document.querySelectorAll('.train .dk-skill')].map(e => e.className) }));
-  check(train.screen === 'train' && train.btns.length === 2 && train.btns[0].startsWith('Stopnja 2') && train.btns[1].startsWith('Nauči se') && /off/.test(train.states[2]),
+  const train = await page.evaluate(() => ({ screen: window.__ZG.S.screen, btns: [...document.querySelectorAll('.train .dk-skill button.dk-buy.on')].map(b => b.getAttribute('aria-label')), states: [...document.querySelectorAll('.train .dk-skill')].map(e => e.className) }));
+  check(train.screen === 'train' && train.btns.length === 2 && /nadgradi na stopnjo 2, 1 točka/.test(train.btns[0]) && /nauči se, 1 točka/.test(train.btns[1]) && /off/.test(train.states[2]),
     'Veščine: skill 1 can go to stopnja 2, skill 2 can be learned, skill 3 waits for skill 2', JSON.stringify(train));
   await shot('journey-03-skills');
-  await page.evaluate(() => [...document.querySelectorAll('.train button.dk-next')][1].click()); await sleep(150);
-  await page.evaluate(() => [...document.querySelectorAll('.train button.dk-next')][2].click()); await sleep(150);
+  await page.evaluate(() => [...document.querySelectorAll('.train .dk-skill button.dk-buy')][1].click()); await sleep(150);
+  await page.evaluate(() => [...document.querySelectorAll('.train .dk-skill button.dk-buy')][2].click()); await sleep(150);
   const spent = await page.evaluate(() => { const st = window.__ZG.S.heroes[0]; return { pts: st.pts, sk: st.sk.join() }; });
   check(spent.pts === 0 && spent.sk === '1,1,1', 'two points learn skills 2 and 3', JSON.stringify(spent));
   await page.keyboard.press('Escape'); await sleep(300);
@@ -187,8 +187,8 @@ run(async () => {
   const wellAfter = await page.evaluate(() => window.__ZG.S.run.prompt.actions.filter(a => /^Veščine/.test(a.label)).map(a => a.label));
   check(s.screen === 'travel' && /Vodnjak/.test(s.prompt || '') && wellAfter.length === 1 && wellAfter[0] === 'Veščine', 'back at the well with no points left, Veščine is still there, without a count', JSON.stringify({ prompt: s.prompt, wellAfter }));
   await page.evaluate(() => window.__ZG.S.run.prompt.actions.find(a => a.label === 'Veščine').fn()); await sleep(300);
-  const look = await page.evaluate(() => ({ screen: window.__ZG.S.screen, acts: document.querySelectorAll('.train button.dk-next').length, why: [...document.querySelectorAll('.train .dk-none')].map(e => e.textContent),
-    states: [...document.querySelectorAll('.train .dk-level')].map(e => e.textContent) }));
+  const look = await page.evaluate(() => ({ screen: window.__ZG.S.screen, acts: document.querySelectorAll('.train .dk-buy.on').length, why: [...document.querySelectorAll('.train .dk-none')].map(e => e.textContent),
+    states: [...document.querySelectorAll('.train .dk-skill .dk-level')].map(e => e.textContent) }));
   check(look.screen === 'train' && look.acts === 0 && look.why.length === 0 && look.states.length === 3 && look.states.every(t => /^stopnja \d/.test(t)),
     'with no points Veščine shows the skills with their stopnje, nothing to buy', JSON.stringify(look));
   await shot('journey-03b-skills-look');

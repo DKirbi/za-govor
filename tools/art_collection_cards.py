@@ -3,6 +3,8 @@
 
 Reads the art manifests (never the game's text), writes one WebP per painting and the two indexes build.py inlines:
   art/manifests/signature-cards.json       -> art/exports/characters/signature-cards.json   ("krpan:2", 45 portraits, 2:3)
+  the same manifest, key 0 (the covers)    -> art/exports/characters/hero-covers.json       ("krpan", 15 heroes, 3:2)
+  art/source/ui/krpan-night.png            -> art/exports/ui/night.webp                     (the night behind the cards)
   art/manifests/opponents-and-items.json   -> art/exports/collection-cards.json             ("skrat", 13 opponents and 25 items, 3:2)
 The masters are only read. The JPEGs beside them belong to Codex's preview and are not used by the game.
 
@@ -44,9 +46,25 @@ def export(index_rel, rows, size, quality):
 def signatures():
     for a in load('art/manifests/signature-cards.json')['assets']:
         hero, n = a['key'][:-1], a['key'][-1]
-        if n == '0':   # a cover: the hero's card keeps its own story painting (character-cards.json)
+        if n == '0':   # a cover: covers() below
             continue
         yield f'{hero}:{n}', a, a['use'].split('·')[-1].strip(), str(pathlib.PurePosixPath(a['export']).with_suffix('.webp'))
+
+
+def covers():
+    """The hero's card (Game Director, 23 Dec 2026: Codex's cards as he designed them, with their covers)."""
+    for a in load('art/manifests/signature-cards.json')['assets']:
+        if a['key'].endswith('0'):
+            yield a['key'][:-1], a, a['use'].split('·')[-1].strip(), str(pathlib.PurePosixPath(a['export']).with_name('cover.webp'))
+
+
+def night():
+    src, out = ROOT / 'art/source/ui/krpan-night.png', ROOT / 'art/exports/ui/night.webp'
+    if out.is_file():
+        return []
+    if not CHECK:
+        Image.open(src).convert('RGB').save(out, 'WEBP', quality=78, method=6)
+    return ['night']
 
 
 def collection():
@@ -56,5 +74,7 @@ def collection():
 
 if __name__ == '__main__':
     late = export('art/exports/characters/signature-cards.json', signatures(), (640, 960), 80)
+    late += export('art/exports/characters/hero-covers.json', covers(), (768, 512), 78)
+    late += night()
     late += export('art/exports/collection-cards.json', collection(), (600, 400), 76)
     raise SystemExit(1 if CHECK and late else 0)
