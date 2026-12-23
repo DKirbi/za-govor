@@ -36,9 +36,7 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
-## 0.45.1 — 23 Dec 2026 · zaprta alfa · The whole painting in a computer's scene
-
-Numbered after the open pull requests 0.44.0 (start screen) and 0.45.0 (hero cards).
+## 0.44.1 — 23 Dec 2026 · zaprta alfa · The whole painting in a computer's scene
 
 - **The whole sky shows** (Game Director, 23 Dec 2026, from the PC demo): on a computer the 16:9 painting was enlarged to
   the scene's width, so a short window cut off up to half of its height (1440×800: 56 % was left; Bled lost its castle and
@@ -47,6 +45,22 @@ Numbered after the open pull requests 0.44.0 (start screen) and 0.45.0 (hero car
   nothing moves between the road and a battle.
 - **Flaws the wider view uncovered:** one sun instead of two over Ljubljansko barje and Ljubljanski grad, no strip of sky
   between Peca's trees, no upside-down flowers in Bled's grass in battle.
+
+## 0.44.0 — 22 Dec 2026 · zaprta alfa · The painted start screen
+
+Branch `feat/folk-title-menu`, on top of `codex/menu-redesign` (PR #83). Follows the handoff in
+`docs/art-benchmarks/folk-title-menu/README.md`.
+
+- **The scene:** Codex's painted dusk (linden, Bled island, Triglav, kozolec, three travellers at a fire) replaces the
+  pixel scene. Clouds, stars, firelight and the lake move in one 24-second loop that a rebuilt start screen does not
+  restart. The pointer shifts them a little; a click or tap on the lake makes a ripple. Reduced motion: a still picture.
+- **The wordmark** is set in Georgia Bold. Devices without it (Android, Linux) get Gelasio Bold, which has the same
+  metrics (9 KB, SIL OFL 1.1, credited on *O igri*). The heart is drawn, because a ♥ character is an emoji on phones.
+- **The ribbon** now reads *Besedna igra slovenskih pripovedk* (it was *Besedna igra s slovansko mitologijo*).
+- **The menu** keeps its items, order, keys and diamonds. On a computer the items are slightly smaller, as in the
+  design; on a phone they keep their size. The scene gives way when the menu would not fit.
+- **Wide windows:** past 3.6:1 the painting's sides fade into the page instead of stretching.
+- **Not changed:** the loading screen still shows the pixel wordmark and road.
 
 ## 0.43.0 — 22 Dec 2026 · zaprta alfa · Every hero card: 15 character cards, all 45 skill cards
 
