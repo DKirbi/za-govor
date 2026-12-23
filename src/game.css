@@ -916,7 +916,8 @@ body.mobile .tut-foot .btn { padding: 12px; font-size: 15px; }
    fitScreen() first lets the battle scene give up some sky, then scales #screen down (or up in fullscreen). */
 body.fit .log { min-height: 0; max-height: 3.4em; overflow: hidden; }
 body.fit #app { padding-bottom: 8px; }
-body.tight .battle.wheelon .side .box.keys { display: none; }   /* short windows: the wheel's long key legend gives way before anything is scaled down; beside the mesh it has room */
+body.tight:not(.mobile) .cwhead { flex-wrap: nowrap; } body.tight:not(.mobile) .cwhead h3 { min-width: 0; font-size: 13.5px; } body.tight:not(.mobile) .cwhead .btn { flex: none; }
+body.tight :is(.side .box.keys, .battle .cwkeys, .battle .legend-cw) { display: none; }   /* short windows: the key legend gives way before anything is scaled down */
 /* darts intro figure: the whole six-column wall has to fit the example box */
 .tut-fig .dartcols { gap: 3px; margin: 0 0 8px; justify-content: flex-start; }
 .tut-fig .dartcol { padding: 3px; gap: 3px; border-width: 1px; }
@@ -1913,6 +1914,7 @@ body.mobile .travelwrap > .bhead .exitbtn { margin-left: auto; }
 /* a crossword open in a battle keeps the deck as tall as the letter mesh had it, so the scene above does not grow and
    shrink (Game Director, 23 Dec 2026: no layout shifts; src/playtest.js, fitDeck) */
 .split > .deck.held-tall { display: flex; flex-direction: column; min-height: var(--deck, 0px); }
+body.tight .split > .deck.held-tall { min-height: var(--deck-tight, 0px); }
 .deck.held-tall > .board { flex: 1 1 auto; }
 body.mobile .split { gap: 8px; }
 body.mobile .split > .deck { gap: 8px; }
@@ -2042,6 +2044,8 @@ body.mobile .enemies.giants > .slot-g1 { right: max(calc(var(--gh) * .5), 80px);
 .battle .mesh .tile .ini { font-size: calc(var(--tile-size) * .165); }
 body:not(.mobile) .battle .mesh { --tile-size: 78px; gap: 7px; }
 body:not(.mobile) .battle .puzzle { min-height: 448px; }   /* the hints beside three heroes with long names: a new hero changes no height */
+body.tight:not(.mobile) .battle .mesh { --tile-size: 64px; gap: 6px; }   /* a short window (src/playtest.js, TIGHT_UNDER): the scene keeps its room */
+body.tight:not(.mobile) .battle .puzzle { min-height: 372px; }
 body.mobile .battle .puzzle { padding: 8px; }
 body.mobile .battle .mesh { gap: 5px; --tile-size: calc((min(100vw, 430px) - 20px - 18px - 25px) / 6); }
 body.mobile .winfo:has(> .props:not([style*="none"])) { height: 36px; }   /* proposals are thumb-size buttons */

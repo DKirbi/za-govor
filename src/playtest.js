@@ -366,7 +366,7 @@ let ZOOM = 1, fitRaf = 0;
 // and walking into a fight moves nothing. Each battle measures its deck at every fit, with the key legend and without it
 // (body.tight), by layout, Znanje and party size, and the numbers are kept between visits. Until a battle has been
 // measured, the nearest measured one (or a typical one) stands in.
-const DECK_GUESS = { pc: [634, 634], phone: [491, 491] };
+const DECK_GUESS = { pc: [634, 558], phone: [491, 491] };
 const DECK = (() => { try { const d = JSON.parse(localStorage.getItem('zg-deck') || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } })();
 // layout | Znanje | heroes | the deck's width (text wraps by it), to 10 px
 const deckKey = deck => [S.mobile ? 'phone' : 'pc', S.know, HEROES.length, Math.round(deck.getBoundingClientRect().width / 10) * 10].join('|');
@@ -382,7 +382,13 @@ function fitDeck() {
   if (deck.classList.contains('road')) { const [full, tight] = deckRef(deck); deck.style.setProperty('--deck', full + 'px'); deck.style.setProperty('--deck-tight', tight + 'px'); return; }
   const tall = !S.mobile && S.screen === 'battle' && !!B && !!B.cw && HEROES.length > 0;   // a crossword stands where the mesh stood
   deck.classList.toggle('held-tall', tall);
-  if (tall) return deck.style.setProperty('--deck', deckRef(deck)[0] + 'px');
+  if (tall) {
+    const [full, tight] = deckRef(deck), room = document.body.classList.contains('tight') ? tight : full, grid = deck.querySelector('.cwgrid:not(.wgrid)');
+    deck.style.setProperty('--deck', full + 'px'); deck.style.setProperty('--deck-tight', tight + 'px');
+    // a crossword with many rows gets smaller cells before it pushes the scene
+    for (let c = grid ? parseInt(getComputedStyle(grid).getPropertyValue('--cell'), 10) : 0; c > 24 && deck.getBoundingClientRect().height > room + 1; c--) grid.style.setProperty('--cell', (c - 1) + 'px');
+    return;
+  }
   if (S.screen !== 'battle' || !B || B.cw || B.over || !HEROES.length) return;
   const hgt = () => Math.round(deck.getBoundingClientRect().height * 10) / 10;
   const was = document.body.classList.contains('tight'), full = hgt();
@@ -398,16 +404,17 @@ function fitDeck() {
 // One width for the whole game on a computer (Game Director, 23 Dec 2026: "make sure that we have a width of the screen
 // determined and then follow it"). Every screen used to be scaled by its own content: in fullscreen 1920×1080 the column
 // was 760 px on Svetišče, 984 on the road, 1098 to 1404 in the events. Now the window alone sets the scale, from what the
-// road and a battle need (COLUMN_NEED: their height with the longest names in the party), and every screen takes that width.
+// road and a battle need (COLUMN_NEED: their height, and in a short window, TIGHT_UNDER, with smaller letters and no key legend), and every screen takes that width.
 // Content that is too tall for the window is drawn smaller inside the same width; it never narrows or widens the column.
-const COLUMN_NEED = 1124;
+const COLUMN_NEED = [1124, 1048], TIGHT_UNDER = 980;
+const windowRoom = () => window.innerHeight - 28, isTight = () => windowRoom() < TIGHT_UNDER;
 // how much of the scene's height goes: first some sky (down to SCENE_SOFT) so that nothing has to be scaled, then, where
 // the rest would still read under FIT_ZOOM, as much as that takes
 const sceneCut = (need, avail) => { const soft = clamp(Math.ceil(need - avail), 0, SCENE_H - SCENE_SOFT);
   return clamp(Math.max(soft, Math.ceil(need - avail / FIT_ZOOM)), 0, SCENE_H - SCENE_MIN); };
 function stageScale() {
-  const avail = window.innerHeight - 28, zw = (window.innerWidth - APP_PAD) / (APP_W - APP_PAD);
-  const need = COLUMN_NEED - (COLUMN_NEED > avail ? sceneCut(COLUMN_NEED, avail) : 0);
+  const avail = windowRoom(), full = COLUMN_NEED[isTight() ? 1 : 0], zw = (window.innerWidth - APP_PAD) / (APP_W - APP_PAD);
+  const need = full - (full > avail ? sceneCut(full, avail) : 0);
   const z = clamp(Math.min(avail / need, isFs() ? Math.min(zw, 2) : 1), 0.6, 2);
   return Math.abs(z - 1) < 0.015 ? 1 : Math.round(z * 1000) / 1000;
 }
@@ -418,7 +425,7 @@ function fitScreen() {
   const on = wide && !!FIT[S.screen] && !document.body.classList.contains('belted');
   const scene = SCR.querySelector('.split > .scene');   // the battle's and the road's (the same skeleton)
   SCR.style.zoom = ''; app.style.maxWidth = ''; if (scene) scene.style.height = '';
-  document.body.classList.toggle('fit', on); document.body.classList.remove('tight');
+  document.body.classList.toggle('fit', on); document.body.classList.toggle('tight', on && isTight());
   ZOOM = 1;
   fitDeck();
   if (!wide) return;
@@ -429,7 +436,6 @@ function fitScreen() {
   const avail = window.innerHeight - top - 12;
   let need = SCR.offsetHeight;
   if (need < 40 || avail < 200) return draw(stage);
-  if (need > avail) { document.body.classList.add('tight'); need = SCR.offsetHeight; }
   if (scene && need > avail) { const cut = sceneCut(need, avail); if (cut) { scene.style.height = (SCENE_H - cut) + 'px'; need -= cut; } }
   draw(avail / need > stage * 0.99 ? stage : clamp(avail / need, 0.6, 2));
 }

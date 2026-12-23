@@ -49,13 +49,20 @@ run(async () => {
   const seq = [await box(page)];
   await page.evaluate(() => { const Z = window.__ZG; Z.go('travel'); Z.joinHero('ajda'); Z.joinHero('matjaz'); Z.go('travel'); }); await sleep(300); seq.push(await box(page));
   await fight(page); await sleep(300); seq.push(await box(page));
-  const tile = await page.evaluate(() => { const t = document.querySelector('.mesh .tile'), c = getComputedStyle(t); return { size: t.getBoundingClientRect().width, font: parseFloat(c.fontSize), over: document.documentElement.scrollHeight - innerHeight }; });
+  const tile = await page.evaluate(() => { const t = document.querySelector('.mesh .tile'), c = getComputedStyle(t); return { size: t.offsetWidth, font: parseFloat(c.fontSize), over: document.documentElement.scrollHeight - innerHeight }; });
   await shot('column-battle');
   for (const p of ['kolo', 'klasika']) { await page.evaluate(p => { const Z = window.__ZG; Z.setWheelPref(p); Z.openCrossword('lock'); }, p); await sleep(300); seq.push(await box(page)); await page.evaluate(() => window.__ZG.closeCrossword()); await sleep(200); }
   seq.push(await box(page));
   const num = s => s.split(/[ |,]+/).map(Number), still = seq.every(s => num(s).every((v, i) => Math.abs(v - num(seq[0])[i]) <= 1));
   check(still, 'the scene and the deck stand still: one hero or three, the road, the mesh, Kolo črk, a crossword', [...new Set(seq)].join('  /  '));
   check(tile.size >= 74 && tile.font >= 40 && tile.over <= 2, 'the letters fill the panel, and nothing scrolls', JSON.stringify(tile));
+
+  // a short window: smaller letters, no key legend, and the scene keeps its room
+  await page.setViewport({ width: 1440, height: 800 }); await page.evaluate(() => { const Z = window.__ZG; Z.go('travel'); }); await fight(page); await sleep(300);
+  const short = [await box(page)], sm = await page.evaluate(() => ({ zoom: window.__ZG.ZOOM, scene: document.querySelector('.split > .scene').getBoundingClientRect().height, font: parseFloat(getComputedStyle(document.querySelector('.mesh .tile')).fontSize), over: document.documentElement.scrollHeight - innerHeight }));
+  for (let i = 0; i < 4; i++) { await page.evaluate(i => { const Z = window.__ZG; Z.setWheelPref(i ? 'klasika' : 'kolo'); Z.openCrossword(i % 2 ? 'finisher' : 'lock'); }, i); await sleep(250); short.push(await box(page)); await page.evaluate(() => window.__ZG.closeCrossword()); await sleep(150); }
+  check(short.every(s => num(s).every((v, i) => Math.abs(v - num(short[0])[i]) <= 1)) && sm.zoom >= .84 && sm.scene >= 235 && sm.font >= 34 && sm.over <= 2, '1440×800: the same stillness, a scene of 235 px or more and larger letters than before (27 px)', JSON.stringify(sm) + ' ' + [...new Set(short)].join('  /  '));
+  await page.setViewport({ width: 1920, height: 1080 }); await page.evaluate(() => window.__ZG.go('travel')); await fight(page); await sleep(200);
 
   // keycaps
   const key = await page.evaluate(() => { const k = document.querySelector('.send kbd'), c = getComputedStyle(k); return { svg: !!k.querySelector('svg path'), name: k.textContent, bg: c.backgroundColor }; });
