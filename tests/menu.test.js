@@ -164,7 +164,7 @@ run(async () => {
   // three tabs (27 Nov 2026): Dosežki first, then Junaki and Nasprotniki, one panel shown at a time
   const tb = await page.evaluate(() => ({ tabs: [...document.querySelectorAll('.heroes [role=tab]')].map(t => t.textContent + (t.getAttribute('aria-selected') === 'true' ? '*' : '')),
     shown: [...document.querySelectorAll('.heroes [role=tabpanel]')].filter(p => !p.hidden).map(p => p.id), ach: !!document.querySelector('#tp-dosezki:not([hidden]) .achs .achlist') }));
-  check(tb.tabs.join() === 'Dosežki*,Junaki,Nasprotniki' && tb.shown.join() === 'tp-dosezki' && tb.ach, 'Dosežki in junaki has three tabs: Dosežki (open), Junaki and Nasprotniki', JSON.stringify(tb));
+  check(tb.tabs.join() === 'Dosežki*,Junaki,Nasprotniki,Predmeti' && tb.shown.join() === 'tp-dosezki' && tb.ach, 'Dosežki in junaki has four tabs: Dosežki (open), Junaki, Nasprotniki and Predmeti', JSON.stringify(tb));
   await page.click('#tab-junaki'); await sleep(150);
   const hr = await page.evaluate(() => ({ open: document.querySelectorAll('.herogrid:not(.foegrid) button.pickcard').length, locked: document.querySelectorAll('.herogrid:not(.foegrid) .pickcard.locked').length,
     shown: [...document.querySelectorAll('.heroes [role=tabpanel]')].filter(p => !p.hidden).map(p => p.id).join() }));
@@ -176,8 +176,8 @@ run(async () => {
   check(fo.tab === 'tab-nasprotniki' && fo.shown === 'tp-nasprotniki' && fo.cards === fo.all && fo.open === fo.known, 'the Nasprotniki tab (→ from Junaki) shows every enemy in the same view; only the beaten ones are known', JSON.stringify(fo));
   await page.evaluate(() => { window.__ZG.ACHP.counters['foe:povodni'] = 2; window.__ZG.go('heroes'); }); await sleep(250);
   await page.click('.foegrid button[data-foe="povodni"]'); await sleep(200);
-  const fd = await page.evaluate(() => { const i = document.querySelector('.foeinfo'); return { name: i.querySelector('h2').textContent, crown: !!i.querySelector('.crown'), chips: [...i.querySelectorAll('.pchip')].map(c => c.textContent), times: /premagan 2-krat/.test(i.textContent) }; });
-  check(fd.name === 'Povodni mož' && fd.crown && fd.chips.includes('Vrtinec') && fd.chips.includes('Ljubljanica') && fd.times, 'an enemy shows its attacks, where it is met and how often it was beaten; a boss its crown', JSON.stringify(fd));
+  const fd = await page.evaluate(() => { const i = document.querySelector('.foeinfo'); return { name: i.querySelector('h2').textContent, crown: !!i.querySelector('.rtag img.fxi'), pic: !!i.querySelector('.foepic img'), chips: [...i.querySelectorAll('.pchip')].map(c => c.textContent), times: /premagan 2-krat/.test(i.textContent) }; });
+  check(fd.name === 'Povodni mož' && fd.crown && fd.pic && fd.chips.includes('Vrtinec') && fd.chips.includes('Ljubljanica') && fd.times, 'an enemy shows its attacks, where it is met and how often it was beaten; a boss its crown', JSON.stringify(fd));
   await page.click('#tab-junaki'); await sleep(150);
   await page.click('.herogrid button.pickcard'); await sleep(250);
   const card = await page.evaluate(() => ({ screen: window.__ZG.S.screen, kind: document.querySelector('.hm .kind').textContent, crumb: document.querySelector('.hm .crumb').textContent }));

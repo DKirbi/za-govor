@@ -114,24 +114,6 @@ h1, h2, h3 { margin: 0; }
 @keyframes shake { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-6px) } 75% { transform: translateX(6px) } }
 .shake { animation: shake .28s; }
 
-/* Attack cards: rise from the actor, live in the scene layer */
-.card { position: absolute; transform: translateX(-50%); background: var(--paper); color: var(--paper-ink);
-  border: 2px solid var(--c); border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,.45); font-size: 12px; line-height: 1.3;
-  animation: cardIn var(--dur, 1.2s) ease forwards; white-space: nowrap; }
-.card.t1 { padding: 3px 9px; font-weight: 700; }
-.card.t2 { padding: 6px 9px; min-width: 116px; }
-.card.t3 { padding: 6px; width: 150px; border-width: 3px; white-space: normal; }
-.card .pt { height: 44px; border-radius: 4px; display: grid; place-items: center; font-weight: 800; font-size: 20px; color: var(--c);
-  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 22%, var(--paper)) 0 6px, var(--paper) 6px 12px);
-  border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); margin-bottom: 5px; }
-.card .mv { font-weight: 800; font-size: 13px; }
-.card .wd { text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: #6b5a3e; }
-.card .vl { font-weight: 800; font-size: 14px; }
-.card.foecard { background: #2c2230; color: #f2e6f4; }
-.card.foecard .wd { color: #c9a5d6; }
-.card.foecard .pt { background: repeating-linear-gradient(135deg, #3a2a40 0 6px, #2c2230 6px 12px); }
-@keyframes cardIn { 0% { opacity: 0; transform: translate(-50%, 14px) } 12% { opacity: 1; transform: translate(-50%, 0) }
-  82% { opacity: 1 } 100% { opacity: 0; transform: translate(-50%, -8px) } }
 .float { position: absolute; font-weight: 800; font-size: 16px; transform: translateX(-50%); animation: floatUp .95s ease-out forwards; text-shadow: 0 2px 4px #000; }
 .float.dmg { color: #ff8c8c; } .float.crit { color: var(--gold); font-size: 19px; } .float.heal { color: var(--good); }
 .float.burn { color: #ffa45c; font-size: 13px; } .float.info { color: #9fc3ff; font-size: 13px; }
@@ -344,10 +326,6 @@ body.mobile .enemies { right: 8px; gap: 8px; bottom: 40px; }
 body.mobile .actor { font-size: 10.5px; }
 body.mobile .partyhp { left: 8px; width: 218px; bottom: 12px; font-size: 11px; }
 body.mobile .foewrap .tg { top: -34px; }
-body.mobile .card { font-size: 11px; }
-body.mobile .card.t2 { min-width: 96px; }
-body.mobile .card.t3 { width: 128px; }
-body.mobile .card .pt { height: 30px; font-size: 16px; }
 body.mobile .wordbar { grid-template-columns: 1fr; padding: 8px 10px; min-height: 0; }
 body.mobile .word .lt { width: 26px; height: 30px; font-size: 17px; }
 body.mobile .chips { justify-content: flex-start; }
@@ -431,7 +409,6 @@ body.mobile .cluelist .clue { font-size: 12.5px; line-height: 1.3; padding: 3px 
 body.mobile .clues .legend-cw { grid-column: 1 / -1; }
 body.mobile .curclue { margin-top: 0; }
 
-
 /* ---------- Pixel sprites (48x48 art, two frames: idle | attack) ---------- */
 :root { --veles: #35b8a4; }
 .hero.spr { width: 96px; height: 96px; --px: 2px; border: 0; background: none; border-radius: 0; }
@@ -456,22 +433,6 @@ body.mobile .curclue { margin-top: 0; }
 .partyhp { width: 372px; }
 
 /* ---------- Folk-art attack cards (painted boards) ---------- */
-.card.folk { padding: 0; border: 0; background: none; box-shadow: none; white-space: normal; text-align: center; animation-name: folkIn;
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
-.card.folk.t1 { width: 116px; } .card.folk.t2 { width: 172px; } .card.folk.t3 { width: 240px; }
-.card.folk .pic { border-radius: 3px; overflow: hidden; box-shadow: 0 2px 0 #1c110b, 0 10px 22px rgba(0,0,0,.55); transform-origin: 50% 100%; animation: boardIn .3s cubic-bezier(.2,1.6,.4,1) both; }
-.card.folk.t3 .pic { animation: boardIn3 .5s cubic-bezier(.2,1.5,.4,1) both; box-shadow: 0 2px 0 #1c110b, 0 0 26px color-mix(in srgb, var(--c) 70%, transparent), 0 12px 26px rgba(0,0,0,.6); }
-.card.folk .pic svg, .gboard svg { display: block; width: 100%; height: auto; }
-.card.folk .cap { display: inline-block; position: relative; margin-top: -4px; max-width: 100%; background: var(--paper); color: var(--paper-ink); border: 1.5px solid #2a1a12; border-radius: 3px;
-  padding: 1px 8px 2px; font-size: 11.5px; line-height: 1.25; box-shadow: 0 3px 8px rgba(0,0,0,.4); }
-.card.folk .cap b { font-size: 13px; letter-spacing: .01em; }
-.card.folk.t3 .cap b { font-size: 15px; display: block; }
-.card.folk .cap .wd { font-family: system-ui, sans-serif; font-size: 10.5px; }
-.card.folk .cap .vl { color: #a8322f; font-size: 13px; }
-.card.folk .cap .ex { display: block; font-style: italic; font-size: 11px; }
-@keyframes folkIn { 0% { opacity: 0 } 8% { opacity: 1 } 84% { opacity: 1; transform: translate(-50%, 0) } 100% { opacity: 0; transform: translate(-50%, -8px) } }
-@keyframes boardIn { from { transform: translateY(18px) scale(.5) } to { transform: none } }
-@keyframes boardIn3 { 0% { transform: translateY(24px) scale(.35) rotate(-7deg) } 60% { transform: scale(1.06) rotate(1.5deg) } 100% { transform: none } }
 
 /* ---------- Gallery: characters and their cards ---------- */
 .gallery { max-width: 780px; margin: 14px auto 40px; display: grid; gap: 16px; }
@@ -490,14 +451,12 @@ body.mobile .curclue { margin-top: 0; }
 .gframes .fr { width: 96px; height: 96px; background-size: 200% 100%; image-rendering: pixelated; background-color: #1a1e2b; border: 1px solid var(--line); border-radius: 6px; }
 .gframes .fr.x1 { width: 48px; height: 48px; }
 .gboards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: start; }
-.gboard svg { border-radius: 3px; box-shadow: 0 2px 0 #1c110b, 0 6px 14px rgba(0,0,0,.4); }
 .gboard { justify-items: stretch; text-align: center; }
 @media (max-width: 760px) {
   .hero.spr { width: 48px; height: 48px; --px: 1px; }
   .gboards { grid-template-columns: 1fr; }
   .gstage { height: 268px; } .gstage .hero.spr { width: 96px; height: 96px; --px: 2px; }
   .gstage .party { left: 6%; } .gstage .enemies { right: 6%; }
-  .card.folk.t1 { width: 100px; } .card.folk.t2 { width: 146px; } .card.folk.t3 { width: 200px; }
   .partyhp { width: 244px; }
 }
 body.mobile .scene { height: 240px; }
@@ -506,8 +465,6 @@ body.mobile .partyhp { width: 218px; }
 body.mobile .gboards { grid-template-columns: 1fr; }
 body.mobile .gstage { height: 268px; } body.mobile .gstage .hero.spr { width: 96px; height: 96px; --px: 2px; }
 body.mobile .gstage .party { left: 6%; } body.mobile .gstage .enemies { right: 6%; }
-body.mobile .card.folk { font-size: 11px; }
-body.mobile .card.folk.t1 { width: 100px; } body.mobile .card.folk.t2 { width: 146px; } body.mobile .card.folk.t3 { width: 200px; }
 @media (prefers-reduced-motion: reduce) { .sp, .spr.atk .sp, .spr.atk3 .sp, .hit, .scene.flash::after { animation: none !important; } .scene.flash::after { display: none; } }
 
 /* iteration 4: hidden keyword column (geslo) */
@@ -532,29 +489,11 @@ body.mobile .card.folk.t1 { width: 100px; } body.mobile .card.folk.t2 { width: 1
   30% { transform: translateX(calc(var(--px) * 11 * var(--dir, 1))) } 44% { transform: translateX(calc(var(--px) * 5 * var(--dir, 1))) } 58% { transform: translate(calc(var(--px) * 11 * var(--dir, 1)), calc(var(--px) * -2)) }
   74% { transform: translateX(calc(var(--px) * 9 * var(--dir, 1))) } 88% { transform: translateX(calc(var(--px) * 3 * var(--dir, 1))) } 100% { transform: none } }
 .partyhp { width: 420px; }
-/* cards: readable for up to 3 s, then a slow fade */
-@keyframes cardIn { 0% { opacity: 0; transform: translate(-50%, 14px) } 6% { opacity: 1; transform: translate(-50%, 0) } 70% { opacity: 1; transform: translate(-50%, 0) } 100% { opacity: 0; transform: translate(-50%, -10px) } }
-@keyframes folkIn { 0% { opacity: 0 } 4% { opacity: 1 } 70% { opacity: 1; transform: translate(-50%, 0) } 100% { opacity: 0; transform: translate(-50%, -10px) } }
-.card.out { animation: cardOut .3s ease forwards !important; }
-@keyframes cardOut { from { opacity: 1; transform: translate(-50%, 0) } to { opacity: 0; transform: translate(-50%, -6px) } }
-.card.folk.foecard .cap { background: #2c2230; color: #f2e6f4; border-color: #0f0b14; }
-/* Codex's painted skill cards (variant B of the card test, src/backgrounds.js): the whole 3:2 painting with its own
-   painted frame, a little narrower than the SVG boards so a card stays about as tall over the scene */
-.card.folk .pic.paint img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; pointer-events: none; }
-/* a hero's skill without Codex's painting yet: an empty board with ??? (Game Director, 26 Nov 2026) */
-.card.folk .pic.paint .tbd { display: grid; place-items: center; aspect-ratio: 3 / 2; font: 800 20px/1 Georgia, serif; letter-spacing: .12em; color: #6e6253;
-  background: radial-gradient(ellipse at 50% 40%, #2c2620, #15120f); box-shadow: inset 0 0 0 3px #3a2c1f; }
-.card.folk.t1 .pic.paint .tbd { font-size: 15px; } .card.folk.t3 .pic.paint .tbd { font-size: 26px; }
 .gboard.skill img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3px; box-shadow: 0 2px 0 #1c110b, 0 6px 14px rgba(0,0,0,.4); }
-.card.folk.paint.t1 { width: 100px; } .card.folk.paint.t2 { width: 150px; } .card.folk.paint.t3 { width: 204px; }
-body.mobile .card.folk.paint.t1 { width: 86px; } body.mobile .card.folk.paint.t2 { width: 124px; } body.mobile .card.folk.paint.t3 { width: 170px; }
-.card.folk.foecard .cap .vl { color: #ff9a9a; }
-.card.folk.foecard.t3 .pic { box-shadow: 0 2px 0 #0f0b14, 0 0 24px rgba(200, 50, 70, .55), 0 12px 26px rgba(0,0,0,.6); }
 .gallery h2 { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 8px 0 -4px; }
-.gboards.two { grid-template-columns: repeat(2, 1fr); }
 .gstage .foeside { right: 9%; bottom: 26px; }
-@media (max-width: 760px) { .foe.spr { --px: 1px; } .partyhp { width: 216px; } .gboards.two { grid-template-columns: 1fr; } }
-body.mobile .foe.spr { --px: 1px; } body.mobile .partyhp { width: 216px; } body.mobile .gboards.two { grid-template-columns: 1fr; }
+@media (max-width: 760px) { .foe.spr { --px: 1px; } .partyhp { width: 216px; } }
+body.mobile .foe.spr { --px: 1px; } body.mobile .partyhp { width: 216px; }
 
 /* ---------- Art pass 3: level backgrounds, later heroes, roster status ---------- */
 .scene.hasbg { background-size: auto 100%; background-position: center bottom; background-repeat: repeat-x; image-rendering: pixelated; }
@@ -1348,7 +1287,6 @@ body.mobile .godspirit { height: 250px; } body.mobile .godspirit .hero.spr { --p
 .godspirit:not(.lit) .hero.spr .sp { filter: grayscale(.35) brightness(.75); }
 .godspirit:not(.lit) .godsign.big { opacity: .6; animation: none; }
 .godcome .lead, .godword .note { margin: 0; }
-.card .pt .godsign { width: 28px; height: 28px; }
 /* gift or pact, and Spopad bogov (30 Nov 2026): two gods face each other; the one in the party on the left */
 .rival-duo { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px; }
 .rival-duo .godspirit { height: 250px; } .rival-duo .godspirit .hero.spr { --px: 3px; }
@@ -1519,8 +1457,6 @@ body.mobile .report .rp-close { min-height: 44px; }
 .cardview figcaption { text-align: center; color: var(--dim); font-size: 13px; max-width: 640px; display: grid; gap: 4px; }
 .cardview figcaption b { color: var(--gold); font-size: 17px; }
 .cardview .cv-hint { position: absolute; bottom: 12px; font-size: 11px; color: var(--dim); }
-.gpaint { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-.gpaint figure { margin: 0; display: grid; gap: 6px; font-size: 12px; color: var(--dim); }
 
 /* Kolo črk: every crossword on a letter wheel (src/wheel.js) */
 .wbody { display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -1741,16 +1677,11 @@ body.mobile .cv2 .cv-foot { justify-content: center; text-align: center; }
 .cv2 .cv-face { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: 10px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
   box-shadow: 0 18px 50px rgba(0,0,0,.7); }
 .cv2 .cv-back { transform: rotateY(180deg); }
-.cv2 .cv-front img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.cv2 .cv-plate { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 14px 9px; text-align: left; font-size: 13.5px; color: #e8e2d4;
-  background: linear-gradient(transparent, rgba(0,0,0,.82)); }
-.cv2 .cv-plate b { color: var(--gold); font-size: 16px; }
+.cv2 .cv-front > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .cv2 .cv-sheet { display: flex; flex-direction: column; gap: clamp(8px, 1.6cqw, 14px); height: 100%; overflow: auto; padding: clamp(14px, 3cqw, 30px) clamp(16px, 3.4cqw, 34px); text-align: left;
   border: 2px solid var(--c, var(--gold)); border-radius: 10px; background: radial-gradient(120% 90% at 0 0, color-mix(in srgb, var(--c, var(--gold)) 16%, transparent), transparent 60%), var(--panel2); }
 .cv2 .cv-sheet > small { font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
 .cv2 .cv-name { font-size: clamp(19px, 3.8cqw, 34px); color: var(--gold); }
-.cv2 .cv-ranks { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: clamp(13.5px, 2.3cqw, 20px); line-height: 1.4; }
-.cv2 .cv-ranks b { color: var(--c, var(--gold)); }
 .cv2 .cv-text { font-size: clamp(14px, 2.4cqw, 21px); line-height: 1.45; }
 .cv2 .cv-sheet .cv-when { margin-top: auto; text-transform: none; letter-spacing: 0; }
 /* an achievement as a card: its medal on a field of its tier */
@@ -1887,7 +1818,6 @@ body.mobile .belt-toasts { left: 10px; right: 10px; }
 .bt-dots i.on { background: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .belt-toasts .note.bt, .belt-toasts .note.bt.out { transform: none; } .belt-toasts.done { transform: none; } }
 
-
 /* ============================================================ formation: three on a side in two columns with depth
    (renderParty, renderEnemies; Game Director, 6 Dec 2026). --w is the step between columns, --r how much higher the far
    row stands; the box is sized so the scene keeps its place. Figures overlap by depth (the near one in front); every
@@ -1913,13 +1843,6 @@ body.mobile .battle .scene .party.form3 { --w: 56px; --bw: 54px; --bh: 74px; }
 body.mobile .battle .scene .enemies.form3 { --w: 60px; --bw: 64px; --bh: 100px; }
 
 /* attack cards: the skill's name on the plate, the numbers and their badges on the painting (Game Director, 6 Dec 2026) */
-.card.folk .pic { position: relative; }
-.card.folk .figs { position: absolute; right: 4px; bottom: 4px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px; max-width: calc(100% - 8px); }
-.card.folk .fig { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 5px; background: rgba(18, 12, 9, .84); border: 1px solid rgba(0, 0, 0, .6);
-  font: 800 15px/1.25 system-ui, sans-serif; color: #f6ecd2; text-shadow: 0 1px 0 #000; white-space: nowrap; }
-.card.folk.t1 .fig { font-size: 13px; } .card.folk.t3 .fig { font-size: 18px; }
-.card.folk .fig.dmg { color: #ff8f80; } .card.folk .fig.heal { color: #9fe68f; } .card.folk .fig.up { color: #f6ecd2; }
-.card.folk .fig .fxi { height: 1.05em; width: auto; image-rendering: pixelated; }
 
 /* ============================================================ healing by tapping (src/journey.js; Game Director, 6 Dec 2026) */
 /* the remedy hovers over the scene, then over the hero picked; the heroes who can be healed glow green */
@@ -2048,7 +1971,7 @@ body.mobile .overlay.tut.indeck .tut-foot { margin: 0 -14px; }
 }
 
 /* ============================================================ painted sprites (src/folk.js): scaled smoothly, not in hard pixels */
-.folk :is(.sp, .gframes .fr, .hm-tabs i, .tv-hero > i, .pickcard i, .tut-gather .tg-sp, .icon, .rock, img.fxi, .card.folk .fig .fxi, .godsign, .actor.foe.boss > .crown) { image-rendering: auto; }
+.folk :is(.sp, .gframes .fr, .hm-tabs i, .tv-hero > i, .pickcard i, .tut-gather .tg-sp, .icon, .rock, img.fxi, .godsign, .actor.foe.boss > .crown) { image-rendering: auto; }
 .folk .pickcard i, .folk .hm-tabs i, .folk .tv-hero > i { background-repeat: no-repeat; }
 /* a god who fights the party: its sheet looks right, so the painting is turned to face them (the crown and the name are not) */
 .foe.spr.turned { --dir: 1; }
@@ -2101,7 +2024,6 @@ body.mobile .battle .puzzle { padding: 8px; }
 body.mobile .battle .mesh { gap: 5px; --tile-size: calc((min(100vw, 430px) - 20px - 18px - 25px) / 6); }
 body.mobile .winfo:has(> .props:not([style*="none"])) { height: 36px; }   /* proposals are thumb-size buttons */
 
-
 /* ---------- The hero's deck (src/cards.js; Game Director, 22 Dec 2026): the hero's card, three signature cards ---------- */
 :root { --dw: 372px; --dh: 560px; }
 body.mobile { --dw: min(312px, 84vw); --dh: 540px; }
@@ -2149,8 +2071,9 @@ body.mobile { --dw: min(312px, 84vw); --dh: 540px; }
 @keyframes dkSpin { to { transform: rotate(1turn); } }
 .dk-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border: 2px solid #2a1a0c; border-radius: 11px; background: #1c120b; }
 .dk-art { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-.dk-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.stand-in .dk-art img { object-fit: contain; } .stand-in .dk-art img.dk-blur { object-fit: cover; filter: blur(14px) brightness(.55); transform: scale(1.15); }
+.dk-art img, .foil, .foil svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dk-art img { object-fit: cover; object-position: 50% 0; }   /* the paintings leave their lower fifth for the plate */
+.foil { pointer-events: none; mix-blend-mode: screen; }
 .dk-plate { display: grid; gap: 4px; padding: 14px 12px 16px; text-align: center; border-top: 3px solid #d3a33a; background: linear-gradient(#2c1b0f, #120b06); }
 .dk-plate b { font: 700 29px/1.1 var(--serif); color: #ffe08a; } .dk-plate span { font-size: 13px; color: #ead9ae; }
 /* the same cards over the whole screen */
@@ -2178,3 +2101,16 @@ body.mobile .cards-only .hstat, body.mobile .cards-only h2 small { display: none
 .train-head .hstat { margin-right: auto; } .train .dk-pic { height: 148px; } body.mobile .train .dk-pic { height: 84px; }
 body.mobile .train { --dh: 520px; } body.mobile .train .hm-tabs .btn { position: relative; } body.mobile .train .ptsbadge { position: absolute; top: 4px; right: 4px; }
 .dk-skill button.dk-next b { color: #271d15; }
+
+/* ---------- The collection (src/collection.js; Game Director, 23 Dec 2026): opponent and item cards ---------- */
+.collgroup { margin-top: 16px; } .collgroup h3 { margin: 0 0 8px; font-size: 15px; }
+.collgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.colltile { box-sizing: border-box; width: 100%; height: 100%; padding: 0 0 8px; display: grid; align-content: start; gap: 6px; overflow: hidden; border: 2px solid #6e5a30; border-radius: 10px; background: #241a10; color: #f3e6c4; font: inherit; text-align: center; cursor: pointer; }
+.colltile img, .colltile i { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.colltile b { padding: 0 6px; font-size: 13.5px; line-height: 1.2; } .colltile span { font-size: 12px; color: var(--dim); }
+.colltile.locked { border-color: #565a65; background: #30323a; color: #c3c6ce; cursor: default; }
+.colltile.locked i { display: grid; place-items: center; font: 700 26px Georgia, serif; background: #3b3e47; }
+button.colltile:hover { border-color: #ffe39a; } .colltile:focus-visible, .foepic:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.foepic { align-self: start; padding: 0; border: 2px solid #6e5a30; border-radius: 8px; overflow: hidden; background: none; cursor: pointer; } .foepic img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+body.mobile .cv2.coll-cv { --dh: 540px; } .coll .dk-pic, body.mobile .coll .dk-pic { height: auto; aspect-ratio: 3 / 2; } .coll .dk-text { font-size: 15px; } .coll .dk-text p b { font-size: 16px; }
+.gboards > .colltile { max-width: 240px; } .gboard.skill .sc-open img { aspect-ratio: 2 / 3; }

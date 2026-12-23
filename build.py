@@ -27,7 +27,8 @@ Inputs:  src/index.src.html (template), src/game.css + src/title.css,
            src/shrines.js (svetišča izziva: prayers, the gods' gifts, the gods as challengers),
            src/save.js (the journey saved at checkpoints by Znanje, Izhod),
            src/achievements.js (achievements, story cards and skill cards: the profile zg-dosezki, data/achievements.json),
-           src/cards.js (the hero's deck: the hero's card and the three signature cards),
+           src/foil.js (the shine on the signature cards), src/cards.js (the hero's deck: the hero's card and the three
+             signature cards), src/collection.js (opponent and item cards),
            src/wheel.js (Kolo črk: every crossword on a letter wheel, and the Nastavitve choice),
            src/bosses.js (bosses' health bars and timed letter-wheel events),
            src/title.js (the painted "Za govor!" title scene; its pictures and font from art/exports/title,
@@ -38,8 +39,8 @@ Inputs:  src/index.src.html (template), src/game.css + src/title.css,
          package.json (version and release stage) and git (commit) for the version line
          data/backgrounds.json (background A/B tests) and, for each pack it names, art/manifests/<pack>.json
            with the layer PNGs it lists (art/exports/...), inlined as base64 — a pack is left out until all are committed
-         art/exports/characters/skill-cards.json (Codex's painted skill cards, tools/art_skill_cards.py), inlined the same way
-         art/exports/characters/signature-cards.json (the signature cards' portrait paintings, when Codex delivers them),
+         art/exports/characters/signature-cards.json and art/exports/collection-cards.json (the signature, opponent and item
+           paintings, tools/art_collection_cards.py) and data/collection.json (the opponents' and items' card texts), inlined
          art/exports/characters/character-cards.json (folk narrative character cards, tools/art_character_cards.py), inlined the same way
 Output:  dist/index.html — open it in any modern browser, no server needed.
 """
@@ -202,27 +203,6 @@ def background_packs():
     return {'tests': cfg.get('tests', {}), 'packs': packs}, notes
 
 
-def skill_cards():
-    """Codex's painted skill cards (art/exports/characters/skill-cards.json, tools/art_skill_cards.py): one WebP per hero
-    and skill number, keyed "hero:tier". Missing exports leave that card out (the hand-made SVG stays); a card whose
-    master changed since its export is still built in, with a note to export it again."""
-    rel = 'art/exports/characters/skill-cards.json'
-    if not (root / rel).is_file():
-        return {}, [f'skill cards: {rel} missing, the SVG boards only — run python3 tools/art_skill_cards.py']
-    out, notes, size = {}, [], 0
-    for key, e in json.loads(read(rel)).items():
-        if not (root / e['card']).is_file():
-            notes.append(f"skill card {key}: {e['card']} missing, left out"); continue
-        if (root / e['source']).is_file() and hashlib.sha1((root / e['source']).read_bytes()).hexdigest() != e['sourceSha1']:
-            notes.append(f"skill card {key}: its master changed — run python3 tools/art_skill_cards.py")
-        raw = (root / e['card']).read_bytes()
-        w, h, _ = webp_info(raw, e['card'])
-        out[key] = {'skill': e['skill'], 'w': w, 'h': h, 'src': 'data:image/webp;base64,' + base64.b64encode(raw).decode('ascii')}
-        size += len(raw)
-    notes.append(f'skill cards: {len(out)} paintings, {size // 1024} KB WebP')
-    return out, notes
-
-
 def character_cards():
     """Folk narrative character-card illustrations, keyed by game hero id."""
     rel = 'art/exports/characters/character-cards.json'
@@ -244,31 +224,27 @@ def character_cards():
 
 
 
-def signature_cards():
-    """The signature cards' portrait paintings (docs/art-workflow/SIGNATURE_CARDS_SPEC.md), keyed "hero:skill number".
-    A card that has none yet shows the skill's battle painting (src/cards.js, signArt)."""
-    rel = 'art/exports/characters/signature-cards.json'
-    if not (root / rel).is_file():
-        return {}, [f'signature cards: no {rel} yet, the skill paintings stand in']
-    out, notes, size = {}, [], 0
+def painted_cards(rel, what, want):
+    """The WebP paintings an index lists (tools/art_collection_cards.py), inlined under the index's keys."""
+    out, size = {}, 0
     for key, e in json.loads(read(rel)).items():
-        if not (root / e['card']).is_file():
-            notes.append(f"signature card {key}: {e['card']} missing, left out"); continue
         raw = (root / e['card']).read_bytes()
         w, h, _ = webp_info(raw, e['card'])
-        out[key] = {'alt': e['alt'], 'w': w, 'h': h, 'src': 'data:image/webp;base64,' + base64.b64encode(raw).decode('ascii')}
+        out[key] = {'w': w, 'h': h, 'src': 'data:image/webp;base64,' + base64.b64encode(raw).decode('ascii')}
         size += len(raw)
-    notes.append(f'signature cards: {len(out)} of 45 paintings, {size // 1024} KB WebP')
-    return out, notes
+    assert len(out) == want, f'{rel}: {len(out)} paintings, {want} expected'
+    return out, [f'{what}: {len(out)} paintings, {size // 1024} KB WebP']
 
 
 bgdata, bgnotes = background_packs()
-cards, cardnotes = skill_cards()
-bgdata['cards'] = cards; bgnotes += cardnotes
 character_art, character_art_notes = character_cards()
 bgdata['characterCards'] = character_art; bgnotes += character_art_notes
-sign_art, sign_notes = signature_cards()
-bgdata['signCards'] = sign_art; bgnotes += sign_notes
+bgdata['signCards'], notes = painted_cards('art/exports/characters/signature-cards.json', 'signature cards', 45); bgnotes += notes
+coll_art, notes = painted_cards('art/exports/collection-cards.json', 'opponent and item cards', 38); bgnotes += notes
+coll = json.loads(read('data/collection.json'))
+assert set(coll_art) == set(coll['foes']) | set(coll['items']), 'data/collection.json and art/exports/collection-cards.json list different cards'
+assert set(coll['items']) == {i['id'] for i in json.loads(read('data/world.json'))['items']}, 'data/collection.json: an item of world.json has no tip'
+bgdata['collection'] = {'foes': coll['foes'], 'items': coll['items'], 'art': coll_art}
 template = read('src/index.src.html')
 data = {'/*__LEX__*/': base64.b64encode((root / 'data/lexicon.bin').read_bytes()).decode('ascii'),
         '/*__CLUES__*/': read('data/clues.json'), '/*__WORLD__*/': read('data/world.json'), '/*__WORDS__*/': read('data/words.json'), '/*__MEANINGS__*/': read('data/meanings.json'),
@@ -279,7 +255,7 @@ for name, text in data.items():
 
 js = read('src/game.js')
 for mark, rels in (('/*__LEXICON__*/', ['src/lexicon.js']), ('/*__ART_EXTRA__*/', ['src/art-extra.js', 'src/art-folk.js', 'src/folk.js']),
-                   ('/*__JOURNEY__*/', ['src/journey.js', 'src/backgrounds.js', 'src/playtest.js', 'src/mobile.js', 'src/credits.js', 'src/report.js', 'src/stats.js', 'src/menu.js', 'src/effects.js', 'src/progression.js', 'src/skills.js', 'src/shrines.js', 'src/save.js', 'src/achievements.js', 'src/cards.js', 'src/wheel.js', 'src/bosses.js', 'src/title.js'])):
+                   ('/*__JOURNEY__*/', ['src/journey.js', 'src/backgrounds.js', 'src/playtest.js', 'src/mobile.js', 'src/credits.js', 'src/report.js', 'src/stats.js', 'src/menu.js', 'src/effects.js', 'src/progression.js', 'src/skills.js', 'src/shrines.js', 'src/save.js', 'src/achievements.js', 'src/foil.js', 'src/cards.js', 'src/collection.js', 'src/wheel.js', 'src/bosses.js', 'src/title.js'])):
     assert js.count(mark) == 1, f'{mark} must appear exactly once in src/game.js'
     js = js.replace(mark, ''.join(read(rel) for rel in rels))
 

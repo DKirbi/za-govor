@@ -56,550 +56,6 @@ const SPR_SIZE = {"perun": 48, "svarog": 48, "mokos": 48, "kresnik": 48, "veles"
 const BG = {"barje": "data:image/png;base64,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", "gozd": "data:image/png;base64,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", "ljubljanica": "data:image/png;base64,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", "grad": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAB4CAMAAADMr9VNAAAAOVBMVEX/86D74Ir2uFr2oTo/mk/ieDqKeHCKcGhqWlpaSkq4SDqKOkp6NEh6KjBaOkRKPkJKKkpGOjwqHiQ1AX9SAAADg0lEQVR42u3b4XaiMBBA4URXS7Gs3bz/w25BpUEDJGGSgNzhh0krnpjPseNg1fdO4txFVVXn4Lifm2ZdCgAAAAAAAAAAACB5VFUcwCPMn40AXJzxDgBtALAMYIDgOR8AyBqoPJu/DgaZDJBFAKANY0wwgBACAN32mymCbWXABqugcICgl9z0i059f+3ncAMYMyPQn3+vgp4e1QNgYk0ABAGEb/4cg/raUcQCPMK8PGIIgHtNOwWw6/127yc/DwCw3gxYHgAAAAAAAAAAAAAAlIr5YlkSwFXv9wAjv08GcLnsD2BVGVAeIORD45sB3J4qAPORGKAuergB6vt7b3cf4XE4QH+uSbCe0gAjR8CT6cTc400A1C8x2s6r88VjoR7jCQDn/SMA6h4gcG0e460CjG66cywEUKUH8GhrvwVA0PeDACADSgGkiHPwB4EqZah6lZERwNgBQG4A8xwAZAUwxkNgzwDXW1RS8ycAY3wErJOl13O97joDjPES4C0oEcLv94H6vR/5PABAkgwwxi8FAPCKYyiAMZ4C0it4Ajit8QBg5tCPWA3A8XgsDOC9giHAKTz0ME4JAgDv7U9DEF5P/zx9v/tHAfisxwbwX78S2P8EAhEJoDxfgKkywH8FizJA6ywCMe9AIQAj9X8PMMCSXsESAK3zCETtv9/zT5QBAStYAKB1JgEAQvdfWCA8lfu3kWJVkPcKogG0ziYAQPj+iwoAsBIA/3r69vRDrgfEAEw9fruCiOsBcvsvKUAGvC+A6/+DRa4HALDRDDjcjuZwso7hrD20T7ycFXvsDqBp43cDhrMhQAOAKMD973In4Bgf2riPu+23xtoxtu+/ZAyAG6CZBWgGG9pkAwi/Jix+RaxKBdBvun2fEYDuzas/1/04PgDi379Jfz0gbv4A+NuGY2xv4hOStelDADekO6sae9zsOAPWFokBElwPAIAMAAAAAAAAAABBgJT/HyB9PSBuTgaQAZkBkl0PAGCbGfBBFA0AANg5wCdRNABYEcC/NpjlnSnrR9wUuOkBLBxmGWfqZf/bMbNsMwBWAkBQhu4YgHqw3ExRCJYuQ6kHi84U5UjZGQClAahDKEMBoB6kG0o3lOqQbijdUDaEbihlKEE3lG4oN3RD6YYyoxtKN5SgDKUbyoxuKN1QZnRD6YYyoxtKGUrQDaUbyg3dULqhzOiG0g0lZOI/URU+3WTaXvIAAAAASUVORK5CYII="};
 const NODE_BG = { barje: 'barje', gozd: 'gozd', reka: 'ljubljanica', grad: 'grad' };
 /*__ART_EXTRA__*/
-// ============================================================ folk-art attack cards
-// Painted in the manner of panjske končnice (beehive panels): a wide wooden board, flat tempera
-// colour, dark outlines, naive figures. One painting per hero per attack tier. Pure SVG strings.
-const CardArt = (() => {
-  const OL = '#2a1a12';
-  const st = (sw = 1.6) => `stroke="${OL}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"`;
-  const P = (d, fill, sw) => `<path d="${d}" fill="${fill}" ${st(sw)}/>`;
-  const C = (x, y, r, fill, sw) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${st(sw)}/>`;
-  const E = (x, y, rx, ry, fill, sw) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${st(sw)}/>`;
-  const R = (x, y, w, h, fill, sw) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${st(sw)}/>`;
-  const S = (d, col, w = 2, extra = '') => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
-  const dot = (x, y, r, fill, o = 1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" opacity="${o}"/>`;
-  const limb = (x1, y1, x2, y2, w, col) => S(`M${x1},${y1}L${x2},${y2}`, OL, w + 3) + S(`M${x1},${y1}L${x2},${y2}`, col, w);
-  const G = (x, y, s, body, extra = '') => `<g transform="translate(${x},${y}) scale(${s}) ${extra}">${body}</g>`;
-  const flip = (x, y, s, body) => `<g transform="translate(${x},${y}) scale(${-s},${s})">${body}</g>`;
-
-  // ---------- shared face bits (naive: dot eyes, rosy cheeks)
-  const face = (y, eye = '#1d1410', cheeks = '#d9675a') =>
-    dot(-4, y, 1.5, eye) + dot(4, y, 1.5, eye) + dot(-7.2, y + 4, 2.3, cheeks, .55) + dot(7.2, y + 4, 2.3, cheeks, .55) + S(`M0,${y + 1}l1,3l-1.6,.4`, '#8c5a3c', 1.1);
-
-  // ---------- scenery
-  const cloud = (x, y, s, fill) => G(x, y, s, P('M-26,6a9,9 0 0 1 4,-16a12,12 0 0 1 21,-6a11,11 0 0 1 19,4a9,9 0 0 1 6,17q-25,5 -50,1z', fill));
-  const bolt = (x, y, s, rot = 0, fill = '#f6d94a') => G(x, y, s, P('M2,0L-8,17L-2,17L-11,36L8,13L1,13L8,0Z', fill, 1.4), `rotate(${rot})`);
-  const oak = (x, y, s, leaf = '#4f7a3a') => G(x, y, s, P('M-4,0L-3,-22L3,-22L4,0Z', '#6b4426') + C(-10, -26, 9, leaf) + C(9, -27, 10, leaf) + C(0, -36, 11, leaf) + C(0, -25, 8, leaf, 0) +
-    dot(-9, -24, 1.5, '#c9a24a') + dot(6, -31, 1.5, '#c9a24a') + dot(2, -40, 1.5, '#c9a24a') + dot(11, -23, 1.5, '#c9a24a'));
-  const triglav = (x, y, s, rock = '#7c8794') => G(x, y, s, P('M-60,0L-34,-26L-22,-16L0,-46L20,-18L32,-28L60,0Z', rock) + P('M0,-46L-7,-36L-2,-33L3,-37L8,-34Z', '#f2efe4', 1.2) + P('M-34,-26L-39,-21L-33,-19L-29,-22Z', '#f2efe4', 1.2) + P('M32,-28L27,-22L33,-21L37,-23Z', '#f2efe4', 1.2));
-  const eagle = (x, y, s) => G(x, y, s, P('M0,0q-12,-16 -30,-8q10,2 12,8q-8,-1 -12,4q12,2 20,4z', '#6a4a2c') + P('M0,0q12,-16 30,-8q-10,2 -12,8q8,-1 12,4q-12,2 -20,4z', '#6a4a2c') + E(0, 4, 5, 9, '#4d341e') + C(0, -6, 4, '#efe6cf') + P('M-1.5,-4L0,1L1.5,-4Z', '#e2a52c', 1) + dot(-1.6, -7, .8, OL) + dot(1.6, -7, .8, OL));
-  const rain = (x0, x1, y0, y1, col = '#cfe0ee') => { let s = ''; for (let x = x0; x < x1; x += 11) for (let y = y0 + (x % 22 ? 0 : 7); y < y1; y += 17) s += S(`M${x},${y}l-4,9`, col, 1.3, 'opacity=".75"'); return s; };
-  const rosette = (x, y, r, col = '#e9b93f') => { let s = C(x, y, r, col, 1.2); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; s += S(`M${x},${y}L${(x + Math.cos(a) * r * .82).toFixed(1)},${(y + Math.sin(a) * r * .82).toFixed(1)}`, OL, 1); } return s + dot(x, y, r * .22, '#a8402f'); };
-  const sun = (x, y, r, withFace = true, core = '#f2b632') => { let s = ''; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, b = a + Math.PI / 12, c2 = a - Math.PI / 12, R1 = r * 1.55, R0 = r * .96;
-      s += P(`M${(x + Math.cos(c2) * R0).toFixed(1)},${(y + Math.sin(c2) * R0).toFixed(1)}L${(x + Math.cos(a) * R1).toFixed(1)},${(y + Math.sin(a) * R1).toFixed(1)}L${(x + Math.cos(b) * R0).toFixed(1)},${(y + Math.sin(b) * R0).toFixed(1)}Z`, i % 2 ? '#e2792a' : '#f6d94a', 1.1); }
-    s += C(x, y, r, core); if (withFace) s += dot(x - r * .35, y - r * .15, r * .1, OL) + dot(x + r * .35, y - r * .15, r * .1, OL) + S(`M${x - r * .4},${y + r * .25}q${r * .4},${r * .4} ${r * .8},0`, OL, 1.2) + dot(x - r * .55, y + r * .2, r * .16, '#d9675a', .6) + dot(x + r * .55, y + r * .2, r * .16, '#d9675a', .6);
-    return s; };
-  const flames = (x, y, s, n = 3) => { let o = ''; for (let i = 0; i < n; i++) { const dx = (i - (n - 1) / 2) * 11, hgt = 26 - Math.abs(i - (n - 1) / 2) * 6;
-      o += P(`M${dx - 7},0q-3,-${hgt * .6} 5,-${hgt}q0,${hgt * .35} 6,${hgt * .45}q5,${hgt * .2} -2,${hgt * .55}z`, '#e2572a', 1.3) + P(`M${dx - 3},0q-1,-${hgt * .4} 3,-${hgt * .6}q3,${hgt * .3} 0,${hgt * .6}z`, '#f6d94a', 0); } return G(x, y, s, o); };
-  const star = (x, y, r, col = '#f6e7a8') => `<path d="M${x},${y - r}L${x + r * .28},${y - r * .28}L${x + r},${y}L${x + r * .28},${y + r * .28}L${x},${y + r}L${x - r * .28},${y + r * .28}L${x - r},${y}L${x - r * .28},${y - r * .28}Z" fill="${col}"/>`;
-  const anvil = (x, y, s) => G(x, y, s, P('M-15,-15L17,-15L11,-10L5,-9L7,-3L12,0L-12,0L-7,-3L-5,-9L-22,-11L-15,-15Z', '#4a4750') + S('M-13,-13L14,-13', '#8b8794', 1.2));
-  const carnation = (x, y, s = 1) => G(x, y, s, S('M0,8q-1,-4 0,-8', '#3f6b38', 1.4) + P('M-5,-2q-2,-6 2,-5q1,-4 3,0q5,-2 3,4q-4,4 -8,1z', '#b8322f', 1) + S('M-4,6q2,-2 4,0q2,-2 4,0', '#3f6b38', 1.2));
-  const moon = (x, y, r) => P(`M${x},${y - r}a${r},${r} 0 1 0 ${r * .9},${r * 1.5}a${r * .8},${r * .8} 0 1 1 -${r * .9},-${r * 1.5}z`, '#efe2a8', 1.3);
-  const waves = (y, col = '#3f7fa8', n = 2) => { let s = ''; for (let j = 0; j < n; j++) { let d = `M-4,${y + j * 6}`; for (let x = 0; x < 250; x += 16) d += `q4,-5 8,0t8,0`; s += S(d, col, 1.6, 'opacity=".9"'); } return s; };
-  const bear = (x, y, s) => G(x, y, s,
-    limb(-10, -8, -12, 0, 9, '#5a3a22') + limb(10, -8, 12, 0, 9, '#5a3a22') + E(0, -30, 19, 26, '#6b4628') + E(0, -24, 10, 15, '#8a6238', 0) +
-    limb(-14, -44, -30, -62, 8, '#6b4628') + limb(14, -44, 30, -60, 8, '#6b4628') +
-    S('M-33,-66l-3,-6M-30,-67l0,-7M-27,-66l3,-6', '#efe6cf', 1.6) + S('M33,-64l3,-6M30,-65l0,-7M27,-64l-3,-6', '#efe6cf', 1.6) +
-    C(-11, -66, 5, '#6b4628') + C(11, -66, 5, '#6b4628') + C(0, -58, 13, '#6b4628') + E(0, -53, 6.5, 5, '#c9a878') + dot(-5, -61, 1.6, OL) + dot(5, -61, 1.6, OL) + dot(0, -56, 2, OL) +
-    P('M-4,-52q4,5 8,0q-4,2 -8,0z', '#a8322f', 1) + S('M-3,-51l0,2M3,-51l0,2', '#fff', 1.2));
-  const slashes = (x, y, s, col = '#f4ead2') => G(x, y, s, [0, 9, 18].map(d => S(`M${d},0q-14,14 -10,38`, OL, 6) + S(`M${d},0q-14,14 -10,38`, col, 3.4) + S(`M${d - 4},12q-5,10 -5,20`, '#b8322f', 1.4)).join(''));
-  const serpent = (x, y, s, col = '#3f8a4f') => G(x, y, s,
-    S('M-70,4q14,-22 30,-4t30,-2t30,-6q14,-14 26,-22', OL, 12) + S('M-70,4q14,-22 30,-4t30,-2t30,-6q14,-14 26,-22', col, 8.5) +
-    S('M-70,4q14,-22 30,-4t30,-2t30,-6q14,-14 26,-22', '#e9d36a', 1.6, 'stroke-dasharray="1.5 7"') +
-    P('M42,-34q10,-12 24,-6l10,6l-12,2l10,6q-16,8 -30,0q-6,-4 -2,-8z', col) + dot(58, -33, 2.2, '#f6d94a') + dot(58.4, -33, 1, OL) +
-    S('M70,-26l8,2l4,-3M78,-24l4,3', '#b8322f', 1.4) + S('M64,-30l1,4M68,-29l1,4', '#fff', 1.3));
-  const cow = (x, y, s, coat = '#efe2c4') => G(x, y, s, R(-13, -10, 3.5, 11, coat, 1.3) + R(7, -10, 3.5, 11, coat, 1.3) + P('M-17,-24q0,-5 6,-5l20,0q7,0 7,7l0,10q0,4 -5,4l-24,0q-4,0 -4,-5z', coat) +
-    P('M-8,-28q5,3 3,8q-6,1 -7,-4z', '#6b4426', 0) + P('M6,-20q5,1 5,6l-7,0z', '#6b4426', 0) + P('M14,-32q8,-3 11,4q2,7 -4,9q-7,0 -8,-6z', coat) + S('M15,-33q-2,-7 4,-9M23,-31q5,-5 2,-10', '#efe6cf', 2.2) + dot(20, -27, 1.2, OL) + E(22, -21, 3, 2, '#d99a8a', 1));
-  const roots = col => S('M30,0q6,30 -10,48M30,0q14,22 40,26M90,0q-8,26 6,40q10,8 4,20M120,0q0,18 -14,30M150,0q-4,20 12,34q8,8 2,22M150,0q14,14 34,14M205,0q-10,24 6,44M205,0q10,14 28,18', OL, 6.5) +
-    S('M30,0q6,30 -10,48M30,0q14,22 40,26M90,0q-8,26 6,40q10,8 4,20M120,0q0,18 -14,30M150,0q-4,20 12,34q8,8 2,22M150,0q14,14 34,14M205,0q-10,24 6,44M205,0q10,14 28,18', col, 3.8);
-  const coins = (x, y) => [[0, 0], [7, 2], [3, -5], [12, -2], [-6, 3]].map(([a, b]) => C(x + a, y + b, 3.2, '#e9b93f', 1) + S(`M${x + a - 1},${y + b}l2,0`, '#a87818', 1)).join('');
-  const iris = (x, y, s = 1) => G(x, y, s, S('M0,14q-1,-7 0,-14', '#3f6b38', 1.5) + S('M0,12q-6,-3 -6,-10M0,12q6,-3 6,-9', '#3f6b38', 1.5) + P('M0,-2q-7,-3 -6,4q3,3 6,-1q3,4 6,1q1,-7 -6,-4z', '#6d4ea3', 1) + P('M0,-2q-4,-8 0,-11q4,3 0,11z', '#8a6cc4', 1) + S('M0,0l0,3', '#f6d94a', 1.4));
-
-  // ---------- PERUN: silver head, golden beard (as the chronicle describes his idol), axe, red cloak
-  function perun(pose) {
-    const axe = (x, y, rot) => G(x, y, 1, R(-1.7, -46, 3.4, 60, '#7a4d2a', 1.3) + P('M1,-46q16,-8 20,10q-9,-5 -19,-1z', '#d5dde3') + P('M-1,-44q-8,-2 -9,5q5,-2 9,0z', '#aab4bd') + S('M5,-42q8,-2 12,5', '#fff', 1.1), `rotate(${rot})`);
-    let s = P('M-14,-58Q-34,-34 -27,-3L10,-3Q4,-30 14,-58Z', '#b8322f') + S('M-22,-30q2,14 -1,24M-13,-24q2,10 0,19', '#7d1f25', 1.3);
-    s += R(-10, -22, 8, 16, '#e6dcc3', 1.4) + R(2, -22, 8, 16, '#e6dcc3', 1.4) + P('M-12,-7l11,0l0,7l-13,0z', '#6b4426', 1.4) + P('M1,-7l11,0l3,7l-14,0z', '#6b4426', 1.4);
-    if (pose === 2) s += limb(-13, -53, -31, -70, 7, '#2f5fb0') + C(-32, -72, 4, '#e9b98f', 1.3);
-    else s += limb(-13, -53, -19, -36, 7, '#2f5fb0') + C(-19.5, -33, 4, '#e9b98f', 1.3);
-    s += P('M-14,-58L14,-58L18,-21L-18,-21Z', '#2f5fb0') + S('M-17,-24L17,-24', '#b8322f', 3.2) + S('M-16,-24L17,-24', '#f4ead2', 1.3, 'stroke-dasharray="1.2 3.2"') +
-      R(-3, -58, 6, 17, '#f4ead2', 1) + dot(0, -54, 1, '#b8322f') + dot(0, -50, 1, '#b8322f') + dot(0, -46, 1, '#b8322f') + R(-16, -41, 32, 4.5, '#6b4426', 1.2) + R(-3, -42, 6, 6.5, '#e9b93f', 1.1);
-    // head
-    s += P('M-13,-70Q-16,-86 0,-85Q16,-86 13,-70L15,-52L8,-58L-8,-58L-15,-52Z', '#d9dee6') + S('M-12,-62l-1,8M12,-62l1,8', '#8f98ad', 1.1) + C(0, -68, 10.5, '#e9b98f');
-    s += P('M-10.5,-67Q-13,-44 0,-39Q13,-44 10.5,-67Q0,-58 -10.5,-67Z', '#e8b23a') + S('M-5,-55q1,6 3,10M5,-55q-1,6 -3,10M0,-56l0,12', '#a8761c', 1.1);
-    s += S('M0,-63.5q-5,-3.5 -10,1.5', OL, 4.4) + S('M0,-63.5q5,-3.5 10,1.5', OL, 4.4) + S('M0,-63.5q-5,-3.5 -10,1.5', '#f6d94a', 2.6) + S('M0,-63.5q5,-3.5 10,1.5', '#f6d94a', 2.6);
-    s += face(-70.5) + S('M-7,-74.5l5,1.2M7,-74.5l-5,1.2', '#8f98ad', 1.6) + P('M-11.5,-76L-11.5,-82L-6,-78.5L0,-85.5L6,-78.5L11.5,-82L11.5,-76Z', '#e9b93f', 1.3) + dot(0, -79.5, 1.5, '#b8322f');
-    if (pose === 0) s += limb(13, -53, 23, -42, 7, '#2f5fb0') + axe(25, -40, 4) + C(24.5, -40, 4.2, '#e9b98f', 1.3);
-    else if (pose === 1) s += limb(13, -53, 27, -70, 7, '#2f5fb0') + axe(29, -72, 24) + C(28.5, -72, 4.2, '#e9b98f', 1.3);
-    else s += limb(13, -53, 30, -68, 7, '#2f5fb0') + axe(32, -70, 30) + C(31.5, -70, 4.2, '#e9b98f', 1.3);
-    return s;
-  }
-  // ---------- SVAROG: the heavenly smith; bare arms, leather apron, ember beard, sun sign
-  function svarog(pose) {
-    const hammer = (x, y, rot) => G(x, y, 1, R(-1.9, -40, 3.8, 54, '#7a4d2a', 1.3) + R(-12, -53, 24, 14, '#8d929c', 1.5) + R(-3.5, -53, 7, 14, '#55525c', 1) + S('M-10,-50.5l5,0M5,-50.5l5,0', '#d7dbe2', 1.2), `rotate(${rot})`);
-    let s = R(-12, -22, 10, 16, '#4d3f3a', 1.4) + R(2, -22, 10, 16, '#4d3f3a', 1.4) + P('M-14,-7l13,0l0,7l-15,0z', '#2f2420', 1.4) + P('M1,-7l13,0l3,7l-16,0z', '#2f2420', 1.4);
-    s += limb(-16, -52, -24, -36, 8.5, '#dba77c') + C(-24.5, -32, 4.6, '#dba77c', 1.3) + S('M-22,-41l-5,-2', '#55525c', 2.6);
-    s += P('M-18,-57Q0,-61 18,-57L15,-21L-15,-21Z', '#dba77c') + P('M-8,-57L8,-57L14,-13L-14,-13Z', '#9a6a3c') + S('M-8,-57l-4,-1M8,-57l4,-1', '#9a6a3c', 3) + R(-15, -37, 30, 4.5, '#2f2420', 1.2) + R(-3, -38, 6, 6.5, '#e9b93f', 1.1);
-    s += G(0, -25, .27, sun(0, 0, 14, false)) + S('M-9,-17l3,1M6,-30l3,-1', '#6e4826', 1.2);
-    s += C(0, -67, 11, '#dba77c') + E(0, -81, 4, 5, '#b3412a', 1.4) + S('M-10.5,-72Q0,-76 10.5,-72', OL, 5) + S('M-10.5,-72Q0,-76 10.5,-72', '#6d6a74', 3) + dot(0, -74, 1.6, '#f6a13a');
-    s += P('M-12,-66Q-17,-38 0,-28Q17,-38 12,-66Q0,-56 -12,-66Z', '#b3412a') + S('M-6,-52q1,8 4,16M6,-52q-1,8 -4,16M0,-54l0,20', '#7d2718', 1.2) + S('M-3,-32l3,3l3,-3', '#f6a13a', 1.6);
-    s += S('M0,-62.5q-6,-4 -12,2', OL, 4.8) + S('M0,-62.5q6,-4 12,2', OL, 4.8) + S('M0,-62.5q-6,-4 -12,2', '#e2792a', 3) + S('M0,-62.5q6,-4 12,2', '#e2792a', 3);
-    s += face(-68.5, '#1d1410', '#c9553f') + S('M-8,-71.5l6,1.6M8,-71.5l-6,1.6', '#7d2718', 2.2);
-    if (pose === 0) s += limb(16, -52, 26, -42, 8.5, '#dba77c') + hammer(27, -40, 8) + C(27, -40, 4.8, '#dba77c', 1.3);
-    else if (pose === 1) s += limb(16, -52, 30, -56, 8.5, '#dba77c') + hammer(32, -57, 22) + C(31.5, -57, 4.8, '#dba77c', 1.3);
-    else s += limb(16, -52, 26, -70, 8.5, '#dba77c') + hammer(27, -72, 38) + C(27, -72, 4.8, '#dba77c', 1.3);
-    return s;
-  }
-  const shield = (x, y, r) => C(x, y, r, '#8a5a2c', 2) + C(x, y, r * .86, '#c8862e', 1.2) + G(x, y, r / 30, sun(0, 0, 13, true)) + [0, 1, 2, 3, 4, 5, 6, 7].map(i => dot(x + Math.cos(i * Math.PI / 4 + .4) * r * .93, y + Math.sin(i * Math.PI / 4 + .4) * r * .93, r * .045, '#efe6cf')).join('');
-  // ---------- VELES: horned lord of cattle, wealth and the world below; bearskin, staff and serpent
-  function veles(pose) {
-    const staff = (x, y, rot) => G(x, y, 1, R(-1.6, -52, 3.2, 62, '#7a4d2a', 1.3) + C(0, -55, 4.2, '#e9b93f', 1.3) +
-      S('M-4,4q9,-5 0,-11q-9,-5 0,-11q9,-5 0,-11q-9,-5 0,-11q7,-4 9,-9', OL, 5.6) + S('M-4,4q9,-5 0,-11q-9,-5 0,-11q9,-5 0,-11q-9,-5 0,-11q7,-4 9,-9', '#3f8a4f', 3.2) +
-      P('M6,-50q5,-7 12,-3l-5,3l5,3q-7,4 -12,-3z', '#3f8a4f', 1.2) + dot(12, -51, 1, '#f6d94a') + S('M17,-47l5,0l2,-2M22,-47l2,2', '#b8322f', 1.1), `rotate(${rot})`);
-    let s = P('M-16,-60L-30,-5l4,-5l4,6l4,-6l4,6l4,-6l4,6l4,-6l4,6l4,-6l4,6l4,-6l4,6l4,-6l4,6l4,-6l4,6L16,-60Z', '#5f4028') + S('M-22,-30l-2,8M-18,-20l-2,8M20,-34l2,8M22,-18l1,7M-24,-14l-1,6', '#3d2716', 1.4);
-    if (pose === 0) s += limb(-12, -52, -19, -36, 7.5, '#5f4028') + C(-19.5, -33, 4, '#d9d6b8', 1.3);
-    else s += limb(-12, -52, -29, -68, 7.5, '#5f4028') + C(-30, -70, 4, '#d9d6b8', 1.3);
-    s += P('M-12,-58L12,-58L17,-2L-17,-2Z', '#245c45') + S('M-16,-6L16,-6', '#e9b93f', 1.6, 'stroke-dasharray="2 2.5"') + R(-14, -38, 28, 4.5, '#7a4d2a', 1.2) + R(-3, -39, 6, 6.5, '#e9b93f', 1.1) + S('M-2,-28l4,4l-4,4l4,4l-4,4', '#e9b93f', 1.3);
-    s += C(-9.5, -81, 4, '#5f4028') + C(9.5, -81, 4, '#5f4028') + E(0, -70, 14, 13.5, '#5f4028') + S('M-11,-76l-2,-3M-13,-68l-3,-1M11,-76l2,-3M13,-68l3,-1', '#3d2716', 1.4);
-    s += P('M-9,-78Q-25,-80 -22,-99Q-15,-89 -4,-84Z', '#efe4c4') + P('M9,-78Q25,-80 22,-99Q15,-89 4,-84Z', '#efe4c4') + S('M-19,-88l4,2M19,-88l-4,2M-16,-83l3,2M16,-83l-3,2', '#b3a481', 1.1);
-    s += C(0, -67, 10, '#d9d6b8') + P('M-10,-66Q-12,-38 0,-24Q12,-38 10,-66Q0,-58 -10,-66Z', '#2e2a33') + S('M-3,-54q1,12 3,24', '#8c8a93', 1.3) + S('M4,-52q0,8 -2,16', '#4b4652', 1.2);
-    s += S('M0,-63q-5,-3 -10,2', OL, 4.2) + S('M0,-63q5,-3 10,2', OL, 4.2) + S('M0,-63q-5,-3 -10,2', '#4b4652', 2.4) + S('M0,-63q5,-3 10,2', '#4b4652', 2.4);
-    s += dot(-4, -70, 2.3, '#7ddc8a') + dot(4, -70, 2.3, '#7ddc8a') + dot(-4, -70, 1, OL) + dot(4, -70, 1, OL) + S('M0,-69l1,3l-1.6,.4', '#8c8a6c', 1.1) + S('M-7.5,-74l5,1.4M7.5,-74l-5,1.4', '#2e2a33', 1.8);
-    if (pose === 0) s += limb(12, -52, 23, -42, 7.5, '#5f4028') + staff(25, -40, 3) + C(25, -40, 4.2, '#d9d6b8', 1.3);
-    else if (pose === 1) s += limb(12, -52, 27, -60, 7.5, '#5f4028') + staff(29, -62, 34) + C(29, -62, 4.2, '#d9d6b8', 1.3);
-    else s += limb(12, -52, 29, -68, 7.5, '#5f4028') + staff(31, -70, 14) + C(31, -70, 4.2, '#d9d6b8', 1.3);
-    return s;
-  }
-
-  // ---------- the nine paintings (viewBox 240 x 104)
-  const bg = (sky, ground, gy = 84, grass = true) => `<rect width="240" height="104" fill="${sky}"/>` + (ground ? `<path d="M0,${gy}q60,-7 120,-2t120,-3L240,104L0,104Z" fill="${ground}" stroke="${OL}" stroke-width="1.4"/>` : '') +
-    (ground && grass ? [18, 52, 97, 141, 188, 221].map(x => S(`M${x},${gy + 9}l-2,-5M${x},${gy + 9}l1,-6M${x},${gy + 9}l4,-4`, '#00000055', 1)).join('') : '');
-  const SCENES = {
-    perun: [
-      // Blisk — a single bolt from a clear-ish sky
-      () => bg('#9db9c4', '#7c9a52') + cloud(182, 22, .95, '#eef0ea') + bolt(186, 28, 1.25, -8) + oak(206, 94, .7) + iris(22, 80, 1.1) + iris(226, 82, .8) + G(88, 190, 2.05, perun(0)),
-      // Grom — axe raised on a cloud, the oak answers
-      () => bg('#5d7fa3', '#5f7f48', 88) + triglav(46, 90, .62, '#8f9aa6') + cloud(44, 20, .8, '#d5dbe0') + cloud(196, 18, 1.05, '#c9d1d8') + bolt(196, 24, 1.5, 6) + oak(196, 97, .95) +
-        [16, 25, 34].map(r => S(`M${150 - r},${40}a${r},${r} 0 0 1 ${r * 1.2},-${r * .8}`, '#f4ead2', 1.6, 'opacity=".8"')).join('') + cloud(110, 92, 1.25, '#eef0ea') + G(112, 87, .98, perun(1)),
-      // Nevihta — storm over Triglav, eagle, burning oak, bolts on everyone
-      () => bg('#2b3a5e', '#3f5a3c', 92, false) + [...Array(9)].map((_, i) => `<path d="M120,46L${-40 + i * 40},-10L${-20 + i * 40},-10Z" fill="#f6d94a" opacity=".16"/>`).join('') + triglav(120, 96, 1.15, '#56617a') +
-        rain(8, 236, 30, 92) + cloud(34, 22, 1.1, '#8b96ab') + cloud(206, 22, 1.15, '#8b96ab') + cloud(120, 10, 1.2, '#a4aec0') +
-        bolt(30, 30, 1.35, 10) + bolt(64, 26, 1.0, -14) + bolt(204, 30, 1.45, -6) + bolt(170, 24, 1.0, 16) + oak(214, 100, .8, '#3c5c34') + flames(214, 70, .7) + eagle(52, 62, .62) +
-        cloud(120, 90, 1.5, '#e6e9ee') + G(120, 84, .86, perun(2)) + bolt(88, 4, .9, 30, '#fff3a0'),
-    ],
-    svarog: [
-      // Kladivo — one honest hammer blow
-      () => bg('#d9a441', '#9a6a3c', 86, false) + sun(202, 26, 13) + anvil(190, 92, 1.3) + [[176, 62], [196, 56], [210, 66], [186, 48]].map(([x, y]) => star(x, y, 4.5, '#fff3a0')).join('') + carnation(20, 84, 1.2) + G(86, 192, 2.05, svarog(0)),
-      // Kovani ščit — the forged shield, sun-faced
-      () => bg('#a8402f', '#5a3a26', 88, false) + flames(28, 92, 1.3, 3) + flames(214, 92, 1.1, 3) + [[60, 20], [84, 34], [180, 22], [158, 36], [204, 44], [36, 44]].map(([x, y]) => star(x, y, 4, '#f6d94a')).join('') +
-        anvil(176, 96, 1.2) + G(104, 97, 1.02, svarog(1)) + [30, 37].map(r => `<circle cx="96" cy="60" r="${r}" fill="none" stroke="#f6d94a" stroke-width="1.6" stroke-dasharray="3 5" opacity=".85"/>`).join('') + shield(96, 60, 25),
-      // Nebeška kovačnica — he forges the sun itself; the sparks become stars
-      () => bg('#1f2747', '#3a2a2c', 90, false) + [...Array(12)].map((_, i) => `<path d="M166,58L${166 + Math.cos(i * .524) * 200},${58 + Math.sin(i * .524) * 200}L${166 + Math.cos(i * .524 + .2) * 200},${58 + Math.sin(i * .524 + .2) * 200}Z" fill="#f6a13a" opacity=".2"/>`).join('') +
-        [[14, 14], [40, 30], [70, 12], [98, 26], [20, 54], [226, 12], [214, 86], [122, 10], [232, 50], [56, 50]].map(([x, y], i) => star(x, y, i % 3 ? 3 : 5)).join('') + moon(30, 22, 9) +
-        P('M0,104L0,58q14,-10 26,0L26,104Z', '#6b3a2a') + P('M5,104L5,74q8,-8 16,0L21,104Z', '#1d1410') + flames(13, 102, .8, 2) +
-        anvil(168, 98, 1.75) + sun(166, 58, 15) + [[196, 34], [206, 52], [138, 30], [188, 20], [212, 70], [150, 16], [128, 48]].map(([x, y]) => star(x, y, 4, '#fff3a0') + dot(x + 6, y + 5, 1.2, '#f6a13a')).join('') +
-        `<ellipse cx="96" cy="56" rx="34" ry="44" fill="#f6a13a" opacity=".16"/>` + G(96, 98, 1.0, svarog(2)),
-    ],
-    veles: [
-      // Kačji pik — the snake on the staff does the talking
-      () => bg('#7d8f5a', '#4a5f3a', 86) + moon(206, 24, 10) + cow(200, 94, .85) + coins(160, 92) + carnation(20, 84, 1.2) + G(84, 192, 2.0, veles(0)),
-      // Medvedja šapa — he calls the bear out of the wood
-      () => bg('#2f4a3a', '#2b3a2a', 90) + [18, 44, 216, 232].map((x, i) => oak(x, 96, .85 + (i % 2) * .2, '#254a30')).join('') + moon(120, 18, 8) + bear(168, 99, 1.12) + slashes(206, 16, 1.25) + G(78, 98, 1.0, veles(1)),
-      // Korenine sveta — under the roots of the world tree, with serpent, herd and gold
-      () => bg('#221a2e', null) + `<path d="M0,0L240,0L240,10q-120,12 -240,0Z" fill="#4a3220" stroke="${OL}" stroke-width="1.4"/>` + roots('#6b4a2c') +
-        [...Array(10)].map((_, i) => `<path d="M120,56L${-60 + i * 40},110L${-40 + i * 40},110Z" fill="#7ddc8a" opacity=".1"/>`).join('') + moon(214, 30, 9) +
-        [[20, 30], [60, 44], [186, 40], [228, 62], [104, 20], [142, 26]].map(([x, y]) => star(x, y, 3, '#7ddc8a')).join('') +
-        `<path d="M0,90q60,-6 120,0t120,-2L240,104L0,104Z" fill="#1d3a4f" stroke="${OL}" stroke-width="1.4"/>` + waves(96, '#4f9ac4') +
-        cow(34, 90, .8) + cow(58, 94, .62, '#c9a878') + coins(196, 88) + coins(214, 92) + `<ellipse cx="120" cy="50" rx="46" ry="44" fill="#7ddc8a" opacity=".2"/><ellipse cx="120" cy="46" rx="30" ry="32" fill="#cfeec0" opacity=".22"/>` + serpent(120, 94, 1.0) + G(120, 88, .8, veles(2)),
-    ],
-  };
-  // ============================================================ art pass 2: Mokoš, Kresnik and the enemies
-  const SK = '#e9b98f', RED = '#b8322f', CREAM = '#f4ead2', GOLD = '#e9b93f';
-  const hand = (x, y, col = SK, r = 4) => C(x, y, r, col, 1.3);
-  const smile = (y, col = '#a8402f') => S(`M-3,${y}q3,2.6 6,0`, col, 1.3);
-  const tile = (x, y, ch, rot = 0) => `<g transform="translate(${x},${y}) rotate(${rot})">${R(-6, -6, 12, 12, CREAM, 1.2)}<text x="0" y="4" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="10" fill="${OL}">${ch}</text></g>`;
-  const drop = (x, y, s = 1, col = '#4f9ad0') => G(x, y, s, P('M0,-8q7,9 0,12q-7,-3 0,-12z', col, 1.2) + S('M-1.5,-1q-1,2 .5,3.5', '#fff', 1));
-  const wheat = (x, y, s = 1) => G(x, y, s, S('M0,0q1,-12 0,-24', '#a8761c', 1.4) + [-22, -18, -14].map(h => P(`M0,${h}q-5,-2 -4,-6q4,1 4,6zM0,${h}q5,-2 4,-6q-4,1 -4,6z`, GOLD, .9)).join('') + P('M0,-24q-2,-5 0,-8q2,3 0,8z', GOLD, .9));
-  const reed = (x, y, s = 1) => G(x, y, s, S('M0,0q2,-16 0,-30', '#3f5a2c', 1.6) + S('M0,-6q6,-6 8,-16', '#3f5a2c', 1.4) + E(0, -32, 2.4, 6, '#6b4426', 1.1));
-  const shroom = (x, y, s = 1) => G(x, y, s, R(-2, -6, 4, 6, CREAM, 1.1) + P('M-8,-6q8,-12 16,0z', RED, 1.2) + dot(-3, -9, 1.2, '#fff') + dot(3, -8, 1, '#fff') + dot(0, -11.5, .9, '#fff'));
-  const hive = (x, y, s = 1) => G(x, y, s, R(-14, -16, 28, 16, '#c9a24a', 1.4) + P('M-17,-16L0,-27L17,-16Z', '#8a4a2a') + [-9, -3, 3, 9].map(a => R(a - 2.5, -13, 5, 4, ['#6f9ac0', RED, '#7fa858', '#e9d36a'][(a + 9) / 6], .8)).join('') + S('M-14,-6L14,-6', OL, 1) + dot(20, -22, 1.2, OL) + dot(24, -16, 1.2, OL));
-  const castle = (x, y, s = 1, col = '#cfc4a8') => G(x, y, s, P('M-40,0Q-20,-26 0,-28Q20,-26 40,0Z', '#5f7f48') + R(-16, -44, 30, 18, col, 1.3) + R(2, -58, 10, 32, col, 1.3) + P('M0,-58L7,-68L14,-58Z', RED, 1.2) + S('M7,-68l0,-8', OL, 1.2) + P('M7,-76l8,3l-8,3z', '#3f8a4f', 1) + dot(-8, -36, 1.6, OL) + dot(-1, -36, 1.6, OL) + dot(7, -48, 1.6, OL));
-  const full = (x, y, r) => C(x, y, r, '#efe6c0', 1.3) + dot(x - r * .3, y - r * .2, r * .18, '#d9cf9f') + dot(x + r * .25, y + r * .3, r * .12, '#d9cf9f');
-  const spiral = (x, y, col = '#bfe3f2') => [44, 34, 24, 15, 7].map((r, i) => `<ellipse cx="${x}" cy="${y}" rx="${r * 1.9}" ry="${r * .62}" fill="${i % 2 ? '#2c6f96' : '#3f8fb8'}" stroke="${OL}" stroke-width="1.2"/>` + S(`M${x - r * 1.5},${y - r * .2}q${r},${-r * .5} ${r * 2},${-r * .1}`, col, 1.3)).join('');
-
-  function mokos(pose) {
-    let s = P('M-12,-37L12,-37L21,-2L-21,-2Z', '#3f8a55') + S('M-19,-6L19,-6', GOLD, 1.6, 'stroke-dasharray="2 2.5"') + R(-6.5, -37, 13, 29, CREAM, 1.2) +
-      [-31, -25, -19, -13].map(y => S(`M-4.5,${y}L4.5,${y}`, RED, 1.5, 'stroke-dasharray="1.5 1.5"')).join('');
-    const arm = (x1, y1, x2, y2) => limb(x1, y1, x2, y2, 7, CREAM) + hand(x2 + Math.sign(x2) * 1, y2 + (y2 < -56 ? -2 : 2));
-    if (pose === 0) s += arm(-12, -54, -18, -40); else if (pose === 1) s += arm(-12, -54, -29, -47); else s += arm(-12, -54, -28, -72);
-    s += P('M-13,-58L13,-58L13,-37L-13,-37Z', CREAM) + S('M-5,-58l5,6l5,-6', RED, 1.6) + S('M0,-52l0,12', RED, 1.4, 'stroke-dasharray="1.5 2"') + R(-13.5, -40, 27, 4.5, RED, 1.1) + R(-2.5, -41, 5, 6.5, GOLD, 1);
-    s += P('M-13,-70Q-16,-87 0,-86Q16,-87 13,-70L16,-51L8,-58L-8,-58L-16,-51Z', '#fbf7ea') + dot(-12, -60, 1, RED) + dot(12, -60, 1, RED) + dot(-13, -55, 1, RED) + dot(13, -55, 1, RED);
-    s += C(0, -68, 10, SK) + P('M-9.5,-71Q0,-81 9.5,-71Q0,-75 -9.5,-71Z', '#7a4a2a', 1.2) + S('M-11,-77Q0,-86 11,-77', OL, 4.6) + S('M-11,-77Q0,-86 11,-77', GOLD, 2.8) + S('M-8,-81l-1,-3M-3,-83l0,-3M3,-83l0,-3M8,-81l1,-3', '#a8761c', 1.2);
-    s += face(-68.5) + smile(-63);
-    const distaff = (x, y, rot) => G(x, y, 1, R(-1.5, -46, 3, 58, '#7a4d2a', 1.2) + E(0, -40, 6.5, 9.5, '#fbf7ea', 1.3) + S('M-4,-44l8,3M-4,-39l8,3', '#cfc8b4', 1) + S('M-6,-33l12,0', RED, 1.6) + S('M5,-34q8,10 3,26', CREAM, 1.2) + P('M6,-9l4,0l-2,8z', '#7a4d2a', 1), `rotate(${rot})`);
-    if (pose === 0) s += limb(12, -54, 22, -43, 7, CREAM) + distaff(24, -41, 3) + hand(24, -41);
-    else if (pose === 1) s += arm(12, -54, 29, -47); else s += arm(12, -54, 28, -72);
-    return s;
-  }
-  function kresnik(pose) {
-    const torch = (x, y, rot) => G(x, y, 1, R(-1.8, -34, 3.6, 46, '#7a4d2a', 1.3) + R(-3, -38, 6, 5, GOLD, 1.1) + flames(0, -38, .62, 2), `rotate(${rot})`);
-    let s = R(-10, -22, 8, 16, '#3d4466', 1.4) + R(2, -22, 8, 16, '#3d4466', 1.4) + P('M-12,-7l11,0l0,7l-13,0z', '#6b4426', 1.4) + P('M1,-7l11,0l3,7l-14,0z', '#6b4426', 1.4);
-    if (pose === 2) s += limb(-13, -53, -30, -70, 7, CREAM) + hand(-31, -72); else s += limb(-13, -53, -19, -37, 7, CREAM) + hand(-19.5, -34);
-    s += P('M-14,-58L14,-58L16,-21L-16,-21Z', CREAM) + S('M-15,-24L15,-24', RED, 2.4, 'stroke-dasharray="2 2"') + P('M-14,-58L-4,-58L-5,-33L-15,-33Z', RED) + P('M14,-58L4,-58L5,-33L15,-33Z', RED) +
-      dot(-6.5, -52, 1.1, GOLD) + dot(-6.8, -46, 1.1, GOLD) + dot(-7, -40, 1.1, GOLD) + dot(6.5, -52, 1.1, GOLD) + dot(6.8, -46, 1.1, GOLD) + dot(7, -40, 1.1, GOLD) + R(-15.5, -36, 31, 4.5, GOLD, 1.1);
-    s += P('M-12,-66Q-17,-82 -9,-80L-12,-93L-4,-84L0,-98L4,-84L12,-93L9,-80Q17,-82 12,-66Q0,-80 -12,-66Z', '#f6d94a') + S('M-6,-80l-1,-6M0,-82l0,-9M6,-80l1,-6', '#e2792a', 1.6);
-    s += C(0, -67, 10.3, SK) + P('M-9.8,-70Q-4,-80 0,-74Q4,-80 9.8,-70Q0,-75 -9.8,-70Z', '#f6d94a', 1.2) + face(-67.5) + smile(-62);
-    if (pose === 0) s += limb(13, -53, 23, -42, 7, CREAM) + torch(25, -40, 4) + hand(24.5, -40);
-    else if (pose === 1) s += limb(13, -53, 28, -62, 7, CREAM) + torch(30, -64, 32) + hand(29.5, -64);
-    else s += limb(13, -53, 29, -70, 7, CREAM) + torch(31, -72, 12) + hand(30.5, -72);
-    return s;
-  }
-  function skrat(pose) {
-    let s = R(-8, -10, 6, 8, '#3d6630', 1.3) + R(2, -10, 6, 8, '#3d6630', 1.3) + P('M-10,-3l9,0l0,3l-12,0z', '#5a3a22', 1.3) + P('M1,-3l9,0l4,3l-13,0z', '#5a3a22', 1.3);
-    s += limb(-9, -26, -16, -16, 5.5, '#4d7a3c') + hand(-17, -14, '#d99a78', 3) + P('M-11,-31L11,-31L13,-8L-13,-8Z', '#4d7a3c') + R(-12.5, -16, 25, 3.6, '#5a3a22', 1) + R(-2, -17, 4, 5.4, GOLD, .9);
-    s += C(-10, -38, 3, '#d99a78', 1.2) + C(0, -38, 10, '#d99a78') + P('M-9,-35Q-10,-16 0,-11Q10,-16 9,-35Q0,-29 -9,-35Z', CREAM) + S('M-3,-24l1,7M3,-24l-1,7', '#bdb5a0', 1);
-    s += pose ? P('M-6,-34q6,9 12,0q-6,-3 -12,0z', '#3a0f14', 1.2) + S('M-4,-33.5l8,0', '#fff', 1.8, 'stroke-dasharray="1.6 1.2"') + S('M-3,-29.5l6,0', '#fff', 1.6, 'stroke-dasharray="1.4 1.4"')
-              : S('M-5,-33q5,3 10,0', OL, 1.6) + S('M-3,-32l6,0', '#fff', 1.4, 'stroke-dasharray="1.4 1.4"');
-    s += E(5, -38, 4.6, 3.4, '#e0705e', 1.2) + dot(-3.5, -42, 2, '#f6d94a') + dot(3, -43, 2, '#f6d94a') + dot(-3.2, -42, .9, OL) + dot(3.3, -43, .9, OL) + S('M-7,-45l5,1.4M6,-46.5l-4,1.6', OL, 1.5);
-    s += P('M-11,-44Q-4,-66 14,-70Q7,-56 11,-44Q0,-48 -11,-44Z', RED) + S('M-11,-44Q0,-48 11,-44', '#7d1f25', 2.2) + dot(14, -70, 2, GOLD);
-    const pick = (x, y, rot) => G(x, y, 1, R(-1.4, -30, 2.8, 36, '#7a4d2a', 1.2) + P('M-12,-26Q0,-36 12,-26Q0,-31 -12,-26Z', '#aab4bd', 1.2), `rotate(${rot})`);
-    s += limb(9, -26, 17, -18, 5.5, '#4d7a3c') + pick(18, -17, pose ? 40 : 8) + hand(18, -17, '#d99a78', 3);
-    return s;
-  }
-  function mora(pose) {
-    const claw = (x, y, dir) => S(`M${x},${y}l${4 * dir},-3M${x},${y}l${5 * dir},0M${x},${y}l${4 * dir},3`, '#d9d6e6', 1.4);
-    let s = P('M-14,-70Q-17,-90 0,-89Q17,-90 14,-70L19,-30L11,-44L-11,-44L-19,-30Z', '#1d1826') + S('M-13,-60l-2,22M13,-60l2,22M-8,-84l-1,8M7,-85l1,8', '#3a3350', 1.3);
-    s += P('M-12,-57Q-24,-30 -18,-4l5,-7l4,9l5,-10l4,10l5,-9l5,8l4,-6Q24,-30 12,-57Z', '#4a3368') + S('M-10,-40q-4,16 -3,28M0,-44l0,30M9,-40q4,14 3,26', '#2f2046', 1.4);
-    if (pose) s += limb(8, -50, 30, -56, 4, '#d9d6e6') + claw(31, -56, 1) + limb(8, -44, 29, -44, 4, '#d9d6e6') + claw(30, -44, 1);
-    else s += limb(9, -50, 18, -36, 4, '#d9d6e6') + claw(18, -35, 1) + limb(-9, -50, -17, -36, 4, '#d9d6e6') + claw(-17, -35, -1);
-    s += E(0, -68, 8.5, 10.5, '#d9d6e6') + P('M-8,-72Q0,-82 8,-72Q0,-77 -8,-72Z', '#1d1826', 1) + dot(-3.6, -70, 3.4, '#8ff2ff', .5) + dot(3.6, -70, 3.4, '#8ff2ff', .5) + dot(-3.6, -70, 1.8, '#e9fdff') + dot(3.6, -70, 1.8, '#e9fdff') +
-      E(0, -62, pose ? 3 : 2, pose ? 4.2 : 2.6, '#2a0f1c', 1);
-    return s;
-  }
-  function volkodlak(pose) {
-    const fur = '#7b7f8e', dk = '#51546a';
-    const claws = (x, y) => S(`M${x - 3},${y}l-1,5M${x},${y}l0,6M${x + 3},${y}l1,5`, CREAM, 1.5);
-    let s = limb(-8, -22, -9, -4, 8, fur) + limb(8, -22, 9, -4, 8, fur) + P('M-15,-4l12,0l0,4l-14,0z', fur, 1.3) + P('M3,-4l12,0l4,4l-16,0z', fur, 1.3);
-    s += limb(-15, -52, -22, -32, 8.5, dk) + claws(-22, -29) + E(0, -40, 16, 19, fur) + E(1, -36, 8.5, 12, '#b4b6c0', 0) + S('M-10,-52l3,3M9,-50l-3,3M-12,-40l4,1', dk, 1.4);
-    s += P('M-15,-27L15,-27L16,-14l-5,-4l-3,5l-4,-5l-4,6l-4,-6l-4,5l-3,-5Z', '#6b4a2e');
-    const head = P('M-10,-72L-12,-86L-3,-77Z', fur) + P('M4,-77L10,-87L12,-72Z', fur) + C(0, -66, 11.5, fur) + P('M2,-70L22,-66L22,-60L4,-58Z', '#9a9dab') + dot(21, -66, 2.2, OL) +
-      (pose ? P('M4,-60L21,-59L16,-50L5,-53Z', '#7d1f25', 1.2) + S('M7,-59l11,0', '#fff', 2, 'stroke-dasharray="1.6 1.6"') + S('M7,-54l8,1', '#fff', 1.8, 'stroke-dasharray="1.4 1.6"') : S('M5,-59l16,-1', OL, 1.5) + S('M8,-59.5l10,-.5', '#fff', 1.6, 'stroke-dasharray="1.4 1.8"')) +
-      dot(1, -70, 2.4, '#e2433f') + dot(1.4, -70, 1, '#f6d94a') + S('M-5,-75l9,2', OL, 2) + S('M-10,-60l-4,3M-9,-56l-3,4', dk, 1.6);
-    s += pose === 2 ? `<g transform="rotate(-38 0 -60)">${head}</g>` : head;
-    if (pose === 1) s += limb(15, -52, 30, -70, 8.5, fur) + claws(31, -78);
-    else if (pose === 2) s += limb(15, -52, 26, -64, 8.5, fur) + claws(27, -72);
-    else s += limb(15, -52, 22, -32, 8.5, fur) + claws(22, -29);
-    return s;
-  }
-  function vila(pose) {
-    const sk = '#efe6da';
-    let s = P('M-12,-70Q-15,-87 0,-86Q15,-87 12,-70Q22,-40 16,-8L7,-30L-7,-30L-16,-8Q-22,-40 -12,-70Z', '#3fb5a8') + S('M-13,-56q-4,20 -1,38M13,-56q4,20 1,38M-9,-80l-1,6', '#237a7c', 1.4);
-    s += P('M-8,-56L8,-56L17,-2L-17,-2Z', '#dff1f8') + S('M-6,-30q-3,14 -5,26M2,-34l0,30M8,-28q2,12 4,24', '#8cc9e6', 1.3) + R(-9, -42, 18, 3.6, '#58b2e6', 1) + dot(0, -40, 1.6, GOLD);
-    if (pose) s += limb(-8, -53, -24, -68, 4.5, sk) + hand(-25, -70, sk, 3) + limb(8, -53, 24, -68, 4.5, sk) + hand(25, -70, sk, 3);
-    else s += limb(-8, -53, -15, -38, 4.5, sk) + hand(-15, -36, sk, 3) + limb(8, -53, 20, -46, 4.5, sk) + hand(21, -46, sk, 3) + C(27, -48, 5.5, '#58b2e6', 1.3) + S('M24,-50q2,-3 5,-2', '#fff', 1.1);
-    s += C(0, -67, 9.6, sk) + P('M-9,-70Q0,-80 9,-70Q0,-74 -9,-70Z', '#3fb5a8', 1.1) + face(-67.5, '#1f4a6e', '#f0a0b8') + smile(-62, '#c84a6a') +
-      [0, 72, 144, 216, 288].map(a => `<ellipse cx="-9" cy="-83" rx="2" ry="4" fill="#fff" stroke="${OL}" stroke-width=".8" transform="rotate(${a} -9 -79)"/>`).join('') + dot(-9, -79, 1.6, GOLD);
-    return s;
-  }
-  function povodni(pose) {
-    const g = '#4f9a6a', dk = '#2f6b4c', web = (x, y) => C(x, y, 6, g, 1.4) + S(`M${x - 4},${y}l8,0M${x},${y - 4}l0,8`, '#a8d89a', 1.2);
-    let s = limb(-9, -22, -10, -4, 10, dk) + limb(9, -22, 10, -4, 10, dk);
-    s += (pose ? limb(-19, -54, -36, -66, 10, g) + web(-38, -68) : limb(-19, -54, -27, -34, 10, g) + web(-28, -30));
-    s += E(0, -40, 21, 22, g) + E(1, -36, 12, 14, '#a8d89a', 1.2) + S('M-9,-42l20,0M-10,-36l22,0M-9,-30l20,0', '#7fb878', 1.3) + S('M-16,-50l3,2M15,-52l-3,2M-17,-40l3,1', dk, 1.5);
-    s += P('M-20,-24L20,-24L21,-10l-4,-6l-3,7l-4,-7l-3,8l-4,-8l-3,8l-4,-8l-3,7l-4,-7l-3,6Z', '#6b5a2e');
-    s += P('M-12,-74L-24,-82L-14,-66Z', '#a8d89a', 1.3) + P('M12,-74L24,-82L14,-66Z', '#a8d89a', 1.3) + P('M-15,-66Q-18,-90 0,-88Q18,-90 15,-66L17,-46L11,-58L-11,-58L-17,-46Z', '#1f4a3a') + C(0, -68, 13, g);
-    s += P('M-11,-64Q-13,-40 0,-32Q13,-40 11,-64Q0,-56 -11,-64Z', '#1f4a3a') + S('M-4,-52q1,8 3,14M4,-52q-1,8 -2,12', '#163428', 1.3);
-    s += dot(-5, -71, 3.4, '#ffe46a') + dot(5, -71, 3.4, '#ffe46a') + dot(-5, -71, 1.4, OL) + dot(5, -71, 1.4, OL) + S('M-10,-76l8,2M10,-76l-8,2', '#163428', 2) + (pose ? E(0, -61, 5, 3.4, '#3a0f14', 1.1) + S('M-3,-63l6,0', '#fff', 1.6, 'stroke-dasharray="1.4 1.4"') : S('M-5,-61q5,2 10,0', OL, 1.6));
-    s += (pose ? limb(19, -54, 36, -66, 10, g) + web(38, -68) : limb(19, -54, 27, -34, 10, g) + web(28, -30));
-    return s;
-  }
-  function lintvern(pose) {
-    const g = '#3f9a4f', dk = '#256b3a';
-    let s = P('M-6,-38Q-30,-82 -50,-88Q-40,-70 -46,-60Q-34,-62 -34,-50Q-22,-54 -6,-38Z', '#8d2136') + S('M-6,-38Q-28,-70 -50,-88M-8,-40Q-30,-58 -46,-60', '#5e1626', 1.4);
-    s += S('M-20,-18Q-44,-10 -48,-30Q-50,-44 -40,-46', OL, 11) + S('M-20,-18Q-44,-10 -48,-30Q-50,-44 -40,-46', g, 7.6) + P('M-44,-52L-32,-46L-42,-40Z', '#e2433f', 1.3);
-    s += limb(-10, -14, -12, -2, 8, dk) + limb(10, -14, 12, -2, 8, dk) + S('M-15,0l8,0M9,0l8,0', CREAM, 2);
-    s += E(0, -28, 24, 16, g) + E(5, -24, 14, 10, '#d8d47a', 1.2) + S('M-6,-28l22,0M-7,-23l24,0M-5,-18l20,0', '#a8a550', 1.2) + S('M-16,-36l3,2M-12,-28l3,1M-18,-26l3,2', dk, 1.5);
-    const hx = pose ? 44 : 38, hy = pose ? -58 : -70;
-    s += S(`M14,-36Q20,-56 ${hx - 8},${hy + 2}`, OL, 14) + S(`M14,-36Q20,-56 ${hx - 8},${hy + 2}`, g, 10.6) + S(`M18,-34Q24,-52 ${hx - 6},${hy + 6}`, '#d8d47a', 3);
-    s += S(`M${hx - 6},${hy - 5}l-8,-10M${hx - 1},${hy - 6}l-4,-11`, OL, 4.4) + S(`M${hx - 6},${hy - 5}l-8,-10M${hx - 1},${hy - 6}l-4,-11`, '#eadfc2', 2.4);
-    s += E(hx, hy, 11, 7.5, g) + P(`M${hx + 2},${hy - 6}L${hx + 22},${hy - 4}L${hx + 22},${hy + 2}L${hx + 2},${hy + 3}Z`, g) + dot(hx + 20, hy - 2, 1.2, OL) +
-      (pose ? P(`M${hx + 2},${hy + 3}L${hx + 21},${hy + 2}L${hx + 17},${hy + 12}L${hx + 2},${hy + 8}Z`, '#7d1f25', 1.3) + S(`M${hx + 5},${hy + 3.4}l14,-.6`, '#fff', 2, 'stroke-dasharray="1.6 1.8"') + G(hx + 24, hy + 6, 1.15, flames(0, 0, 1, 3), 'rotate(98)')
-            : S(`M${hx + 3},${hy + 3}l19,-1`, OL, 1.5) + S(`M${hx + 6},${hy + 3}l12,-.6`, '#fff', 1.6, 'stroke-dasharray="1.4 2"') + S(`M${hx + 22},${hy + 1}l6,1l3,-2M${hx + 28},${hy + 2}l3,2`, '#e2433f', 1.3)) +
-      dot(hx + 1, hy - 3, 2.8, '#ffe46a') + dot(hx + 1.6, hy - 3, 1.2, '#b8322f') + S(`M${hx - 4},${hy - 7}l9,2`, OL, 1.8);
-    s += limb(16, -30, 26, -24, 5, g) + S('M27,-26l4,-1M27,-23l4,1', CREAM, 1.5);
-    return s;
-  }
-  const dark = (sky, ground, gy) => bg(sky, ground, gy, false);
-  Object.assign(SCENES, {
-    mokos: [
-      () => bg('#cfe0c4', '#8fb06a') + sun(206, 22, 9) + drop(170, 36, 2.6) + carnation(170, 82, 1.9) + wheat(206, 92, .9) + wheat(216, 94, .8) + wheat(22, 92, .9) + G(84, 190, 2.0, mokos(0)),
-      () => bg('#9cc7d6', '#6f9a55', 86) + oak(206, 95, 1.0, '#7fae4a') + P('M150,96q6,-18 22,-16q14,2 16,16z', '#8c8a93') + S('M168,80q-18,-22 -34,10M170,80q-6,-30 -30,-22', '#4f9ad0', 2.6) + S('M168,80q-18,-22 -34,10', '#dff1f8', 1) +
-        waves(96, '#4f9ad0', 1) + [14, 24, 34, 44].map((x, i) => wheat(x, 94 - (i % 2) * 2, .9)).join('') + drop(132, 60, 1) + drop(146, 44, .8) + drop(190, 52, .8) + G(100, 97, 1.0, mokos(1)),
-      () => bg('#f0d9a0', '#7fa858', 88) + [['#b8322f', 58], ['#e9b93f', 52], ['#3f8a55', 46], ['#4f9ad0', 40]].map(([c, r]) => `<path d="M${120 - r * 1.7},90A${r * 1.7},${r} 0 0 1 ${120 + r * 1.7},90" fill="none" stroke="${c}" stroke-width="5" opacity=".85"/>`).join('') +
-        sun(34, 22, 10) + cloud(196, 20, .9, '#fbf7ea') + [176, 190, 204, 216].map((x, i) => drop(x, 40 + (i % 2) * 12, .9)).join('') + hive(206, 94, .9) + cow(34, 96, .8) + [62, 72, 168, 178].map(x => wheat(x, 96, 1)).join('') +
-        `<ellipse cx="120" cy="52" rx="36" ry="42" fill="#fff8d8" opacity=".35"/>` + G(120, 96, .96, mokos(2)) + carnation(96, 92, 1) + carnation(146, 92, 1),
-    ],
-    kresnik: [
-      () => dark('#e7b56a', '#8a5a36', 86) + sun(204, 80, 16, false, '#e2572a') + `<path d="M0,84q60,-7 120,-2t120,-3L240,104L0,104Z" fill="#8a5a36" stroke="${OL}" stroke-width="1.4"/>` + flames(190, 92, .9, 3) + [[168, 60], [182, 44], [206, 52], [220, 36]].map(([x, y]) => star(x, y, 3.5, '#fff3a0') + dot(x - 5, y + 6, 1.3, '#e2572a')).join('') + G(84, 188, 1.85, kresnik(0)),
-      () => dark('#3b2f5a', '#2f3a2c', 88) + moon(30, 22, 8) + [[60, 16], [92, 30], [150, 14], [214, 22], [228, 50], [20, 52]].map(([x, y]) => star(x, y, 3, '#f6e7a8')).join('') + S('M158,96l52,-6M160,90l50,8', '#6b4426', 5) + flames(184, 92, 2.0, 3) +
-        [[160, 40], [206, 34], [176, 22], [216, 58], [150, 60]].map(([x, y]) => dot(x, y, 1.6, '#f6a13a')).join('') + `<ellipse cx="184" cy="60" rx="46" ry="40" fill="#f6a13a" opacity=".14"/>` + G(92, 97, .92, kresnik(1)),
-      () => dark('#1a1838', null) + [...Array(11)].map((_, i) => `<path d="M176,60L${176 + Math.cos(i * .57) * 220},${60 + Math.sin(i * .57) * 220}L${176 + Math.cos(i * .57 + .2) * 220},${60 + Math.sin(i * .57 + .2) * 220}Z" fill="#f6a13a" opacity=".16"/>`).join('') +
-        [[14, 14], [44, 28], [108, 12], [136, 30], [228, 14], [20, 48], [226, 44]].map(([x, y], i) => star(x, y, i % 2 ? 3 : 4.5)).join('') + moon(204, 20, 8) +
-        P('M0,104L0,64Q40,40 96,62Q150,84 240,86L240,104Z', '#26331f') + S('M150,98l52,-6M152,92l50,8', '#6b4426', 5) + flames(178, 94, 2.3, 3) +
-        G(112, 62, 1, C(0, 0, 11, '#7a4d2a', 2) + S('M-11,0L11,0M0,-11L0,11M-8,-8L8,8M-8,8L8,-8', OL, 1.4) + flames(0, -8, .7, 3) + flames(-10, 2, .5, 2), 'rotate(18)') + S('M96,56q-10,-4 -18,-2M100,50q-8,-6 -16,-6', '#f6a13a', 1.6) +
-        G(18, 96, 1, S('M0,0q-8,-10 -12,-22M0,0q0,-12 2,-26M0,0q8,-8 14,-18', '#3f8a4f', 2.2) + star(1, -30, 5, '#fff3a0') + dot(1, -30, 1.6, '#e2572a')) + G(44, 84, .74, kresnik(2)),
-    ],
-    skrat: [
-      () => bg('#6f8a6a', '#4a5a3a', 84) + full(206, 22, 10) + [14, 26, 40, 200, 214, 228].map((x, i) => reed(x, 98, .9 + (i % 2) * .25)).join('') + shroom(70, 96, 1.1) + shroom(178, 98, .9) + waves(98, '#3f6f7a', 1) + flip(122, 97, 1.55, skrat(1)) + S('M92,40l-8,-4M94,50l-10,0M92,60l-8,4', CREAM, 1.8),
-    ],
-    mora: [
-      () => dark('#2a2440', null) + full(40, 24, 11) + [[90, 14], [200, 20], [226, 54], [16, 60], [180, 44]].map(([x, y]) => star(x, y, 3, '#b9a8e6')).join('') + waves(88, '#5a4a7a', 3) + `<ellipse cx="128" cy="50" rx="44" ry="42" fill="#8ff2ff" opacity=".08"/>` + flip(132, 100, 1.15, mora(1)),
-      () => dark('#231d38', null) + full(206, 22, 10) + R(196, 40, 2, 30, '#3a3350', 0) + [[30, 16], [70, 26], [150, 14]].map(([x, y]) => star(x, y, 3, '#b9a8e6')).join('') +
-        R(30, 70, 180, 10, '#6b4426') + R(26, 52, 8, 44, '#6b4426') + R(206, 60, 8, 36, '#6b4426') + P('M60,70Q120,48 206,70Z', RED) + S('M80,66q40,-10 110,2', CREAM, 1.6, 'stroke-dasharray="3 4"') + E(50, 64, 12, 7, CREAM, 1.3) + C(50, 58, 8, SK) + S('M45,58l4,0M53,58l4,0', OL, 1.3) + S('M48,62q2,1.5 4,0', OL, 1.1) +
-        `<text x="20" y="40" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="13" fill="#d9d6e6">z</text><text x="30" y="28" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="17" fill="#d9d6e6">z</text><text x="44" y="14" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="21" fill="#d9d6e6">z</text>` +
-        flip(118, 68, .78, mora(1)),
-    ],
-    volkodlak: [
-      () => dark('#3a4660', '#2b3a2a', 88) + full(40, 26, 13) + [14, 196, 226].map((x, i) => oak(x, 96, .9 + (i % 2) * .2, '#22402c')).join('') + flip(134, 98, 1.05, volkodlak(1)) + G(58, 30, 1.2, slashes(0, 0, 1)),
-      () => dark('#28324e', '#22301f', 86) + full(60, 30, 20) + [200, 226].map((x, i) => oak(x, 94, 1 + i * .2, '#1c3626')).join('') + [[120, 14], [180, 24], [224, 12]].map(([x, y]) => star(x, y, 3)).join('') + S('M96,30q-10,-6 -20,-4M98,40q-12,-2 -22,4', CREAM, 1.6, 'opacity=".8"') + flip(140, 97, 1.05, volkodlak(2)),
-    ],
-    vila: [
-      () => bg('#8fc3d6', null) + `<path d="M0,74q60,-6 120,0t120,-2L240,104L0,104Z" fill="#3f8fb8" stroke="${OL}" stroke-width="1.4"/>` + waves(82, '#bfe3f2', 3) + [[40, 88], [70, 96], [200, 90]].map(([x, y]) => E(x, y, 9, 3.4, '#4f8a4a', 1.1) + dot(x + 2, y - 3, 2.4, '#f0a0b8')).join('') + reed(16, 84, 1) + reed(226, 84, 1.1) +
-        P('M150,82Q120,40 80,56Q104,58 104,82Z', '#58b2e6') + S('M84,56q-8,2 -10,8M92,52q-4,-4 -10,-2', '#fff', 1.6) + flip(168, 84, .95, vila(0)),
-      () => bg('#5a9ac0', null) + [20, 40, 60, 80].map((y, i) => `<path d="M0,${y}q30,-10 60,0t60,0t60,0t60,0L240,104L0,104Z" fill="${['#4f8fb8', '#3f7fa8', '#2f6f98', '#235a80'][i]}" stroke="${OL}" stroke-width="1.3"/>`).join('') + waves(28, '#dff1f8', 1) + waves(66, '#bfe3f2', 1) +
-        tile(40, 58, 'Ž', -14) + tile(70, 80, 'A', 10) + tile(104, 62, 'R', -6) + tile(28, 88, 'E', 18) + flip(176, 74, .9, vila(1)) + `<path d="M120,100q28,-14 56,0t60,0L240,104L120,104Z" fill="#235a80"/>`,
-    ],
-    povodni: [
-      () => bg('#7fb6c8', null) + oak(22, 60, 1.0, '#6f9a4a') + oak(222, 58, .9, '#6f9a4a') + `<path d="M0,56q60,-6 120,0t120,-2L240,104L0,104Z" fill="#3f8fb8" stroke="${OL}" stroke-width="1.4"/>` + waves(66, '#bfe3f2', 2) + flip(132, 104, 1.02, povodni(1)) + waves(92, '#bfe3f2', 2) +
-        [34, 44].map(r => `<ellipse cx="132" cy="94" rx="${r * 1.6}" ry="${r * .3}" fill="none" stroke="#dff1f8" stroke-width="1.6"/>`).join(''),
-      () => bg('#2c5f86', null) + spiral(120, 62) + tile(40, 44, 'V', -20) + tile(196, 46, 'R', 16) + tile(64, 84, 'T', 12) + tile(182, 84, 'I', -10) + tile(120, 22, 'N', 4) + flip(120, 92, .72, povodni(1)) + `<ellipse cx="120" cy="90" rx="28" ry="7" fill="#3f8fb8" stroke="${OL}" stroke-width="1.2"/>`,
-    ],
-    lintvern: [
-      () => bg('#b8c9d6', '#6f8f4e', 90) + cloud(40, 20, .8, '#eef0ea') + castle(48, 92, .9) + flip(150, 97, 1.02, lintvern(0)) + S('M214,60q10,-14 6,-30', CREAM, 2, 'opacity=".8"') + S('M222,66q12,-12 10,-28', CREAM, 1.6, 'opacity=".7"'),
-      () => dark('#6a2a26', '#2f2422', 90) + [...Array(9)].map((_, i) => `<path d="M96,44L${-60 + i * 30},110L${-44 + i * 30},110Z" fill="#f6a13a" opacity=".14"/>`).join('') + castle(40, 94, .8, '#4a3a36') + flames(40, 60, .9, 3) +
-        [[20, 20], [60, 12], [110, 16], [84, 30], [150, 10], [16, 44]].map(([x, y]) => dot(x, y, 1.6, '#3a2a26') + dot(x + 8, y + 9, 1.2, '#8c8a93')).join('') + flip(170, 97, 1.05, lintvern(1)),
-    ],
-  });
-  // ============================================================ art pass 3: later heroes
-  const WH = '#fbf7ea';
-  // generic standing figure: pose 0 = item held upright, 1 = item raised, 2 = both arms up
-  function man({ pose, sleeve, skin = SK, body, head, item, back = '', sw = 7, sh = 13, lower }) {
-    const R_ = pose === 0 ? [23, -42, 4] : pose === 1 ? [28, -64, 30] : [29, -70, 12];
-    let s = back + lower;
-    s += pose === 2 ? limb(-sh, -53, -30, -70, sw, sleeve) + hand(-31, -72, skin) : limb(-sh, -53, -19, -37, sw, sleeve) + hand(-19.5, -34, skin);
-    s += body + head + limb(sh, -53, R_[0], R_[1], sw, sleeve) + item(R_[0] + 2, R_[1] + 2, R_[2]) + hand(R_[0] + 1.5, R_[1] + 2, skin);
-    return s;
-  }
-  const trousers = (col, boot = '#6b4426') => R(-10, -22, 8, 16, col, 1.4) + R(2, -22, 8, 16, col, 1.4) + P('M-12,-7l11,0l0,7l-13,0z', boot, 1.4) + P('M1,-7l11,0l3,7l-14,0z', boot, 1.4);
-  const horse = (x, y, s, coat = WH, mane = '#cfc8b4') => G(x, y, s, limb(-16, -18, -18, 0, 4, coat) + limb(-8, -18, -7, 0, 4, coat) + limb(10, -18, 9, 0, 4, coat) + limb(18, -18, 20, 0, 4, coat) +
-    E(0, -24, 22, 10, coat) + P('M14,-28L24,-50L33,-46L24,-22Z', coat) + P('M22,-52Q36,-56 40,-42L36,-38L24,-44Z', coat) + P('M24,-54l2,-6l4,5z', coat, 1.2) + dot(31, -48, 1.4, OL) +
-    S('M16,-30Q16,-44 23,-52', mane, 4) + S('M-22,-26Q-34,-22 -32,-6', OL, 5) + S('M-22,-26Q-34,-22 -32,-6', mane, 3) + S('M36,-40l4,1', OL, 1.2));
-  const snow = (n = 14) => [...Array(n)].map((_, i) => dot(12 + (i * 53) % 220, 10 + (i * 37) % 70, 1.4, '#fff', .9)).join('');
-  const birch = (x, y, s = 1) => G(x, y, s, R(-2.5, -40, 5, 40, WH, 1.2) + S('M-2,-30l3,0M0,-20l2.5,0M-2,-10l3,0', OL, 1.2) + C(-7, -44, 8, '#8fc46a') + C(7, -46, 9, '#8fc46a') + C(0, -54, 9, '#a6d67e'));
-  const pine = (x, y, s = 1, col = '#2f5f44', lean = 0) => G(x, y, s, R(-2, -8, 4, 8, '#6b4426', 1.1) + P('M-12,-8L0,-26L12,-8Z', col, 1.3) + P('M-9,-20L0,-36L9,-20Z', col, 1.3) + P('M-6,-31L0,-44L6,-31Z', col, 1.3), `skewX(${lean})`);
-  const gust = (x, y, s = 1, col = '#f4ead2') => G(x, y, s, S('M0,0q22,-8 34,2q6,6 -2,8q-6,0 -4,-5', col, 2) + S('M-6,10q26,-4 46,4', col, 1.6) + S('M2,18q16,-2 26,2q5,4 -1,6', col, 1.6));
-  const raven = (x, y, s = 1) => G(x, y, s, P('M0,0q-8,-8 -16,-3q6,1 8,5q6,4 16,0q2,-4 8,-5q-8,-5 -16,3z', '#1d1826', 1) + P('M-1,3l2,0l-1,4z', '#e2a52c', .8));
-
-  function dazbog(pose) {
-    const spear = (x, y, rot) => G(x, y, 1, R(-1.5, -40, 3, 52, '#7a4d2a', 1.2) + G(0, -46, .52, sun(0, 0, 10, true)), `rotate(${rot})`);
-    return man({ pose, sleeve: WH, item: spear, back: G(0, -69, 1, sun(0, 0, 13.5, false, '#f6d94a')),
-      lower: P('M-12,-36L12,-36L19,-2L-19,-2Z', WH) + S('M-17,-6L17,-6', GOLD, 2) + S('M0,-34l0,26', GOLD, 2.4) + dot(0, -28, 1, RED) + dot(0, -20, 1, RED) + dot(0, -12, 1, RED),
-      body: P('M-13,-58L13,-58L13,-36L-13,-36Z', WH) + G(0, -48, .32, sun(0, 0, 9, false)) + R(-13.5, -39, 27, 4.5, GOLD, 1.1) + R(-2.5, -40, 5, 6.5, RED, 1),
-      head: P('M-12,-70Q-14,-84 0,-83Q14,-84 12,-70L13,-58L8,-60L-8,-60L-13,-58Z', '#f2d27a') + C(0, -68, 10, SK) + P('M-9.5,-67Q-10,-54 0,-52Q10,-54 9.5,-67Q0,-60 -9.5,-67Z', '#f2d27a') + face(-69.5) + smile(-63.5) +
-        P('M-11,-76L-11,-81L-5,-78L0,-84L5,-78L11,-81L11,-76Z', GOLD, 1.2) + dot(0, -79, 1.4, '#e2572a') });
-  }
-  function stribog(pose) {
-    const horn = (x, y, rot) => G(x, y, 1, P('M-3,2Q4,-10 20,-12L22,-4Q10,-4 3,6Z', '#eadfc2') + S('M17,-11l2,7', GOLD, 2) + S('M1,-1l4,4', '#b3a481', 1.2), `rotate(${rot - 10})`);
-    return man({ pose, sleeve: '#8fb3d6', item: horn, back: P('M-12,-58Q-52,-56 -50,-20Q-36,-30 -30,-10Q-22,-22 -10,-8Z', '#8fb3d6') + S('M-18,-50q-18,6 -24,24M-14,-40q-12,6 -14,22', '#5b7fa6', 1.4),
-      lower: trousers('#56607a', '#4a3a30'),
-      body: P('M-14,-58L14,-58L17,-21L-17,-21Z', '#8fb3d6') + S('M-16,-24L16,-24', '#c9e2f5', 2.2, 'stroke-dasharray="2 2"') + R(-16, -40, 32, 4.5, '#4a3a30', 1.1) + R(-3, -41, 6, 6.5, GOLD, 1) + S('M-4,-52q4,-4 8,0q-4,4 -8,0', '#c9e2f5', 1.4),
-      head: P('M10,-74Q0,-86 -12,-80Q-30,-84 -38,-70Q-28,-72 -24,-66Q-34,-64 -36,-54Q-24,-60 -12,-58Z', '#f2f4f8') + S('M-14,-76q-10,0 -16,6M-12,-68q-8,2 -14,8', '#b9c3d6', 1.2) + C(0, -68, 10, SK) +
-        P('M9,-66Q6,-48 -8,-44Q-24,-40 -30,-28Q-28,-44 -18,-52Q-10,-58 -9.5,-66Q0,-60 9,-66Z', '#f2f4f8') + S('M-4,-54q-10,6 -16,14', '#b9c3d6', 1.2) +
-        S('M0,-63q-5,-3 -10,2', OL, 4) + S('M0,-63q5,-3 10,2', OL, 4) + S('M0,-63q-5,-3 -10,2', WH, 2.4) + S('M0,-63q5,-3 10,2', WH, 2.4) + face(-69.5, '#1d1410', '#d98a7a') + S('M-7,-74l5,1.2M7,-74l-5,1.2', '#b9c3d6', 1.8) });
-  }
-  function kurent(pose) {
-    const club = (x, y, rot) => G(x, y, 1, R(-1.6, -38, 3.2, 50, '#7a4d2a', 1.2) + C(0, -44, 7, '#6b4a2e') + S('M-7,-44l-4,0M7,-44l4,0M0,-51l0,-4M-5,-49l-3,-3M5,-49l3,-3M-5,-39l-3,3M5,-39l3,3', OL, 1.4), `rotate(${rot})`);
-    const fur = '#efe6cf', bell = (x) => P(`M${x - 4},-30L${x + 4},-30L${x + 5},-22L${x - 5},-22Z`, GOLD, 1.1) + dot(x, -21, 1.3, OL);
-    const horn = d => S(`M${7 * d},-80Q${16 * d},-86 ${13 * d},-98`, OL, 4.6) + S(`M${7 * d},-80Q${16 * d},-86 ${13 * d},-98`, '#eadfc2', 2.6) + S(`M${13 * d},-98l${7 * d},3`, RED, 1.8) + S(`M${13 * d},-97l${8 * d},7`, '#3f8a55', 1.8) + S(`M${13 * d},-98l${3 * d},10`, '#4f9ad0', 1.8) + S(`M${12 * d},-99l${6 * d},-3`, GOLD, 1.8);
-    return man({ pose, sleeve: fur, skin: '#8a4a2a', item: club, sw: 9, sh: 15,
-      lower: [-10, 2].map(x => R(x, -18, 8, 12, RED, 1.3) + S(`M${x},-13l8,0M${x},-9l8,0`, '#3f8a55', 2)).join('') + P('M-12,-7l11,0l0,7l-13,0z', '#3a2a24', 1.4) + P('M1,-7l11,0l3,7l-14,0z', '#3a2a24', 1.4),
-      body: P('M-17,-60L17,-60L22,-18l-4,-5l-4,6l-4,-6l-4,6l-4,-6l-4,6l-4,-6l-4,6l-4,-6l-4,5Z', fur) + S('M-12,-52l-2,6M-4,-54l-1,6M6,-54l1,6M13,-50l2,6M-14,-40l-2,6M12,-38l2,6M-6,-44l-1,5M4,-42l1,5', '#b9ab8a', 1.4) + S('M-19,-32L19,-32', '#5a2c18', 2.6) + bell(-11) + bell(0) + bell(11),
-      head: horn(-1) + horn(1) + E(0, -68, 14, 13.5, fur) + S('M-12,-74l-2,-4M12,-74l2,-4M-13,-64l-4,1M13,-64l4,1M-4,-80l-1,-4M5,-80l1,-4', '#b9ab8a', 1.4) + E(0, -67, 9.5, 9, '#8a4a2a') +
-        C(-4, -70, 3, '#fff', 1.1) + C(4, -70, 3, '#fff', 1.1) + dot(-4, -70, 1.1, OL) + dot(4, -70, 1.1, OL) + S('M-7,-74.5l6,0M1,-74.5l6,0', RED, 1.6) + P('M-1.6,-68l3.2,0l1,7l-5.2,0z', '#6b4a2e', 1) +
-        P('M-6,-61L6,-61L5,-58L-5,-58Z', '#3a0f14', 1) + S('M-4.5,-60.5l9,0', '#fff', 1.6, 'stroke-dasharray="1.4 1.2"') + P('M-2.4,-59L2.4,-59L2.6,-42Q0,-38 -2.6,-42Z', '#d8343a', 1.2) + S('M0,-57l0,13', '#8d2136', 1) });
-  }
-  function jurij(pose) {
-    const branch = (x, y, rot) => G(x, y, 1, R(-1.5, -46, 3, 58, WH, 1.2) + S('M-1.5,-30l3,0M-1.5,-16l3,0M-1.5,-2l3,0', OL, 1.1) + C(-5, -48, 5, '#8fc46a', 1.1) + C(5, -50, 5.5, '#a6d67e', 1.1) + C(0, -56, 5, '#8fc46a', 1.1), `rotate(${rot})`);
-    const fl = (x, y, c) => dot(x, y, 2.4, c) + dot(x, y, 1, GOLD);
-    return man({ pose, sleeve: '#3f8a4f', item: branch, sw: 7, sh: 13,
-      lower: trousers('#6b4a2e', '#5a3a22'),
-      body: P('M0,-98Q-12,-84 -15,-64Q-22,-40 -20,-14l4,-5l4,6l4,-6l4,6l4,-6l4,6l4,-6l4,6l4,-6l4,5Q22,-40 15,-64Q12,-84 0,-98Z', '#4fae5a') +
-        S('M-10,-56l4,4M4,-54l4,4M-14,-40l4,4M-2,-42l4,4M10,-40l4,4M-8,-28l4,4M6,-28l4,4M-4,-88l3,3M3,-82l3,3', '#2f7a40', 1.6) + S('M-6,-48l3,-3M8,-46l3,-3M-12,-32l3,-3M0,-30l3,-3', '#9ae07a', 1.6) +
-        fl(-9, -46, RED) + fl(8, -36, '#f0a0c8') + fl(-4, -22, WH) + fl(12, -24, RED) + fl(-13, -28, '#f0a0c8') + fl(2, -50, WH) + fl(-5, -84, RED) + fl(5, -90, WH) + fl(0, -99, GOLD),
-      head: C(0, -68, 8.6, SK) + dot(-3.4, -69.5, 1.4, OL) + dot(3.4, -69.5, 1.4, OL) + dot(-6, -66, 2, '#d9675a', .55) + dot(6, -66, 2, '#d9675a', .55) + smile(-64.5) + S('M-9,-75Q0,-81 9,-75', '#2f7a40', 3) + fl(-6, -77, WH) + fl(0, -79, RED) + fl(6, -77, '#f0a0c8') });
-  }
-  function krpan(pose) {
-    const club = (x, y, rot) => G(x, y, 1, P('M-2,12L-3,-26Q-8,-44 0,-52Q8,-44 3,-26L2,12Z', '#b08a5a') + S('M-2,-40l2,6M2,-32l-1,5', '#7a5a36', 1.3), `rotate(${rot})`);
-    return man({ pose, sleeve: WH, item: club, sw: 9.5, sh: 17,
-      back: G(-20, -40, 1, P('M-8,-12Q-12,4 -6,10L8,10Q12,2 8,-12Z', '#e8e2d0') + S('M-6,-12q6,-5 12,0', '#7a5a36', 2) + `<text x="0" y="5" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="8" fill="${OL}">SOL</text>`),
-      lower: R(-12, -22, 10, 16, '#4a4038', 1.4) + R(2, -22, 10, 16, '#4a4038', 1.4) + P('M-14,-7l13,0l0,7l-15,0z', '#2f2420', 1.4) + P('M1,-7l13,0l3,7l-16,0z', '#2f2420', 1.4),
-      body: P('M-18,-58L18,-58L19,-20L-19,-20Z', WH) + P('M-18,-58L-5,-58L-6,-26L-19,-26Z', '#7a5634') + P('M18,-58L5,-58L6,-26L19,-26Z', '#7a5634') + dot(-8, -50, 1.2, GOLD) + dot(-8.4, -42, 1.2, GOLD) + dot(-8.8, -34, 1.2, GOLD) + dot(8, -50, 1.2, GOLD) + dot(8.4, -42, 1.2, GOLD) + dot(8.8, -34, 1.2, GOLD) + R(-19.5, -28, 39, 5, RED, 1.1),
-      head: C(0, -68, 11, SK) + P('M-11,-70Q-12,-60 -9,-58L-9,-70Z', '#5a3a22', 1) + face(-69.5) + S('M0,-63q-7,-4 -13,3', OL, 5) + S('M0,-63q7,-4 13,3', OL, 5) + S('M0,-63q-7,-4 -13,3', '#5a3a22', 3.2) + S('M0,-63q7,-4 13,3', '#5a3a22', 3.2) +
-        E(0, -77, 19, 4, '#2a2530') + P('M-11,-78L-10,-90Q0,-93 10,-90L11,-78Z', '#2a2530') + S('M-10.6,-80L10.6,-80', RED, 2.4) });
-  }
-  function matjaz(pose) {
-    const sword = (x, y, rot) => G(x, y, 1, P('M-2,-8L-2,-52L0,-58L2,-52L2,-8Z', '#d5dde3', 1.2) + S('M0,-12l0,-40', '#8492a6', 1) + R(-8, -8, 16, 3.4, GOLD, 1.1) + R(-1.6, -5, 3.2, 10, '#7a4d2a', 1.1) + C(0, 6, 2.4, GOLD, 1), `rotate(${rot})`);
-    return man({ pose, sleeve: '#3a4f9a', item: sword,
-      back: P('M-14,-58Q-34,-34 -27,-3L10,-3Q4,-30 14,-58Z', '#b8263a') + S('M-26,-7L8,-7', WH, 3.4) + S('M-24,-7l1,0M-17,-7l1,0M-10,-7l1,0M-3,-7l1,0M4,-7l1,0', OL, 1.8),
-      lower: trousers('#56607a', '#4a3a30'),
-      body: P('M-14,-58L14,-58L17,-21L-17,-21Z', '#3a4f9a') + S('M-16,-24L16,-24', GOLD, 2.4) + R(-16, -41, 32, 4.5, GOLD, 1.1) + P('M-16,-60L16,-60L14,-52L-14,-52Z', WH) + S('M-11,-56l1,0M-4,-56l1,0M4,-56l1,0M11,-56l1,0', OL, 1.8),
-      head: P('M-12,-70Q-14,-84 0,-83Q14,-84 12,-70L13,-60L-13,-60Z', '#c9ced8') + C(0, -68, 10, SK) + P('M-10,-66Q-13,-36 -3,-16Q0,-10 3,-16Q13,-36 10,-66Q0,-58 -10,-66Z', '#c9ced8') + S('M-4,-54q0,16 3,34M4,-54q0,14 -2,30', '#8d95a8', 1.2) +
-        S('M0,-63q-5,-3 -10,2', OL, 4) + S('M0,-63q5,-3 10,2', OL, 4) + S('M0,-63q-5,-3 -10,2', WH, 2.4) + S('M0,-63q5,-3 10,2', WH, 2.4) + face(-69.5) + S('M-7,-74l5,1.2M7,-74l-5,1.2', '#8d95a8', 1.8) +
-        P('M-11.5,-76L-12,-88L-7,-82L-3.5,-90L0,-82L3.5,-90L7,-82L12,-88L11.5,-76Z', GOLD, 1.3) + dot(-6, -78.5, 1.3, RED) + dot(0, -78.5, 1.3, '#3fb5a8') + dot(6, -78.5, 1.3, RED) });
-  }
-  Object.assign(SCENES, {
-    dazbog: [
-      () => bg('#f2d9a0', '#a8b060', 86) + [...Array(9)].map((_, i) => `<path d="M196,30L${196 + Math.cos(i * .7) * 200},${30 + Math.sin(i * .7) * 200}L${196 + Math.cos(i * .7 + .16) * 200},${30 + Math.sin(i * .7 + .16) * 200}Z" fill="#fff8d8" opacity=".4"/>`).join('') + sun(196, 30, 15) + wheat(160, 94, 1) + wheat(172, 92, .9) + wheat(222, 94, 1) + G(84, 190, 2.0, dazbog(0)),
-      () => bg('#f0b88a', '#7f9a55', 88) + `<path d="M0,60Q120,20 240,60L240,88L0,88Z" fill="#f6d9a8" opacity=".6"/>` + triglav(176, 90, .8, '#b0889a') + sun(176, 52, 17) + cloud(40, 22, .8, '#fbe9d0') + cloud(214, 18, .7, '#fbe9d0') + raven(60, 40, .5) + carnation(20, 90, 1.1) + G(86, 97, 1.0, dazbog(1)),
-      () => dark('#e8a85a', null) + [...Array(12)].map((_, i) => `<path d="M150,44L${150 + Math.cos(i * .524) * 220},${44 + Math.sin(i * .524) * 220}L${150 + Math.cos(i * .524 + .18) * 220},${44 + Math.sin(i * .524 + .18) * 220}Z" fill="#fff3a0" opacity=".3"/>`).join('') +
-        cloud(40, 84, 1.6, '#fbe9d0') + cloud(120, 92, 1.8, '#fff6e6') + cloud(206, 86, 1.6, '#fbe9d0') + horse(184, 76, .78) + horse(206, 70, .78, '#f6e7c0', '#e9b93f') + S('M150,62L180,56M150,62L196,50', OL, 1.4) +
-        G(118, 80, 1, C(-14, 0, 9, GOLD, 1.6) + S('M-23,0l18,0M-14,-9l0,18M-20,-6l12,12M-20,6l12,-12', OL, 1.2) + P('M-28,-10L16,-10L24,-30L30,-30L22,-4L-28,-4Z', '#b8322f') + S('M-26,-7L20,-7', GOLD, 1.6)) + G(112, 68, .72, dazbog(2)) + sun(40, 26, 12) + star(214, 18, 4, '#fff') + star(228, 34, 3, '#fff'),
-    ],
-    stribog: [
-      () => bg('#c4d6e0', '#8fa878', 86) + cloud(196, 22, 1, '#eef0ea') + gust(150, 40, 1.1) + gust(168, 66, .8) + pine(214, 92, 1, '#3f6f50', -14) + [[150, 30], [176, 56], [204, 44], [190, 74]].map(([x, y]) => P(`M${x},${y}q4,-3 6,1q-3,3 -6,-1z`, '#7fa858', .9)).join('') + G(88, 190, 2.0, stribog(0)),
-      () => bg('#9fb4c4', '#b8b09a', 88) + P('M150,88L150,66L186,66L186,88Z', '#d9d0b6') + P('M146,66L168,52L190,66Z', '#b8623a') + [152, 160, 168, 176, 184].map(x => E(x, 61 - Math.abs(x - 168) * .55, 3, 2, '#8c8a93', 1)).join('') + dot(160, 76, 2.4, OL) + R(172, 74, 7, 14, '#6b4426', 1.1) +
-        pine(214, 92, 1.1, '#3f6f50', -24) + pine(132, 92, .8, '#3f6f50', -20) + gust(96, 26, 1.3) + gust(120, 54, 1) + cloud(206, 18, .9, '#dfe6ea') + G(60, 97, 1.0, stribog(1)),
-      () => dark('#3f5a78', null) + cloud(40, 18, 1.3, '#8b9bb0') + cloud(140, 12, 1.4, '#a4b2c4') + cloud(214, 22, 1.2, '#8b9bb0') + `<path d="M0,74q30,-12 60,0t60,0t60,0t60,0L240,104L0,104Z" fill="#2c5f86" stroke="${OL}" stroke-width="1.4"/>` + waves(84, '#bfe3f2', 2) +
-        G(186, 80, 1, P('M-22,0L22,0L16,10L-16,10Z', '#7a4d2a') + R(-1.2, -40, 2.4, 40, '#5a3a22', 1) + P('M2,-38Q26,-26 2,-6Z', WH) + P('M-2,-34Q-18,-24 -2,-8Z', '#e8e2d0'), 'rotate(-12)') + rain(120, 236, 24, 70, '#dfe9f2') + gust(84, 30, 1.5) + gust(110, 58, 1.2) + gust(150, 40, .9) +
-        P('M0,104L0,62Q30,54 62,70L72,104Z', '#6f7a70') + pine(22, 64, .8, '#2f5f44', -22) + `<ellipse cx="46" cy="40" rx="30" ry="34" fill="#dfe9f2" opacity=".18"/>` + G(44, 70, .74, stribog(2)),
-    ],
-    kurent: [
-      () => bg('#dfe9f0', '#f4f6f8', 84, false) + snow(16) + G(196, 88, 1, C(0, 0, 13, '#fff') + C(0, -18, 9, '#fff') + dot(-3, -20, 1.3, OL) + dot(3, -20, 1.3, OL) + P('M0,-18l8,2l-8,1z', '#e2792a', .9) + S('M-4,-14q4,-3 8,0', OL, 1.1)) + [[170, 30], [214, 44], [226, 20]].map(([x, y]) => P(`M${x - 4},${y - 6}L${x + 4},${y - 6}L${x + 5},${y + 2}L${x - 5},${y + 2}Z`, GOLD, 1.1) + dot(x, y + 3, 1.3, OL) + S(`M${x - 9},${y - 4}l-3,-2M${x + 9},${y - 4}l3,-2`, OL, 1.2)).join('') + G(84, 192, 1.9, kurent(0)),
-      () => bg('#bcd0e0', '#eef2f6', 88, false) + snow(12) + pine(206, 92, 1.1, '#3f6f50') + pine(226, 94, .8, '#3f6f50') + P('M150,88L150,70L182,70L182,88Z', '#e8e2d0') + P('M146,70L166,56L186,70Z', '#8a4a2a') + R(162, 76, 7, 12, '#6b4426', 1.1) + S('M176,56q4,-8 0,-14', '#8c8a93', 2) +
-        S('M126,40l-8,-5M128,52l-10,0M126,64l-8,5', OL, 2) + G(84, 98, 1.0, kurent(1)),
-      () => bg('#bfe0ea', '#8fc46a', 86) + `<path d="M150,104L150,70Q190,60 240,74L240,104Z" fill="#f4f6f8" stroke="${OL}" stroke-width="1.4"/>` + sun(34, 22, 12) + [[170, 20], [196, 34], [220, 16], [208, 56]].map(([x, y]) => dot(x, y, 1.5, '#fff')).join('') +
-        G(206, 86, 1, P('M-10,0Q-14,-30 0,-34Q14,-30 10,0Z', '#dfe9f2') + C(0, -40, 8, '#eef2f6') + dot(-3, -41, 1.2, OL) + dot(3, -41, 1.2, OL) + E(0, -36, 2, 2.6, OL, 0) + P('M-8,-44Q0,-58 8,-44Z', '#8fb3d6', 1.1) + S('M10,-24l12,-6M-10,-24l-8,-10', OL, 2)) + S('M178,60l8,-3M180,70l8,0', OL, 1.6) +
-        carnation(20, 90, 1.1) + carnation(60, 94, 1) + iris(124, 90, .9) + flip(150, 97, .7, kurent(1)) + G(96, 96, .95, kurent(2)) + G(40, 97, .62, kurent(0)),
-    ],
-    jurij: [
-      () => bg('#cfe8d0', '#8fc46a', 86) + sun(206, 22, 9) + birch(196, 94, 1) + carnation(160, 86, 1.4) + iris(226, 88, 1) + [[150, 40], [170, 28], [222, 56]].map(([x, y]) => P(`M${x},${y}q4,-3 6,1q-3,3 -6,-1z`, '#4fae5a', .9)).join('') + G(84, 196, 1.9, jurij(0)),
-      () => bg('#a8d8e0', '#7fbf5a', 88) + birch(26, 96, 1.1) + birch(214, 96, 1.2) + cloud(120, 18, .8, '#fbf7ea') + [150, 164, 178, 190].map((x, i) => carnation(x, 92 - (i % 2) * 3, 1) ).join('') + iris(60, 92, 1) + iris(72, 94, .8) + S('M120,40q10,-8 20,0M128,52q8,-6 16,0', '#4fae5a', 2) + G(100, 98, .95, jurij(1)),
-      () => bg('#bfe6ee', '#7fbf5a', 88) + sun(30, 22, 11) + cloud(200, 18, .9, '#fbf7ea') + birch(20, 96, 1) + birch(224, 96, 1.1) + [50, 64, 180, 196].map((x, i) => carnation(x, 94 - (i % 2) * 2, 1.1)).join('') + iris(40, 94, .9) + iris(208, 94, .9) +
-        [[70, 30], [90, 18], [160, 22], [180, 40], [60, 54]].map(([x, y]) => P(`M${x},${y}q4,-3 6,1q-3,3 -6,-1z`, '#4fae5a', .9) + dot(x + 12, y + 8, 1.6, '#f0a0c8')).join('') + horse(128, 97, .95) + G(118, 62, .68, jurij(2)),
-    ],
-    krpan: [
-      () => bg('#d9c9a0', '#9a8a5a', 86) + oak(206, 94, 1, '#6f9a4a') + G(170, 92, 1.2, P('M-8,-12Q-12,4 -6,10L8,10Q12,2 8,-12Z', '#e8e2d0') + S('M-6,-12q6,-5 12,0', '#7a5a36', 2)) + cloud(190, 22, .8, '#f4ead2') + G(86, 190, 1.95, krpan(0)),
-      () => bg('#cfe0e8', '#f4f6f8', 88, false) + snow(10) + pine(20, 92, 1, '#3f6f50') + pine(226, 92, 1.1, '#3f6f50') + G(196, 92, 1, R(-22, -22, 40, 16, '#3a2a24', 1.4) + P('M-22,-22L-12,-34L12,-34L18,-22Z', '#b8263a') + C(-12, -4, 6, '#7a4d2a', 1.6) + C(10, -4, 6, '#7a4d2a', 1.6) + dot(-2, -15, 2.4, GOLD)) +
-        G(96, 98, 1.0, krpan(2)) + G(92, 42, .62, horse(0, 0, 1, '#b08a5a', '#5a3a22'), 'rotate(-6)'),
-      () => bg('#d6c8b0', '#b8a888', 88, false) + P('M150,88L150,40L170,40L170,30L190,30L190,40L214,40L214,88Z', '#e8dcc0') + P('M166,30L180,14L194,30Z', '#3f8a55') + [158, 180, 202].map(x => R(x, 52, 7, 12, '#6b5a4a', 1)).join('') + S('M180,14l0,-8', OL, 1.2) + P('M180,6l8,3l-8,3z', GOLD, .9) +
-        G(166, 98, 1, limb(-8, -22, -9, -4, 9, '#3a3350') + limb(8, -22, 9, -4, 9, '#3a3350') + E(0, -38, 16, 19, '#5a4a7a') + limb(14, -50, 30, -62, 9, '#5a4a7a') + C(0, -64, 11, '#c9a878') + P('M-11,-70Q0,-86 11,-70Z', '#3a3350') + S('M-5,-66l4,1M5,-66l-4,1', OL, 1.6) + E(0, -59, 3, 3.6, OL, 0) + P('M28,-70L34,-92L37,-70Z', '#aab4bd', 1.2), 'rotate(18)') +
-        S('M132,40l-8,-6M134,52l-11,-1M130,64l-8,4', OL, 2.2) + star(140, 34, 5, '#fff3a0') + G(88, 98, 1.0, krpan(1)),
-    ],
-    matjaz: [
-      () => dark('#4a4660', '#3a3548', 86) + triglav(190, 90, .7, '#6a6680') + raven(170, 30, .6) + raven(206, 20, .5) + raven(224, 40, .45) + star(150, 16, 3) + G(84, 190, 2.0, matjaz(0)),
-      () => dark('#56607a', '#4a5a48', 88) + triglav(40, 90, .7, '#7c8794') + [150, 172, 194, 216].map((x, i) => G(x, 96 - (i % 2) * 2, .5, P('M-10,-58L10,-58L12,-20L-12,-20Z', '#8492a6') + R(-9, -20, 7, 16, '#56607a', 1.6) + R(2, -20, 7, 16, '#56607a', 1.6) + C(0, -66, 9, SK, 1.6) + P('M-10,-68Q0,-84 10,-68Z', '#aab4bd', 1.6) + R(13, -90, 2.4, 80, '#7a4d2a', 1.4) + P('M11,-90l3.2,-10l3.2,10z', '#d5dde3', 1.4) + C(-2, -42, 10, RED, 1.6))).join('') + raven(120, 22, .6) + G(84, 98, 1.0, matjaz(1)),
-      () => dark('#2a2c44', null) + P('M0,104L0,60Q60,-10 120,6Q180,-10 240,60L240,104Z', '#4a4458') + P('M30,104L30,66Q120,20 210,66L210,104Z', '#1d1826') + [[20, 16], [224, 14], [200, 34], [44, 36]].map(([x, y]) => star(x, y, 3)).join('') + raven(30, 50, .6) + raven(212, 54, .55) + raven(120, 12, .5) +
-        [...Array(8)].map((_, i) => `<path d="M120,58L${40 + i * 24},110L${52 + i * 24},110Z" fill="#f6d94a" opacity=".14"/>`).join('') + R(140, 78, 44, 5, '#7a4d2a') + R(146, 83, 4, 15, '#7a4d2a', 1.2) + R(174, 83, 4, 15, '#7a4d2a', 1.2) + S('M112,72Q150,60 176,74Q186,80 168,78Q150,76 146,78', '#c9ced8', 3.4) +
-        G(196, 98, .5, linden()) + G(110, 98, .86, matjaz(2)) + G(60, 98, .5, P('M-10,-58L10,-58L12,-20L-12,-20Z', '#8492a6') + R(-9, -20, 7, 16, '#56607a', 1.6) + R(2, -20, 7, 16, '#56607a', 1.6) + C(0, -66, 9, SK, 1.6) + P('M-10,-68Q0,-84 10,-68Z', '#aab4bd', 1.6)),
-    ],
-  });
-  function linden() { return P('M-4,0L-3,-30L3,-30L4,0Z', '#6b4426') + P('M0,-76Q-26,-66 -22,-40Q-18,-24 0,-26Q18,-24 22,-40Q26,-66 0,-76Z', '#7fae4a') + S('M0,-30l0,-30M0,-44l-10,-8M0,-50l10,-8', '#4f7a3a', 1.6); }
-  // ============================================================ art pass 3: Erazem, Peter Klepec, Lepa Vida, Ajdovska deklica
-  function erazem(pose) {
-    const sword = (x, y, rot) => G(x, y, 1, P('M-2,-8L-2,-50L0,-56L2,-50L2,-8Z', '#d5dde3', 1.2) + R(-8, -8, 16, 3.4, GOLD, 1.1) + R(-1.6, -5, 3.2, 10, '#7a4d2a', 1.1), `rotate(${rot})`);
-    return man({ pose, sleeve: '#aeb9c6', item: sword,
-      back: P('M-14,-58Q-30,-34 -25,-4L8,-4Q2,-30 14,-58Z', '#3a4660'),
-      lower: trousers('#7d8a9a', '#4a4038'),
-      body: P('M-14,-58L14,-58L17,-21L-17,-21Z', '#aeb9c6') + P('M-10,-56L10,-56L12,-21L-12,-21Z', '#8f2330') + R(-2.5, -56, 5, 35, WH, 1) + R(-17, -34, 34, 4.5, '#4a3220', 1.1) + R(-3, -35, 6, 6.5, GOLD, 1) +
-        G(-22, -40, 1, P('M-9,-12L9,-12L9,2Q9,10 0,15Q-9,10 -9,2Z', RED) + R(-1.5, -10, 3, 22, WH, .8) + R(-7, -4, 14, 3, WH, .8)),
-      head: C(0, -68, 10, SK) + P('M-11,-68Q-12,-82 0,-82Q12,-82 11,-68L8,-72L-8,-72Z', '#aeb9c6') + P('M0,-82Q8,-92 16,-84Q8,-84 4,-78Z', RED, 1.2) + face(-68.5) +
-        S('M0,-63q-5,-3 -9,1', OL, 4) + S('M0,-63q5,-3 9,1', OL, 4) + S('M0,-63q-5,-3 -9,1', '#5a3a22', 2.4) + S('M0,-63q5,-3 9,1', '#5a3a22', 2.4) });
-  }
-  function klepec(pose) {
-    const tree = (x, y, rot) => G(x, y, 1, R(-2, -34, 4, 46, '#6b4426', 1.2) + C(-6, -40, 8, '#4f8a3a') + C(6, -42, 8, '#4f8a3a') + C(0, -50, 9, '#6fae4a') + S('M0,12l-5,6M0,12l5,6M0,12l0,7', '#6b4426', 1.6), `rotate(${rot})`);
-    return man({ pose, sleeve: WH, item: tree,
-      lower: R(-10, -22, 8, 12, '#6b5a48', 1.4) + R(2, -22, 8, 12, '#6b5a48', 1.4) + R(-9, -10, 6, 8, SK, 1.2) + R(3, -10, 6, 8, SK, 1.2) + P('M-11,-3l9,0l0,3l-11,0z', SK, 1.2) + P('M2,-3l9,0l2,3l-11,0z', SK, 1.2),
-      body: P('M-14,-58L14,-58L16,-21L-16,-21Z', WH) + P('M-14,-58L-5,-58L-6,-26L-16,-26Z', '#7a5634') + P('M14,-58L5,-58L6,-26L16,-26Z', '#7a5634') + R(-16.5, -28, 33, 4.5, RED, 1.1),
-      head: C(0, -68, 10, SK) + P('M-10,-70Q-10,-78 0,-78Q10,-78 10,-70Q0,-74 -10,-70Z', '#e8c95a', 1.2) + face(-68.5) + smile(-63.5) + E(0, -77, 18, 4, '#e2c46a') + P('M-10,-78L-9,-88Q0,-91 9,-88L10,-78Z', '#e2c46a') + S('M-9.6,-80L9.6,-80', RED, 2.2) });
-  }
-  function vida(pose) {
-    let s = P('M-13,-56Q-22,-40 -17,-22L-10,-26Z', '#3a2a22') + P('M13,-56Q22,-40 17,-22L10,-26Z', '#3a2a22');
-    s += P('M-12,-37L12,-37L21,-2L-21,-2Z', '#3f6fa8') + S('M-19,-6L19,-6', '#bfe3f2', 1.8) + R(-6.5, -37, 13, 29, WH, 1.2) + S('M-4.5,-14L4.5,-14M-4.5,-9L4.5,-9', '#7fb3d6', 1.5);
-    const arm = (x1, y1, x2, y2) => limb(x1, y1, x2, y2, 7, WH) + hand(x2 + Math.sign(x2), y2 + (y2 < -56 ? -2 : 2));
-    s += pose === 2 ? arm(-12, -54, -28, -72) : arm(-12, -54, -18, -40);
-    s += P('M-13,-58L13,-58L13,-37L-13,-37Z', WH) + R(-13.5, -40, 27, 4.5, RED, 1.1) + S('M-5,-58l5,6l5,-6', '#7fb3d6', 1.6);
-    s += C(0, -68, 10, SK) + P('M-11,-66Q-13,-82 0,-81Q13,-82 11,-66Q8,-74 0,-75Q-8,-74 -11,-66Z', '#3a2a22') + S('M-10,-76Q0,-82 10,-76', '#d2283a', 2.6) + face(-68.5) + smile(-63);
-    const cloth = (x, y) => G(x, y, 1, P('M-5,0L7,-2L9,14L-3,16Z', '#f8f6ee', 1.2) + S('M-1,3l5,9', '#cfd8e0', 1));
-    if (pose === 0) s += limb(12, -54, 20, -40, 7, WH) + cloth(20, -38) + hand(21, -38);
-    else if (pose === 1) s += arm(12, -54, 29, -50); else s += arm(12, -54, 28, -72);
-    return s;
-  }
-  function ajda(pose) {
-    const ST = '#9aa3ad', ST2 = '#6f7985';
-    let s = P('M-14,-37L14,-37L24,-2L-24,-2Z', '#4f7a5a') + P('M-14,-37L-4,-37L-10,-2L-24,-2Z', ST2) + S('M-22,-6L22,-6', '#d9cf9f', 1.8);
-    s += limb(-13, -54, pose === 2 ? -30 : -20, pose === 2 ? -70 : -38, 8, ST) + C(pose === 2 ? -31 : -20.5, pose === 2 ? -73 : -34, 5, ST2, 1.3);
-    s += P('M-14,-58L14,-58L14,-37L-14,-37Z', '#e8e2d0') + R(-14.5, -40, 29, 4.5, '#a8761c', 1.1) + R(-3, -58, 6, 8, '#c9a24a', 1);
-    s += P('M12,-76Q20,-60 16,-34L11,-36Q14,-58 8,-72Z', '#e2b84a') + S('M13,-60l4,1M13,-50l4,1M12,-42l4,1', '#a8761c', 1.2);
-    s += C(0, -69, 11, SK) + P('M-11,-69Q-11,-58 -5,-59L-6,-76Z', ST, 1.2) + P('M-11,-70Q-13,-84 0,-83Q13,-84 11,-70Q6,-78 0,-78Q-6,-78 -11,-70Z', '#e2b84a') + star(-6, -80, 3.4, '#ffffff') + face(-69.5) + smile(-64);
-    const A = pose === 0 ? [21, -38] : pose === 1 ? [30, -62] : [30, -70];
-    s += limb(13, -54, A[0], A[1], 8, '#e8e2d0') + (pose === 0 ? hand(A[0] + .5, A[1] + 3, SK, 4.4) : C(A[0] + 2, A[1] - 3, 7, ST) + dot(A[0], A[1] - 5, 1.6, '#c5ccd4'));
-    return s;
-  }
-  const cherry = (x, y) => S(`M${x},${y}q2,-6 6,-7`, '#3f6b38', 1.2) + C(x, y, 2.6, '#d2283a', 1) + dot(x - .8, y - .8, .8, '#ffffff', .8);
-  // Predjama: a pale cliff with the cave mouth and the castle built into it
-  const predjama = (x, y, s) => G(x, y, s, P('M-60,0L-58,-70Q-30,-92 20,-88Q52,-86 60,-66L60,0Z', '#a8a496') + S('M-48,-60l2,30M-36,-74l1,20M44,-70l2,36M34,-80l0,14', '#8f8a7c', 1.4) +
-    P('M-34,0L-32,-44Q-10,-66 22,-60Q38,-54 40,0Z', '#2a2630') + R(-18, -40, 44, 40, '#efe9da', 1.3) + P('M-21,-40L-13,-50L22,-50L29,-40Z', RED, 1.2) + R(-30, -24, 12, 24, '#e2dcc8', 1.2) + P('M-32,-24L-24,-31L-16,-24Z', RED, 1.1) +
-    [[-12, -34], [-2, -34], [8, -34], [18, -34], [-12, -22], [-2, -22], [8, -22], [18, -22]].map(([a, b]) => R(a, b, 3, 5, '#3a3440', .6)).join('') + R(-1, -10, 8, 10, '#3a2a20', 1));
-  const ship = (x, y, s, rot = 0) => G(x, y, s, P('M-22,0L22,0L16,10L-16,10Z', '#7a4d2a') + R(-1.2, -40, 2.4, 40, '#5a3a22', 1) + P('M2,-38Q26,-26 2,-6Z', WH) + P('M-2,-34Q-18,-24 -2,-8Z', '#e8e2d0'), `rotate(${rot})`);
-  const gull = (x, y, s = 1) => G(x, y, s, S('M-8,0q4,-6 8,0q4,-6 8,0', '#f8f6ee', 1.8));
-  const sea = (y, col = '#3f7fa8') => `<path d="M0,${y}q30,-6 60,0t60,0t60,0t60,0L240,104L0,104Z" fill="${col}" stroke="${OL}" stroke-width="1.4"/>`;
-  const zlatorog = (x, y, s) => G(x, y, s, limb(-8, -12, -9, 0, 3, WH) + limb(8, -12, 9, 0, 3, WH) + E(0, -16, 14, 7, WH) + P('M8,-18L14,-32L21,-29L16,-14Z', WH) + dot(17, -27, 1.2, OL) + S('M15,-32q-2,-10 -8,-12', GOLD, 2.2) + S('M18,-32q2,-10 -2,-14', GOLD, 2.2));
-  Object.assign(SCENES, {
-    erazem: [
-      () => bg('#bcd3e0', '#7fae5f', 86) + predjama(196, 92, .62) + cherry(150, 50) + cherry(164, 64) + cherry(140, 74) + G(84, 196, 1.9, erazem(0)),
-      () => dark('#2a2630', '#4a4458', 88) + P('M0,104L0,30Q60,-6 120,8Q180,-6 240,30L240,104L204,104L204,52Q120,10 36,52L36,104Z', '#5a5466') + `<ellipse cx="170" cy="40" rx="26" ry="22" fill="#f6d94a" opacity=".16"/>` +
-        G(170, 44, 1, R(-4, -6, 8, 10, GOLD, 1.2) + S('M0,-6l0,-6', OL, 1.4) + dot(0, -1, 2, '#fff3b0')) + G(196, 96, 1, P('M-10,0Q-12,-16 0,-18Q12,-16 10,0Z', '#c9a86a') + S('M-5,-16q5,-4 10,0', '#7a4d2a', 1.6)) + cherry(60, 84) + cherry(68, 90) + cherry(54, 92) + G(110, 98, .95, erazem(1)),
-      () => bg('#f0c8a0', '#6f9a55', 90) + sun(34, 26, 11, false, '#e2572a') + predjama(150, 96, 1.25) + [[40, 86], [62, 90], [22, 92]].map(([x, y]) => G(x, y, 1, P('M-9,0L0,-14L9,0Z', '#d9cf9f') + S('M0,-14l0,-5', OL, 1.2) + P('M0,-19l6,2l-6,2z', '#3a4660', .9))).join('') +
-        [[80, 40], [92, 54], [70, 60], [100, 30], [58, 46]].map(([x, y]) => cherry(x, y)).join('') + G(150, 50, .5, erazem(2)),
-    ],
-    klepec: [
-      () => bg('#cfe8d0', '#8fc46a', 86) + sun(206, 22, 9) + oak(196, 92, 1) + [150, 166].map(x => G(x, 90, 1, E(0, -6, 8, 6, WH) + C(7, -9, 3.4, '#3a2a22') + S('M-4,0l0,-3M4,0l0,-3', OL, 1.4))).join('') + G(84, 196, 1.9, klepec(0)),
-      () => bg('#bfe6ee', '#7fbf5a', 88) + cloud(190, 18, .9, '#fbf7ea') + oak(206, 96, 1.1) + oak(30, 96, .9) + E(150, 92, 16, 4, '#6b4426') + [[136, 84], [160, 80], [168, 88]].map(([x, y]) => dot(x, y, 1.8, '#6b4426')).join('') + G(96, 98, .95, klepec(1)),
-      () => bg('#bfd8f0', '#6fae5a', 90) + [[30, 16], [70, 26], [200, 14], [226, 30], [120, 12]].map(([x, y]) => star(x, y, 3)).join('') + sea(84, '#3f8fb8') + waves(90, '#bfe3f2', 1) + P('M0,104L0,70Q40,62 90,80L96,104Z', '#6fae5a') + P('M240,104L240,66Q200,60 150,80L146,104Z', '#6fae5a') +
-        G(196, 78, .62, P('M-12,-37L12,-37L20,-2L-20,-2Z', '#fbf7ea') + P('M-12,-58L12,-58L12,-37L-12,-37Z', '#fbf7ea') + C(0, -68, 10, SK) + P('M-11,-66Q-13,-84 0,-82Q13,-84 11,-66Q14,-40 10,-30L8,-70L-8,-70L-10,-30Q-14,-40 -11,-66Z', '#e2b84a') + face(-68.5) + limb(-12, -54, -30, -60, 6, '#fbf7ea')) +
-        `<ellipse cx="150" cy="40" rx="40" ry="30" fill="#f6e7a8" opacity=".25"/>` + G(60, 76, .72, klepec(2)),
-    ],
-    vida: [
-      () => bg('#bfe3f2', null) + sea(70) + waves(78, '#bfe3f2', 2) + P('M0,104L0,90Q120,82 240,92L240,104Z', '#e8dcc0') + gull(190, 26) + gull(214, 40, .7) + G(84, 196, 1.9, vida(0)),
-      () => bg('#a8d8e8', null) + sea(64) + waves(72, '#e8f6fa', 3) + P('M0,104L0,92Q120,84 240,94L240,104Z', '#e8dcc0') + [[160, 60], [180, 48], [200, 62], [176, 72]].map(([x, y]) => C(x, y, 6, '#f8f6ee', 1.1)).join('') + gull(60, 22) + G(100, 100, .95, vida(1)),
-      () => bg('#f0b88a', null) + sun(190, 52, 15, false, '#f6d94a') + sea(60, '#3f6f9a') + waves(68, '#f6d9a8', 2) + ship(176, 62, .8, -6) + P('M0,104L0,80Q50,70 104,90L110,104Z', '#d9c8a0') + gull(120, 20) + gull(140, 32, .7) +
-        [[92, 44], [104, 34], [116, 46]].map(([x, y]) => `<text x="${x}" y="${y}" font-family="Georgia,serif" font-size="12" fill="${OL}">♪</text>`).join('') + G(50, 92, .78, vida(2)),
-    ],
-    ajda: [
-      () => bg('#bcd8ee', '#7fae5f', 86) + triglav(190, 90, .8) + cloud(206, 18, .7, '#fbf7ea') + G(84, 196, 1.9, ajda(0)),
-      () => bg('#cfe0ee', '#6f9a55', 90) + triglav(170, 94, 1.5, '#8a94a0') + dot(160, 56, 2.2, OL) + dot(180, 56, 2.2, OL) + S('M158,70q12,6 24,0', OL, 2.2) + pine(226, 94, 1, '#3f6f50') + G(70, 100, .95, ajda(1)),
-      () => bg('#e8b89a', '#5f8a55', 90) + sun(40, 24, 10, false, '#e2572a') + triglav(150, 92, 1.2, '#7c8794') + zlatorog(206, 90, .9) + [[176, 84], [226, 88], [190, 94]].map(([x, y]) => G(x, y, .8, C(0, 0, 3, '#e0507a', 1) + dot(0, 0, 1, GOLD))).join('') +
-        [[120, 40], [132, 58], [112, 66]].map(([x, y]) => P(`M${x},${y}l8,-4l6,5l-3,7l-9,1z`, '#9aa3ad', 1.2)).join('') + G(66, 100, .86, ajda(2)),
-    ],
-  });
-  const FOES = new Set(['skrat', 'mora', 'volkodlak', 'vila', 'povodni', 'lintvern']);
-  let uid = 0;
-  function svg(id, tier) {
-    const list = SCENES[id], foe = FOES.has(id);
-    const n = ++uid, scene = list[foe ? Math.min(tier > 1 ? 1 : 0, list.length - 1) : tier - 1]();
-    const frame = foe ? `<rect x="3.5" y="3.5" width="233" height="97" fill="none" stroke="#17121f" stroke-width="6"/><rect x="7.5" y="7.5" width="225" height="89" fill="none" stroke="#d9d6e6" stroke-width="2.4" stroke-dasharray=".1 4.4" stroke-linecap="round"/>` + (tier > 1 ? `<rect x="3.5" y="3.5" width="233" height="97" fill="none" stroke="#7d1f25" stroke-width="1.6"/>` : '')
-      : tier === 1 ? `<rect x="3.5" y="3.5" width="233" height="97" fill="none" stroke="#7d1f25" stroke-width="2"/>`
-      : tier === 2 ? `<rect x="3.5" y="3.5" width="233" height="97" fill="none" stroke="#7d1f25" stroke-width="3"/><rect x="7" y="7" width="226" height="90" fill="none" stroke="#f4ead2" stroke-width="1"/>` + carnation(14, 14, .8) + carnation(226, 14, .8)
-      : `<rect x="3.5" y="3.5" width="233" height="97" fill="none" stroke="${OL}" stroke-width="5"/><rect x="3.5" y="3.5" width="233" height="97" fill="none" stroke="#e9b93f" stroke-width="3"/><rect x="8" y="8" width="224" height="88" fill="none" stroke="#e9b93f" stroke-width="1" stroke-dasharray="4 3"/>` +
-        rosette(11, 11, 6.5) + rosette(229, 11, 6.5) + rosette(11, 93, 6.5) + rosette(229, 93, 6.5);
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 104" role="img" aria-hidden="true"><defs>` +
-      `<filter id="grain${n}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.55" numOctaves="3" seed="${n * 7 + tier}"/><feColorMatrix values="0 0 0 0 0.17  0 0 0 0 0.1  0 0 0 0 0.05  1.15 0 0 0 -0.47"/></filter>` +
-      `<filter id="wear${n}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="${n}"/><feColorMatrix values="0 0 0 0 0.95  0 0 0 0 0.9  0 0 0 0 0.78  0 0 2.2 0 -1.28"/></filter>` +
-      `<clipPath id="clip${n}"><rect x="2" y="2" width="236" height="100" rx="1.5"/></clipPath></defs>` +
-      `<rect width="240" height="104" fill="#4a3220"/><g clip-path="url(#clip${n})">${scene}<rect width="240" height="104" filter="url(#grain${n})"/><rect width="240" height="104" filter="url(#wear${n})" opacity=".5"/></g>${frame}</svg>`;
-  }
-  return { svg, has: id => !!SCENES[id], isFoe: id => FOES.has(id), count: id => SCENES[id].length };
-})();
 
 // Characters with finished art. Veles is not in the party yet (gallery only).
 const CHARS = [
@@ -728,7 +184,7 @@ function setSound(on) {
   SOUND_ON = !!on; try { localStorage.setItem('zg-sound', SOUND_ON ? '1' : '0'); } catch (e) { /* no storage */ }
   audioUnlock(); setTimeout(() => sfx('ok'), 60);
 }
-let SEL_N = 0, CARD_Z = 10;
+let SEL_N = 0;
 function spriteEl(id, c, cls = '') {
   return h('div', { class: 'actor hero spr ' + cls, 'data-hero': id, style: { '--c': c, '--art': SPR_SIZE[id] } },
     h('i', { class: 'sp', style: { 'background-image': `url(${SPRITES[id]})`, 'animation-delay': (-rnd(12) / 10) + 's' } }));
@@ -1288,7 +744,7 @@ function renderHeroMoment(arg) {
     if (hs && hs.down) return;
     const t = knownT[(arg.demo = ((arg.demo || 0) % knownT.length)) ]; arg.demo++;
     attackAnim(heroEl, t, ctx.scene);
-    spawnCard(heroEl, { tier: t, c: ch.c, name: ch.name, move: ch.moves[t - 1], word: ch.words[t - 1], value: ch.vals[t - 1], extra: t === 3 ? ch.extra : null, art: id }, ctx);
+    actionNote(heroEl, { tier: t, c: ch.c, name: ch.name, move: ch.moves[t - 1], word: ch.words[t - 1], value: ch.vals[t - 1], extra: t === 3 ? ch.extra : null, art: id }, ctx);
   };
   const spirit = h('div', { class: 'spirit' + (kind === 'freed' ? ' cursed' : '') + (hs && hs.down ? ' down' : '') + (id === 'veles' ? ' grand' : ''), ref: el => ctx.scene = el },
     h('button', { class: 'spirit-hit', 'aria-label': `${ch.name}: pokaži veščino`, title: 'Pokaži veščino', onclick: demo }, heroEl = spriteEl(id, ch.c, '')),
@@ -1328,18 +784,13 @@ function renderGallery() {
   const wrap = h('div', { class: 'gallery' },
     crumb('Nazaj na junake', () => go('heroes')),
     h('h1', { class: 'logo page-h1', tabindex: '-1', style: { 'font-size': '30px' } }, 'Liki in karte'),
-    h('p', { class: 'lead' }, 'Piksel sličice so narisane na mreži 48 × 48 (šefa 64 × 64) z dvema sličicama: mirovanje in napad. Napad je namenoma preprost, kot na prvih ročnih konzolah: lik skoči naprej, tarča utripne. Nad junakom se dvigne poslikana karta veščine in ostane do tri sekunde; veščina, ki slike še nima, pokaže prazno karto z ???. Nad nasprotnikom se dvigne poslikana deska v slogu panjskih končnic s temnim okvirjem; močnejši napad pokaže večjo in bogatejšo sliko.'));
+    h('p', { class: 'lead' }, 'Piksel sličice so narisane na mreži 48 × 48 (šefa 64 × 64) z dvema sličicama: mirovanje in napad. Napad je namenoma preprost, kot na prvih ročnih konzolah: lik skoči naprej, tarča utripne.'));
   const frames = (id, cursed) => h('div', { class: 'gframes' },
     cursed ? h('figure', {}, h('div', { class: 'fr cursed', style: { 'background-image': `url(${SPRITES[id]})` } }), 'zaklet (šef)') : null,
     h('figure', {}, h('div', { class: 'fr', style: { 'background-image': `url(${SPRITES[id]})` } }), 'mirovanje'),
     h('figure', {}, h('div', { class: 'fr', style: { 'background-image': `url(${SPRITES[id]})`, 'background-position': '100% 0' } }), 'napad'));
-  const board = (id, t, cap) => { const f = h('figure', { class: 'gboard' }); f.innerHTML = CardArt.svg(id, t); f.append(h('figcaption', {}, cap)); return f; };
-  // a hero's skill card as the party shows it: Codex's painting, or ??? until it is painted
-  const skillBoard = (id, t, cap) => { const P = cardPainting(id, t);
-    return h('figure', { class: 'gboard skill' + (P ? '' : ' blank') }, P ? h('img', { src: P.src, alt: '', loading: 'lazy' }) : h('div', { class: 'sc-board', 'aria-hidden': 'true' }, '???'), h('figcaption', {}, cap)); };
   wrap.append(h('p', { class: 'lead' }, 'Vsi liki so igralni. Pot začneš z enim, drugi se ti pridružijo na poti; v družini so največ trije. Bogovi so močnejši od ljudskih junakov, zato gre s teboj le eden. Oznaka ob imenu pove, kam kdo sodi.'));
   renderGalleryExtras(wrap);
-  wrap.append(...galleryPaintedCards());   // Codex's painted skill cards (src/achievements.js)
   wrap.append(h('h2', {}, 'Ozadja'), h('div', { class: 'gbg' }, BG_INFO.map(([k, cap]) => h('figure', {}, h('img', { src: BG[k], alt: cap }), cap)), bgGalleryFigures()));
   wrap.append(h('h2', {}, 'Junaki'));
   CHARS.forEach(ch => {
@@ -1349,7 +800,7 @@ function renderGallery() {
       h('div', { class: 'party' }, hero), h('div', { class: 'enemies' }, dummy), h('div', { class: 'cards', ref: el => ctx.cards = el }));
     const play = tier => {
       attackAnim(hero, tier, ctx.scene); replay(dummy, 'hit');
-      spawnCard(hero, { tier, c: ch.c, name: ch.name, move: ch.moves[tier - 1], word: ch.words[tier - 1], value: ch.vals[tier - 1], extra: tier === 3 ? ch.extra : null, art: ch.id }, ctx);
+      actionNote(hero, { tier, c: ch.c, name: ch.name, move: ch.moves[tier - 1], word: ch.words[tier - 1], value: ch.vals[tier - 1], extra: tier === 3 ? ch.extra : null, art: ch.id }, ctx);
     };
     wrap.append(h('section', { class: 'gchar', style: { '--c': ch.c } },
       h('h3', {}, ch.name, h('small', {}, ch.sub), h('span', { class: 'gtag', style: { '--tc': ST_LABEL[CHAR_ST[ch.id]][1] } }, ST_LABEL[CHAR_ST[ch.id]][0])), stage,
@@ -1358,7 +809,8 @@ function renderGallery() {
         h('button', { class: 'btn small', onclick: () => go('hero', { kind: 'meet', ids: [ch.id], crumb: 'Nazaj v galerijo', next: () => go('gallery') }) }, 'Prizor: srečanje'),
         null),
       h('p', {}, ch.note), frames(ch.id, false),
-      h('div', { class: 'gboards' }, [1, 2, 3].map(t => skillBoard(ch.id, t, `${['', '1 črka', '2 črki', '3 črke'][t]} · ${ch.moves[t - 1]}`)))));
+      h('div', { class: 'gboards' }, [1, 2, 3].map(t => { const P = signArt(ch.id, t);   // the signature card of each skill (src/cards.js)
+        return h('figure', { class: 'gboard skill' }, P ? h('button', { class: 'sc-open', onclick: () => openSignCard(ch.id, t) }, h('img', { src: P.src, alt: '', loading: 'lazy' })) : null, h('figcaption', {}, ch.moves[t - 1])); }))));
   });
   wrap.append(h('h2', {}, 'Nasprotniki'));
   FOE_CHARS.forEach(ch => {
@@ -1368,13 +820,13 @@ function renderGallery() {
       h('div', { class: 'party' }, dummy), h('div', { class: 'enemies' }, foe), h('div', { class: 'cards', ref: el => ctx.cards = el }));
     const play = ([move, tier, value, extra]) => {
       attackAnim(foe, tier, ctx.scene); replay(dummy, 'hit');
-      spawnCard(foe, { tier, foe: true, name: ch.name, move, value, extra, art: ch.id }, ctx);
+      actionNote(foe, { tier, foe: true, name: ch.name, move, value, extra, art: ch.id }, ctx);
     };
     wrap.append(h('section', { class: 'gchar', style: { '--c': c } },
       h('h3', {}, ch.name, h('small', {}, ch.sub)), stage,
       h('div', { class: 'gbtns' }, ch.plays.map(pl => h('button', { class: 'btn', onclick: () => play(pl) }, h('b', {}, pl[1] === 1 ? '●' : '✶'), pl[0]))),
       h('p', {}, ch.note), frames(ch.id),
-      h('div', { class: 'gboards two' }, ch.plays.map(pl => board(ch.id, pl[1], pl[0])))));
+      h('div', { class: 'gboards' }, collTile(ch.id, ch.name, true, () => openFoeCard(ch.id)))));
   });
   SCR.append(wrap);
   focusPage();
@@ -1692,70 +1144,24 @@ function actorCenter(el, scene = UI.scene) {
   const s = scene.getBoundingClientRect(), r = el.getBoundingClientRect(), k = (scene.offsetWidth && s.width / scene.offsetWidth) || 1;
   return { x: (r.left - s.left + r.width / 2) / k, top: (r.top - s.top) / k, bottom: (r.bottom - s.top) / k };
 }
-function spawnCard(actorEl, o, ctx = UI) {
-  if (!actorEl || !ctx.cards) return;
-  const p = actorCenter(actorEl, ctx.scene), W = ctx.scene.clientWidth, H = ctx.scene.clientHeight;
-  if (o.foe && !o.art && B) { const en = B.enemies.find(x => x.el === actorEl); if (en) o.art = foeArt(en); }
-  // a hero's skill shows Codex's painted card in every quality, or an empty board with ??? until it is painted (Game
-  // Director, 26 Nov 2026); enemies keep their hand-made boards (CardArt)
-  const skill = !o.foe && !!o.art && !CardArt.isFoe(o.art);
-  const paint = skill ? cardPainting(o.art, o.tier) : null;
-  const folk = skill || !!(o.art && CardArt.has(o.art));
-  const dur = o.tier === 3 ? 3 : o.tier === 2 ? 2.7 : 2.3;   // on screen up to 3 s; the last 30 % is the fade
+// What an action says over the scene. Game Director, 23 Dec 2026: no card stands over a battle any more; painted cards
+// show only when a hero is met and when a signature card is won (src/achievements.js). The damage and healing numbers
+// already float over whoever they reach (floatOn), so only what they leave out is added over the actor: a bonus
+// ("+3", "×1,5") or, for an action without any number, its name (Uspavanka, Poplava, Ognjeni dih). The log keeps the rest.
+function actionNote(actorEl, o) {
+  if (!actorEl) return;
   cardSound(o);
-  const card = h('div', { class: `card t${o.tier}` + (o.foe ? ' foecard' : '') + (folk ? ' folk' : '') + (skill ? ' paint' : '') + (skill && !paint ? ' blank' : ''),
-    style: { '--c': o.c || '#8a4b6b', '--dur': dur + 's', left: p.x + 'px', bottom: (H - p.top + (folk ? 10 : 22) + (o.tier === 3 || folk ? 0 : (o.stack || 0) * 26)) + 'px', 'z-index': ++CARD_Z } });
-  if (folk) {
-    // painted board + a paper caption; the painting changes with the attack tier
-    const pic = h('div', { class: 'pic' + (skill ? ' paint' : '') });
-    if (paint) pic.append(h('img', { src: paint.src, alt: '', draggable: 'false' }));
-    else if (skill) pic.append(h('div', { class: 'tbd', 'aria-hidden': 'true' }, '???'));
-    else pic.innerHTML = CardArt.svg(o.art, o.tier);
-    // Game Director, 6 Dec 2026: no one reads text mid-battle. The plate says only the skill's name; the numbers and
-    // their badges sit on the painting (cardFigures); the word, "vsem", "gori" and the rest are left out (the log keeps them).
-    const figs = cardFigures(o.value);
-    if (figs) pic.append(figs);
-    card.append(pic, h('div', { class: 'cap' }, h('b', {}, o.move)));
-  } else if (o.tier === 1) card.append(`${o.name} · ${o.move}`, ...(o.value != null ? [' · ', ...fxText(o.value)] : []));
-  else {
-    if (o.tier === 3) card.append(h('div', { class: 'pt' }, o.portrait || o.name[0]));
-    card.append(h('div', { class: 'mv' }, o.move), h('div', {}, o.name));
-    if (o.word) card.append(h('div', { class: 'wd' }, o.word));
-    if (o.value != null) card.append(h('div', { class: 'vl' }, fxText(o.value)));
-    if (o.extra) card.append(h('div', { style: { 'font-size': '11.5px' } }, fxText(o.extra)));
-  }
-  ctx.cards.append(card);
-  // keep the whole card inside the scene: never over the grid, never cut off
-  const half = Math.min(card.offsetWidth / 2 + 4, W / 2);
-  let x = clamp(p.x, half, W - half);
-  const now = performance.now();
-  if (!o.foe) {   // simultaneous hero attacks fan out side by side instead of covering each other
-    let right = -1;
-    for (const c of ctx.cards.children) if (c !== card && c._hero && now - c._born < 700) right = Math.max(right, c._right);
-    if (right >= 0 && x - half < right) x = Math.min(right + half + 2, W - half);
-    card._hero = true; card._right = x + half - 4;
-  }
-  // a new card takes the place of an older one it would cover, so long-lived cards never pile up
-  for (const c of [...ctx.cards.children]) if (c !== card && !c._out && now - c._born >= 700 && Math.abs(c._x - x) < c._half + half) { c._out = true; c.classList.add('out'); setTimeout(() => c.remove(), 320); }
-  card._born = now; card._x = x; card._half = half;
-  card.style.left = x + 'px';
-  const over = parseFloat(card.style.bottom) + card.offsetHeight - (H - 4);
-  if (over > 0) card.style.bottom = (parseFloat(card.style.bottom) - over) + 'px';
-  setTimeout(() => card.remove(), dur * 1000 + 50);
+  const note = o.value == null ? o.move : bonusNote(o.value);
+  if (note) floatOn(actorEl, note, 'info');
 }
-// a card's value as figures for the painting: "−8", "{atk+} +3 vsem", "+12 zdravja · ščit +4" → −8 | ⚔↑ +3 | +12 (green),
-// 🛡↑ +4. Only numbers and effect icons stay; a part with no number (strup, ščit ujame) is left out.
-function cardFigures(value) {
-  if (value == null) return null;
-  const parts = String(value).split(' · ').map(part => {
-    const t = part.replace(/ščit\s*/g, '{def+}');
-    const num = t.match(/[−+-]?\s?\d+(?:,\d+)?\s?%?|×\s?\d+(?:,\d+)?/);
-    if (!num) return null;
-    const icons = [...t.matchAll(/\{(atk|def)[+-]\}/g)].map(m => m[0]).join('');
-    const n = num[0].replace(/\s/g, ''), kind = /^[−-]/.test(n) ? 'dmg' : /zdrav/.test(part) || /^\+/.test(n) && !icons ? 'heal' : 'up';
-    return h('span', { class: 'fig ' + kind }, icons ? fxText(icons) : null, n);
+// "{atk+} +3 vsem" → ⚔↑ +3, "naslednja beseda ×2" → ×2; damage, healing and shields are left to their own numbers
+function bonusNote(value) {
+  if (!/\d/.test(value)) return value;   // ščit ujame, strup vsem
+  const parts = String(value).split(' · ').filter(t => !/ščit|zdrav/.test(t)).map(t => {
+    const n = t.match(/[+×]\s?\d+(?:,\d+)?\s?%?/);
+    return n && [...[...t.matchAll(/\{(atk|def)[+-]\}/g)].map(m => m[0]), n[0].replace(/\s/g, '')].join('');
   }).filter(Boolean);
-  return parts.length ? h('span', { class: 'figs' }, parts) : null;
+  return parts.length ? fxText(parts.join(' ')) : null;
 }
 function floatOn(el, text, kind) {
   if (!el || !UI.floats) return;
@@ -2197,7 +1603,7 @@ function resolveWord(w, path) {
   // Volkodlak feeds on repeated words
   if (uses) B.enemies.filter(e => e.feedsOnRepeat && e.hp > 0).forEach(e => {
     e.atk += 2; log(`${e.name} se hrani s ponovitvijo (+2 napad).`);
-    spawnCard(e.el, { tier: 2, foe: true, name: e.name, move: 'Hrani se s ponovitvijo', value: `napad ${e.atk}` });
+    actionNote(e.el, { tier: 2, foe: true, name: e.name, move: 'Hrani se s ponovitvijo', value: `napad ${e.atk}` });
   });
 
   const wn = B.words + 1;   // this word's number (B.words counts it below): a boss's charge opens after its last blow (src/bosses.js)
@@ -2227,7 +1633,7 @@ function heroAct(a, w) {
   const p = a.power;
   if (a.k === -1) {
     const d = damageEnemy(target, 4 * p, { crit: a.crit });
-    spawnCard(leadEl(), { tier: 1, c: 'var(--dim)', name: 'Družina', move: 'Skupni udarec', value: `−${d}`, stack: a.n });
+    actionNote(leadEl(), { tier: 1, c: 'var(--dim)', name: 'Družina', move: 'Skupni udarec', value: `−${d}`, stack: a.n });
     return;
   }
   const hero = HEROES[a.k], el = UI.heroEls[a.k];
@@ -2235,7 +1641,7 @@ function heroAct(a, w) {
   const card = { tier: a.tier, c: hero.c, name: hero.name, move: hero.moves[a.tier - 1], word: UP(w), portrait: hero.ini, stack: a.n, art: hero.id };
   attackAnim(el, a.tier, UI.scene); S.lastHero = a.k;
   // Ajdovska deklica, Erazem, Kralj Matjaž, Kresnik and Kurent: their own kits with ranks 1–3 (src/progression.js)
-  if (hero.kit === 'reviewed') { reviewedAct(a, target, card); spawnCard(el, card); noteHit(hero.id, card); renderEnemies(); return; }
+  if (hero.kit === 'reviewed') { reviewedAct(a, target, card); actionNote(el, card); noteHit(hero.id, card); renderEnemies(); return; }
   noteAttack(target, a.k);   // the party's XP counts every hero's attacks (src/progression.js)
   const others = () => B.enemies.filter(e => e !== target && e.hp > 0), alive = () => B.enemies.filter(e => e.hp > 0);
   const hit = (m, e = target) => damageEnemy(e, m * p + rallyBonus(a.k, e === target), { crit: a.crit, by: a.k });   // + Kraljeva vojska's bonus, once
@@ -2319,7 +1725,7 @@ function heroAct(a, w) {
     if (said.length) card.value = [card.value, ...said].filter(Boolean).join(' · ');
     renderPartyHp();
   }
-  spawnCard(el, card); noteHit(hero.id, card);   // the ending shows each hero's best hits (src/journey.js)
+  actionNote(el, card); noteHit(hero.id, card);   // the ending shows each hero's best hits (src/journey.js)
   renderEnemies();
 }
 
@@ -2365,7 +1771,7 @@ function enterPhase2(e) {
   e.phase2on = true; e.pattern = e.phase2.pattern.slice(); e.step = 0;
   if (e.charging) { e.spd0 = e.phase2.speed; e.cs0 = e.phase2.calmStep; } else { e.speed = e.phase2.speed; e.calmStep = e.phase2.calmStep; e.charge = 0.4; }
   const calls = e.phase2.summon ? summonAdds(e) : 0;
-  spawnCard(e.el, { tier: 3, foe: true, name: e.name, move: `${e.name} pobesni!`, extra: 'druga faza: hitrejši napadi' + (calls ? ` · prileti ${calls} ${calls === 1 ? 'zmajček' : 'zmajčka'}` : '') });
+  actionNote(e.el, { tier: 3, foe: true, name: e.name, move: `${e.name} pobesni!`, extra: 'druga faza: hitrejši napadi' + (calls ? ` · prileti ${calls} ${calls === 1 ? 'zmajček' : 'zmajčka'}` : '') });
   log(`${e.name} pobesni — druga faza!` + (calls ? ` Prileti ${calls === 1 ? 'zmajček' : 'še ' + calls + ' zmajčka'}.` : ''));
 }
 // ------------------------------------------------------------ at most three enemies on screen (24 Nov 2026)
@@ -2475,7 +1881,7 @@ function enemyAct(e) {
   if (healed) {
     const n = Math.min(healed.maxHp - healed.hp, Math.max(1, Math.round(healed.maxHp * (e.healPart || 0.05)))); healed.hp += n;
     floatOn(healed.el, `+${n}`, 'heal'); sfx('heal', { vol: .6 });
-    spawnCard(e.el, { tier: 2, foe: true, name: e.name, move: e.moves.heal, value: `${healed.name} +${n}` });
+    actionNote(e.el, { tier: 2, foe: true, name: e.name, move: e.moves.heal, value: `${healed.name} +${n}` });
     log(`${e.name}: ${e.moves.heal} — ${healed.name} +${n} zdravja.`);
     renderEnemies(); return;
   }
@@ -2485,44 +1891,44 @@ function enemyAct(e) {
   setTimeout(() => { if (e.el) e.el.classList.remove('atk', 'atk3'); }, 660);
   if (act === 'scratch') {   // Lintvern's Kremplji: one hero
     const d = hurtParty(e.atk, e);
-    spawnCard(e.el, { tier: 2, foe: true, name: e.name, move: mv, value: d ? `−${d}` : 'ščit ujame' });
+    actionNote(e.el, { tier: 2, foe: true, name: e.name, move: mv, value: d ? `−${d}` : 'ščit ujame' });
     log(d ? `${e.name}: ${mv} (−${d}).` : `${e.name}: ${mv} — ščit ujame udarec.`);
   } else if (act === 'stomp') {   // Lintvern's Topot: everyone a little, and heroes knocked out of the letter mesh for a while
     const T = e.stomp, d = hurtEach(living().map(() => Math.round(e.atk * T.hit)), e);
     const out = shuffle(living().filter(k => !asleep(k))).slice(0, T.out[LV().diff] || 1);
     out.forEach(k => { B.sleep[k] = { until: B.time + T.sec, words: T.words, why: 'topot' }; });
-    spawnCard(e.el, { tier: 3, foe: true, name: e.name, move: mv, value: `−${d}`, extra: out.length ? `omamljen: ${out.map(k => HEROES[k].name).join(', ')}` : '', portrait: e.name[0] });
+    actionNote(e.el, { tier: 3, foe: true, name: e.name, move: mv, value: `−${d}`, extra: out.length ? `omamljen: ${out.map(k => HEROES[k].name).join(', ')}` : '', portrait: e.name[0] });
     log(`${e.name}: ${mv}! (−${d})` + (out.length ? ` ${out.map(k => HEROES[k].name).join(' in ')} ${out.length > 1 ? 'sta omamljena' : 'je omamljen'} — ${out.length > 1 ? 'njune črke' : 'njegove črke'} za hip ugasnejo.` : ''));
     renderParty(); renderPuzzle(); renderSide();
   } else if (act === 'attack') {
     const d = hurtParty(e.atk, e);
-    spawnCard(e.el, { tier: 1, foe: true, name: e.name, move: mv, value: d ? `−${d}` : 'ščit ujame' });
+    actionNote(e.el, { tier: 1, foe: true, name: e.name, move: mv, value: d ? `−${d}` : 'ščit ujame' });
     log(d ? `${e.name}: ${mv} (−${d}).` : `${e.name}: ${mv} — ščit ujame udarec.`);
   } else if (act === 'gust') {   // Stribog's Sapica: wind on everyone, lighter, and the letters stay put (28 Nov 2026)
     const d = hurtEach(living().map(() => Math.round(e.atk * 0.6)), e);
-    spawnCard(e.el, { tier: 1, foe: true, name: e.name, move: mv, value: d ? `−${d} vsem` : 'ščit ujame' });
+    actionNote(e.el, { tier: 1, foe: true, name: e.name, move: mv, value: d ? `−${d} vsem` : 'ščit ujame' });
     log(d ? `${e.name}: ${mv} (−${d} vsem).` : `${e.name}: ${mv} — ščit ujame veter.`);
   } else if (act === 'heavy') {
     const d = hurtParty(e.atk * 2.4, e, true);
-    spawnCard(e.el, { tier: 3, foe: true, name: e.name, move: mv, value: `−${d}`, portrait: e.name[0] });
+    actionNote(e.el, { tier: 3, foe: true, name: e.name, move: mv, value: `−${d}`, portrait: e.name[0] });
     log(`${e.name}: ${mv}! (−${d})`);
   } else if (act === 'sleep') {
     const awake = HEROES.map((_, k) => k).filter(k => !asleep(k));
     if (!awake.length) return enemyActFallback(e);
     const k = pick(awake);
     B.sleep[k] = { until: B.time + 10, words: 3 };
-    spawnCard(e.el, { tier: 3, foe: true, name: e.name, move: mv, extra: `${HEROES[k].name} zaspi`, portrait: e.name[0] });
+    actionNote(e.el, { tier: 3, foe: true, name: e.name, move: mv, extra: `${HEROES[k].name} zaspi`, portrait: e.name[0] });
     log(`${e.name} zapoje uspavanko. ${HEROES[k].name} zaspi.`);
     renderParty(); renderPuzzle(); renderSide();
   } else if (act === 'special') {
     godSpecial(e);       // a god as the challenger (src/shrines.js)
   } else if (act === 'lock' || act === 'flood') {
     const targets = lockTiles(act === 'flood' ? 'flood' : 4);
-    spawnCard(e.el, { tier: 3, foe: true, name: e.name, move: mv, extra: act === 'flood' ? 'spodnja vrsta je poplavljena' : `${targets.length} črke zasute s pepelom`, portrait: e.name[0] });
+    actionNote(e.el, { tier: 3, foe: true, name: e.name, move: mv, extra: act === 'flood' ? 'spodnja vrsta je poplavljena' : `${targets.length} črke zasute s pepelom`, portrait: e.name[0] });
     log(act === 'flood' ? `${e.name} poplavi spodnjo vrsto črk.` : `${e.name} zasuje ${targets.length} črke s pepelom.`);
   } else if (act === 'cwlock') {
     if (B.cw && B.cw.kind === 'finisher') { log(`${e.name} prekine tvoj zagovor!`); closeCrossword(); }
-    spawnCard(e.el, { tier: 3, foe: true, name: e.name, move: mv, extra: 'reši križanko, da se rešiš', portrait: e.name[0] });
+    actionNote(e.el, { tier: 3, foe: true, name: e.name, move: mv, extra: 'reši križanko, da se rešiš', portrait: e.name[0] });
     log(`${e.name}: ${mv}! Mreža je zaprta, dokler ne rešiš križanke.`);
     openCrossword('lock', e.cwlock, { enemy: e });
   }
@@ -2553,7 +1959,7 @@ function startCharge(e) {
   const d = LV().diff;
   e.charging = true; e.spd0 = e.speed; e.cs0 = e.calmStep; e.charge = 0;
   e.speed = e.breath.sec[d] || 8; e.calmStep = 1 / (e.breath.words[d] || 3);
-  spawnCard(e.el, { tier: 3, foe: true, name: e.name, move: e.moves.breath, extra: 'zajema sapo …', portrait: e.name[0] });
+  actionNote(e.el, { tier: 3, foe: true, name: e.name, move: e.moves.breath, extra: 'zajema sapo …', portrait: e.name[0] });
   log(`${e.name} zajema sapo za ${e.moves.breath.toLowerCase()}! Ničesar ga ne ustavi — pripravi se.`);
   fb(`${e.name} zajema sapo: kmalu bo bruhnil ogenj!`, 'warn');
   renderEnemies();
@@ -2567,7 +1973,7 @@ function breathe(e) {
   const d = hurtEach(living().map(() => Math.round(e.atk * T.hit)), e);
   living().forEach(k => { B.heroBurn[k] = (B.heroBurn[k] || 0) + T.burn; });
   const n = scorchTiles(T.scorch);
-  spawnCard(e.el, { tier: 3, foe: true, name: e.name, move: e.moves.breath, value: `−${d}`, extra: `junaki gorijo · ${n} ožganih črk`, portrait: e.name[0] });
+  actionNote(e.el, { tier: 3, foe: true, name: e.name, move: e.moves.breath, value: `−${d}`, extra: `junaki gorijo · ${n} ožganih črk`, portrait: e.name[0] });
   log(`${e.name}: ${e.moves.breath}! (−${d}) Junaki gorijo, ${n} črk je ožganih: kdor jih uporabi, se opeče.`);
   sfx('lose', { vol: .45, rate: 1.4 });
   if (e.breathQ > 0) { e.breathQ--; startCharge(e); }
@@ -2635,7 +2041,7 @@ function scorchedUsed(path) {
   const names = [...who.keys()].map(k => HEROES[k].name).join(', ');
   if (names) { log(`Ožgane črke (${burnt.length}): ${names} ${who.size > 1 ? 'se opečejo' : 'se opeče'}.`); fb(`Ožgane črke: ${names} gori${who.size > 1 ? 'jo' : ''}!`, 'warn'); }
 }
-function enemyActFallback(e) { const d = hurtParty(e.atk, e); spawnCard(e.el, { tier: 1, foe: true, name: e.name, move: e.moves.attack, value: `−${d}` }); }
+function enemyActFallback(e) { const d = hurtParty(e.atk, e); actionNote(e.el, { tier: 1, foe: true, name: e.name, move: e.moves.attack, value: `−${d}` }); }
 
 function calmAfterWord() {
   // statuses tick per word in calm mode
@@ -3160,15 +2566,15 @@ function cwEntrySolved(e, hidden = 0, aided = false) {
       card.value = `−${damageEnemy(t, 3 * len * lv * pw)}`;
       if (C.id === 'kres') { applyBurn(t, 1.5); card.extra = 'nasprotnik gori'; }
     }
-    spawnCard(UI.heroEls[hk], card);
+    actionNote(UI.heroEls[hk], card);
   } else if (C.kind === 'ambush') {
     const d = Math.round(2.5 * len * lv * pw);
     B.enemies.filter(x => x.hp > 0).forEach(x => damageEnemy(x, d));
-    spawnCard(leadEl(), { tier: 2, c: 'var(--water)', name: 'Družina', move: 'Udarec iz zasede', word, value: `−${d} vsem` });
+    actionNote(leadEl(), { tier: 2, c: 'var(--water)', name: 'Družina', move: 'Udarec iz zasede', word, value: `−${d} vsem` });
   } else if (C.kind === 'boss') {   // a boss's event: the word takes its share of the half bar (src/bosses.js)
-    if (C.enemy && C.enemy.hp > 0) spawnCard(leadEl(), { tier: 2, c: 'var(--gold)', name: 'Družina', move: evName(C.enemy), word, value: `−${bossWordHit(C, e, aided)}` });
+    if (C.enemy && C.enemy.hp > 0) actionNote(leadEl(), { tier: 2, c: 'var(--gold)', name: 'Družina', move: evName(C.enemy), word, value: `−${bossWordHit(C, e, aided)}` });
   } else if (C.enemy && C.enemy.hp > 0) {
-    spawnCard(leadEl(), { tier: 2, c: 'var(--perun)', name: 'Družina', move: 'Protiudarec', word, value: `−${damageEnemy(C.enemy, 3 * len * lv * pw)}` });
+    actionNote(leadEl(), { tier: 2, c: 'var(--perun)', name: 'Družina', move: 'Protiudarec', word, value: `−${damageEnemy(C.enemy, 3 * len * lv * pw)}` });
   }
   fb(aided ? `${word} — pravilno, s pomočjo: napad s pol moči.` : `${word} — pravilno! Napad sprožen.`, 'ok');
 }
@@ -3197,7 +2603,7 @@ function cwComplete() {
     }
     // experience comes only from beaten enemies: a crossword gives none of its own
     const gk = D.entries.find(e => e.geslo);
-    spawnCard(UI.heroEls[hk], { tier: 3, c: hero.c, name: 'ZAGOVOR', move: gk ? `${D.title}: ${UP(gk.answer)}` : D.title, value: `−${shown}`, extra: C.gesloHidden ? 'geslo uganjeno prej' : fx.text, portrait: '✶', art: hero.id });
+    actionNote(UI.heroEls[hk], { tier: 3, c: hero.c, name: 'ZAGOVOR', move: gk ? `${D.title}: ${UP(gk.answer)}` : D.title, value: `−${shown}`, extra: C.gesloHidden ? 'geslo uganjeno prej' : fx.text, portrait: '✶', art: hero.id });
     attackAnim(UI.heroEls[hk], 3, UI.scene);
     log(`${D.title}: ${fx.text}`);
     fb(`${D.title}! ${fx.text}`, 'ok');
@@ -3205,14 +2611,14 @@ function cwComplete() {
     const d = Math.round(10 * lv);
     B.enemies.filter(e => e.hp > 0).forEach(e => damageEnemy(e, d));
     B.meter = Math.min(METER_MAX, B.meter + 12);
-    spawnCard(leadEl(), { tier: 3, c: 'var(--water)', name: 'Družina', move: 'Zaseda uspela', value: `−${d} vsem`, extra: 'zagovor +12', portrait: '!' });
+    actionNote(leadEl(), { tier: 3, c: 'var(--water)', name: 'Družina', move: 'Zaseda uspela', value: `−${d} vsem`, extra: 'zagovor +12', portrait: '!' });
     log('Zaseda uspela: vsi nasprotniki prejmejo še en udarec.');
   } else {
     const e = C.enemy;
     if (e && e.hp > 0) {
       const d = damageEnemy(e, 15 * lv * (C.gesloBonus || 1));
       if (C.id === 'zmaj') { if (S.mode === 'real') e.stunUntil = B.time + 5; else e.stunWords = 1; }
-      spawnCard(leadEl(), { tier: 3, c: 'var(--perun)', name: 'Družina', move: C.id === 'zmaj' ? 'Uganka rešena' : 'Vrtinec premagan', value: `−${d}`, extra: C.id === 'zmaj' ? 'Lintvern je omamljen' : 'protinapad', portrait: '✓' });
+      actionNote(leadEl(), { tier: 3, c: 'var(--perun)', name: 'Družina', move: C.id === 'zmaj' ? 'Uganka rešena' : 'Vrtinec premagan', value: `−${d}`, extra: C.id === 'zmaj' ? 'Lintvern je omamljen' : 'protinapad', portrait: '✓' });
     }
     log((C.id === 'zmaj' ? 'Zmajeva uganka rešena — Lintvern je omamljen.' : 'Vrtinec premagan. Protinapad!') + (C.gesloHidden ? ' Geslo uganjeno prej.' : ''));
   }
@@ -3225,7 +2631,7 @@ function cwFail() {
   if (C.kind === 'boss') { bossEventDone(C, false); return; }
   if (C.kind === 'lock') {
     const e = C.enemy, d = hurtParty((e ? e.atk : 8) * 3, e, true);
-    if (e) spawnCard(e.el, { tier: 3, foe: true, name: e.name, move: C.id === 'zmaj' ? 'Ognjeni posmeh' : 'Vrtinec te premetava', value: `−${d}`, portrait: e.name[0] });
+    if (e) actionNote(e.el, { tier: 3, foe: true, name: e.name, move: C.id === 'zmaj' ? 'Ognjeni posmeh' : 'Vrtinec te premetava', value: `−${d}`, portrait: e.name[0] });
     log(C.id === 'zmaj' ? `Uganka ni rešena. ${e ? e.name : 'Zmaj'} bruha ogenj (−${d}).` : `Vrtinec te premetava (−${d}).`);
   } else if (C.kind === 'ambush') {
     log('Opazili so te. Bitka se nadaljuje brez nadaljnje prednosti.'); fb('Opazili so te.', 'warn');
@@ -3677,7 +3083,7 @@ function frame(t) {
 requestAnimationFrame(frame);
 
 // test hook for automated checks (harmless in play)
-window.__ZG = { folkArt: () => ({ SPRITES, ICONS, ART, fxUrl, pxUrl }), ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, cardPainting, hasSign, openSignCard, openSkillCard, rankCost, openHeroCard, openAchCard, achToast, ENC, encHero, achSign, heroDeck, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
+window.__ZG = { openFoeCard, openItemCard, itemFound, COLL, folkArt: () => ({ SPRITES, ICONS, ART, fxUrl, pxUrl }), ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, hasSign, openSignCard, rankCost, openHeroCard, openAchCard, achToast, ENC, encHero, achSign, heroDeck, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
 go('title');
 // The loading screen (#zgload, src/loader.css) has covered the page since its first bytes; the first screen is drawn,
 // so it goes. If it was shown, it fades out; from the browser's cache it has not appeared yet and simply goes.

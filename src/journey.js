@@ -53,6 +53,7 @@ const itemTag = it => it.kind === 'relic' ? 'predmet' : it.kind === 'heal' ? 'zd
 function gainGold(n) { const g = Math.round(n * (has('velesov-rog') ? 1.5 : 1)); if (S.run) S.run.gold += g; return g; }
 function giveItem(id) {
   const R = S.run, it = ITEMS[id]; if (!R || !it) return;
+  noteItem(id);   // its card in Predmeti (src/collection.js)
   if (it.kind === 'relic') {
     if (R.relics.includes(id)) return;
     R.relics.push(id);

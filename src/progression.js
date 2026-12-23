@@ -280,7 +280,7 @@ function revHits(hits, src) {
         const st = S.heroes[rov.k], base = v3(RK.erazem[0].dmg, Math.max(1, st.sk[0] || 1));
         noteAttack(src, rov.k);
         const d = damageEnemy(src, base * m * heroMult(rov.k, 4), { by: rov.k });
-        spawnCard(UI.heroEls[rov.k], { tier: 2, c: HEROES[rov.k].c, name: HEROES[rov.k].name, move: 'Protinapad', value: `−${d}`, art: HEROES[rov.k].id });
+        actionNote(UI.heroEls[rov.k], { tier: 2, c: HEROES[rov.k].c, name: HEROES[rov.k].name, move: 'Protinapad', value: `−${d}`, art: HEROES[rov.k].id });
         log(`${HEROES[rov.k].name} udari nazaj (−${d}).`);
       }
     }

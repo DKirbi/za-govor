@@ -1,0 +1,167 @@
+{
+ "note": "Texts of the opponent and item cards (src/collection.js), from Codex's collection (PR #85). An opponent's moves are keyed by the move names in src/game.js. soon: painted, not in the game yet. Items: only the tip; name, price and effect come from world.json.",
+ "foes": {
+  "skrat": {
+   "name": "Škrat",
+   "sub": "Močvirski nagajivec",
+   "moves": {
+    "Ugriz": "Iz trstja plane na enega junaka."
+   },
+   "lore": "Škrati se v pripovedkah skrivajo v gozdovih, hišah in rudnikih. Eni čuvajo skrite zaklade, drugi ljudem ponagajajo.",
+   "tactics": "Med trstjem se najprej pokaže rdeča kapa. Škrat ima v roki kramp, a napade z zobmi."
+  },
+  "vesca": {
+   "name": "Vešča",
+   "sub": "Luč na razpotju",
+   "moves": {
+    "Urok": "Z urokom zadene enega junaka.",
+    "Zli pogled": "Uspava junaka."
+   },
+   "lore": "V ljudskih pripovedih se ponoči nad močvirji prikazujejo luči. Popotnika zavedejo, da zgreši pot.",
+   "tactics": "Po dveh urokih pride na vrsto Zli pogled. Takrat lahko eden od junakov zaspi."
+  },
+  "perkmandeljc": {
+   "name": "Perkmandeljc",
+   "sub": "Varuh rudnika",
+   "moves": {
+    "Kramp": "S krampom udari enega junaka.",
+    "Zasutje": "Začasno zaklene do štiri črke."
+   },
+   "lore": "Pod Peco naj bi živel jamski škrat v rdečem suknjiču in zelenih hlačah. Včasih je rudarjem ponagajal, včasih jih je posvaril pred nesrečo.",
+   "tactics": "Ko udari s krampom, se s stropa vsuje kamenje. Zasutih črk nekaj časa ne moreš uporabiti."
+  },
+  "pesjan": {
+   "name": "Pesjan",
+   "sub": "Lovec na stezi",
+   "moves": {
+    "Ugriz": "Ugrizne enega junaka.",
+    "Lov": "S skokom zadene vso družino."
+   },
+   "lore": "V nekaterih pripovedih je pesjan človek s pasjo glavo. Na tej poti ima podobo divjega psa s kosmato rjavo dlako.",
+   "tactics": "Po dveh ugrizih se potuhne in pripravi na Lov. Njegov naslednji skok je močnejši od navadnega ugriza."
+  },
+  "vila": {
+   "name": "Vodna vila",
+   "sub": "Vladarica valov",
+   "moves": {
+    "Val": "Z valom zadene enega junaka.",
+    "Poplava": "Začasno zalije spodnjo vrsto črk.",
+    "Zdravilni val": "Povodnemu možu povrne del zdravja."
+   },
+   "lore": "Vodne vile iz pripovedk se kopajo med ločjem in pojejo na bregovih rek. Nekatere človeku pomagajo, druge ga zvabijo v nevarnost.",
+   "tactics": "Po vsakem valu se voda razlije čez spodnjo vrsto mreže. Za naslednjo besedo poišči črke višje."
+  },
+  "mora": {
+   "name": "Mora",
+   "sub": "Nočna prikazen",
+   "moves": {
+    "Dušenje": "Enemu junaku vzame sapo.",
+    "Uspavanka": "S pesmijo uspava junaka."
+   },
+   "lore": "Pripovedovali so, da mora ponoči sede spečemu na prsi in mu vzame sapo. Spomin nanjo živi v izrazu »nočna mora«.",
+   "tactics": "Med napadoma se prikrade uspavanka. Speči junak nekaj časa ne more napasti."
+  },
+  "volkodlak": {
+   "name": "Volkodlak",
+   "sub": "Volk z razpotja",
+   "moves": {
+    "Zobje": "Z zobmi rani enega junaka.",
+    "Hrani se s ponovitvijo": "Ponovljene besede ga okrepijo."
+   },
+   "lore": "V zgodbi iz okolice Sodražice se človek zvečer povalja v kotanji na razpotju in se spremeni v volka.",
+   "tactics": "Vsaka beseda, ki jo v bitki ponoviš, ga okrepi. Poskusi vsakič sestaviti novo."
+  },
+  "mladic": {
+   "name": "Zmajev mladič",
+   "sub": "Zmaj iz podzemlja",
+   "moves": {
+    "Ugriz": "Ugrizne enega junaka.",
+    "Jamski prah": "Zakrije do štiri črke."
+   },
+   "lore": "Voda iz kraških izvirov je včasih na plano prinesla človeške ribice. Nekoč so jih ljudje imeli za zmajeve mladiče.",
+   "tactics": "Mladič pod Predjamskim gradom s taco dvigne oblak prahu. Prah prekrije črke in za nekaj časa prepreči njihovo uporabo."
+  },
+  "povodni": {
+   "name": "Povodni mož",
+   "sub": "Gospod Ljubljanice",
+   "moves": {
+    "Objem vode": "Z vodnim tokom stisne junaka.",
+    "Poplava": "Začasno zalije spodnjo vrsto črk.",
+    "Vrtinec": "Izzove te na kolesu črk."
+   },
+   "lore": "V Prešernovi baladi je neznanec na plesu zavrtel Urško. Plesala sta vse hitreje, dokler nista izginila v Ljubljanici.",
+   "tactics": "Pred Vrtincem nekaj časa zbira moč in ne napada. Udari ga, kolikor moreš, potem pa na kolesu črk hitro sestavi besede."
+  },
+  "lintvern": {
+   "name": "Lintvern",
+   "sub": "Zmaj z gradu",
+   "moves": {
+    "Kremplji": "Zareže v enega junaka.",
+    "Topot": "Strese družino in mrežo črk.",
+    "Ognjeni dih": "Ožge junake in črke.",
+    "Ognjeni vihar": "Na kolesu črk te izzove trikrat, vsakič na sredi ene od svojih vrstic zdravja."
+   },
+   "lore": "V pripovedkah živijo zmaji v izvirih in jezerih. Ime Lintvern nosi tudi presihajoči izvir pri Vrhniki. V igri zmaj straži Ljubljanski grad.",
+   "tactics": "Ko mu ostane polovica zdravja, pokliče zmajčke in napada hitreje. Pred Ognjenim dihom dolgo zajema sapo: takrat ga udari, kolikor moreš."
+  },
+  "zmajcek": {
+   "name": "Zmajček",
+   "sub": "Grajski pomočnik",
+   "moves": {
+    "Ugriz": "Ugrizne enega junaka.",
+    "Iskre": "Iskre zadenejo vse junake."
+   },
+   "lore": "Pripovedka o izviru Lintvern povezuje zmaja in njegove mladiče z vodo. Grajski zmajček v igri namesto vode prinaša iskre.",
+   "tactics": "V bitki prileti na pomoč Lintvernu. Po dveh ugrizih iz gobčka švignejo iskre."
+  },
+  "jaga-baba": {
+   "name": "Jaga baba",
+   "sub": "Preizkušnja v gozdu",
+   "moves": {
+    "Sunek s tolkačem": "S tolkačem udari junaka.",
+    "Pepelna koprena": "S pepelom zakrije do štiri črke."
+   },
+   "lore": "Jaga baba v vzhodnoslovanskih pravljicah potuje v možnarju in z metlo briše svoje sledi. Popotniku lahko pomaga ali mu naloži težko nalogo.",
+   "tactics": "V Trnovskem gozdu si prehod prislužiš z besedami. Po dveh sunkih s tolkačem Jaga baba raztrese pepel.",
+   "soon": true
+  },
+  "crni-pes": {
+   "name": "Črni pes",
+   "sub": "Duh iz megle",
+   "moves": {
+    "Ugriz": "Iz megle ugrizne enega junaka.",
+    "Skok iz megle": "Iz megle plane na vso družino."
+   },
+   "lore": "V istrski pripovedki iz Klunov se čarovnik spremeni v črnega psa. Nasproti mu stoji beli pes, v katerega se je spremenil Kresnik.",
+   "tactics": "Na Ljubljanskem barju ga izda le jantarno oko. Po dveh ugrizih se skrije v meglo in skoči iz nje.",
+   "soon": true
+  }
+ },
+ "items": {
+  "perunova-sekira": "Moč sekire prejme vsa družina. Učinek velja pri vsakem udarcu, tudi ko beseda sproži več veščin.",
+  "svarogovo-kladivo": "Ščit prevzame del škode pred prvo rano. Ob začetku nove bitke se znova pojavi.",
+  "velesov-rog": "Rog deluje na zlatnike iz bitk in skrinj. Dodatno zlato lahko porabiš pri naslednjem krošnjarju.",
+  "mokosino-vreteno": "Ko sestavljaš besede, se zagovor hitreje napolni. Spremljaj merilnik med bitko.",
+  "stribogova-piscal": "Med sovražnikovimi napadi imaš več časa za sestavljanje besed.",
+  "dazbogov-kolut": "Prištej vse črke v besedi. Že šest jih zadostuje, da kolut okrepi udarec.",
+  "zlatorogova-roza": "Roža se sproži le enkrat na poti. Junak ostane na nogah, a je še vedno hudo ranjen.",
+  "alatir": "Ko najdeš kamen, se meja zdravja zviša vsem junakom. Tistim, ki še stojijo, se poveča tudi trenutno zdravje.",
+  "kurentov-zvonec": "Pred prvim udarcem si lahko vzameš več časa za iskanje dolge besede.",
+  "krpanova-sol": "Kadar v bitki znova uporabiš isto besedo, je kazen za ponovitev manjša.",
+  "idrijska-cipka": "Poskusi sestaviti besedo »ščit«. Že en sam šumnik v besedi zadostuje za dodatek.",
+  "praprotno-seme": "Namig porabi med bitko, ko v mreži ne najdeš več besede. V naslednji bitki je spet na voljo.",
+  "pisanica": "Pisanica ti pomaga pri iskanju skrite besede v skrinji in pri umikanju skal pred plazom.",
+  "ziva-voda": "Junak jo lahko popije v bitki ali na poti. Če že leži, mu lahko pomaga Mrtva voda.",
+  "mrtva-voda": "Deluje tudi na poti. Obujeni junak se vrne v družino in lahko spet sodeluje v boju.",
+  "perunova-medica": "Sestavi čim močnejše besede že na začetku bitke. Po tretji besedi moč medice pojenja.",
+  "triglavov-napoj": "Če je zagovor ob začetku bitke že poln, napoj ostane v torbi.",
+  "vesnin-venec": "Venec se sproži največ enkrat v bitki, ko je eden od junakov pri polovici zdravja ali manj in družina nima ščita.",
+  "rusalkina-solza": "Kapljica prebuja speče in čisti mrežo. Ko je mreža zaprta s križanko, moraš najprej rešiti to uganko.",
+  "velesov-strup": "Strup zadene živega nasprotnika z največ zdravja. Učinek traja še po prvem udarcu.",
+  "volcja-jagoda": "Jagoda poišče nasprotnika z največjo močjo napada. Ni nujno, da ima ta tudi največ zdravja.",
+  "morin-prah": "Prah deluje največ enkrat v bitki. V mirnem načinu si z njim pridobiš dve besedi.",
+  "kresna-zerjavica": "Žerjavica ob začetku bitke zajame vse žive nasprotnike. Ogenj jim še nekaj časa jemlje zdravje.",
+  "zeliscni-caj": "Čaj lahko ponudiš junaku na poti ali med bitko. Če je le malo ranjen, se bo pozdravil do konca.",
+  "arnikino-mazilo": "Mazilo lahko uporabiš na poti ali med bitko. Najbolj koristi junaku, ki je izgubil veliko zdravja in še stoji na nogah."
+ }
+}
