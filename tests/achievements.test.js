@@ -159,7 +159,7 @@ run(async () => {
   check(vs.cards === 'k|ii' && vs.item === 'Krpanova sol', 'the party\'s relics stand as cards in the row; potions do not', JSON.stringify(vs));
   check(vs.road === '-2,>0,-1' && /pri vodnjaku ali na kažipotu/.test(vs.where) && vs.kept === 3, 'on the road the same card sells nothing and says where points are spent', JSON.stringify(vs));
   // a god's card says so, a hero's does not
-  const gods = await ev(() => { const Z = window.__ZG; return Z.CHARS.map(c => { Z.go('hero', { kind: 'codex', ids: [c.id], crumb: 'Nazaj', next: () => {} }); const g = document.querySelector('.dk-hero .dk-god'); return g ? c.id + ':' + g.textContent : ''; }).filter(Boolean).sort().join(); });
+  const gods = await ev(() => { const Z = window.__ZG; return Z.CHARS.map(c => { Z.go('hero', { kind: 'codex', ids: [c.id], crumb: 'Nazaj', next: () => {} }); const g = document.querySelector('.dk-hero .dk-name .dk-orn .dk-god'); return g ? c.id + ':' + g.textContent : ''; }).filter(Boolean).sort().join(); });
   check(gods === 'dazbog:bog,mokos:boginja,perun:bog,stribog:bog,svarog:bog,veles:bog', 'the six gods carry a tag on their card, no hero does', gods);
   // the words of the cards belong to the skills the game has
   const words = await ev(() => { const Z = window.__ZG; return Z.CHARS.filter(c => { const D = Z.BGX.deck.heroes[c.id]; return !D || !D.bio || !D.lore || D.skills.map(s => s.name).join() !== c.moves.join() || D.skills.some(s => !s.story || !s.icon); }).map(c => c.id); });

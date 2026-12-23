@@ -41,7 +41,7 @@ document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="
 </defs></svg>`);
 const dkEl = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const dkUse = (id, cls = 'dk-ic') => dkEl(`<svg class="${cls}" aria-hidden="true"><use href="#dk-${id}"/></svg>`);
-const dkOrn = text => h('div', { class: 'dk-orn' }, dkUse('sprig', 'dk-leaf'), text, dkUse('sprig', 'dk-leaf'));
+const dkOrn = (text, tag = null) => h('div', { class: 'dk-orn' }, dkUse('sprig', 'dk-leaf'), text, tag, dkUse('sprig', 'dk-leaf'));
 // a name on one line whatever its length: the type gets smaller with it
 const dkTitle = name => h('b', { class: 'dk-title', style: { '--fs': Math.min(9.6, 143 / name.length).toFixed(2) + 'cqw' } }, name);
 const dkCorners = () => [0, 1, 2, 3].map(n => dkUse('flower', 'dk-flower f' + n)).concat(h('div', { class: 'dk-sheen', 'aria-hidden': 'true' }));
@@ -97,8 +97,8 @@ function heroFaces(id, st, deck = null) {
   const tell = t => { shown = t === shown ? 0 : t; note.hidden = !shown; note.replaceChildren(...(shown ? skillNote(id, shown, st, deck).filter(Boolean) : []));
     rows.forEach((r, i) => { if (r.hasAttribute('aria-expanded')) r.setAttribute('aria-expanded', String(i + 1 === shown)); }); if (deck.onNote) deck.onNote(shown); };
   const front = h('div', { class: 'dk-f dk-hero' },
-    h('div', { class: 'dk-over' }, h('div', { class: 'dk-pic' }, P ? h('img', { src: P.src, alt: ch.name, draggable: 'false' }) : null, isGod(id) ? h('span', { class: 'godtag dk-god' }, heroF(id) ? 'boginja' : 'bog') : null),
-      h('div', { class: 'dk-name' }, dkOrn(D.subtitle), dkTitle(ch.name)), deck ? note : null),
+    h('div', { class: 'dk-over' }, h('div', { class: 'dk-pic' }, P ? h('img', { src: P.src, alt: ch.name, draggable: 'false' }) : null),
+      h('div', { class: 'dk-name' }, dkOrn(D.subtitle, isGod(id) ? h('span', { class: 'godtag dk-god' }, heroF(id) ? 'boginja' : 'bog') : null), dkTitle(ch.name)), deck ? note : null),
     h('div', { class: 'dk-stats' }, heroStats(id, st)), dkOrn('Veščine'),
     h('div', { class: 'dk-skills' }, ch.moves.map((m, i) => { const t = i + 1, l = inRun ? st.sk[i] : 0, won = !!(deck && deck.has(t));
       // outside a journey there are no stopnje to show
