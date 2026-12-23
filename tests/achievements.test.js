@@ -166,9 +166,32 @@ run(async () => {
   const org = await ev(() => { const Z = window.__ZG, keep = Z.ACHP.cards.sign, all = [], bad = []; Z.resetRun(); Z.ACHP.cards.sign = Object.fromEntries(Z.CHARS.flatMap(c => [1, 2, 3].map(t => [c.id + ':' + t, 1])));
     Z.CHARS.forEach(c => { Z.go('hero', { kind: 'codex', ids: [c.id], sel: 0, crumb: 'Nazaj', next: () => {} });
       [...document.querySelectorAll('.dk-slot .dk-back')].slice(1, 4).forEach((b, i) => { const q = s => b.querySelectorAll(s), t = q('.dk-lore').length === 1 ? q('.dk-lore')[0].textContent : ''; all.push(t);
+        const skill = Z.BGX.deck.heroes[c.id].skills[i], credit = q('button.dk-source');
+        if (t !== skill.story || credit.length !== 1 || credit[0].textContent !== skill.sourceLine || !skill.sourceNote ||
+            !skill.sources.length || !skill.sources.every(s => s.title && s.url.startsWith('https://'))) bad.push(c.id + ':' + (i + 1) + ' source');
         if (t.length < 80 || /undefined/.test(b.textContent) || q('.dk-effect').length !== 1 || q('.dk-top').length || q('.dk-level [class*=g-rank]').length !== 3 || getComputedStyle(q('.dk-lore')[0]).fontStyle !== 'italic') bad.push(c.id + ':' + (i + 1)); }); });
     Z.ACHP.cards.sign = keep; return { n: all.length, own: new Set(all).size, bad }; });
-  check(org.n === 45 && org.own === 45 && !org.bad.length, 'the back of all 45 skill cards: the effect, a story of its own in italics, three diamonds', JSON.stringify(org));
+  check(org.n === 45 && org.own === 45 && !org.bad.length, 'the back of all 45 skill cards: the effect, a story of its own in italics, a source credit and three diamonds', JSON.stringify(org));
+  // Opening the sources must not flip or dismiss the card underneath.
+  await ev(() => { window.__ZG.openSignCard('krpan', 1); document.querySelector('.cv-card').click(); });
+  await page.focus('.cv-back .dk-source'); await page.keyboard.press('Enter');
+  const links = await ev(() => {
+    const d = document.querySelector('.dk-sources[open]'), skill = window.__ZG.BGX.deck.heroes.krpan.skills[0];
+    return !!d && d.querySelector('p').textContent === skill.sourceNote && d.querySelectorAll('a').length === skill.sources.length &&
+      skill.sources.every((s, i) => { const a = d.querySelectorAll('a')[i]; return a.getAttribute('href') === s.url && a.textContent.startsWith(s.title); });
+  });
+  await page.keyboard.press('Escape');
+  const returned = await ev(() => !!document.querySelector('.cv2.turned .dk-source:focus') && !document.querySelector('.dk-sources[open]'));
+  check(links && returned, 'Enter opens the note and references, Escape restores focus to the same card back', JSON.stringify({ links, returned }));
+  const back = await ev(() => {
+    document.querySelector('.cv-back .dk-source')?.click();
+    const open = !!document.querySelector('.dk-sources[open]');
+    window.zgBack();
+    const stayed = !!document.querySelector('.cv2.turned') && !document.querySelector('.dk-sources[open]');
+    document.querySelector('.cv-close')?.click();
+    return open && stayed;
+  });
+  check(back, 'Android Back dismisses only the source note');
   const words = await ev(() => { const Z = window.__ZG; return Z.CHARS.filter(c => { const D = Z.BGX.deck.heroes[c.id]; return !D || !D.bio || !D.lore || D.skills.map(s => s.name).join() !== c.moves.join() || D.skills.some(s => !s.story || !s.icon); }).map(c => c.id); });
   check(!words.length, 'data/deck.json names the same three skills as the game, for all fifteen heroes', words.join());
   // every achievement in the menu opens the same way, as a card

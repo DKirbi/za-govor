@@ -40,11 +40,10 @@ After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git
 
 Branch `feat/skill-origin-stories`, on top of 0.48.0 (PR #90). Game Director, 23 Dec 2026.
 
-- **Each skill card tells its own story:** 45 new short texts (`data/deck.json`), the tale behind the skill and why it works as
-  it does. They replace Codex's lines, many of which described the painting. Folklore and the game's own ideas are kept apart;
-  the sources are in `docs/characters/skill-origins.md`. The Slovene texts are PROPOSED.
-- **The back of the card:** the effect is the main text, large and in the sans; the story stands under it in serif italics without a heading,
-  and stopnja 3 is only its three diamonds at the bottom. The numbers at stopnja 3 stay on the plate in front.
+- **Slovene skill stories and sources.** All 45 skill cards tell the story behind the skill. The approved text also
+  revises the introductions and folklore on several hero cards. See [the source index](docs/characters/skill-origins.md).
+- **Reading a card.** The effect appears in large type above the italic story. Select the book credit to read a short
+  note and follow the references. The three diamonds at the bottom mark stopnja 3. Its numbers stay on the front.
 - **Mojstrska karta is now *karta veščine*,** plural *karte veščin*, everywhere in the game. Achievement ids are unchanged, so
   won cards stay won.
 

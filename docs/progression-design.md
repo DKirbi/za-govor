@@ -671,8 +671,8 @@ Built (v0.10.0): the rocks come from the region's rock words (`data/words.json`:
 - **Built (22 Dec, v0.45.0, Game Director): the hero's deck.** Every hero screen shows four portrait cards: the hero's
   card (level, health, the three skills as text with their stopnje; trivia on the back) and a **signature card** (*karta
   veščine*; until 23 Dec *mojstrska karta*) for each skill.
-  - The back of a skill card (23 Dec, v0.49.0): the effect in large type, the skill's own story in italics and the three
-    diamonds of stopnja 3 at the bottom ([skill-origins.md](characters/skill-origins.md)).
+  - The back of a skill card (23 Dec, v0.49.0) shows the effect in large type, the skill's story in italics, a short
+    credit and the three diamonds of stopnja 3. Select the credit to read the [source note and references](characters/skill-origins.md).
   - A signature card is open while its skill is at **stopnja 3** on this journey, a blank gray card until then. The first
     time ever it flashes in over Veščine and is an achievement for good; later it opens without a flash. *Junaki* keeps
     every card ever won open. *Supersedes 8 Dec: no card and no pause at a skill's first use in battle.*

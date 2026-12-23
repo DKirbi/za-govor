@@ -29,6 +29,7 @@ function signToast(id, t) { const a = signAch(id, t); achToast({ kind: 'Dosežek
 
 // ---------------------------------------------------------------- Codex's ornaments, once on the page as symbols
 document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="dk-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
   <symbol id="dk-arrow" viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></symbol>
   <symbol id="dk-flip" viewBox="0 0 24 24"><path d="M3 9a9.5 9.5 0 0 1 17-2l1 2m0-5v5h-5M21 15a9.5 9.5 0 0 1-17 2l-1-2m0 5v-5h5"/></symbol>
   <symbol id="dk-swords" viewBox="0 0 24 24"><path d="m15 13 6-7 1-4-4 1-6 6M9 13l-6 7m3-8 6 6M2 19l3 3m16-2L6 3l-4-1 1 4 11 10m4-4-6 6m10 1-3 3"/></symbol>
@@ -135,12 +136,29 @@ const signLine = (id, t) => { const x = SIGN_LINE[id][t - 1], s = typeof x === '
 // how many of the hero's letters a word needs for the skill
 const lettersLine = (t, dot) => h('span', { class: 'dk-letters' }, h('span', { class: 'dk-dots', 'aria-hidden': 'true', style: { '--dot': dot } }, Array.from({ length: t }, () => h('i'))), `beseda ${LEN_INS(t)} te barve`);
 const dotOf = id => { const k = S.run ? HEROES.findIndex(x => x.id === id) : -1; return k >= 0 ? ownC(k) : CHARS.find(c => c.id === id).c; };
+// Keep the short credit on the parchment. A native dialog holds the longer note and links
+// outside the rotating card, with its own focus and Escape handling.
+function skillSource(skill) {
+  const show = e => {
+    e.stopPropagation();   // the full-screen viewer flips on click
+    const dialog = h('dialog', { class: 'dk-sources', 'aria-label': 'Viri · ' + skill.name,
+      onkeydown: ev => ev.stopPropagation(), onclose: () => dialog.remove() },
+      h('h2', {}, skill.name), h('p', {}, skill.sourceNote), h('h3', {}, 'Viri'),
+      h('ul', {}, skill.sources.map(s => h('li', {}, extLink(s.url, s.title)))),
+      h('button', { class: 'dk-btn', autofocus: true, onclick: () => dialog.close() }, 'Zapri'));
+    document.body.append(dialog);
+    dialog.showModal();
+  };
+  return h('button', { class: 'dk-source', 'aria-haspopup': 'dialog', 'aria-label': 'Viri · ' + skill.sourceLine,
+    onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); }, onclick: show },
+    dkUse('book'), h('span', {}, skill.sourceLine));
+}
 function signFaces(id, t) {
   const ch = CHARS.find(c => c.id === id), name = ch.moves[t - 1], P = signArt(id, t), ink = { '--ink': DK_INK[t - 1] };
   // the back (Game Director, 23 Dec 2026): the effect large, the skill's story in italics, the three diamonds of stopnja 3 at the
   // bottom; its numbers stand on the plate in front
-  const text = LORE[id].skills[t - 1].text;
-  const back = storyFace(skillIcon(id, t), 'Karta veščine', name, [h('p', { class: 'dk-effect', style: { '--fs': (text.length > 100 ? 4.8 : text.length > 60 ? 5.3 : 6) + 'cqw' } }, text), lettersLine(t, dotOf(id)), dkOrn(), h('p', { class: 'dk-lore' }, heroDk(id).skills[t - 1].story)], id);
+  const text = LORE[id].skills[t - 1].text, skill = heroDk(id).skills[t - 1];
+  const back = storyFace(skillIcon(id, t), 'Karta veščine', name, [h('p', { class: 'dk-effect', style: { '--fs': (text.length > 100 ? 4.8 : text.length > 60 ? 5.3 : 6) + 'cqw' } }, text), lettersLine(t, dotOf(id)), dkOrn(), h('p', { class: 'dk-lore' }, skill.story), skillSource(skill)], id);
   back.append(levelGems(MAX_RANK));
   back.classList.add('sign'); back.style.setProperty('--ink', DK_INK[t - 1]);
   return [h('div', { class: 'dk-f sign', style: ink },

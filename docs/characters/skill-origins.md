@@ -1,83 +1,67 @@
 # Where each skill comes from
 
-**Status:** the rule is CONFIRMED (Game Director, 23 Dec 2026): every skill card (*karta veščine*) carries trivia about
-**that skill**, the backstory that makes it the hero's. IMPLEMENTED in 0.49.0: `skills[].story` in `data/deck.json`, on the
-card's back in italics (`signFaces`, `src/cards.js`). **The 45 Slovene texts are PROPOSED** and want a read by the Game Director.
+**CONFIRMED and IMPLEMENTED in 0.49.0.** The Game Director approved the revised Slovene stories for all 45 skills.
+Each story follows the effect on the back of a *karta veščine*. The book credit opens a short note and links to the
+sources. *Zapri*, Escape and Android Back return the reader to the same card.
 
-Each text gives the story first and then why the skill does what it does. Codex's 45 lines
-(`art/previews/characters/martin-krpan/signature/decks.js`) were the starting point.
+## Editing the stories
 
-This page holds only the source of each story and what the game added; the texts themselves live in `data/deck.json`.
+Keep the story and its references together in [data/deck.json](../../data/deck.json) under each hero's `skills`.
+[signFaces](../../src/cards.js) reads the effect separately from the game rules.
 
-| Skill | The story rests on | The game's own |
+- `story` tells a specific episode or describes a custom. Let the reader discover why the skill matters through
+  the action. In *Lipov kij*, the softness of the wood traps Brdavs's sword. Leave out references to the card and the game.
+- `sourceLine` is the short credit printed below the story.
+- `sourceNote` gives the reader more context. Identify regional variants, later interpretations and poetic inventions.
+  For instance, the link between Veles and the bear is disputed. The story of Dažbog's chariot draws on Greek imagery.
+- `sources` lists each reference by `title` and `url`. Include the page, passage or variant in the title where available.
+
+## References by skill
+
+| Hero | Skill | References |
 | --- | --- | --- |
-| Krpan · Lipov kij | [1] Brdavs's sword sticks in the soft limewood; [2] the finest linden at court | |
-| Krpan · Kmečka moč | [1] he carries mare and load aside, like moving a chair | throwing the salt |
-| Krpan · Mesarica | [2] forged by himself in the emperor's smithy, handle from the same linden, ends the duel | bleeding |
-| Ajda · Metanje skal | [3] pp. 126–129: giants toss hammers and hatchets between peaks; a pagan girl of the Mežiška dolina carries church stones in her apron. **Another girl, not the one from Prisank**, and the card says so | throwing rocks as a fight |
-| Ajda · Varstvo popotnikov | [4] she treads the deep snow ahead of travellers; food left in thanks | taking the blow |
-| Ajda · Okamnitev | [3] pp. 130–131, [4] the Zlatorog prophecy, the sisters' curse, the face in Prisank | turning it on enemies |
-| Erazem · Zamah z mečem | [5] the duel with Marshal Pappenheim over Baumkircher's memory (legend) | |
-| Erazem · Češnje | [6] ripe cherries sent to the besiegers when the village trees had barely finished flowering (legend) | healing |
-| Erazem · Skrivni rov | [5] [6] food through the passage, by some from the Vipava side (legend); the karst cave is real | the counterblow |
-| Jurij · Popek | [7] Črnomelj around 1830, wrapped in birch | healing |
-| Jurij · Brstenje | [7] the decorated spruce or birch; the rite meant to strengthen the sun and bring fertility | unlocking letters |
-| Jurij · Jurjevo | [7] the bridge in Črnomelj: only the green costume goes into the river | raising the fallen |
-| Klepec · Pastirska palica | [8] Zima (about 1828): strength from a *kresnik* in ox form, whose rival the boy strikes with switches | the staff as a weapon |
-| Klepec · Izruvano drevo | [8] a beech in an Osilnica telling, a cherry in Mali Lug, against the Turks | |
-| Klepec · Vilin dar | [8] [9] shade for the sleeping vile, strength in return | growing with each use |
-| Kurent · Ježevka | [10] [11] hedgehog skin, kerchiefs, fights between groups | delaying the attack |
-| Kurent · Zvonci | [10] [11] hopping to ring the bells; belief that it drives evil away | weakening |
-| Kurent · Pregon zime | [10] rounds in groups; driving winter away "by tradition" | the affinity for ghosts and cold |
-| Kresnik · Ognjeni meč | [12] Vurberk: Count Kresnik "with a bright sword" on St George's Day | the flame |
-| Kresnik · Kresna strela | [13] he leaves the snake queen with gold and shoots her snakes with a thunderbolt | fire instead of thunder |
-| Kresnik · Kresna moč | [3] p. 39, [12] golden wheat falls after the victory | healing, gold coins |
-| Matjaž · Meč | [14] Carinthian tale: the army stirs when he half-draws his sabre | the shield |
-| Matjaž · Kraljeva vojska | [14] the carter looks over the king's right shoulder at the silent army | the bonus |
-| Matjaž · Prebujenje | the character's [references](./kralj-matjaz/references/README.md): nine turns of the beard in the Peca version | raising the fallen |
-| Vida · Hrepenenje | [15] Dolenjska variant: she asks the sun and the moon about her child | |
-| Vida · Morska pena | [15] washing on the shore, the ship takes her away | delaying the attack |
-| Vida · Pesem z obale | [16] 19 recorded versions; Prešeren's reworking | |
-| Perun · Blisk | Procopius, 6th century: one god, maker of lightning, unnamed [17] | |
-| Perun · Grom | Polish *piorun*; the usual reading of the name as "striker" † | |
-| Perun · Nevihta | the reconstruction of Ivanov and Toporov, not a preserved tale | |
-| Svarog · Kladivo | Primary Chronicle, 1114: the tongs fall, weapons are forged; clubs and stones before that † | the hammer |
-| Svarog · Kovani ščit | Primary Chronicle, 1114: Dažbog, the Sun, is his son | the shield |
-| Svarog · Nebeška kovačnica | the same passage: Feost is Hephaestus; the link of the name with the sky is debated † | the forge under the clouds |
-| Mokoš · Kapljica | the common link of the name with *moker* † | |
-| Mokoš · Vir | [3] pp. 47–53: water, spinning, laundry; washerwoman spirits by ponds and springs | cleaning letters |
-| Mokoš · Materina roka | [3] p. 49: the heathen woman of the sunken castle carries off neglected children | raising the fallen |
-| Stribog · Sapica | *The Tale of Igor's Campaign*: the winds are his grandsons | the youngest one |
-| Stribog · Burja | stones on roofs in the Kras † | tying the *burja* to Stribog |
-| Stribog · Vihar | *The Tale of Igor's Campaign*: winds like arrows over the army | |
-| Dažbog · Žarek | Primary Chronicle, 1114 | |
-| Dažbog · Jutranja zarja | the common reading of the name as "giving god" † | power for the next word |
-| Dažbog · Sončni voz | [3] p. 37: Kresnik's golden carriage; the Greek sun chariot. No old source gives Dažbog one, and the card says so | the chariot |
-| Veles · Kačji pik | the treaty of 971: oath-breakers "yellow as gold" [18] | poison |
-| Veles · Medvedja šapa | cattle god in the Chronicle; the bear is a later interpretation, and the card says so [18] | |
-| Veles · Korenine sveta | the reconstruction of Ivanov and Toporov | |
-
-**†** Common knowledge or a standard etymology, not checked against a page for this pass. Check before a public release.
-
-The Primary Chronicle and *The Tale of Igor's Campaign* are linked in each god's `folk-art/character-card.md`.
-
-## Sources
-
-1. [Fran Levstik, *Martin Krpan z Vrha*](https://sl.wikisource.org/wiki/Martin_Krpan_z_Vrha)
-2. [Spread Karawanks, *Martin Krpan*](https://spread-karawanks.eu/sl/martin-krpan-2/)
-3. [Monika Kropej, *Supernatural Beings from Slovenian Myth and Folktales*, ZRC SAZU 2012](https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1)
-4. [Legenda o Ajdovski deklici (SIO, after TNP)](https://skupnost.sio.si/mod/page/view.php?id=313317); [24ur, 2026](https://www.24ur.com/novice/slovenija/ajdovska-deklica-se-vedno-na-severni-steni-prisanka.html)
-5. [Andrej Nared, *Erazem (Pred)jamski – slovenski Robin Hood?*](https://dlib.si/stream/URN:NBN:SI:DOC-EJIP2Y4S/193cefcc-2fac-4531-8fd9-d5b7ebcfa0a5/PDF)
-6. [Pisno izročilo, *Predjamski grad v starih pisnih virih*](https://pisno-izrocilo.com/to-in-ono/predjamski-grad-v-starih-pisnih-virih)
-7. [Monika Kropej Telban, *Belokranjsko jurjevanje*](https://vsakdanjik.zrc-sazu.si/jurjevanje/)
-8. [*Tradicijski junak Peter Klepec na stičišču izročil*, Traditiones 46/1–2, 2017](https://ojs.zrc-sazu.si/traditiones/article/download/6557/6202/16354)
-9. [Občina Osilnica, *Peter Klepec*](https://osilnica.si/2021/09/20/peter-klepec/)
-10. [Slovenski etnografski muzej, *Obhodi kurentov*](https://www.etno-muzej.si/sl/obhodi-kurentov)
-11. [*Kurenti in kurentovanja*, a pupils' research paper, 2020](https://zbirke.zotks.si/resources/Bronasto_OS_Etnologija_584815.pdf): the ježevka in fights
-12. [*Vurberški Kresnik*, after Jakob Kelemina](https://gradovislovenije.si/vurberski-kresnik/)
-13. [*Kresnik*, quoting Kelemina, *Bajke in pripovedke slovenskega ljudstva*](https://publishwall.si/hervardi/post/191966/kresnik): a secondary copy, check against the book
-14. [*King Matjaž*, Thezaurus](https://thezaurus.org/indexbfc7.html)
-15. [*Lepa Vida*, Dolenjska folk version](https://eucbeniki.sio.si/slo1/2672/Lepa%20Vida.pdf)
-16. [*Lepa Vida*, e-učbeniki](https://eucbeniki.sio.si/slo1/2672/index1.html)
-17. [Procopius quoted in *Slavic paganism*](https://wikipedia.com/wiki/Zirnitra)
-18. [*Veles (god)*, with the text of the 971 treaty](https://en.wikipedia.org/wiki/Veles_(god))
+| Martin Krpan | Lipov kij | [Fran Levstik · Martin Krpan z Vrha](<https://sl.wikisource.org/wiki/Martin_Krpan_z_Vrha>)<br>[SPread Karawanks · O Levstikovi povesti in letu prve objave](<https://spread-karawanks.eu/sl/martin-krpan-2/>) |
+| Martin Krpan | Kmečka moč | [Fran Levstik · Martin Krpan z Vrha](<https://sl.wikisource.org/wiki/Martin_Krpan_z_Vrha>)<br>[SPread Karawanks · O Levstikovi povesti in letu prve objave](<https://spread-karawanks.eu/sl/martin-krpan-2/>) |
+| Martin Krpan | Mesarica | [Fran Levstik · Martin Krpan z Vrha](<https://sl.wikisource.org/wiki/Martin_Krpan_z_Vrha>)<br>[SPread Karawanks · O Levstikovi povesti in letu prve objave](<https://spread-karawanks.eu/sl/martin-krpan-2/>) |
+| Zeleni Jurij | Popek | [Monika Kropej Telban · Belokranjsko jurjevanje, ZRC SAZU](<https://vsakdanjik.zrc-sazu.si/jurjevanje/>)<br>[Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 45](<https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=46>) |
+| Zeleni Jurij | Brstenje | [Monika Kropej Telban · Belokranjsko jurjevanje, ZRC SAZU](<https://vsakdanjik.zrc-sazu.si/jurjevanje/>)<br>[Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 45](<https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=46>) |
+| Zeleni Jurij | Jurjevo | [Monika Kropej Telban · Belokranjsko jurjevanje, ZRC SAZU](<https://vsakdanjik.zrc-sazu.si/jurjevanje/>) |
+| Kurent | Ježevka | [Fran · slovarski sestavek ježevka](<https://fran.si/iskanje?View=1&Query=ježevka>)<br>[Slovenski etnografski muzej · Obhodi kurentov](<https://www.etno-muzej.si/sl/obhodi-kurentov>) |
+| Kurent | Zvonci | [Slovenski etnografski muzej · Obhodi kurentov](<https://www.etno-muzej.si/sl/obhodi-kurentov>)<br>[Unesco · Obhodi kurentov](<https://ich.unesco.org/en/RL/door-to-door-rounds-of-kurenti-01278>) |
+| Kurent | Pregon zime | [Unesco · Obhodi kurentov](<https://ich.unesco.org/en/RL/door-to-door-rounds-of-kurenti-01278>)<br>[Slovenski etnografski muzej · Obhodi kurentov](<https://www.etno-muzej.si/sl/obhodi-kurentov>)<br>[Kurenti in kurentovanja · šolska raziskovalna naloga, 2020](<https://zbirke.zotks.si/resources/Bronasto_OS_Etnologija_584815.pdf>) |
+| Kralj Matjaz | Meč | [Hubad · Kralj Matjaž, Pripovedke za mladino, II. zvezek](<https://sl.wikisource.org/wiki/Kralj_Matjaž_(Franc_Hubad)>) |
+| Kralj Matjaz | Kraljeva vojska | [Hubad · Kralj Matjaž, Pripovedke za mladino, II. zvezek](<https://sl.wikisource.org/wiki/Kralj_Matjaž_(Franc_Hubad)>) |
+| Kralj Matjaz | Prebujenje | [Hiša Matevž · Kralj Matjaž](<https://www.hisamatevz.si/kralj-matjaz/>)<br>[Hubad · Kralj Matjaž, Pripovedke za mladino, II. zvezek](<https://sl.wikisource.org/wiki/Kralj_Matjaž_(Franc_Hubad)>) |
+| Erazem Predjamski | Zamah z mečem | [Pisno izročilo · Predjamski grad v nekaj starih (pisnih) virih](<https://pisno-izrocilo.com/to-in-ono/predjamski-grad-v-starih-pisnih-virih>) |
+| Erazem Predjamski | Češnje | [Pisno izročilo · Predjamski grad v nekaj starih (pisnih) virih](<https://pisno-izrocilo.com/to-in-ono/predjamski-grad-v-starih-pisnih-virih>) |
+| Erazem Predjamski | Skrivni rov | [Pisno izročilo · Predjamski grad v nekaj starih (pisnih) virih](<https://pisno-izrocilo.com/to-in-ono/predjamski-grad-v-starih-pisnih-virih>) |
+| Peter Klepec | Pastirska palica | [Monika Kropej Telban · Tradicijski junak Peter Klepec na stičišču izročil, Traditiones 46, 2017, str. 13](<https://ojs.zrc-sazu.si/traditiones/article/download/6557/6202/16354#page=3>) |
+| Peter Klepec | Izruvano drevo | [Monika Kropej Telban · Tradicijski junak Peter Klepec na stičišču izročil, Traditiones 46, 2017, str. 21](<https://ojs.zrc-sazu.si/traditiones/article/download/6557/6202/16354#page=11>) |
+| Peter Klepec | Vilin dar | [Občina Osilnica · Peter Klepec](<https://osilnica.si/2021/09/20/peter-klepec/>)<br>[Monika Kropej Telban · Tradicijski junak Peter Klepec na stičišču izročil, Traditiones 46, 2017, str. 21](<https://ojs.zrc-sazu.si/traditiones/article/download/6557/6202/16354#page=11>) |
+| Lepa Vida | Hrepenenje | [Lepa Vida · dolenjska različica, e-učbeniki SIO](<https://eucbeniki.sio.si/slo1/2672/Lepa%20Vida.pdf>) |
+| Lepa Vida | Morska pena | [Lepa Vida · dolenjska različica, e-učbeniki SIO](<https://eucbeniki.sio.si/slo1/2672/Lepa%20Vida.pdf>) |
+| Lepa Vida | Pesem z obale | [SIO · Različice Lepe Vide](<https://eucbeniki.sio.si/slo1/2672/index1.html>)<br>[France Prešeren · Od lepe Vide](<https://sl.wikisource.org/wiki/Od_lepe_Vide>) |
+| Ajdovska Deklica | Metanje skal | [Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 134](<https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=135>)<br>[Triglavski narodni park · Miti in legende](<https://www.tnp.si/sl/park/narava-in-kultura/miti-in-legende/>) |
+| Ajdovska Deklica | Varstvo popotnikov | [SIO · Legenda o Ajdovski deklici](<https://skupnost.sio.si/mod/page/view.php?id=313317>)<br>[Triglavski narodni park · Miti in legende](<https://www.tnp.si/sl/park/narava-in-kultura/miti-in-legende/>) |
+| Ajdovska Deklica | Okamnitev | [Triglavski narodni park · Miti in legende](<https://www.tnp.si/sl/park/narava-in-kultura/miti-in-legende/>) |
+| Kresnik | Ognjeni meč | [Gradovi Slovenije · Vurberški Kresnik, po Jakobu Kelemini (1930)](<https://gradovislovenije.si/vurberski-kresnik/>)<br>[Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 37](<https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=38>) |
+| Kresnik | Kresna strela | [Zmago Šmitek · Kresnik: An Attempt at a Mythological Reconstruction, Studia mythologica Slavica 1, 1998, str. 105](<https://ojs.zrc-sazu.si/sms/article/download/1867/1614/#page=13>) |
+| Kresnik | Kresna moč | [Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 39](<https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=40>)<br>[Gradovi Slovenije · Vurberški Kresnik, po Jakobu Kelemini (1930)](<https://gradovislovenije.si/vurberski-kresnik/>) |
+| Perun | Blisk | [Staroruski letopis · zapis za leto 980, Mouseia](<https://en.mouseia.org/texts/primary-chronicle/chapter-12>)<br>[Britannica · Perun](<https://www.britannica.com/topic/Perun>) |
+| Perun | Grom | [Britannica · Perun](<https://www.britannica.com/topic/Perun>)<br>[Wiktionary · poljska beseda piorun](<https://en.wiktionary.org/wiki/piorun>) |
+| Perun | Nevihta | [Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 34](<https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=35>)<br>[Angleška Wikipedija · Veles in rekonstrukcija mita](<https://en.wikipedia.org/wiki/Veles_(god)>) |
+| Svarog | Kladivo | [Staroruski letopis · zapis za leto 1114, Mouseia](<https://en.mouseia.org/texts/primary-chronicle/chapter-45>) |
+| Svarog | Kovani ščit | [Homer · Iliada, 18. spev](<https://classics.mit.edu/Homer/iliad.18.xviii.html>)<br>[Staroruski letopis · zapis za leto 1114, Mouseia](<https://en.mouseia.org/texts/primary-chronicle/chapter-45>)<br>[Hrvatska enciklopedija · Svarog](<https://www.enciklopedija.hr/clanak/svarog>) |
+| Svarog | Nebeška kovačnica | [Angleška Wikipedija · razlage Svarogovega mita](<https://en.wikipedia.org/wiki/Svarog>)<br>[Staroruski letopis · zapis za leto 1114, Mouseia](<https://en.mouseia.org/texts/primary-chronicle/chapter-45>) |
+| Mokos | Kapljica | [Hrvatska enciklopedija · Mokoš](<https://www.enciklopedija.hr/clanak/mokos>)<br>[Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 48](<https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=49>) |
+| Mokos | Vir | [Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 48](<https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=49>)<br>[Monika Kropej · o bajnih pericah, str. 53](<https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=54>) |
+| Mokos | Materina roka | [Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 48](<https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=49>) |
+| Veles | Kačji pik | [Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 34](<https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=35>)<br>[Angleška Wikipedija · Veles in rekonstrukcija mita](<https://en.wikipedia.org/wiki/Veles_(god)>) |
+| Veles | Medvedja šapa | [Hrvatska enciklopedija · Volos](<https://www.enciklopedija.hr/clanak/veles>)<br>[Ruska Wikipedija · Veles in medved v razlagah mita](<https://ru.wikipedia.org/wiki/Велес>) |
+| Veles | Korenine sveta | [Angleška Wikipedija · Veles in rekonstrukcija mita](<https://en.wikipedia.org/wiki/Veles_(god)>)<br>[Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 34](<https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=35>) |
+| Dazbog | Žarek | [Staroruski letopis · zapis za leto 1114, Mouseia](<https://en.mouseia.org/texts/primary-chronicle/chapter-45>)<br>[Internet Encyclopedia of Ukraine · Dažbog](<https://www.encyclopediaofukraine.com/display.asp?linkpath=pages%5CD%5CA%5CDazhboh.htm>) |
+| Dazbog | Jutranja zarja | [Hrvatska enciklopedija · Dabog](<https://www.enciklopedija.hr/clanak/dabog>)<br>[Wikipedija · Dažbog](<https://sl.wikipedia.org/wiki/Dažbog>) |
+| Dazbog | Sončni voz | [Theoi · Helij](<https://www.theoi.com/Titan/Helios.html>)<br>[Angleška Wikipedija · Dažbog in grški vir](<https://en.wikipedia.org/wiki/Dazhbog>)<br>[Staroruski letopis · zapis za leto 1114, Mouseia](<https://en.mouseia.org/texts/primary-chronicle/chapter-45>) |
+| Stribog | Sapica | [Pesem o Igorjevem pohodu, XVI. del · angleški prevod J. A. V. Haneya in E. Dahla, 1992](<https://faculty.washington.edu/dwaugh/rus/texts/igortxt2.htm>) |
+| Stribog | Burja | [Slovenska Wikipedija · Burja](<https://sl.wikipedia.org/wiki/Burja>)<br>[Angleška Wikipedija · Bora (wind)](<https://en.wikipedia.org/wiki/Bora_(wind)>) |
+| Stribog | Vihar | [Pesem o Igorjevem pohodu, XVI. del · angleški prevod J. A. V. Haneya in E. Dahla, 1992](<https://faculty.washington.edu/dwaugh/rus/texts/igortxt2.htm>) |

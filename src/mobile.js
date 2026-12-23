@@ -37,6 +37,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && !he
 // choice, to Dosežki in junaki from a hero card, otherwise to the start screen).
 window.zgBack = () => {
   try {
+    const sources = document.querySelector('dialog.dk-sources[open]');
+    if (sources) { sources.close(); return 'ok'; }
     if (S.exitEl) { S.overlayKey(new KeyboardEvent('keydown', { key: 'Escape' })); return 'ok'; }
     if (G.tut) { closeTut(); return 'ok'; }
     if (G.paused) { setPause(false); return 'ok'; }
