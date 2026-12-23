@@ -204,7 +204,7 @@ function reportPanel(close, closeLabel) {
           try { navigator.clipboard.writeText(list).then(() => { b.textContent = 'Kopirano ✓'; }, () => { b.textContent = 'Kopiranje ni uspelo'; }); } catch (err) { b.textContent = 'Kopiranje ni uspelo'; }
         } }, 'Kopiraj seznam') : null) : null,
       h('div', { class: 'row', style: { 'justify-content': 'flex-start' } },
-        h('button', { class: 'btn rp-close', 'data-k': '#close', onclick: close }, closeLabel, G.paused ? null : h('kbd', {}, 'Esc')))].filter(Boolean));
+        h('button', { class: 'btn rp-close', 'data-k': '#close', onclick: close }, closeLabel, G.paused ? null : keycap('Esc')))].filter(Boolean));
     if (restore) { const el = [...wrap.querySelectorAll('[data-k]')].find(e => e.dataset.k === keep) || wrap.querySelector('.rejlist button.prop, .rp-close'); if (el) el.focus({ preventScroll: true }); }
   };
   paint();

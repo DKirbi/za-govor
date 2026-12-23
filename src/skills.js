@@ -107,7 +107,7 @@ function openSkillInfo(id, st) {
     h('h2', {}, `Veščine: ${ch.name}`),
     skillPanel(id, st),
     h('p', { class: 'muted sk-where' }, where),
-    h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: close }, 'Zapri ', h('kbd', {}, 'Esc')))));
+    h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: close }, 'Zapri ', keycap('Esc')))));
   document.body.append(ov); S.bagEl = ov;
   S.overlayKey = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); close(); } };
   const b = ov.querySelector('.btn.primary'); if (b) b.focus();

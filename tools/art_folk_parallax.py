@@ -69,6 +69,9 @@ BASE_FADE = 36
 #          a base is painted under that paint, continuing the slice's own painting (`grounded`), down to FLOOR_REACH
 #          view px below the lowest top edge of the walking lane. The slice then overlaps the lane in every column at any
 #          scroll position, as slices overlap in Codex's own composite.
+#   whole: the slice's cut-outs are filled with its own paint (Game Director, 23 Dec 2026: "the sky is visible between
+#          those parts of the water where soline are"). Codex cut the pans' water out where the dykes lie, wider than the
+#          dykes are painted, so the sky moved through the slits (`filled`).
 # Boxes reproduce Codex's layered-composite-preview.png: full-scene cutouts at 1:1 (100 %), other canvases at the box
 # of preview.html (whose wider boxes for full-scene layers only make room for its pan).
 # Piranske soline, Predjama and Ljubljansko barje had their full-scene cutouts at preview.html's 130 × 100 % boxes, which
@@ -173,7 +176,7 @@ STUDIES = {
             ('sea', 'salt-pan-water.png', (0, 0, 100, 100), 'fill', {'tile': True, 'rows': (0, 247)}),
             ('far-shore', 'salt-pan-far-shore.png', (0, 0, 100, 100), 'fill', {'tile': True}),
             ('house', 'salt-worker-house.png', (0, 0, 100, 100), 'fill', {'tile': True, 'period': 2}),
-            ('water', 'salt-pan-water.png', (0, 0, 100, 100), 'fill', {'tile': True, 'rows': (254, None), 'floor': 0.5}),
+            ('water', 'salt-pan-water.png', (0, 0, 100, 100), 'fill', {'tile': True, 'rows': (254, None), 'whole': True, 'floor': 0.5}),
             ('embankments', 'salt-pan-embankments.png', (0, 0, 100, 100), 'fill', {'tile': True}),   # not grounded: the water under it is
             ('reflections', 'sunset-reflections.png', (0, 0, 100, 100), 'fill', {'tile': True}),
             ('grass-lane', 'foreground-grass-lane.png', (-0.5, -0.85, 101, 101), 'fill', {'tile': True, 'stand': True}),
@@ -437,6 +440,57 @@ def grounded(im, x, y, share, reach):
     return under
 
 
+def filled(im):
+    """`whole`: every see-through spot between the slice's first and last painted row gets the slice's own paint. A slit
+    takes the paint of the same row from both its sides, mirrored, one fading into the other; a cut across the whole
+    picture takes the rows beside it, mirrored. The slice's own paint, soft edges too, stays on top."""
+    a, px, (w, h) = im.getchannel('A').load(), im.load(), im.size
+    CLEAR, WIDE = 250, w * 0.4
+    share = [sum(a[c, r] > CLEAR for c in range(w)) / w for r in range(h)]
+    rows = [r for r in range(h) if share[r] > 0]
+    if not rows:
+        return im
+    top, bottom = rows[0], max(r for r in range(h) if sum(a[c, r] > 20 for c in range(w)) > 0.3 * w)   # its soft lower edge too
+    full = {}
+
+    def row_of(r):   # the row's paint in every column, or None where its slit is too wide to fill from the sides
+        if r in full:
+            return full[r]
+        out, c = [px[c, r][:3] if a[c, r] > CLEAR else None for c in range(w)], 0
+        solid = list(out)
+        while c < w:
+            if solid[c] is not None:
+                c += 1; continue
+            k = c
+            while k < w and solid[k] is None:
+                k += 1
+            if k - c < WIDE:
+                n = k - c
+                for t in range(n):
+                    left = next((solid[j] for j in range(c - 4 - t, -1, -1) if solid[j]), None)
+                    right = next((solid[j] for j in range(k + 3 + (n - 1 - t), w) if solid[j]), None)
+                    f = (t + 1) / (n + 1)
+                    out[c + t] = tuple(round(l * (1 - f) + q * f) for l, q in zip(left, right)) if left and right else left or right
+            c = k
+        full[r] = out
+        return out
+
+    under = Image.new('RGBA', im.size); u = under.load()
+    for r in range(top, bottom + 1):
+        own = row_of(r)
+        for c in range(w):
+            p, d = own[c], 1
+            while p is None and d < h:   # mirrored across the cut: the nearest painted row above or below
+                for q in (r + d, r - d):
+                    if p is None and top <= q <= bottom:
+                        p = row_of(q)[c]
+                d += 1
+            if p:
+                u[c, r] = p + (255,)
+    under.alpha_composite(im)
+    return under
+
+
 def lane_below(im):
     ext = min(im.height, round(VIEW_H * LANE_EXT))
     out = Image.new('RGBA', (im.width, im.height + ext))
@@ -472,6 +526,8 @@ def build(key, composite=False):
             if b > a:
                 keep.paste(im.crop((0, a, im.width, b)), (0, a))
             im = keep
+        if opt.get('whole'):
+            im = filled(im)
         if opt.get('blur'):   # out of focus, close to the eye: blurred with premultiplied alpha (no dark fringe)
             pad = opt['blur'] * 3
             big = Image.new('RGBA', (im.width + 2 * pad, im.height + 2 * pad)); big.paste(im, (pad, pad))
@@ -519,7 +575,7 @@ def build(key, composite=False):
                        'source': src.relative_to(ROOT).as_posix(), 'sourceSha1': sha1(src), 'previewBox': list(box), 'fit': fit,
                        **({'mirrored': 'both sides' if cut_l and cut_r else 'left side' if cut_l else 'right side'} if mirror else {}), **({'period': period} if period else {}),
                        **({'laneMirroredBelow': True} if opt.get('stand') else {}), **({'rows': list(opt['rows'])} if opt.get('rows') else {}), **({'wrap': opt['wrap']} if opt.get('wrap') else {}),
-                       **({'floor': opt['floor']} if opt.get('floor') else {}), **({'blur': opt['blur']} if opt.get('blur') else {}),
+                       **({'whole': True} if opt.get('whole') else {}), **({'floor': opt['floor']} if opt.get('floor') else {}), **({'blur': opt['blur']} if opt.get('blur') else {}),
                        **({'flip': True} if opt.get('flip') else {}), **({'study': opt['study']} if opt.get('study') else {}),
                        **({'tint': list(opt['tint'])} if opt.get('tint') else {}), **({'haze': list(opt['haze'])} if opt.get('haze') else {}),
                        **({'cols': list(opt['cols'])} if opt.get('cols') else {}), **({'span': opt['span']} if opt.get('span') else {}),

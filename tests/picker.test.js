@@ -4,7 +4,9 @@
 // - attacks and the hero's words are chips (no arrows); the special effects are plain words with an icon each;
 // - every hero has a role (PLAYSTYLE), feminine for the heroines, shown only in the chosen hero's details;
 // - the hero's card shows only the name and the skills on its front, the name on the plate under the painting; the
-//   rest (who the hero is) is on the back.
+//   rest (who the hero is) is on the back;
+// - choosing another hero moves nothing (23 Dec 2026): the panel, the buttons and the list keep their place and size, in a
+//   window, in fullscreen (which used to lose its scale at the first choice) and on phones.
 const { openGame, runner, sleep } = require('./harness');
 const { check, run } = runner('Hero picker and the hero card');
 
@@ -33,6 +35,20 @@ const details = page => page.evaluate(() => {
     wordsLabel: sec(/besede/).querySelector('h3').textContent, words: sec(/besede/).querySelectorAll('.pchip').length,
     cardRoles: [...document.querySelectorAll('button.pickcard')].map(b => (b.querySelector('.rtag') || {}).textContent) };
 });
+// where the title, the panel, the button and every card in the list are, for each hero in turn (keys, then one click)
+const places = page => page.evaluate(() => { const r = e => { const b = e.getBoundingClientRect(); return [b.left, b.top + scrollY, b.width, b.height].map(v => Math.round(v * 2) / 2).join(','); };
+  const i = document.querySelector('.pickinfo').getBoundingClientRect();
+  return { at: ['.pick-h', '.pickinfo', '.pickinfo .spirit', '.pickgo .btn', '.pickgrid', '.pickcard'].flatMap(s => [...document.querySelectorAll(s)].map(r)).join(' '),
+    zoom: window.__ZG.ZOOM, off: Math.abs(i.left + i.width / 2 - document.documentElement.clientWidth / 2), name: document.querySelector('.pdet h2').textContent, panel: Math.round(i.height),
+    shown: [...document.querySelectorAll('.pdet')].filter(e => getComputedStyle(e).visibility === 'visible').length }; });
+async function still(page) {
+  await page.evaluate(() => { const Z = window.__ZG; Z.S.pickSel = 0; Z.go('newrun'); Z.go('pick'); }); await sleep(150);
+  const seq = [await places(page)], n = await page.evaluate(() => document.querySelectorAll('button.pickcard').length);
+  for (let i = 1; i < n; i++) { await page.keyboard.press('ArrowRight'); await sleep(60); seq.push(await places(page)); }
+  await page.evaluate(() => document.querySelectorAll('button.pickcard')[1].click()); await sleep(60); seq.push(await places(page));
+  return { ok: new Set(seq.map(s => s.at)).size === 1 && seq.every(s => s.zoom === seq[0].zoom && s.off <= 1 && s.shown === 1) && new Set(seq.map(s => s.name)).size === n,
+    zoom: seq[0].zoom, info: `${n} heroes, scale ${[...new Set(seq.map(s => s.zoom))].join(' / ')}, panel ${[...new Set(seq.map(s => s.panel))].join(' / ')} px` };
+}
 
 run(async () => {
   const ctx = await openGame({ width: 1280, height: 900 });
@@ -75,6 +91,22 @@ run(async () => {
   check(C.sub === 'vitez iz Predjame · meč, češnje, izmik', 'who the hero is stands on the back of the card', C.sub);
   await shot('picker-card-desktop');
 
+  // choosing another hero moves nothing: a window, a short window, fullscreen
+  await page.evaluate(() => localStorage.setItem('zg-unlocked', JSON.stringify(window.__ZG.CHARS.map(c => c.id))));
+  await page.reload(); await page.waitForFunction(() => !!window.__ZG); await page.evaluate(() => { window.__ZG.S.tutOn = false; }); await sleep(200);
+  for (const [w, hgt] of [[1920, 1080], [1280, 640]]) {
+    await page.setViewport({ width: w, height: hgt });
+    const s = await still(page); check(s.ok, `${w}×${hgt}: choosing another hero moves nothing, and the middle stays in the middle`, s.info);
+  }
+  await page.setViewport({ width: 1920, height: 1080 });
+  await page.evaluate(() => { const b = document.createElement('button'); b.id = 'fs-test'; b.style.cssText = 'position:fixed;left:0;top:0;width:4px;height:4px;z-index:999';
+    b.onclick = () => document.documentElement.requestFullscreen().then(() => b.remove()); document.body.append(b); });
+  await page.click('#fs-test'); await sleep(400);
+  const isFull = await page.evaluate(() => !!document.fullscreenElement), full = await still(page);
+  check(isFull && full.ok, 'fullscreen 1920×1080: the same', full.info);
+  await shot('picker-fullscreen');
+  await page.evaluate(() => document.exitFullscreen()); await sleep(300);
+
   // phones: still one row, the sprite never cut, nothing wider than the screen; the card's name on its plate
   for (const [w, hgt] of [[360, 640], [412, 915]]) {
     await page.setViewport({ width: w, height: hgt, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
@@ -83,6 +115,7 @@ run(async () => {
       await openPick(page, id); L = await layout(page);
       check(L.oneRow && Math.abs(L.share - 0.4) < 0.04 && L.sprIn && !L.wide && !L.lead && L.infoFirst, `${w} px, ${id}: one row (${Math.round(L.share * 100)} / ${100 - Math.round(L.share * 100)}), the sprite whole, nothing off screen`, JSON.stringify(L));
     }
+    const s = await still(page); check(s.ok, `${w} px: choosing another hero moves nothing`, s.info);
     await shot(`picker-phone-${w}`);
     C = await card('ajda');
     check(C.below && C.pills === 3, `${w} px: the card's name sits on the plate under the painting`, JSON.stringify(C));

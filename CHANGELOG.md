@@ -36,6 +36,15 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.47.1 — 23 Dec 2026 · zaprta alfa · The hero choice stands still
+
+Branch `fix/hero-pick-shift`. Game Director, 23 Dec 2026: the middle of the screen and the heights stay the same.
+
+- **Fullscreen keeps its scale:** *Kdo gre na pot?* shrank to its unscaled size at the first choice of another hero.
+- **One height for every hero:** the panel is as tall as the tallest of the fifteen characters needs, on a computer and on
+  phones, so the buttons and the cards no longer jump between heroes with one, two or three special effects.
+- **The middle stays in the middle:** where the scrollbar takes up room, a page that scrolls sat half its width to the left.
+
 ## 0.47.0 — 23 Dec 2026 · zaprta alfa · The folk theatre: painted battle animations
 
 Branch `feat/folk-combat-motion`, with Codex's studies (PR #87). Game Director, 23 Dec 2026. How it works:
