@@ -7,7 +7,6 @@
   <title>Junaki · Zbirka kart · Za govor!</title>
   <link rel="stylesheet" href="cards.css">
   <script defer src="decks.js"></script>
-  <script defer src="emblems.js"></script>
   <script defer src="fighters.js"></script>
   <script defer src="foil.js"></script>
   <script defer src="cards.js"></script>
@@ -21,26 +20,6 @@
       <symbol id="heart" viewBox="0 0 24 24"><path fill="#b63428" stroke="#81291d" d="M12 21C-10 7 6-3 12 6 18-3 34 7 12 21Z"/></symbol>
       <symbol id="star" viewBox="0 0 24 24"><path fill="#e69f2f" stroke="#8a491a" d="M12 1 15 8 23 9 17 14 19 22 12 18 5 22 7 14 1 9 9 8Z"/></symbol>
       <symbol id="crown" viewBox="0 0 24 24"><path fill="#e69f2f" stroke="#8a491a" d="M4 17 1 6 7 10 12 3 17 10 23 6 20 17ZM4 20H20"/></symbol>
-      <symbol id="lipov-kij" viewBox="0 0 40 40">
-        <path fill="#dc8a29" d="M4 33Q12 25 22 9Q29-1 35 6Q41 13 30 19L8 36Q5 40 3 37Q1 35 4 33Z"/>
-        <path fill="#ffca59" stroke="none" d="M10 29 24 9Q30 2 34 8L24 15Z"/>
-        <path stroke="#984818" stroke-width="1.5" d="M17 25 30 13M21 25 32 16M5 32l4 4"/>
-        <path stroke="#fff1a5" d="M22 16 28 8"/>
-      </symbol>
-      <symbol id="rock" viewBox="0 0 40 40">
-        <path fill="#a89176" d="M2 23 8 13 21 5 31 8 38 18 35 29 26 34 9 32Z"/>
-        <path fill="#debf92" stroke="none" d="M4 23 9 14 21 6 30 9 19 14 9 24Z"/>
-        <path fill="#796253" d="M9 26 18 24 25 17 31 19 37 17 35 29 26 34 9 32Z"/>
-        <path fill="#514235" stroke="none" d="m13 31 9-5 8 2 4-6v6l-8 5Z"/>
-        <path stroke="#684e39" stroke-width="1.6" d="M9 26 14 17 19 15 22 11M25 17l5-3 2-4"/>
-      </symbol>
-      <symbol id="mesarica" viewBox="0 0 40 40">
-        <path fill="#bc692e" d="m3 32 13-13 6 6L8 37Q6 39 3 36Q1 34 3 32Z"/>
-        <path fill="#b3c5ca" d="M12 20 34 2Q43 11 22 29Z"/>
-        <path fill="#fff5ce" stroke="none" d="M17 21 34 4 15 20ZM20 25Q32 17 36 8Q36 15 22 27Z"/>
-        <path stroke="#8c4619" stroke-width="2.8" d="M5 32l4 4M10 27l4 4"/>
-        <path fill="#f3b73c" d="m10 21 3-3 11 10-3 3Z"/>
-      </symbol>
       <symbol id="flower" viewBox="-25 -25 50 50">
         <circle r="23" fill="#632221" stroke="#edb956" stroke-width="2"/>
         <g fill="#e55433" stroke="#ffdc82" stroke-width="1.3">
@@ -76,7 +55,8 @@
     <section id="roster" hidden></section>
     <section id="training" hidden></section>
   </main>
-  <dialog aria-label="Napad"></dialog>
+  <dialog id="upgrade" aria-labelledby="up-title"></dialog>
+  <dialog id="reveal" aria-label="Napad"></dialog>
   <div id="announcement" class="sr" aria-live="polite"></div>
 </body>
 </html>

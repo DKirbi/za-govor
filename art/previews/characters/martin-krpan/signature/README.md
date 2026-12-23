@@ -5,7 +5,9 @@ Open [index.html](index.html) for Martin Krpan or [the roster](index.html#roster
 - **Junaki** opens the roster. Select a portrait to see the hero's level-nine stats and three skills.
 - Select a skill row or thumbnail, swipe, or press the arrow keys to browse. Drag slowly to move the highlight. Tap the card, press F or use **Obrni karto** for the reverse.
 - **V boj** opens the practice field. Each fully upgraded skill reveals a full-screen portrait when played.
-- **Ponovi odklepanje** below the roster resets the selected hero's three skills to level two. Upgrade a row to collect the corresponding card again. Other heroes keep their cards.
+- **Ponovi odklepanje** below the roster opens the [skill progression demo](index.html#levels) for the selected hero. Tap the green diamond to review requirements over the card. A level-nine hero begins with one learned skill and eight available points. Learning a skill requires the previous skill. Each upgrade costs one point, and reaching rank three unlocks the card. Other heroes keep their cards.
+
+[Skill sprites](../../../../exports/ui/cards/skills) and [rank sprites](../../../../exports/ui/cards/levels) are separate transparent SVG files used by the preview and inlined in the standalone builds.
 
 ## Foil overlays
 

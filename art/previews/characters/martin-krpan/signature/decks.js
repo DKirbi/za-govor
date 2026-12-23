@@ -12,7 +12,6 @@ const roster = {
       {
         "name": "Lipov kij",
         "id": "lipov-kij",
-        "icon": "lipov-kij",
         "summary": "Eni tarči zada|*20 točk škode*.",
         "effect": "Krpan zamahne z lipovim kijem in enemu sovražniku zada 20 točk škode.",
         "story": "Brdavsov meč se je pri udarcu zagozdil v mehki lipov les. Krpan je zasukal kij in velikana razorožil.",
@@ -25,7 +24,6 @@ const roster = {
       {
         "name": "Kmečka moč",
         "id": "kmecka-moc-sol",
-        "icon": "salt",
         "summary": "Eni tarči zada *22 točk škode*,|dvema pa po *11*.",
         "effect": "Krpan zaluča vreči soli. Če obe zadeneta isto tarčo, ji zadata 22 točk škode. Če zadene vsaka svojo, tarči utrpita po 11 točk škode.",
         "story": "Krpan je tihotapil angleško sol. Ko je na ozki poti srečal cesarsko kočijo, je kobilico s tovorom vred prestavil s poti.",
@@ -38,7 +36,6 @@ const roster = {
       {
         "name": "Mesarica",
         "id": "mesarica",
-        "icon": "mesarica",
         "summary": "Zada *20 točk škode*.|Tarča krvavi *4 sekunde*.",
         "effect": "Zasek enemu sovražniku zada 20 točk škode. Zaradi krvavitve nato 4 sekunde izgublja še po 2 točki zdravja na sekundo.",
         "story": "Krpan si je mesarico skoval sam. V cesarski kovačnici je pograbil najtežje kladivo in iz železa izdelal rezilo, podobno mesarski sekiri.",
@@ -62,7 +59,6 @@ const roster = {
       {
         "name": "Popek",
         "id": "popek",
-        "icon": "bud",
         "summary": "Zadene tarčo in zaceli|*najhujše rane*.",
         "effect": "Popek rahlo poškoduje tarčo. Najprej pomaga junaku z najmanjšim deležem zdravja. Preostala moč okrepi ščit.",
         "story": "V Črnomlju v sprevodu za okrašenim drevesom hodi človek, ki ga prekrivajo brezove veje."
@@ -70,7 +66,6 @@ const roster = {
       {
         "name": "Brstenje",
         "id": "brstenje",
-        "icon": "sprigbud",
         "summary": "Zdravi družino in|*odklene črke*.",
         "effect": "Zamah z vejo zadene sovražnika, zdravi družino, odklene črke in prebudi speče junake.",
         "story": "Jurijeva zelena obleka je od kraja do kraja drugačna. Na karti se ob dotiku veje izpod slane pokažejo prvi poganjki."
@@ -78,7 +73,6 @@ const roster = {
       {
         "name": "Jurjevo",
         "id": "jurjevo",
-        "icon": "blossom",
         "summary": "Enkrat na poti|*obudi junaka*.",
         "effect": "Jurij pozdravi družino in očisti mrežo črk. Enkrat na poti lahko na noge postavi tudi padlega junaka.",
         "story": "V nekaterih belokranjskih vaseh so otroci vodili Jurija od hiše do hiše. Za pesem so dobili jajca ali drobiž."
@@ -97,7 +91,6 @@ const roster = {
       {
         "name": "Ježevka",
         "id": "jezevka",
-        "icon": "staff",
         "summary": "Zada *10 točk škode* in|zadrži napad za *3,5 s*.",
         "effect": "Kurent z ježevko udari enega sovražnika. Udarec zada 10 točk škode in za 3,5 sekunde odloži njegov naslednji napad.",
         "story": "Ježevka je palica, ki jo kurent nosi v roki. Ime je dobila po ježevi koži, oviti okoli njenega konca."
@@ -105,7 +98,6 @@ const roster = {
       {
         "name": "Zvonci",
         "id": "zvonci",
-        "icon": "bell",
         "summary": "Za *2 sekundi* oslabi|do *tri sovražnike*.",
         "effect": "Med plesom Kurent strese zvonce. Zvonjenje za 2 sekundi zmanjša moč napada največ treh sovražnikov za 5 točk.",
         "story": "Veliki zvonci so pripeti okoli pasu. Ko kurent poskoči, se zanihajo in njihov glas se razlega daleč naokrog."
@@ -113,7 +105,6 @@ const roster = {
       {
         "name": "Pregon zime",
         "id": "pregon-zime",
-        "icon": "snow",
         "summary": "Zadrži *vse sovražnike*|za *4 sekunde*.",
         "effect": "Vsi sovražniki napadejo 4 sekunde pozneje. Duhovi ter bitja vetra in mraza utrpijo polovico škode lastnega napada in udarijo s polovično močjo.",
         "story": "Kurenti na pustnih obhodih obiskujejo domačije. Njihov hrup oznanja slovo od zime."
@@ -132,7 +123,6 @@ const roster = {
       {
         "name": "Meč",
         "id": "mec",
-        "icon": "sword",
         "summary": "Zada *18 točk škode* in|podeli *6 točk ščita*.",
         "effect": "Kralj z mečem zadene eno tarčo za 18 točk škode. Ob naslednjem napadu sovražnika ščit vsakega junaka obvaruje pred 6 točkami škode.",
         "story": "V ljudskem izročilu je Matjaž dober in pravičen kralj. V igri zato tudi med napadom varuje svojo družino."
@@ -140,7 +130,6 @@ const roster = {
       {
         "name": "Kraljeva vojska",
         "id": "kraljeva-vojska",
-        "icon": "banner",
         "summary": "Vsak junak ob naslednjem|udarcu zada *10 več škode*.",
         "effect": "Vsak junak ob naslednjem napadu zada 10 dodatnih točk škode. Naslednja dva sovražnikova udarca sta šibkejša za 3.",
         "story": "V votlini pod Peco kralj ni sam. Tam počiva tudi njegova zvesta vojska in čaka na njegov klic."
@@ -148,7 +137,6 @@ const roster = {
       {
         "name": "Prebujenje",
         "id": "prebujenje",
-        "icon": "crown",
         "summary": "*Obudi padle* in zadene|vse sovražnike za *12*.",
         "effect": "Padli vstanejo s 15 % zdravja. Vsak junak prejme 6 točk zdravja in 6 točk ščita. Vsak sovražnik utrpi 12 točk škode.",
         "story": "Po eni od pripovedk se bo kralj zbudil, ko se mu bo brada devetkrat ovila okoli kamnite mize."
@@ -167,7 +155,6 @@ const roster = {
       {
         "name": "Zamah z mečem",
         "id": "zamah-z-mecem",
-        "icon": "sword",
         "summary": "Z mečem zada eni tarči|*15 točk škode*.",
         "effect": "Erazem z vso močjo zamahne proti izbranemu sovražniku. En sam udarec mu zada 15 točk škode.",
         "story": "V zgodovinskih virih srečamo viteza tudi pod imenoma Erazem Jamski in Erazem Lueger."
@@ -175,7 +162,6 @@ const roster = {
       {
         "name": "Češnje",
         "id": "cesnje",
-        "icon": "cherries",
         "summary": "Zada *11 točk škode* in|zdravi *sosednja junaka*.",
         "effect": "Češnje zadenejo eno tarčo za 11 točk škode. Vsak sosednji junak dobi 3 točke zdravja. Erazem jih sam ne dobi.",
         "story": "Oblegovalci so pričakovali, da bo gradu zmanjkalo hrane. Erazem jim je po legendi v posmeh poslal sveže češnje."
@@ -183,7 +169,6 @@ const roster = {
       {
         "name": "Skrivni rov",
         "id": "skrivni-rov",
-        "icon": "arch",
         "summary": "Par se *izmakne*,|Erazem *udari nazaj*.",
         "effect": "Erazem in sosednji junak se izmakneta naslednjemu napadu. Le Erazem udari nazaj z 1,75-kratno močjo.",
         "story": "Za gradom se res razpredajo kraške jame. Legenda pravi, da je po skrivnem rovu med obleganjem prihajala hrana."
@@ -202,7 +187,6 @@ const roster = {
       {
         "name": "Pastirska palica",
         "id": "pastirska-palica",
-        "icon": "crook",
         "summary": "Udari eno tarčo in jo|za hip *omami*.",
         "effect": "Peter s palico zadene izbranega sovražnika in ga za trenutek omami. Udarec je lahko tudi dvakrat močnejši.",
         "story": "Preden je zaslovel kot silak, je bil Peter pastir. Na karti ga ob ovci prepoznaš po zaviti pastirski palici."
@@ -210,7 +194,6 @@ const roster = {
       {
         "name": "Izruvano drevo",
         "id": "izruvano-drevo",
-        "icon": "tree",
         "summary": "Zamah z drevesom zadene|*vse sovražnike*.",
         "effect": "Peter z izruvanim drevesom udari tarčo in zadene še vse druge sovražnike. Včasih udari z dvojno močjo.",
         "story": "V eni od zgodb iz Osilnice Peter svojo novo moč pokaže tako, da iz zemlje izruje celo bukev."
@@ -218,7 +201,6 @@ const roster = {
       {
         "name": "Vilin dar",
         "id": "vilin-dar",
-        "icon": "fairy",
         "summary": "Po udarcu pridobi|*12 % moči*, do *60 %*.",
         "effect": "Po vsakem takem udarcu Peter do konca bitke pridobi 12 odstotnih točk moči za vse tri veščine. Dar se sešteje do petkrat.",
         "story": "Ko je sonce pripekalo na speče vile, jim je pastir z vejami naredil senco. Veje na karti spominjajo na to uslugo."
@@ -237,7 +219,6 @@ const roster = {
       {
         "name": "Hrepenenje",
         "id": "hrepenenje",
-        "icon": "love",
         "summary": "Zada *14 točk škode*.|Naslednji udarec oslabi za *4*.",
         "effect": "Vidina pesem eni tarči zada 14 točk škode. Naslednji napad te tarče povzroči 4 točke manj škode.",
         "story": "V dolenjski različici balade Vida na tujem dvoru pogreša svojega otroka, moža in dom."
@@ -245,7 +226,6 @@ const roster = {
       {
         "name": "Morska pena",
         "id": "morska-pena",
-        "icon": "wave",
         "summary": "Zada *11 točk škode* in|odloži napad za *3 sekunde*.",
         "effect": "Pena oblije enega sovražnika. Utrpi 11 točk škode in mora na naslednji napad počakati še 3 sekunde.",
         "story": "Pesmi o Vidi poznajo več koncev. V eni od različic iz Krope ji sonce pomaga, da se vrne domov."
@@ -253,7 +233,6 @@ const roster = {
       {
         "name": "Pesem z obale",
         "id": "pesem-z-obale",
-        "icon": "song",
         "summary": "Vsem zada *7 točk škode*|in oslabi *dva napada*.",
         "effect": "Pesem zadene vse sovražnike. Vsak utrpi 7 točk škode in pri naslednjih dveh napadih povzroči po 3 točke manj škode.",
         "story": "Ljudsko balado je po svoje prepesnil tudi France Prešeren. Svojo pesem je naslovil Od lepe Vide."
@@ -272,7 +251,6 @@ const roster = {
       {
         "name": "Metanje skal",
         "id": "metanje-skal",
-        "icon": "rock",
         "summary": "Z lučajem skal zadene|*vse sovražnike*.",
         "effect": "Velikanka zasuje sovražnike s skalami. Vsak zadeti sovražnik utrpi 12 točk škode.",
         "story": "V skalah nad Vršičem lahko od daleč razločiš čelo, oči in usta. Po tem obrazu je znana Ajdovska deklica."
@@ -280,7 +258,6 @@ const roster = {
       {
         "name": "Varstvo popotnikov",
         "id": "varstvo-popotnikov",
-        "icon": "shield",
         "summary": "Prestreže *tri napade*|in utrpi *polovico škode*.",
         "effect": "Pri naslednjih treh napadih prevzame škodo, ki bi zadela druge junake. Sama utrpi le polovico prestrežene škode.",
         "story": "Kadar so popotniki v snegu izgubili pot čez gore, jim je po pripovedki velikanka pokazala, kje lahko varno hodijo."
@@ -288,7 +265,6 @@ const roster = {
       {
         "name": "Okamnitev",
         "id": "okamnitev",
-        "icon": "peak",
         "summary": "Okameni *dve tarči*|za *dva kroga*.",
         "effect": "Dva sovražnika za dva kroga okamnita. Dokler sta iz kamna, ne moreta napasti.",
         "story": "Ajdovska deklica je napovedala Zlatorogovo smrt. Po pripovedki so jo druge velikanke za kazen spremenile v kamen."
@@ -307,7 +283,6 @@ const roster = {
       {
         "name": "Ognjeni meč",
         "id": "ognjeni-mec",
-        "icon": "firesword",
         "summary": "Zada *16 točk škode*.|Tarča gori *5 sekund*.",
         "effect": "Zmaj ali kača ob udarcu utrpi 24 točk škode, drugi 16. Nato vsaka tarča 5 sekund izgublja po 2 točki zdravja na sekundo.",
         "story": "Med Kresnikovimi nasprotniki se pojavljata kača in zmaj. V nekaterih zgodbah jima iztrga ukradeno živino."
@@ -315,7 +290,6 @@ const roster = {
       {
         "name": "Kresna strela",
         "id": "kresna-strela",
-        "icon": "flame",
         "summary": "Ogenj preskoči na soseda.|Zada *18* in *8* točk škode.",
         "effect": "Plamen zadene prvo tarčo za 18 in sosednjo za 8 točk škode. Obe nato gorita 3 sekunde in vsako sekundo izgubita po 2 točki zdravja.",
         "story": "Kresnik je povezan s kresno nočjo, ko se na gričih prižigajo kresovi. Njegova strela je v igri iz ognja."
@@ -323,7 +297,6 @@ const roster = {
       {
         "name": "Kresna moč",
         "id": "kresna-moc",
-        "icon": "coin",
         "summary": "Povrne *70 %* izgubljenega|zdravja in prinese *zlato*.",
         "effect": "Kresnik si povrne 70 % izgubljenega zdravja. Za vsaki dve povrnjeni točki zdravja dobi še zlatnik.",
         "story": "V nekaterih pripovedih po zmagi nad zmajem pade dež ali pa na poljih dozori zlato žito."
@@ -342,7 +315,6 @@ const roster = {
       {
         "name": "Blisk",
         "id": "blisk",
-        "icon": "bolt",
         "summary": "Blisk zadene tarčo in|*vse druge sovražnike*.",
         "effect": "Perun udari s strelo. Na najvišji stopnji blisk doseže še druge sovražnike in ima 30 % možnosti za dvojno škodo.",
         "story": "V stari kroniki so zapisane prisege, v katerih so ljudje klicali Peruna za pričo."
@@ -350,7 +322,6 @@ const roster = {
       {
         "name": "Grom",
         "id": "grom",
-        "icon": "axe",
         "summary": "Močan udar strele|za hip *omami tarčo*.",
         "effect": "Grom zadene eno tarčo in jo na kratko omami. Za dvojno škodo ima 30 % možnosti.",
         "story": "Hrast v ozadju se upogiba v vetru. V izročilu se s Perunom povezujejo tudi hrastovi gaji."
@@ -358,7 +329,6 @@ const roster = {
       {
         "name": "Nevihta",
         "id": "nevihta",
-        "icon": "storm",
         "summary": "Strela preskoči na|*vse sovražnike*.",
         "effect": "Prvi udarec omami tarčo. Od nje se strela razveji in zadene še vse druge sovražnike.",
         "story": "V eni od razlag slovanskega izročila se gromovnik visoko na nebu spopada z Velesom pri koreninah drevesa."
@@ -377,7 +347,6 @@ const roster = {
       {
         "name": "Kladivo",
         "id": "kladivo",
-        "icon": "hammer",
         "summary": "Udari s kladivom in|okrepi *ščit družine*.",
         "effect": "Svarog zadene enega sovražnika in doda ščit vsej družini. Udarec lahko povzroči dvojno škodo.",
         "story": "V starem zapisu o Svarogu ima pomembno mesto obdelovanje železa. Na karti železo pod kladivom še žari."
@@ -385,7 +354,6 @@ const roster = {
       {
         "name": "Kovani ščit",
         "id": "kovani-scit",
-        "icon": "shield",
         "summary": "Okrepi *ščit družine*|in *zažge tarčo*.",
         "effect": "Močan udarec zaneti ogenj na tarči. Pravkar skovani ščit prestreže del škode, ki bi jo utrpela družina.",
         "story": "Sončni znak na ščitu spominja na zapis, v katerem je sonce Dažbog sin nebeškega kovača."
@@ -393,7 +361,6 @@ const roster = {
       {
         "name": "Nebeška kovačnica",
         "id": "nebeska-kovacnica",
-        "icon": "anvil",
         "summary": "Zadene *vse sovražnike*|in skuje *velik ščit*.",
         "effect": "Udar po nakovalu zadene vse sovražnike. Družini podeli največ ščita med Svarogovimi veščinami.",
         "story": "V igri je kovačnica odprta proti nebu. Iskre, ki odletijo s sončnega diska, postanejo zvezde."
@@ -412,7 +379,6 @@ const roster = {
       {
         "name": "Kapljica",
         "id": "kapljica",
-        "icon": "drop",
         "summary": "Zdravi ranjene in|okrepi *ščit družine*.",
         "effect": "Kapljica rahlo poškoduje sovražnika. Mokoš najprej pozdravi najbolj ranjene junake in utrdi skupni ščit.",
         "story": "Poznejše vzhodnoslovansko izročilo povezuje Mokoš s predenjem in volno. Zato tudi ob studencu nosi preslico."
@@ -420,7 +386,6 @@ const roster = {
       {
         "name": "Vir",
         "id": "vir",
-        "icon": "spring",
         "summary": "Zdravi, *odklene črke*|in prebudi speče.",
         "effect": "Voda iz studenca pozdravi družino, odklene črke in prebudi speče junake. Zadeta tarča napada šibkeje.",
         "story": "Nekateri raziskovalci povezujejo Mokoš z vlažno zemljo. Na karti se voda med kamni zbira v bistrem tolmunu."
@@ -428,7 +393,6 @@ const roster = {
       {
         "name": "Materina roka",
         "id": "materina-roka",
-        "icon": "thread",
         "summary": "Enkrat v bitki|*obudi junaka*.",
         "effect": "Mokoš pozdravi družino, očisti mrežo in okrepi ščit. Enkrat v vsaki bitki lahko na noge postavi padlega junaka.",
         "story": "Na karti Mokoš pod mavrico združi pretrgano nit. S to podobo predice igra ponazori vrnitev v življenje."
@@ -447,7 +411,6 @@ const roster = {
       {
         "name": "Kačji pik",
         "id": "kacji-pik",
-        "icon": "snake",
         "summary": "Kačji pik *zastrupi*|in *oslabi* eno tarčo.",
         "effect": "Kača šine s palice in zadene sovražnika. Strup mu še naprej jemlje zdravje, njegovi napadi pa oslabijo.",
         "story": "Po eni od razlag izročila se Veles pred Perunom skriva pri koreninah drevesa. Od tod tudi podzemni svet na njegovih kartah."
@@ -455,7 +418,6 @@ const roster = {
       {
         "name": "Medvedja šapa",
         "id": "medvedja-sapa",
-        "icon": "paw",
         "summary": "Šapa *omami tarčo*,|kača jo *zastrupi*.",
         "effect": "Veles pokliče medveda. Udarec šape za hip omami sovražnika, kačji strup pa ga rani še po udarcu.",
         "story": "Nekateri raziskovalci povezujejo Velesa tudi z medvedom. Na karti mu iz gozda odgovori dvignjena šapa."
@@ -463,7 +425,6 @@ const roster = {
       {
         "name": "Korenine sveta",
         "id": "korenine-sveta",
-        "icon": "roots",
         "summary": "Korenine zadenejo in|*zastrupijo vse*.",
         "effect": "Najmočnejši udarec doleti izbrano tarčo. Korenine dosežejo tudi vse druge sovražnike, strup pa deluje na vsakega od njih.",
         "story": "V Pesmi o Igorjevem pohodu je pevec Bojan imenovan Velesov vnuk. Zato Veles na svoji prvi karti igra na liro."
@@ -482,7 +443,6 @@ const roster = {
       {
         "name": "Žarek",
         "id": "zarek",
-        "icon": "ray",
         "summary": "Žarek zadene eno tarčo|in *zdravi družino*.",
         "effect": "Dažbog usmeri sončni žarek v sovražnika. Udarec lahko povzroči dvojno škodo, družini pa povrne nekaj zdravja.",
         "story": "V pripovedi, zapisani v kroniki pod letom 1114, nosi sonce ime Dažbog."
@@ -490,7 +450,6 @@ const roster = {
       {
         "name": "Jutranja zarja",
         "id": "jutranja-zarja",
-        "icon": "dawn",
         "summary": "Naslednja beseda ima|*50 % več moči*.",
         "effect": "Jutranja svetloba doseže vse sovražnike. Naslednja beseda, ki jo sestaviš, udari s 50 % večjo močjo.",
         "story": "Dažbogovo ime najdemo tudi na seznamu božanstev, katerih kipi so nekoč stali v Kijevu."
@@ -498,7 +457,6 @@ const roster = {
       {
         "name": "Sončni voz",
         "id": "soncni-voz",
-        "icon": "wheel",
         "summary": "Naslednja beseda udari|z *dvojno močjo*.",
         "effect": "Voz preleti nebo in zadene izbrano tarčo. Družini povrne nekaj zdravja in podvoji moč naslednje besede.",
         "story": "Sonce v igri potuje na vozu. Njegovo zlato kolo ponovi obliko sončnega kroga za Dažbogovo glavo."
@@ -517,7 +475,6 @@ const roster = {
       {
         "name": "Sapica",
         "id": "sapica",
-        "icon": "wind",
         "summary": "Sapica zadene *vse* in|oslabi izbrano tarčo.",
         "effect": "Že najblažji Stribogov veter doseže vse sovražnike. Izbrana tarča napada šibkeje.",
         "story": "Stribogovo ime je zapisano med imeni božanstev, ki jim je dal knez Vladimir postaviti kipe v Kijevu."
@@ -525,7 +482,6 @@ const roster = {
       {
         "name": "Burja",
         "id": "burja",
-        "icon": "horn",
         "summary": "Burja zadene *vse* in|za hip omami tarčo.",
         "effect": "Sunkovit veter zadene vsakega sovražnika. Izbrani tarči za kratek čas prepreči napad.",
         "story": "Ob burji se upogibajo bori. Na Krasu so ljudje pred močnim vetrom strešnike zavarovali s kamni."
@@ -533,7 +489,6 @@ const roster = {
       {
         "name": "Vihar",
         "id": "vihar",
-        "icon": "gale",
         "summary": "Zadene *vse sovražnike*|in *očisti mrežo*.",
         "effect": "Vihar zadene vse, oslabi izbrano tarčo in odklene črke. Speči junaki se zbudijo.",
         "story": "V starem epu se vetrovi z morja zaganjajo kakor puščice. Na karti lahko njihovo moč razbereš iz nagnjenega jadra."

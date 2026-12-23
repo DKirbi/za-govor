@@ -18,6 +18,8 @@ def asset(path):
 def build():
     manifest = json.loads((art / 'manifests/signature-cards.json').read_text())
     images = {a['key']: asset(art.parent / a['export']) for a in manifest['assets']}
+    root = art / 'exports/ui/cards'
+    sprites = {str(p.relative_to(root).with_suffix('')): asset(p) for p in root.rglob('*.svg')}
     html = (here / 'index.html').read_text()
     css = re.sub(r'url\(([^#)]+)\)', lambda m: 'url('+asset(here / m[1])+')',
                  (here / 'cards.css').read_text())
@@ -25,6 +27,7 @@ def build():
     script = r'<script defer src="(.+?\.js)"></script>'
     js = '\n'.join((here / file).read_text() for file in re.findall(script, html))
     js = js.replace('const pictures = {};', 'const pictures = '+json.dumps(images)+';')
+    js = js.replace('const sprites = {};', 'const sprites = '+json.dumps(sprites)+';')
     return re.sub(script, '', html).replace('</body>', '<script>'+js+'</script></body>')
 
 

@@ -15,18 +15,21 @@ const icon = (id, cls = 'icon') => `<svg aria-hidden="true" class="${cls}"><use 
 const title = i => i ? skills[i-1].name : hero.name;
 const unlocked = () => [0, ...skills.map((s,i) => i+1).filter(i => ranks[i-1] === 3)];
 let current = 0, screen = 'collection', flipped = false;
-const deck = $('#deck'), modal = $('dialog');
+const deck = $('#deck'), modal = $('#reveal'), upgrade = $('#upgrade');
 const announce = message => $('#announcement').textContent = message;
 const ornament = text => `<div class="ornament">${icon('sprig','leaf')}${text}${icon('sprig','leaf')}</div>`;
 const picture = (i,h=hero) => pictures[h.key+i] ||
   `../../../../exports/characters/${h.slug}/folk-art/signature/${i ? h.skills[i-1].id : 'hero'}.jpg`;
-const rankMarks = i => `<span class="marks" aria-label="Stopnja ${ranks[i]} od 3">
-  ${[1,2,3].map(n => n <= ranks[i] ? '<i></i>' : '<i class="empty"></i>').join('')}
+const sprites = {};
+const spriteUrl = key => sprites[key] || `../../../../exports/ui/cards/${key}.svg`;
+const rankMarks = (i,interactive=false) => `<span class="marks" aria-label="Stopnja ${ranks[i]} od 3">
+  ${[1,2,3].map(n => {
+    const next = interactive && n === ranks[i]+1;
+    const id = n <= ranks[i] ? 'rank-'+n : next ? 'next' : 'empty';
+    return `<img alt="" class="${id}" data-level="${n}" src="${spriteUrl('levels/'+id)}">`;
+  }).join('')}
 </span>`;
-const stamp = (i,h=hero) => {
-  const id = h.skills[i].icon;
-  return emblems[id] ? `<svg aria-hidden="true" class="prop" viewBox="0 0 40 40">${emblems[id]}</svg>` : icon(id,'prop');
-};
+const stamp = (i,h=hero) => `<img class="prop" alt="" src="${spriteUrl('skills/'+h.slug+'/'+h.skills[i].id)}">`;
 const heading = name => `<h2 style="--title:${Math.min(9.6,151/name.length)}cqw">${name}</h2>`;
 const corners = [0,1,2,3].map(n => icon('flower','flower f'+n)).join('');
 // Gold vine inlay runs inside the rim.
@@ -52,9 +55,9 @@ function heroFace() {
       <div><small>Izkušnje</small><b>${icon('star')}${hero.xp}</b></div>
     </div>
     ${ornament('Veščine')}
-    <div class="skills">${skills.map((s,i) => `<button data-index="${i+1}">
+    <div class="skills">${skills.map((s,i) => `<button data-index="${i+1}" aria-label="${s.name}, ${ranks[i]===3 ? 'odpri karto' : 'pogoji za stopnjo '+(ranks[i]+1)}">
       ${stamp(i)}<strong>${s.name}</strong>
-      ${rankMarks(i)}${ranks[i] === 3 ? icon('arrow') : '<b>+ Nadgradi</b>'}
+      ${rankMarks(i,true)}${icon('arrow')}
       </button>`).join('')}</div>`;
 }
 
@@ -278,7 +281,7 @@ function navigate(to) {
       selectHero(button.dataset.hero);
       navigate('collection');
     };
-    $('#reset').onclick = () => { ranks.fill(2); navigate('collection'); };
+    $('#reset').onclick = () => { ranks.splice(0,3,1,0,0); navigate('collection'); };
   }
   if (to === 'training') training();
   window.scrollTo(0,0);
@@ -289,14 +292,50 @@ $('#battle').onclick = () => navigate('training');
 $('#turn').onclick = () => turn();
 $('.prev').onclick = () => move(-1);
 $('.next').onclick = () => move(1);
+// As in src/skills.js, one point learns or raises one skill.
+// Each replay is an independent level-nine preview with eight free points.
+const freePoints = () => 9 - ranks.reduce((sum,n)=>sum+n,0);
+function requirements(i) {
+  const skill = skills[i], rank = ranks[i], next = rank+1;
+  const previous = !rank && i>0;
+  const ready = !previous || ranks[i-1]>0;
+  const points = freePoints();
+  const need = previous ? skills[i-1].name + ' · 1. stopnja' : skill.name + ' · '+rank+'. stopnja';
+  const condition = (met,label) => `<li class="${met?'met':'missing'}">${met?'✓':'×'} <span>${label}</span></li>`;
+  resetLight();
+  upgrade.innerHTML = `<form method="dialog">
+    ${stamp(i)}${ornament('Pogoji za '+next+'. stopnjo')}
+    <h2 id="up-title">${skill.name}</h2>
+    <ul>${condition(ready,need)}${condition(points>0,'1 točka veščin')}</ul>
+    <p>Na voljo <b>${points}</b> · ${next===3?'Odkleneš karto veščine.':'Najvišja stopnja je 3.'}</p>
+    <div><button value="cancel">Prekliči</button>
+    <button class="confirm" value="confirm" ${ready && points>0?'':'disabled'}>${rank?'Nadgradi':'Nauči se'}</button></div>
+  </form>`;
+  upgrade.returnValue = '';
+  upgrade.onclose = () => {
+    if (upgrade.returnValue !== 'confirm' || !ready || !points || ranks[i]!==rank) return;
+    ranks[i] = next;
+    if (next === 3) {
+      show(i+1,true);
+      $('#turn').focus({preventScroll:true});
+    } else {
+      buildDeck();
+      show(0);
+      $('.active .skills button[data-index="'+(i+1)+'"]').focus({preventScroll:true});
+      announce(skill.name + ', stopnja ' + next);
+    }
+  };
+  upgrade.showModal();
+}
+upgrade.onclick = e => { if (e.target === upgrade) upgrade.close('cancel'); };
+
 $('#collection').onclick = e => {
   if (dragged && e.detail) return;
   const pick = e.target.closest('button[data-index], .slot:not(.active)');
   if (pick) {
     const i = Number(pick.dataset.index);
-    const upgrade = i && ranks[i-1] < 3;
-    if (upgrade) ranks[i-1] = 3;
-    show(i,upgrade);
+    if (i && ranks[i-1] < 3) return requirements(i-1);
+    show(i);
     if (!pick.closest('nav')) $('#turn').focus({preventScroll:true});
   } else if (e.target.closest('.active .face')) turn();
 };
@@ -361,7 +400,7 @@ deck.onpointerup = e => {
   }
 };
 document.onkeydown = e => {
-  if (modal.open || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (modal.open || upgrade.open || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === 'Escape') {
     if (screen !== 'collection' || current) navigate('collection');
     else if (flipped) turn();
@@ -416,3 +455,7 @@ const initialHero = directSkill ? initial.slice(0,-1) : initial;
 selectHero(Object.hasOwn(roster,initialHero) ? initialHero : 'krpan');
 navigate(initial === 'roster' ? 'roster' : 'collection');
 if (directSkill) show(Number(initial.slice(-1)));
+if (initial === 'levels') {
+  ranks.splice(0,3,1,0,0);
+  navigate('collection');
+}
