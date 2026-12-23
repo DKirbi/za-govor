@@ -1,6 +1,7 @@
 # Signature cards: what the game needs from the art
 
-**Status:** the logic is in the game since 0.45.0 (PR #85). The paintings are Codex's; until they arrive the skill's battle painting stands in, whole, on a blurred copy of itself.
+**Status:** all 45 paintings are in the game since 0.46.0 (23 Dec 2026), exported by `tools/art_collection_cards.py` from
+`art/manifests/signature-cards.json`.
 
 ## The rule (CONFIRMED, Game Director, 22 Dec 2026)
 
@@ -14,9 +15,9 @@
 | | |
 | --- | --- |
 | Painting's window on the card | about 324 × 410 on a computer, 280 × 400 on a phone |
-| Master | portrait **4:5**, at least 1024 × 1280 PNG |
-| Export | 640 × 800 WebP, about 60–90 KB (45 of them: about 3–4 MB in the build) |
-| Safe area | the hero's face and the weapon within the middle 80 % of the width; a phone crops the sides |
+| Master | portrait **2:3**, 1024 × 1536 PNG (delivered so; first asked for as 4:5) |
+| Export | 640 × 960 WebP, about 75 KB (45 of them: 3.4 MB) |
+| Safe area | the hero's face and the weapon within the middle 80 % of the width; a phone crops the sides; the lower fifth lies under the plate |
 
 ## How the game finds them
 
@@ -31,13 +32,15 @@
 }
 ```
 
-`python3 build.py` puts in whatever the file lists and says how many of the 45 there are; the rest keep the stand-in. No code change is needed.
+The index is written by the export tool; `python3 build.py` asks for all 45. A replaced painting needs `python3
+tools/art_collection_cards.py`, and a new tracing in `src/foil.js`.
 
 Hero ids: krpan, jurij, kurent, kresnik, matjaz, erazem, klepec, vida, ajda, perun, svarog, mokos, dazbog, stribog, veles.
 
 The hero's card reads `character-cards.json` as before; its window is about 316 × 186, so the 3:2 paintings fit as they are.
 
-## OPEN
+## Decided
 
-- **The shine** on a weapon or an object: painted in, or a separate mask the game can animate. A mask would be a transparent WebP of the same size as the painting, white where it shines; the game has no code for it yet.
-- Whether the battle boards keep today's skill paintings or use the signature paintings.
+- **The shine** is drawn by the game over the painting: two traced paths for each card and a moving light (`src/foil.js`,
+  from Codex's prototype). No mask files.
+- **The battle shows no cards** (Game Director, 23 Dec 2026).

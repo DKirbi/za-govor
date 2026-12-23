@@ -87,14 +87,15 @@ where is OPEN.
   row rises less in a short scene (a phone's scene shrinks to 170 px when the word bar grows), so no head or status line
   is cut off.
 
-## 3c. Attack cards without text (Game Director, 6 Dec 2026)
+## 3c. No cards over a battle (Game Director, 23 Dec 2026)
 
-**Status:** CONFIRMED and IMPLEMENTED (v0.33.0, `spawnCard` and `cardFigures` in `src/game.js`).
+**Status:** CONFIRMED and IMPLEMENTED (v0.46.0, `actionNote` in `src/game.js`). Supersedes the attack cards without text of
+6 Dec 2026.
 
-- "No one will read the text": a painted attack card (a hero's skill, an enemy's folk board) shows **the skill's name on
-  its plate** and **the numbers with their badges on the painting** (−8, ⚔↑ +3, 🛡↑ +4, a heal in green). The word, *vsem*,
-  *gori*, *strup* and other text are left out; the battle log keeps them. Plain text cards (the party's joint blow, a god's
-  gift) are unchanged.
+- Painted cards show only when a hero is met and when a signature card is won. Nothing stands over the actors in a battle.
+- The damage, healing and shield **numbers stay**, over whoever they reach. A bonus with no number of its own (Kraljeva
+  vojska's +3, Dažbog's ×2) floats over the hero with its badge; an action without a number floats its name. The log keeps
+  the rest.
 
 ## 4. Screen communication and special effects
 
