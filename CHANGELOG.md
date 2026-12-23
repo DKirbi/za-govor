@@ -56,6 +56,10 @@ the plain card layout of 0.45.0; this version brings in the design itself.
   carries. A hero with no other card has no row and no side buttons; the card stands in the same place.
 - **Gods:** the hero's card of a god carries the purple tag of the road, *bog* or *boginja*. Empty diamonds are fainter, so the stopnje reached
   stand out.
+- **Type:** the names of the characters are set in the cards' serif everywhere in the game; skills, values, labels and effects in
+  the sans. Folklore and the title of a signature card stay in the serif.
+- **No coloured bar along a panel's edge any more:** the hero, god, opponent and end-of-journey panels have a whole frame with a
+  soft glow in their own colour, and the cards themselves glow.
 - **Numbers come from the game,** not from the prototype: the plates read the reviewed heroes' kits. The words of folklore are
   in `data/deck.json`.
 - **Junaki → Več o junaku** (it was *Vse stopnje*) also keeps the story painting and the *Zanimivosti* that stood on the back.

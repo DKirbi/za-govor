@@ -102,7 +102,7 @@ function heroFaces(id, st, deck = null) {
     h('div', { class: 'dk-stats' }, heroStats(id, st)), dkOrn('Veščine'),
     h('div', { class: 'dk-skills' }, ch.moves.map((m, i) => { const t = i + 1, l = inRun ? st.sk[i] : 0, won = !!(deck && deck.has(t));
       // outside a journey there are no stopnje to show
-      const row = [skillIcon(id, t), h('b', { style: { '--fs': Math.min(4.9, 73 / m.length).toFixed(2) + 'cqw' } }, m), inRun ? levelGems(l) : null];
+      const row = [skillIcon(id, t), h('b', { style: { '--fs': Math.min(4.5, 72 / m.length).toFixed(2) + 'cqw' } }, m), inRun ? levelGems(l) : null];
       const el = !deck ? h('div', { class: 'dk-row' }, row) : won ? h('button', { class: 'dk-row', 'aria-label': `${m}, mojstrska karta`, onclick: () => deck.to(t) }, row)
         : h('button', { class: 'dk-row', 'aria-expanded': 'false', onclick: () => tell(t) }, row); rows.push(el);
       return h('div', { class: 'dk-skill' + (inRun && !l ? ' off' : '') }, el, !deck ? null : won ? h('button', { class: 'dk-buy go', tabindex: '-1', 'aria-hidden': 'true', onclick: () => deck.to(t) }, dkUse('arrow'))
