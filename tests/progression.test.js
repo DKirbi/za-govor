@@ -171,8 +171,8 @@ run(async () => {
 
   // 9. Veščine shows each reviewed skill's own ranks, not the generic stopnje
   const panel = await ev(page, () => { const Z = window.__ZG; Z.S.heroes[0].pts = 1; Z.S.heroes[0].sk = [2, 1, 1]; Z.go('train', { back: () => Z.go('title') });
-    return { rows: document.querySelectorAll('.train .dk-skill').length, ups: document.querySelectorAll('.train .dk-then').length, buy: document.querySelectorAll('.train .dk-skill .dk-buy.on').length, text: [...document.querySelectorAll('.train .dk-slot.locked')].map(e => e.textContent).join(' ') }; });
-  check(panel.rows === 3 && panel.ups === 3 && panel.buy === 2 && /Stopnja 3\s*Za 8 točk/.test(panel.text) && /Metanje skal/.test(panel.text) && /vse nasprotnike, vsakega za \d+ točk/.test(panel.text) && !/sovražnik|cilj/.test(panel.text) && !/učinki/.test(panel.text),
+    return { rows: document.querySelectorAll('.train .dk-skill').length, buy: document.querySelectorAll('.train .dk-skill .dk-buy.on').length, text: [...document.querySelectorAll('.train .dk-row')].map(r => { r.click(); return document.querySelector('.train .dk-note').textContent; }).join(' ') }; });
+  check(panel.rows === 3 && panel.buy === 2 && /Stopnja 3\s*Za 8 točk/.test(panel.text) && /Metanje skal/.test(panel.text) && /vse nasprotnike, vsakega za \d+ točk/.test(panel.text) && !/sovražnik|cilj/.test(panel.text) && !/učinki/.test(panel.text),
     'Veščine lists Metanje skal, Varstvo popotnikov and Okamnitev with what each does now and what its next rank changes; one point does not buy stopnja 3', panel.text.slice(0, 400));
   // Game Director, 20 Nov: short texts — stopnja 1 says what the skill does, 2 and 3 only what changes; time in words;
   // attack and defence changes as icons; the dots are explained once, not in every skill
@@ -208,7 +208,7 @@ run(async () => {
   check(q.dmg[0] === 10 + 16 + 20, 'Krpan: Mesarica rank 3 hits for 20', JSON.stringify(q));
   const bleed = await ev(page, async () => { const Z = window.__ZG, e = Z.B.enemies[0]; const t0 = e.burnTurns, b = e.burn; await new Promise(r => setTimeout(r, 2300)); return { t0, b, hp: e.hp }; });
   check(bleed.t0 === 4 && bleed.hp === 999 - 46, 'Krpan: Mesarica rank 3 bleeds for 4 s (calm mode ticks per word, as Kresnik\'s fire does; nothing extra on the clock)', JSON.stringify(bleed));
-  const kt = await ev(page, () => { const Z = window.__ZG; Z.S.heroes[0].pts = 1; Z.S.heroes[0].sk = [1, 1, 1]; Z.go('train', { back: () => Z.go('title') }); return [...document.querySelectorAll('.train .dk-slot.locked')].map(e => e.textContent).join(' '); });
+  const kt = await ev(page, () => { const Z = window.__ZG; Z.S.heroes[0].pts = 1; Z.S.heroes[0].sk = [1, 1, 1]; Z.go('train', { back: () => Z.go('title') }); return [...document.querySelectorAll('.train .dk-row')].map(r => { r.click(); return document.querySelector('.train .dk-note').textContent; }).join(' '); });
   check(/Lipov kij/.test(kt) && /Kmečka moč/.test(kt) && /Mesarica/.test(kt) && /Dvakrat udari s pestjo, vsakič za 8 točk/.test(kt) && /Vreča soli: za 20 točk/.test(kt) && !/Kobilica/.test(kt), 'Veščine shows Krpan\'s new skills with their own rank text', kt.slice(0, 400));
 
   check(!errors.length, 'no page errors', errors.join(' | '));

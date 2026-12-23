@@ -4,13 +4,14 @@
 // the prototype. The words of folklore are in data/deck.json.
 //  - the hero's card: cover, level, health, attack, experience, and the three skills with their stopnje as diamonds;
 //  - a signature card (mojstrska karta) for each skill: the painting, the skill's name and what it does at stopnja 3.
-//    It is open while the skill stands at stopnja 3 (MAX_RANK) on this journey; until then a gray card says what the skill
-//    does now and what the next stopnja changes. The first time ever it is won it flashes in over the screen and is an
-//    achievement, for good (ACHP.cards.sign); later it opens without a flash. Junaki shows every card ever won;
+//    It is a surprise (Game Director, 23 Dec 2026): until the skill stands at stopnja 3 (MAX_RANK) on this journey nothing in
+//    the deck shows that it exists. The first time ever it is won it flashes in over the screen and is an achievement, for
+//    good (ACHP.cards.sign); later it joins the deck without a flash. Junaki shows every card ever won;
 //  - the items the party carries for the whole journey (relics), a card each (src/collection.js).
 // Veščine (Game Director, 23 Dec 2026): the diamonds in the corner are the hero's points; the button at a skill shows what
 // its next stopnja costs, one diamond or, for stopnja 3, two. Points are spent only in Veščine (a well, a signpost), so no
-// card interrupts a battle; elsewhere the same button leads to the skill's card, which says where.
+// card interrupts a battle. What a skill does now and what the next stopnja changes is a note over the hero's painting: a tap on
+// the skill's name opens it, and so does a price that cannot be paid, with the reason.
 // Over a signature card's front goes the shine (src/foil.js).
 const signArt = (id, t) => BGX.signCards[skillCardKey(id, t)] || null;
 const hasSign = (id, t) => !!ACHP.cards.sign[skillCardKey(id, t)];
@@ -62,39 +63,52 @@ function nextStep(id, t, st, buy) {
   const l = st.sk[t - 1]; if (l >= MAX_RANK) return null;
   const cost = rankCost(l + 1), short = cost - heroPts(st);
   const why = !l && t > 1 && !st.sk[t - 2] ? `Najprej se nauči: ${moveOf(id, t - 1)}.` : short > 0 ? `Manjka${short === 2 ? 'ta' : ''} še ${short} ${nForm(short, TOCKE)} veščin.` : !buy ? 'Točke porabiš pri vodnjaku ali na kažipotu.' : null;
-  return { l, cost, why, verb: l ? 'Nadgradi' : 'Nauči se' };
+  return { l, cost, why };
 }
-// the button at a skill: the price in diamonds. When the step cannot be bought here and now it leads to the skill's card, which says why
-function stepBtn(id, t, st, { buy, to }, words = false) {
+// the button at a skill: the price in diamonds. When the step cannot be bought here and now it opens the skill's note, which says why
+function stepBtn(id, t, st, buy, note) {
   const N = nextStep(id, t, st, buy); if (!N) return null;
   const price = `${N.cost} ${nForm(N.cost, TOCKE)}`, can = !N.why;
-  if (words && !can) return null;
-  return h('button', { class: 'dk-buy' + (can ? ' on' : '') + (words ? ' wide' : ''), 'data-t': t, 'aria-label': can ? `${moveOf(id, t)}: ${N.l ? `nadgradi na stopnjo ${N.l + 1}` : 'nauči se'}, ${price}` : `${moveOf(id, t)}: naslednja stopnja, ${price}. ${N.why}`,
-    onclick: () => can ? buy(t) : to(t) }, words ? h('span', {}, N.verb) : null, h('span', { class: 'dk-cost', 'aria-hidden': 'true' }, gems(N.cost)));
+  return h('button', { class: 'dk-buy' + (can ? ' on' : ''), 'data-t': t, 'aria-label': can ? `${moveOf(id, t)}: ${N.l ? `nadgradi na stopnjo ${N.l + 1}` : 'nauči se'}, ${price}` : `${moveOf(id, t)}: naslednja stopnja, ${price}. ${N.why}`,
+    onclick: () => can ? buy(t) : note(t) }, h('span', { class: 'dk-cost', 'aria-hidden': 'true' }, gems(N.cost)));
 }
 
 // ---------------------------------------------------------------- the faces, shared by the deck and the full-screen card
 const stat = (label, icon, ...v) => h('div', {}, h('small', {}, label), h('b', {}, icon ? dkUse(icon) : null, v));
 function heroStats(id, st) {
   const inRun = !!(S.run && st && st.sk);
-  if (!inRun) return [stat('Zdravje', 'heart', HERO_HP[id] || 28), stat('Vloga', null, roleName(id, heroF(id))), stat('Mojstrske karte', null, `${[1, 2, 3].filter(t => hasSign(id, t)).length}/3`)];
+  if (!inRun) return [stat('Zdravje', 'heart', HERO_HP[id] || 28), stat('Vloga', null, roleName(id, heroF(id)))];
   return [stat('Raven', 'crown', st.lvl), stat('Zdravje', 'heart', st.down ? 'obležal' : `${st.hp}/${st.maxHp}`), stat('Napad', 'swords', `+${Math.round((lvAtk(st.lvl) - 1) * 100)} %`),
     stat('Izkušnje', 'star', st.lvl < MAX_LV ? `${st.xp}/${LV_XP[st.lvl]}` : st.xp)];
 }
 const storyFace = (icon, kind, name, body, id) => h('div', { class: 'dk-f dk-story' }, h('div', { class: 'dk-text' }, icon, kind ? dkOrn(kind) : null, dkTitle(name), body,
   !id ? null : id === 'krpan' ? dkUse('sign', 'dk-auto') : h('div', { class: 'dk-auto signed', style: { '--fs': Math.min(9, 115 / CHARS.find(c => c.id === id).name.length).toFixed(2) + 'cqw' } }, CHARS.find(c => c.id === id).name)), dkCorners());
-// to(t): opens skill t's card (only in the deck; a card over the whole screen has nothing to press on it)
-function heroFaces(id, st, { buy = null, to = null, own = false } = {}) {
+// what a skill does now and what the next stopnja changes: a note laid over the painting, so nothing on the card moves
+function skillNote(id, t, st, { own, buy }) {
+  const inRun = !!(S.run && st && st.sk), l = inRun ? st.sk[t - 1] : 0, N = own ? nextStep(id, t, st, buy) : null;
+  return [h('span', { class: 'dk-nh' }, moveOf(id, t), lettersLine(t, dotOf(id))), h('span', { class: 'dk-now' }, inRun ? fxText(skillNow(id, t, l || 1)) : LORE[id].skills[t - 1].text),
+    N && l ? h('span', { class: 'dk-then' }, h('b', {}, `Stopnja ${l + 1}`), ' ', fxText(skillNext(id, t, l + 1))) : null, N && N.why ? h('span', { class: 'dk-why' }, N.why) : null];
+}
+// deck: { to(t): opens the signature card of a skill that has one, has(t), buy, own, noteAt, onNote }; without it (a card over
+// the whole screen) there is nothing to press on the card
+function heroFaces(id, st, deck = null) {
   const ch = CHARS.find(c => c.id === id), D = heroDk(id), P = heroCover(id), inRun = !!(S.run && st && st.sk);
+  let shown = 0; const rows = [], note = h('button', { class: 'dk-note', 'aria-live': 'polite', hidden: true, onclick: () => tell(0) });
+  const tell = t => { shown = t === shown ? 0 : t; note.hidden = !shown; note.replaceChildren(...(shown ? skillNote(id, shown, st, deck).filter(Boolean) : []));
+    rows.forEach((r, i) => { if (r.hasAttribute('aria-expanded')) r.setAttribute('aria-expanded', String(i + 1 === shown)); }); if (deck.onNote) deck.onNote(shown); };
   const front = h('div', { class: 'dk-f dk-hero' },
-    h('div', { class: 'dk-pic' }, P ? h('img', { src: P.src, alt: ch.name, draggable: 'false' }) : null),
-    h('div', { class: 'dk-name' }, dkOrn(D.subtitle), dkTitle(ch.name)),
+    h('div', { class: 'dk-over' }, h('div', { class: 'dk-pic' }, P ? h('img', { src: P.src, alt: ch.name, draggable: 'false' }) : null, isGod(id) ? h('span', { class: 'godtag dk-god' }, heroF(id) ? 'boginja' : 'bog') : null),
+      h('div', { class: 'dk-name' }, dkOrn(D.subtitle), dkTitle(ch.name)), deck ? note : null),
     h('div', { class: 'dk-stats' }, heroStats(id, st)), dkOrn('Veščine'),
-    h('div', { class: 'dk-skills' }, ch.moves.map((m, i) => { const t = i + 1, l = inRun ? st.sk[i] : hasSign(id, t) ? MAX_RANK : 0;
-      const row = [skillIcon(id, t), h('b', { style: { '--fs': Math.min(4.9, 73 / m.length).toFixed(2) + 'cqw' } }, m), inRun ? levelGems(l) : h('span', { class: 'dk-level' }, h('span', { class: 'sr-only' }, l ? 'mojstrska karta osvojena' : 'mojstrska karta še ni osvojena'), [1, 2, 3].map(n => gem(l ? 'rank-' + n : 'empty')))];
-      return h('div', { class: 'dk-skill' + (inRun && !l ? ' off' : '') }, to ? h('button', { class: 'dk-row', onclick: () => to(t) }, row) : h('div', { class: 'dk-row' }, row),
-        !to ? null : (own && stepBtn(id, t, st, { buy, to })) || h('button', { class: 'dk-buy go', tabindex: '-1', 'aria-hidden': 'true', onclick: () => to(t) }, dkUse('arrow'))); })),
+    h('div', { class: 'dk-skills' }, ch.moves.map((m, i) => { const t = i + 1, l = inRun ? st.sk[i] : 0, won = !!(deck && deck.has(t));
+      // outside a journey there are no stopnje to show
+      const row = [skillIcon(id, t), h('b', { style: { '--fs': Math.min(4.9, 73 / m.length).toFixed(2) + 'cqw' } }, m), inRun ? levelGems(l) : null];
+      const el = !deck ? h('div', { class: 'dk-row' }, row) : won ? h('button', { class: 'dk-row', 'aria-label': `${m}, mojstrska karta`, onclick: () => deck.to(t) }, row)
+        : h('button', { class: 'dk-row', 'aria-expanded': 'false', onclick: () => tell(t) }, row); rows.push(el);
+      return h('div', { class: 'dk-skill' + (inRun && !l ? ' off' : '') }, el, !deck ? null : won ? h('button', { class: 'dk-buy go', tabindex: '-1', 'aria-hidden': 'true', onclick: () => deck.to(t) }, dkUse('arrow'))
+        : deck.own ? stepBtn(id, t, st, deck.buy, x => { if (shown !== x) tell(x); }) : null); })),
     dkCorners());
+  if (deck && deck.noteAt) tell(deck.noteAt);
   return [front, storyFace(dkUse('flower', 'dk-prop'), D.subtitle, ch.name, [h('p', {}, D.bio), dkOrn('Iz pripovedk'), h('p', {}, D.lore)], id)];
 }
 // one line for the plate of a signature card: the skill at stopnja 3. *bold*, | a new line. The reviewed heroes' numbers come from their kits.
@@ -119,7 +133,7 @@ const SIGN_LINE = {
 const signLine = (id, t) => { const x = SIGN_LINE[id][t - 1], s = typeof x === 'function' ? x() : x;
   return s.split('|').map((line, i) => [i ? h('br') : null, line.split('*').map((p, k) => k % 2 ? h('b', {}, p) : p)]); };
 // how many of the hero's letters a word needs for the skill
-const lettersLine = (t, dot) => h('p', { class: 'dk-letters' }, h('span', { class: 'dk-dots', 'aria-hidden': 'true', style: { '--dot': dot } }, Array.from({ length: t }, () => h('i'))), `beseda ${LEN_INS(t)} te barve`);
+const lettersLine = (t, dot) => h('span', { class: 'dk-letters' }, h('span', { class: 'dk-dots', 'aria-hidden': 'true', style: { '--dot': dot } }, Array.from({ length: t }, () => h('i'))), `beseda ${LEN_INS(t)} te barve`);
 const dotOf = id => { const k = S.run ? HEROES.findIndex(x => x.id === id) : -1; return k >= 0 ? ownC(k) : CHARS.find(c => c.id === id).c; };
 function signFaces(id, t) {
   const ch = CHARS.find(c => c.id === id), name = ch.moves[t - 1], P = signArt(id, t), ink = { '--ink': DK_INK[t - 1] };
@@ -129,32 +143,22 @@ function signFaces(id, t) {
     h('div', { class: 'dk-art' }, P ? [h('img', { src: P.src, alt: `${name} — ${ch.name}`, draggable: 'false' }), foilEl(id, t)] : null),
     h('div', { class: 'dk-plate' }, h('span', { class: 'dk-seal', 'aria-hidden': 'true' }, skillIcon(id, t)), dkTitle(name), h('p', {}, signLine(id, t))), dkVine(), dkCorners()), back];
 }
-// a signature card not won yet: gray, without its painting; what the skill does now and what the next stopnja brings
-function signBlank(id, t, st, o) {
-  const inRun = !!(S.run && st && st.sk), l = inRun ? st.sk[t - 1] : 0, N = inRun && o.own ? nextStep(id, t, st, o.buy) : null;
-  return h('div', { class: 'dk-f blank' }, h('div', { class: 'dk-text' }, skillIcon(id, t), dkOrn('Veščina'), dkTitle(moveOf(id, t)), inRun ? levelGems(l) : null,
-    h('p', { class: 'dk-now' }, inRun ? fxText(skillNow(id, t, l || 1)) : LORE[id].skills[t - 1].text), lettersLine(t, dotOf(id)),
-    N && l ? [dkOrn(`Stopnja ${l + 1}`), h('p', { class: 'dk-then' }, fxText(skillNext(id, t, l + 1)))] : null,
-    N ? (stepBtn(id, t, st, o, true) || h('p', { class: 'dk-why' }, N.why)) : null,
-    h('p', { class: 'dk-lock' }, `Karto odkleneš s ${MAX_RANK}. stopnjo.`)), dkCorners());
-}
-
 // ---------------------------------------------------------------- the deck on the hero screens
-// The small cards on top: the hero, a line, then the three skills and the items the party carries. In the corner the
+// The small cards on top: the hero, a line, then the signature cards won and the items the party carries; a hero with no
+// other card has no row, but its place stays, so the first card won moves nothing. In the corner the
 // hero's points. A swipe, ← →, the side buttons or the small cards go through the deck; a tap on the card, Space or Obrni
 // karto turns it. Every card is the same size, so nothing on the screen moves.
 const partyRelics = id => S.run && HEROES.some(x => x.id === id) ? S.run.relics.filter(r => ITEMS[r] && COLL.art[r]) : [];
-function heroDeck(id, st, { all = false, buy = null, info = null, at = 0, onAt = null } = {}) {
-  const ch = CHARS.find(c => c.id === id), own = !!(S.run && st && st.sk && HEROES.some(x => x.id === id)), o = { buy, own, to: t => to(t) };
-  const relics = partyRelics(id), n = 4 + relics.length;
-  const open = [true, ...[1, 2, 3].map(t => signOpen(id, t, st, all)), ...relics.map(() => true)], turned = open.map(() => false);
-  let cur = clamp(at, 0, n - 1), from = null, moved = 0;
-  const slots = open.map((ok, c) => { const F = !ok ? null : c > 3 ? itemFaces(relics[c - 4]) : c ? signFaces(id, c) : heroFaces(id, st, o);
-    return h('div', { class: 'dk-slot' + (ok ? '' : ' locked') }, h('div', { class: 'dk-in' }, h('div', { class: 'dk-face' }, F ? F[0] : signBlank(id, c, st, o)), F ? h('div', { class: 'dk-face dk-back' }, F[1]) : null)); });
-  const tabs = open.map((ok, c) => { const P = c > 3 ? COLL.art[relics[c - 4]] : c ? signArt(id, c) : heroCover(id);
-    return h('button', { class: 'dk-tab' + (c > 3 ? ' item' : c ? ok ? ' sign' : ' locked' : ' hero'), role: 'tab', style: c ? null : { '--x': heroDk(id).x + '%' }, title: c > 3 ? ITEMS[relics[c - 4]].name : c ? ch.moves[c - 1] : ch.name,
-      'aria-label': c > 3 ? `${ITEMS[relics[c - 4]].name}, predmet družine` : c ? ch.moves[c - 1] + (ok ? ', mojstrska karta' : ', še zaklenjena karta') : `${ch.name}, karta junaka`, onclick: () => to(c) },
-      ok && P ? h('img', { src: P.src, alt: '', draggable: 'false' }) : skillIcon(id, c)); });
+function heroDeck(id, st, { all = false, buy = null, info = null, at = 'hero', onAt = null, noteAt = 0, onNote = null } = {}) {
+  const ch = CHARS.find(c => c.id === id), own = !!(S.run && st && st.sk && HEROES.some(x => x.id === id));
+  // the cards that exist: { key, name, label, pic, faces }
+  const cards = [{ key: 'hero', name: ch.name, label: `${ch.name}, karta junaka`, pic: heroCover(id), faces: () => heroFaces(id, st, { buy, own, noteAt, onNote, has: t => cards.some(c => c.key === 's' + t), to: t => to(cards.findIndex(c => c.key === 's' + t)) }) },
+    ...[1, 2, 3].filter(t => signOpen(id, t, st, all)).map(t => ({ key: 's' + t, cls: ' sign', name: ch.moves[t - 1], label: `${ch.moves[t - 1]}, mojstrska karta`, pic: signArt(id, t), faces: () => signFaces(id, t) })),
+    ...partyRelics(id).map(r => ({ key: r, cls: ' item', name: ITEMS[r].name, label: `${ITEMS[r].name}, predmet družine`, pic: COLL.art[r], faces: () => itemFaces(r) }))];
+  const n = cards.length, turned = cards.map(() => false);
+  let cur = Math.max(0, cards.findIndex(c => c.key === at)), from = null, moved = 0;
+  const slots = cards.map(c => { const F = c.faces(); return h('div', { class: 'dk-slot', 'data-card': c.key }, h('div', { class: 'dk-in' }, h('div', { class: 'dk-face' }, F[0]), h('div', { class: 'dk-face dk-back' }, F[1]))); });
+  const tabs = cards.map((c, i) => h('button', { class: 'dk-tab' + (c.cls || ' hero'), role: 'tab', style: i ? null : { '--x': heroDk(id).x + '%' }, title: c.name, 'aria-label': c.label, onclick: () => to(i) }, c.pic ? h('img', { src: c.pic.src, alt: '', draggable: 'false' }) : null));
   const deck = h('div', { class: 'dk-deck' }, slots);
   const pts = own ? heroPts(st) : 0;
   const purse = own ? h('div', { class: 'dk-pts' + (pts ? ' on' : ''), role: 'img', 'aria-label': `Točke veščin: ${pts}`, title: 'Točke veščin' }, h('b', {}, pts), gem('next')) : null;
@@ -171,10 +175,10 @@ function heroDeck(id, st, { all = false, buy = null, info = null, at = 0, onAt =
       e.inert = c !== cur; e.classList.toggle('cur', c === cur); e.classList.toggle('turned', turned[c]); [...e.querySelectorAll('.dk-face')].forEach((f, i) => { f.inert = !!i !== turned[c]; }); });
     tabs.forEach((b, c) => { b.setAttribute('aria-selected', String(c === cur)); b.tabIndex = c === cur ? 0 : -1; });
     foilStart();
-    prev.disabled = cur === 0; next.disabled = cur === n - 1; flip.disabled = !open[cur]; flip.setAttribute('aria-pressed', String(turned[cur]));
+    prev.disabled = cur === 0; next.disabled = cur === n - 1; flip.setAttribute('aria-pressed', String(turned[cur]));
   };
-  const to = c => { c = clamp(c, 0, n - 1); if (c !== cur) { cur = c; sfx('sel', { rate: .9 + Math.min(c, 4) * .08, vol: .5 }); if (onAt) onAt(c); const b = tabs[c], row = b.parentNode; if (row) row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); } dark(); place(); };
-  const turn = () => { if (!open[cur]) return; turned[cur] = !turned[cur]; sfx('sel', { rate: turned[cur] ? 1.2 : .8 }); dark(); place(); };
+  const to = c => { c = clamp(c, 0, n - 1); if (c !== cur) { cur = c; sfx('sel', { rate: .9 + Math.min(c, 4) * .08, vol: .5 }); if (onAt) onAt(cards[c].key); const b = tabs[c], row = b.parentNode; if (row) row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); } dark(); place(); };
+  const turn = () => { turned[cur] = !turned[cur]; sfx('sel', { rate: turned[cur] ? 1.2 : .8 }); dark(); place(); };
   // a mouse over the card tilts it and moves the light on it (Codex); a finger does not
   const dark = () => { deck.classList.remove('lit'); ['--tx', '--ty'].forEach(v => deck.style.removeProperty(v)); };
   const light = e => { if (e.pointerType !== 'mouse' || from || !bgMotion()) return; const r = slots[cur].getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -194,8 +198,8 @@ function heroDeck(id, st, { all = false, buy = null, info = null, at = 0, onAt =
   // the first placing, once the deck has its size, is not a movement
   place(); deck.classList.add('still');
   new ResizeObserver(() => { place(); requestAnimationFrame(() => deck.classList.remove('still')); }).observe(deck);
-  const row = h('div', { class: 'dk-tabs', role: 'tablist', 'aria-label': `Karte: ${ch.name}` }, tabs[0], h('i', { class: 'dk-sep', role: 'presentation' }), tabs.slice(1));
-  return { el: h('div', { class: 'hm-card' }, h('div', { class: 'dk-head' }, row, purse), deck, h('div', { class: 'hm-actions' }, prev, flip, next, info)),
+  const row = h('div', { class: 'dk-tabs', role: 'tablist', 'aria-label': `Karte: ${ch.name}` }, n > 1 ? [tabs[0], h('i', { class: 'dk-sep', role: 'presentation' }), tabs.slice(1)] : null);
+  return { el: h('div', { class: 'hm-card' }, h('div', { class: 'dk-head' }, row, purse), deck, h('div', { class: 'hm-actions' }, n > 1 ? [prev, flip, next] : flip, info)),
     key: e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) to(cur + d); else if (e.key === ' ' && !(e.target && e.target.closest && e.target.closest('.dk-buy, .dk-row'))) turn(); else return false; e.preventDefault(); return true; } };
 }
 

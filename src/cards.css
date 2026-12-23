@@ -24,15 +24,13 @@ body:has(.page.heroes) .crumbs { background: #071420; } body:has(.page.heroes) .
 
 /* the row over the deck: the hero | the skills and the items, and in the corner the points */
 .hm-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
-.dk-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(min-content, 1fr); align-items: center; gap: 8px; }
+.dk-head { min-height: 78px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(min-content, 1fr); align-items: center; gap: 8px; }
 .dk-tabs { grid-column: 2; display: flex; align-items: center; gap: 9px; padding: 7px 8px; overflow-x: auto; scrollbar-width: none; }
 .dk-tabs::-webkit-scrollbar { display: none; }
 .dk-tab { position: relative; flex: none; width: 46px; height: 64px; padding: 0; border: 2px solid #af8d51; border-radius: 7px; overflow: hidden; background: #14283a; opacity: .74; cursor: pointer; transition: opacity .2s, transform .28s, box-shadow .3s; }
 .dk-tab > img:not(.dk-prop) { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.17); transform-origin: 50% 12%; }
 .dk-tab.hero > img { object-position: var(--x, 50%) center; transform: scale(1.07); transform-origin: 50% 0; }
 .dk-tab.item > img { transform: none; }
-.dk-tab.locked { display: grid; place-items: center; border-color: #56677a; background: linear-gradient(#25394b, #101f2f); }
-.dk-tab.locked .dk-prop { width: 26px; height: 26px; filter: grayscale(1) brightness(1.15); opacity: .62; }
 .dk-tab[aria-selected="true"] { opacity: 1; border-color: #ffe9a4; transform: scale(1.09); box-shadow: 0 0 0 1px #eeba5e, 0 0 16px #fcae42a8; }
 .dk-tab:focus-visible, .dk-btn:focus-visible, .dk-buy:focus-visible, .dk-row:focus-visible { outline: 3px solid #65cbe4; outline-offset: 2px; }
 .dk-sep { flex: none; width: 2px; height: 56px; margin: 0 5px; border-radius: 2px; background: linear-gradient(#dcb06300, #ffd98a 18% 82%, #dcb06300); }
@@ -79,6 +77,9 @@ body:has(.page.heroes) .crumbs { background: #071420; } body:has(.page.heroes) .
 /* the hero's card */
 .dk-pic { flex: 1 1 0; min-height: 0; margin: 3.85cqw 3.8cqw 0; overflow: hidden; background: #96552e; }
 .dk-pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% top; }
+/* a god's card says so: the purple tag of the road (.godtag, src/game.css), larger, on the painting's lower edge */
+.dk-hero .dk-pic { position: relative; }
+.dk-god { position: absolute; left: 50%; bottom: 1.8cqw; transform: translateX(-50%); margin: 0; padding: .7cqw 3.6cqw 1.1cqw; font: 700 max(13px, 4cqw)/1.2 system-ui, sans-serif; box-shadow: 0 0 0 .5cqw #3a2360, 0 .8cqw 1.8cqw #1a0d30aa; }
 .dk-name { position: relative; flex: none; margin: 0 2cqw; height: 18.5cqw; display: flex; flex-direction: column; justify-content: center; gap: .7cqw; color: #fff0c4; text-shadow: 0 .55cqw #581b10; background: linear-gradient(90deg, #6e1d16, #aa3323 25%, #962519 70%, #68190f);
   box-shadow: 0 0 0 .4cqw #5e210f, inset 0 0 0 .5cqw #ffce74, inset 0 0 0 1.2cqw #711f16, inset 0 0 0 1.45cqw #d79146, 0 .8cqw 1cqw #732e1244; }
 .dk-name .dk-orn { color: #ffda8b; letter-spacing: .16em; }
@@ -93,16 +94,23 @@ body:has(.page.heroes) .crumbs { background: #071420; } body:has(.page.heroes) .
 button.dk-row { cursor: pointer; } .dk-row .dk-prop { width: 7.6cqw; height: 7.6cqw; }
 .dk-row b { font: 700 var(--fs, 4.9cqw)/1.1 var(--dk-head); letter-spacing: -.02em; white-space: nowrap; }
 .dk-level { display: inline-flex; align-items: center; gap: .6cqw; } .dk-row .dk-level { margin-left: auto; }
-.dk-level .dk-gem { width: 4.9cqw; height: 4.9cqw; }
+.dk-level .dk-gem { width: 4.9cqw; height: 4.9cqw; } .dk-level .g-empty { opacity: .38; }   /* the stopnje reached stand out */
 .dk-skill.off .dk-row > :is(.dk-prop, b) { opacity: .58; }
 @media (hover: hover) { button.dk-row:hover b { color: #963820; } }
+/* what a skill does: a note on parchment over the painting and the name */
+.dk-over { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.dk-note { position: absolute; inset: 3.85cqw 3.8cqw 0; z-index: 1; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2cqw; padding: 5cqw 6cqw 3cqw; border: 0; background: radial-gradient(#fff4d5, #f1cc8c); color: #461e11; font: 500 max(12.5px, 4.2cqw)/1.28 var(--dk-serif); text-align: center; cursor: pointer; animation: dkNote .18s ease-out; }
+.dk-note[hidden] { display: none; } @keyframes dkNote { from { opacity: 0; } }
+.dk-note:focus-visible { outline: 3px solid #65cbe4; outline-offset: -4px; }
+.dk-nh { display: grid; justify-items: center; gap: 1.2cqw; font: 700 6cqw/1.1 var(--dk-head); color: #83291f; }
+.dk-then { padding-top: 2cqw; border-top: 1px solid #a3693780; } .dk-then b, .dk-why { color: #83291f; } .dk-why { font-style: italic; }
+button.dk-row[aria-expanded="true"] b { color: #963820; }
 /* the price of the next stopnja, one or two diamonds: a button */
 .dk-buy { flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 15.4cqw; height: 10.8cqw; min-height: 36px; padding: 0 1.4cqw; border: 1px solid #b08a56; border-radius: 2.4cqw; background: #f6dfae; color: #82351b; cursor: pointer; touch-action: manipulation; }
 .dk-cost { display: inline-flex; gap: .5cqw; } .dk-buy .dk-gem { width: 5.9cqw; height: 5.9cqw; } .dk-buy:not(.on) .dk-gem { filter: grayscale(1); opacity: .5; }
 .dk-buy.on { border: 1.5px solid #1f4a34; background: linear-gradient(#fff3c4, #f0bd55); box-shadow: 0 .7cqw 0 #8a5a1c, 0 1cqw 1.6cqw #6b3a1255; }
 .dk-buy.go { border-color: transparent; background: none; } .dk-buy .dk-ic { width: 4.4cqw; height: 4.4cqw; stroke-width: 2.5; }
 @media (hover: hover) { .dk-buy.on:hover { background: linear-gradient(#fffbe2, #ffd074); } .dk-buy.go:hover { background: #a2521812; } }
-.dk-buy.wide { height: 12.5cqw; min-height: 44px; padding: 0 5cqw; gap: 2.4cqw; font: 700 5cqw var(--dk-head); color: #41241c; }
 
 /* a signature card: the whole painting in a rim of moving gold, the skill on a plate in its own colour */
 .dk-f.sign { background: linear-gradient(125deg, #8e5220, #fff7af 12%, #cb8625 30%, #fff5b4 44%, #9c5815 70%, #ffda71 80%, #ffc567); background-size: 230% 160%; animation: dkGilt 5s ease-in-out infinite alternate; box-shadow: 0 12px 30px #0306099c, 0 0 26px #ffbc5170; }
@@ -118,22 +126,16 @@ button.dk-row { cursor: pointer; } .dk-row .dk-prop { width: 7.6cqw; height: 7.6
 .dk-seal { position: absolute; left: 50%; top: 0; transform: translate(-50%, -52%); display: grid; place-items: center; width: 13cqw; height: 13cqw; border: .5cqw solid #612f13; border-radius: 50%; background: radial-gradient(#fff4c4 15%, #f7d58a 65%, #ad651d); box-shadow: 0 0 0 .65cqw var(--ink), 0 0 0 1.15cqw #ffd478, 0 0 0 1.45cqw #603413, 0 1cqw 2cqw #351909bb; }
 .dk-seal .dk-prop { width: 9.2cqw; height: 9.2cqw; }
 
-/* the reverse, and the face of a card not won yet */
+/* the reverse */
 .dk-text { position: absolute; inset: 4cqw; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.2cqw; padding: 4cqw 6cqw; border-radius: 1cqw; }
 .dk-text > * { flex-shrink: 0; } .dk-text > .dk-prop, .dk-text > svg.dk-prop { width: 15cqw; height: 15cqw; }
 .dk-text .dk-title { color: var(--ink); } .dk-text p { font: 500 max(12.5px, 4.5cqw)/1.32 var(--dk-serif); }
 .dk-story .dk-text { background: radial-gradient(#fff4d5, #eec681); }
 .dk-auto { width: 42cqw; height: 11cqw; color: var(--ink); }
 .dk-auto.signed { width: auto; height: auto; font: italic var(--fs)/1.25 "Snell Roundhand", "Apple Chancery", "Segoe Script", cursive; transform: rotate(-5deg); border-bottom: .36cqw solid; border-radius: 40% 0; white-space: nowrap; }
-.dk-text .dk-letters { display: inline-flex; align-items: center; gap: 1.6cqw; font: 600 max(11px, 3.1cqw)/1.2 system-ui, sans-serif; color: #7a4a2c; }
+.dk-letters { display: inline-flex; align-items: center; gap: 1.6cqw; font: 600 max(11px, 3.1cqw)/1.2 system-ui, sans-serif; color: #7a4a2c; }
 .dk-dots { display: inline-flex; gap: .7cqw; } .dk-dots i { width: 2.7cqw; height: 2.7cqw; border-radius: .7cqw; background: var(--dot); box-shadow: 0 0 0 1px rgba(39,29,21,.4); }
 .dk-f img.fxi { height: 1.15em; width: auto; vertical-align: -.2em; }
-.dk-f.blank { --ink: #f0e3c4; color: #dfe5ea; background: linear-gradient(160deg, #3a4a5a, #1a2836); box-shadow: 0 0 0 1px #0c1620, 0 10px 24px #02070db0; }
-.dk-f.blank::after { box-shadow: inset 0 0 0 .6cqw #1d2935, inset 0 0 0 1.15cqw #a7b1ba, inset 0 0 0 2.45cqw #44525f, inset 0 0 0 2.95cqw #1d2935, inset 0 0 0 3.45cqw #8f9aa4, inset 0 0 0 3.9cqw #26333f; }
-.dk-f.blank .dk-flower { filter: grayscale(1) brightness(.95); } .dk-f.blank .dk-text > .dk-prop { filter: grayscale(.85) brightness(1.12); }
-.dk-f.blank .dk-orn { color: #c9b27c; } .dk-f.blank .dk-letters, .dk-f.blank .dk-lock { color: #b4bfc9; } .dk-f.blank .dk-dots i { box-shadow: 0 0 0 1px rgba(255,255,255,.35); }
-.dk-f.blank .dk-level .dk-gem { width: 6cqw; height: 6cqw; }
-.dk-text .dk-why { font-style: italic; color: #f0d79f; } .dk-text .dk-lock { font: 600 max(11px, 3.1cqw)/1.3 system-ui, sans-serif; }
 
 /* opponents and items: the plate and the headings in the colour of their kind */
 .dk-f.coll { --ink: #562840; } .dk-f.coll.relic { --ink: #72431c; } .dk-f.coll.heal { --ink: #35572d; } .dk-f.coll.use { --ink: #17594d; } .dk-f.coll.poison { --ink: #492c5a; }
@@ -171,14 +173,14 @@ button.dk-row { cursor: pointer; } .dk-row .dk-prop { width: 7.6cqw; height: 7.6
 .colltile.locked > i { display: grid; place-items: center; border-color: #56677a; font: 700 30px var(--dk-serif); background: #1b2c3c; color: #7f92a3; }
 .pickcard.pic.on, button.colltile:hover, button.pickcard.pic:hover { border-color: #ffe19b; box-shadow: 0 0 0 1px #ffcf6e, 0 0 18px #ffad4266; background: linear-gradient(#2c4050, #0a1726); }
 .colltile:focus-visible, .foepic:focus-visible, .herogrid button.pickcard.pic:focus-visible { outline: 3px solid #65cbe4; outline-offset: 2px; }
-.pc-signs { display: flex; justify-content: center; gap: 7px; } .pickcard.pic .pc-signs i { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid #ac7236; border-radius: 50%; background: #ffe2a8; }
-.pc-signs .dk-prop { width: 19px; height: 19px; } .pc-signs i:not(.on) { filter: grayscale(1); opacity: .45; }
+.pc-signs { display: flex; justify-content: center; gap: 7px; min-height: 26px; } .pickcard.pic .pc-signs i { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid #ac7236; border-radius: 50%; background: #ffe2a8; }
+.pc-signs .dk-prop { width: 19px; height: 19px; }
 .heroes .herogrid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; } .herogrid .pickcard.locked { background: linear-gradient(#25394b, #101f2f); border-color: #56677a; align-content: center; }
 .foepic { align-self: start; padding: 0; border: 1px solid #b98c48; border-radius: 10px; overflow: hidden; background: none; cursor: pointer; } .foepic img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 .gboards > .colltile { max-width: 240px; } .gboard.skill .sc-open img { aspect-ratio: 2 / 3; }
 .sk-more { margin-top: 14px; display: grid; gap: 8px; } .sk-more h3 { margin: 0; } .sk-more img { width: 100%; border-radius: 10px; border: 1px solid #b98c48; } .sk-more p { margin: 0; font-size: 14px; line-height: 1.45; }
 
 @media (max-width: 760px) { .dk-tabs { gap: 7px; } .dk-head { gap: 4px; } }
-body.mobile .dk-tab { width: 38px; height: 53px; } body.mobile .dk-sep { height: 48px; margin: 0 2px; } body.mobile .dk-tabs { gap: 7px; padding: 5px 5px; } body.mobile .hm-card { gap: 8px; }
+body.mobile .dk-tab { width: 38px; height: 53px; } body.mobile .dk-sep { height: 48px; margin: 0 2px; } body.mobile .dk-tabs { gap: 7px; padding: 5px 5px; } body.mobile .hm-card { gap: 8px; } body.mobile .dk-head { min-height: 63px; }
 body.mobile .dk-pts { min-height: 36px; padding: 0 9px 0 11px; font-size: 17px; } body.mobile .dk-pts .dk-gem { width: 18px; height: 18px; } body.mobile .hm-actions { gap: 8px; } body.mobile .dk-btn { padding: 0 16px; font-size: 15px; } body.mobile .dk-go { padding: 0; }
-@media (prefers-reduced-motion: reduce) { .dk-slot, .dk-in, .dk-tab { transition: none; } .dk-f.sign { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dk-slot, .dk-in, .dk-tab { transition: none; } .dk-f.sign, .dk-note { animation: none; } }

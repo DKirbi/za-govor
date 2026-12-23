@@ -74,9 +74,10 @@ run(async () => {
   check(back.a === 'false,true' && back.b === 'true,false' && back.left === 0, 'Obrni karto turns the hero\'s card; the side turned away takes no focus', JSON.stringify(back));
   const full = await page.evaluate(() => { const Z = window.__ZG, bad = [], front = s => [...document.querySelectorAll(s)];
     Z.CHARS.forEach(c => { Z.go('hero', { kind: 'codex', ids: [c.id], sel: 0, next: () => {} });
-      if (front('.dk-slot.locked .dk-now').filter(p => p.textContent).length + front('.dk-slot .dk-plate p').filter(p => p.textContent).length !== 3 || document.querySelectorAll('.dk-face.dk-back')[0].querySelectorAll('.dk-text p').length !== 2) bad.push(c.id); });
+      const texts = front('.dk-row[aria-expanded]').filter(r => { r.click(); const ok = !!document.querySelector('.dk-note .dk-now').textContent; r.click(); return ok; }).length;
+      if (texts + front('.dk-slot .dk-plate p').filter(p => p.textContent).length !== 3 || document.querySelectorAll('.dk-face.dk-back')[0].querySelectorAll('.dk-text p').length !== 2) bad.push(c.id); });
     return { n: Z.CHARS.length, bad }; });
-  check(full.n === 15 && !full.bad.length, 'all fifteen heroes have three skill texts and the folklore on their cards', JSON.stringify(full));
+  check(full.n === 15 && !full.bad.length, 'all fifteen heroes have three skill texts and the folklore on their card', JSON.stringify(full));
   await page.evaluate(() => { const Z = window.__ZG; Z.go('hero', { kind: 'after', ids: Z.HEROES.map(x => x.id), sel: 1, next: () => {}, nextLabel: 'Na pot ' }); }); await sleep(100);
   // on the road a hero's place under the scene opens their card; back returns to the same stop (Game Director, 22 Dec 2026)
   const look = await page.evaluate(async () => { const Z = window.__ZG, S = Z.S, wait = ms => new Promise(r => setTimeout(r, ms)), cell = k => document.querySelectorAll('.tv-heroes button.tv-hero')[k], out = {};

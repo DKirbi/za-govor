@@ -394,8 +394,8 @@ function renderHeroes() {
         ? h('button', { class: 'pickcard pic', style: { '--c': c.c },
           onclick: () => go('hero', { kind: 'codex', ids: [c.id], crumb: 'Nazaj na junake', next: () => go('heroes'), nextLabel: 'Nazaj na junake ' }) },
           h('img', { src: heroCover(c.id).src, alt: '', loading: 'lazy' }), h('b', {}, c.name),
-          // the hero's three signature cards: lit once won
-          h('span', { class: 'pc-signs' }, [1, 2, 3].map(t => h('i', { class: hasSign(c.id, t) ? 'on' : '', title: c.moves[t - 1] }, skillIcon(c.id, t)))))
+          // the signature cards won with the hero; the others stay a surprise
+          h('span', { class: 'pc-signs' }, [1, 2, 3].filter(t => hasSign(c.id, t)).map(t => h('i', { title: c.moves[t - 1] }, skillIcon(c.id, t)))))
         : h('div', { class: 'pickcard locked', title: 'Še neznan: srečaš ga na poti' },
           h('i', { class: 'shade', style: { 'background-image': `url(${SPRITES[c.id]})` } }), h('b', {}, '???'), h('span', {}, 'še neznan')))))),
     nasprotniki: foesSection(),

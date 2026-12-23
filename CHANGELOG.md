@@ -46,11 +46,16 @@ the plain card layout of 0.45.0; this version brings in the design itself.
   it does on a coloured plate; parchment backs; opponents and items; the night over the village behind them. The full-screen
   cards, *Junaki*, *Nasprotniki* and *Predmeti* follow.
 - **Veščine:** the hero's points are the **diamonds in the corner**. Each skill shows its stopnja in golden diamonds and, in
-  place of the arrow, a **button with the price**: one green diamond, two for stopnja 3. A step that cannot be bought leads to
-  the skill's card, which says why. Points are still spent only at a well or a signpost.
-- **A skill's own card,** gray until stopnja 3, says what the skill does now and what the next stopnja changes, and sells it
-  too. At stopnja 3 it turns into the signature card.
-- **The row over the deck:** the hero, a line, the three skills, then a card for each **item** (relic) the party carries.
+  place of the arrow, a **button with the price**: one green diamond, two for stopnja 3. Points are still spent only at a well
+  or a signpost.
+- **What a skill does** now and what the next stopnja changes is a note over the hero's painting: a tap on the skill's name
+  opens it, and so does a price that cannot be paid, with the reason.
+- **Signature cards are a surprise:** until its skill is at stopnja 3 a card is not in the deck at all, and nothing there
+  hints at it (supersedes the gray cards of 22 Dec). Then it joins the deck, on top.
+- **The row over the deck:** the hero, a line, the signature cards won, then a card for each **item** (relic) the party
+  carries. A hero with no other card has no row and no side buttons; the card stands in the same place.
+- **Gods:** the hero's card of a god carries the purple tag of the road, *bog* or *boginja*. Empty diamonds are fainter, so the stopnje reached
+  stand out.
 - **Numbers come from the game,** not from the prototype: the plates read the reviewed heroes' kits. The words of folklore are
   in `data/deck.json`.
 - **Junaki → Več o junaku** (it was *Vse stopnje*) also keeps the story painting and the *Zanimivosti* that stood on the back.
