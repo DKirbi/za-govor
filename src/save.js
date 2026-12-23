@@ -57,6 +57,8 @@ function loadSave() {
     for (let i = 0; pool > 0 && i < 64; i++) { s.heroes[i % s.heroes.length].pts++; pool--; }
     delete S.run.pxp; delete S.run.plvl; delete S.run.pts;
   }
+  // a save from before 0.49.0 (a level took fewer XP): every hero keeps their level, from the start of it on the new curve
+  s.heroes.forEach(st => { st.xp = Math.max(st.xp || 0, LV_XP[clamp(st.lvl || 1, 1, MAX_LV) - 1]); });
   HEROES.length = 0; s.party.forEach(id => HEROES.push(ROSTER[id]));
   S.heroes = s.heroes.map(st => ({ ...st, leveled: false })); S.lastHero = 0; S.meterBonus = 0;
   return true;

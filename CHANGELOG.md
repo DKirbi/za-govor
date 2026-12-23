@@ -36,6 +36,17 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.49.0 — 23 Dec 2026 · zaprta alfa · Enemies as tough as the party that meets them
+
+Branch `feat/enemy-health-from-party`, on top of 0.48.0. Game Director, 23 Dec 2026. Numbers: `docs/progression-design.md` §4f.
+
+- **Enemy health follows the party:** the whole party's full health plus a flat number that grows by region, split among the
+  enemies of the battle. Bosses and gods are unchanged.
+- **Battles last:** 7 to 10 words for a typical player on Malček (4 to 7 before); one or two words almost never end one.
+- **Malček is a bit harder:** 41 % of simulated journeys won (57 % before). Enemies hit softer, because battles are longer.
+- **Levels ask for more XP,** since XP is damage dealt; heroes level at about the same pace as before. A saved journey keeps
+  its levels.
+
 ## 0.48.0 — 23 Dec 2026 · zaprta alfa · One width, bigger letters, a sepia light mode
 
 Branch `feat/one-width-light-mode`. Game Director, 23 Dec 2026.

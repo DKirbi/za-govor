@@ -445,7 +445,7 @@ const HERO_HP = { krpan: 36, jurij: 26, kurent: 30, matjaz: 34, kresnik: 28, era
 // party curve (the party went up a level nearly every battle). Points are spent only at wells and at the signpost
 // at a region's end (screen "Veščine", src/skills.js), and the skills are only shown there.
 // Curve from the road simulations of 20 Nov (docs/progression-design.md §4c; the simulator: tools/sim/).
-const MAX_LV = 9, LV_XP = [0, 70, 180, 360, 640, 1000, 1500, 2200, 3100], PTS_PER_LV = 1;
+const MAX_LV = 9, LV_XP = [0, 130, 340, 690, 1220, 1900, 2850, 4200, 5900], PTS_PER_LV = 1;
 const lvHp = lvl => 1 + 0.08 * (lvl - 1), lvAtk = lvl => 1 + 0.04 * (lvl - 1), lvLong = lvl => 0.0125 * (lvl - 1);
 // reviewed heroes (src/progression.js): Ajdovska deklica gains a little more health per level (TEST: +10 % for +8 %),
 // Kurent never less than +1 a level
@@ -855,21 +855,35 @@ let B = null;          // current battle
 const UI = {};         // DOM refs for the battle screen
 
 const OWN_SHARE = [0, 0.3, 0.46, 0.56, 0.62];   // share of coloured tiles by party size
-// Balance D: ordinary enemies grow by region (sc, data/world.json → balance); bosses and the Lintvern's wyverns keep
-// their own numbers. Znanje scales health (Ptuj, the tutorial, is the same on every Znanje), and on Knjižni molj
-// enemies also grow tougher and quicker region by region (steep). A strong enemy (Silni …) has more of both.
+// Balance D: ordinary enemies' attack grows by region (sc, data/world.json → balance); bosses and the Lintvern's wyverns
+// keep their own numbers. On Knjižni molj enemies also grow quicker region by region (steep). A strong enemy (Silni …)
+// has more health and attack.
+// How much health the enemies of a journey's battle have together (Game Director, 23 Dec 2026): a share of the party's
+// full health (every hero's, the fallen too) and a flat number that grows with the region; each enemy gets its part by
+// its kind (a škrat less than a volkodlak). So the road follows the party that walks it, and a battle takes at least
+// about five words (data/world.json → balance.pool, by Znanje; tuned with tools/sim). Bosses and gods keep their own
+// health; the helpers beside a boss share `helpers` of the pool. Alatir's extra health does not make enemies tougher.
+const partyFull = () => S.heroes.reduce((a, st) => a + Math.round(baseHpAt(st.id, st.lvl)), 0);
+function foePool() {
+  const P = WORLD.balance.pool, K = P[S.know] || P.malcek, ri = S.run ? S.run.ri : 0;
+  return K.party * partyFull() + K.flat[0] + K.flat[1] * ri;
+}
+// the scale of a battle for makeEnemy: the region's (regionScale), the pool, and the parts it is cut into
+function battleScale(sc, keys) {
+  if (!S.run || !sc) return sc;
+  const part = k => ENEMIES[k].boss || ENEMIES[k].fixed ? 0 : ENEMIES[k].hp, all = keys.reduce((a, k) => a + part(k), 0);
+  return { ...sc, pool: foePool() * (keys.some(k => ENEMIES[k].boss) ? WORLD.balance.pool.helpers : 1), parts: all };
+}
 function makeEnemy(key, i, sc, strong) {
   const t = ENEMIES[key], run = S.run, ri = run ? run.ri : 0, own = t.boss || t.fixed;
   const s = own ? null : sc, el = strong && !own ? (WORLD.balance || {}).strong : null;
   const steep = run && !t.boss ? (((WORLD.balance || {}).steep || {})[S.know] || [0, 0]) : [0, 0], last = WORLD.regions.length - 1;
   const tier = !run ? 1 : ri === 0 ? DIFFS.lahka.foeHp : DIFF().foeHp, slow = 1 - steep[1] * ri / last;
   const base = run && t.hpBy ? t.hpBy[LV().diff] || t.hp : t.hp;
-  // a Znanje's own health by region on top of the shared curve (29 Nov 2026, balance.know): Učenjak and Knjižni molj met
-  // Ptuj's and Peca's enemies with Malček's numbers, and they fell to two or three short words
-  const kn = s && run ? (((WORLD.balance || {}).know || {})[S.know] || [])[ri] || 1 : 1;
-  const hp = Math.round(base * (s ? s.hp : 1) * tier * kn * (1 + steep[0] * ri / last) * (el ? el.hp : 1));
+  // an ordinary enemy of a journey: its part of the battle's health (battleScale); alone if the battle is not given
+  const hp = Math.max(1, Math.round((s && run ? (s.pool != null ? s.pool : foePool()) * base / (s.parts || base) : base * tier * (1 + steep[0] * ri / last)) * (el ? el.hp : 1)));
   const name = el ? (t.f ? 'Silna ' : 'Silni ') + t.name[0].toLowerCase() + t.name.slice(1) : t.name;
-  const atk = Math.round(t.atk * (s ? s.atk : 1) * (el ? el.atk : 1));
+  const atk = Math.max(1, Math.round(t.atk * (s ? s.atk : 1) * (s && run ? (WORLD.balance.pool[S.know] || {}).atk || 1 : 1) * (el ? el.atk : 1)));
   return { key, i, ...t, name, strong: !!el, lvl: run ? run.ri + 1 : 1, atk, atkBase: atk, speed: t.speed * slow, calmStep: t.calmStep / slow,
     pattern: t.pattern.slice(), maxHp: hp, hp, charge: Math.random() * 0.25, step: 0,
     stunUntil: 0, stunWords: 0, burn: null, burnAcc: 0, burnTurns: 0, burnPer: 0, phase2on: false, el: null };
@@ -878,7 +892,7 @@ function newTile() {
   return { ch: BAG[rnd(BAG.length)], owner: Math.random() < OWN_SHARE[HEROES.length] ? rnd(HEROES.length) : -1, lockUntil: 0, lockWords: 0, flood: false, pop: true };
 }
 function startBattle(node) {
-  const def = node.battle;
+  const def = { ...node.battle, scale: battleScale(node.battle.scale, node.battle.enemies) };
   B = S.battle = {
     node, def, enemies: def.enemies.slice(0, FOE_SLOTS).map((k, i) => makeEnemy(k, i, def.scale, i === def.strong)),
     queue: def.enemies.slice(FOE_SLOTS).map((k, j) => ({ key: k, strong: j + FOE_SLOTS === def.strong })), target: 0, grid: [], path: [], typed: '', nopath: false,

@@ -192,7 +192,7 @@ On knjižni molj only a healer's skill or *Mrtva voda* during the battle (or a b
 
 ## 4. Levels, skill points and skills (16 Nov — reviewed-hero testing scope)
 
-- **Levels 1–9.** *Since v0.17.0 (balance E, §4c) every hero levels on their own at 0, 70, 180, 360, 640, 1000, 1500, 2200 and 3100 XP, with **one point of their own** a level; v0.13.0–0.16.0 the party levelled together at 0, 45, 110, 220, 360, 540, 760, 1020 and 1350 XP with three shared points a level (§4b).* Each level adds 8 % health and 4 % attack, a little extra attack for long words (up to +10 % per letter beyond the fourth at level 9), and **heals the hero fully** (v0.11.0). Until v0.12.0 each hero levelled alone at 0, 60, 140, 240, 360, 500, 660, 840 and 1050 XP with one point a level.
+- **Levels 1–9.** *Since v0.17.0 (balance E, §4c) every hero levels on their own (since v0.49.0, §4f, at 0, 130, 340, 690, 1220, 1900, 2850, 4200 and 5900 XP; before at 0, 70, 180, 360, 640, 1000, 1500, 2200 and 3100), with **one point of their own** a level; v0.13.0–0.16.0 the party levelled together at 0, 45, 110, 220, 360, 540, 760, 1020 and 1350 XP with three shared points a level (§4b).* Each level adds 8 % health and 4 % attack, a little extra attack for long words (up to +10 % per letter beyond the fourth at level 9), and **heals the hero fully** (v0.11.0). Until v0.12.0 each hero levelled alone at 0, 60, 140, 240, 360, 500, 660, 840 and 1050 XP with one point a level.
 - **Skill trigger remains based on the hero's own letters in the submitted word**, not total word length: one, two or three of that hero's letters selects skill 1, 2 or 3. *Since v0.13.0 a reviewed hero fires every skill they know up to that number, each at its own rank (§4b); the rest of this bullet holds for heroes whose reviews are pending.* If the selected skill is not yet known, the strongest known skill below it is used, with +15 % power for every letter beyond the selected skill's threshold. Skill 1 is known from the start.
 - **Reviewed heroes — character-specific skill progression for testing:** skill 2 and skill 3 are learned in order, one skill point each. Every learned skill can then be upgraded through its documented ranks (rank 1 → 2 → 3): one skill point for rank 2, **two for rank 3** (Game Director, 22 Dec 2026). The rank values and effects come from that hero's reviewed character specification. **Do not apply the old generic `RANK_POW`, `RANK_DUR` or `SKILL_UPS` bonuses on top of those values** unless a character specification explicitly says so. The reviewed rank 1–3 definitions are the source of truth for what each skill does at each rank.
 - **Heroes whose character reviews are still pending:** they continue to gain levels and receive the normal health and attack increases above. Their existing attacks remain flat for now: no skill-point upgrades, rank scaling, or additional skill effects. Do not redesign or rebalance their existing attacks as part of this testing pass.
@@ -442,6 +442,44 @@ measured before the gods were evened, 30 Nov, with Učenjak ×0.88 and Knjižni 
    retuning on them.
 6. Unchanged caveats: the bot never uses Razkrij, hints, proposals or starter words, and plays crossword and wheel
    entries at word pace.
+
+## 4f. Enemy health follows the party (23 Dec 2026, v0.49.0)
+**Decided by the Game Director (23 Dec) — CONFIRMED:** Malček needs to be a bit harder and its enemies need more health;
+the difficulty rises with the full health of the whole party plus a flat number by region, and the enemies get their
+parts of it; stronger heroes still take bigger chunks, but no battle should be over in a word or two: at least five.
+
+**Built** (`foePool`, `battleScale`, `makeEnemy` in `src/game.js`; `balance.pool` in `data/world.json`):
+
+> health of all enemies of a battle = `party` × the party's full health + `flat[0]` + `flat[1]` × region (Ptuj 0 … Ljubljanica 8)
+
+| Znanje | party | flat | attack |
+| --- | --- | --- | --- |
+| Malček | 1.0 | 34 + 38 a region | ×0.68 |
+| Učenjak | 1.05 | 36 + 40 a region | ×0.65 |
+| Knjižni molj | 1.2 | 36 + 50 a region | ×0.78 |
+
+- Each enemy gets its part by its own health in `ENEMIES` (a Volkodlak more than a Vešča). A strong enemy (Silni …) has ×1.6 of its part on top.
+- The fallen count too. Alatir's extra health does not, so the relic stays a gain.
+- Enemy attacks are softer because battles last longer; Ptuj's attack is ×0.8.
+- Bosses, gods and the wyverns keep their numbers. The vile beside Povodni mož share 42 % of the pool (about as before).
+- **Levels** at 130 / 340 / 690 / 1220 / 1900 / 2850 / 4200 / 5900 XP (were 70 … 3100). XP is damage dealt, so without this
+  tougher enemies would level the party faster, and a stronger party would meet tougher enemies again. Heroes reach a region
+  at about the level they did before. A saved journey keeps its levels.
+- This replaces the health lists of §4c–§4e (`balance.hp`, `balance.know`); their attack curve stays.
+
+**Simulated** (`tools/sim`, words on the mesh in ordinary battles won, without zagovor entries):
+
+| | words a battle, before → now | under 5 words | under 3 words | journeys won |
+| --- | --- | --- | --- | --- |
+| Malček, a word every 10 s | 3.9–6.6 → 6.5–10.2 | 21–70 % → 2–19 % | 3–24 % → 0–1 % | 57 % ±13 → **41 % ±8** |
+| Učenjak, 8 s | 4.0–7.9 → 6.7–10.3 | 3–63 % → 2–18 % | 0–25 % → 0–1 % | 30 % ±12 → **35 % ±9** |
+| Knjižni molj, 6 s | 4.3–9.7 → 6.8–11.1 | 0–61 % → 1–16 % | 0–16 % → 0–2 % | 25 % ±11 → **24 % ±8** |
+| Malček, a strong player (7 s, words of 4–7 letters) | 2.7–4.8 → 5.2–6.9 | 43–90 % → 11–33 % | 9–47 % → 0–5 % | 100 % → 100 % |
+
+A Malček journey has about 56 minutes of battle (33 before).
+
+**OPEN — a guaranteed five words.** Health alone cannot promise it: a strong player's long words still end some early
+battles in three or four. A cap (one word takes at most a fifth of a battle's health) would. Not built.
 
 ## 5. Roster — all playable
 | | Hero | Health | What they do | Moves (1 → 3 tiles) |
