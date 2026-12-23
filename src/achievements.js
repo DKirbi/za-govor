@@ -5,12 +5,19 @@
 // The profile (localStorage zg-dosezki) survives new journeys; only Ponastavi in Nastavitve clears it.
 //   counters  lifetime numbers (words, len6, foe:volkodlak, chests …)   sets  ids seen (foeTypes, godsBeaten, knowsWon …)
 //   words     the base forms already used (LEMMA), for the unique-word goals
-//   unlocked  {achievement id: time}   cards.skill {"krpan:1": time}   cards.story {krpan: time}   cards.rival {"perun-veles": time}
+//   unlocked  {achievement id: time}   cards.sign {"krpan:1": time}   cards.story {krpan: time}   cards.rival {"perun-veles": time}
 //   seen      first encounters whose card has flashed in: seen.hero {krpan: time}, seen.foe (enemies, still to come)
+//   (a profile from before 0.45.0 may also hold cards.skill, the skill cards of the old first-use rule: no longer read)
 // Nothing counts in test mode or outside a journey (practice battles): achOn().
 const ACH = (() => { try { return JSON.parse($('#achdata').textContent); } catch (e) { return { achievements: [], groups: [] }; } })();
+// Every signature card (src/cards.js) is an achievement: a hero's skill raised to stopnja 3 on a journey for the first time
+// (Game Director, 22 Dec 2026). Three for each hero, made here from the heroes' own skills, so a renamed skill needs no
+// second edit. PROPOSED: all of them srebrna, since each asks for the same.
+const skillCardKey = (id, tier) => `${id}:${tier}`, signAchId = (id, t) => `mojstrska-${id}-${t}`;
+CHARS.forEach(c => c.moves.forEach((m, i) => ACH.achievements.push({ id: signAchId(c.id, i + 1), title: m, text: `${c.name}: na poti dvigni veščino ${m} na 3. stopnjo.`,
+  group: 'Mojstrske karte', tier: 'srebrna', rule: { event: 'skillMastered', hero: c.id, skill: i + 1 }, sign: [c.id, i + 1], icon: (BGX.signCards[`${c.id}:${i + 1}`] || BGX.cards[`${c.id}:${i + 1}`] || {}).src || null })));
 const ACH_KEY = 'zg-dosezki', ACH_WORDS_MAX = 5000;   // enough for Tisoč obrazov with room; the list stays a few tens of KB
-const achBlank = () => ({ v: 1, counters: {}, sets: {}, words: [], unlocked: {}, cards: { skill: {}, story: {}, rival: {} }, seen: { hero: {}, foe: {} } });
+const achBlank = () => ({ v: 1, counters: {}, sets: {}, words: [], unlocked: {}, cards: { sign: {}, story: {}, rival: {} }, seen: { hero: {}, foe: {} } });
 // a card achievement: a story card (Zgodbe, a hero's) or a duel card (Spopadi, ally-rival: Spopad bogov, 30 Nov 2026)
 const achCardKind = a => a.card ? (a.group === 'Zgodbe' ? 'story' : a.group === 'Spopadi' ? 'rival' : null) : null;
 const achDuelLine = a => `${GOD[a.rule.ally].name} proti ${GOD[a.rule.rival].to}`;
@@ -179,35 +186,22 @@ function achJourneyWon() {
 // the party's size through the journey (for Sam na poti)
 function achParty() { if (S.run) S.run.achMaxParty = Math.max(S.run.achMaxParty || 0, HEROES.length); }
 
-// ---------------------------------------------------------------- skill cards: Codex's painting of each skill, collected on
-// real journeys (practice battles and test mode do not count)
-const skillCardKey = (id, tier) => `${id}:${tier}`;
-const hasSkillCard = (id, tier) => !!ACHP.cards.skill[skillCardKey(id, tier)];
 // ---------------------------------------------------------------- first encounters: a card flashes in, once ever
-// Game Director, 8 Dec 2026 (supersedes 28 Nov: a skill's card when the skill is learned, the first skill's card when a
-// hero starts or joins a journey; and, with it, 25 Nov's "a card waits for the battle's end"):
+// Game Director, 8 and 22 Dec 2026:
 //  - a hero's card the first time the hero comes into the party: the starter as a journey begins (newRun), a hero who
 //    joins on the road or at a shrine (joinHero);
-//  - a skill's card the first time the skill fires in a journey battle (heroAct): that is when the card is collected.
-//    It comes a moment after the blow (ENC_BEAT), so the strike is seen first.
-// While a card is up the whole game holds (G.card, src/playtest.js): every clock, the delayed blows, the walk; the
-// puzzle is blurred as in a pause. Enter, a click beside the card or Naprej go on (cardViewer). Seen once on this
-// device it never flashes again (the profile: ACHP.seen.hero; a skill's collected card, ACHP.cards.skill). Enemies are
-// to come the same way (ACHP.seen.foe, a kind 'foe' in the queue). Test mode and practice battles show and record
+//  - a signature card the first time its skill reaches stopnja 3 (achSign, src/cards.js), in Veščine. A skill's first use
+//    in battle no longer brings a card (it supersedes 8 Dec), so nothing stops a fight.
+// While a card is up the whole game holds (G.card, src/playtest.js). Enter, a click beside the card or Naprej go on
+// (cardViewer). Seen once on this device it never flashes again (the profile: ACHP.seen.hero, ACHP.cards.sign). Enemies
+// are to come the same way (ACHP.seen.foe, a kind 'foe' in the queue). Test mode and practice battles show and record
 // nothing (achOn). S.revealOff (tests) records them with a toast instead of the card.
-const ENC = [], ENC_BEAT = 550;   // waiting cards: { kind: 'hero', id } or { kind: 'skill', id, tier }
+const ENC = [];   // waiting cards: { kind: 'hero', id } or { kind: 'sign', id, tier }
 function encHero(id) {
   if (!achOn() || ACHP.seen.hero[id] || !CHARS.some(c => c.id === id)) return;
   ACHP.seen.hero[id] = Date.now(); achSave();
   if (S.revealOff) { const ch = CHARS.find(c => c.id === id); achToast({ kind: 'Prvo srečanje', title: ch.name, sub: ch.sub, card: true }); return; }
   encPush({ kind: 'hero', id });
-}
-function encSkill(id, tier) {
-  const key = skillCardKey(id, tier);
-  if (!achOn() || !BGX.cards[key] || ACHP.cards.skill[key]) return;
-  ACHP.cards.skill[key] = Date.now(); achSave(); achGot({ c: id, t: tier });
-  if (S.revealOff) { const ch = CHARS.find(c => c.id === id); achToast({ kind: 'Nova karta', title: ch.moves[tier - 1], sub: ch.name, card: true, icon: BGX.cards[key].src }); return; }
-  encPush({ kind: 'skill', id, tier });
 }
 function encPush(x) {
   ENC.push(x);
@@ -222,9 +216,10 @@ function encNext() {
   if (!x) { G.card = false; applyHeld(); if (S.screen === 'battle' && B && !B.over) refocusPuzzle(true); fitSoon(); return; }
   if (S.bagEl || S.exitEl || G.paused || G.tut) { setTimeout(encNext, 300); return; }
   ENC.shift();
-  const opt = { reveal: true, beat: x.kind === 'skill' && S.screen === 'battle' ? ENC_BEAT : 0, onClose: encNext };
+  // the achievement's own toast comes once its card has left the screen
+  const opt = { reveal: true, onClose: () => { if (x.kind === 'sign') signToast(x.id, x.tier); encNext(); } };
   let shown;
-  try { shown = x.kind === 'hero' ? openHeroCard(x.id, opt) : openSkillCard(x.id, x.tier, opt); }
+  try { shown = x.kind === 'hero' ? openHeroCard(x.id, opt) : openSignCard(x.id, x.tier, opt); }
   catch (err) { console.error(err); encNext(); return; }   // never leave the game held behind a card that could not be drawn
   if (!shown) { ENC.unshift(x); setTimeout(encNext, 300); }
 }
@@ -232,28 +227,33 @@ function encNext() {
 function achSkillRank(id, tier, rank) { if (achOn() && rank >= MAX_RANK) achCheck('skillTop', { hero: id, tier }); }
 
 // ---------------------------------------------------------------- the page: Dosežki in junaki
+// a card of a hero the player has not met: ???
+const achHeroUnknown = a => a.sign ? !UNLOCKED.has(a.sign[0]) && !ACHP.unlocked[a.id] : !!a.card && a.group === 'Zgodbe' && !UNLOCKED.has(a.card);
 function achSection() {
   const all = ACH.achievements, done = all.filter(a => ACHP.unlocked[a.id]).length;
   const item = a => {
     const got = !!ACHP.unlocked[a.id], p = achProgress(a), secret = a.hidden && !got;
-    const lockedHero = a.card && a.group === 'Zgodbe' && !UNLOCKED.has(a.card);
+    const lockedHero = achHeroUnknown(a);
     const title = secret || lockedHero ? '???' : a.title;
     const text = secret ? 'Skrivni dosežek.' : lockedHero ? 'Karta junaka, ki ga še ne poznaš.' : a.text;
     return h('li', { class: 'ach t-' + a.tier + (got ? ' got' : '') + (secret || lockedHero ? ' secret' : ''), 'data-ach': a.id, role: 'button', tabindex: '0',
       'aria-label': `${title}: odpri kot karto`, onclick: () => openAchCard(a), onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAchCard(a); } } },
-      h('span', { class: 'ach-icon', 'aria-hidden': 'true' }, a.icon ? h('img', { src: a.icon, alt: '' }) : (secret || lockedHero ? '?' : a.group[0])),
+      h('span', { class: 'ach-icon', 'aria-hidden': 'true' }, a.icon && !lockedHero && (got || !a.sign) ? h('img', { src: a.icon, alt: '', loading: 'lazy' }) : (secret || lockedHero ? '?' : a.group[0])),
       h('div', { class: 'ach-body' },
         h('b', {}, title, h('span', { class: 'ach-tier' }, ACH_TIERS[a.tier])),
         h('span', { class: 'ach-text' }, text),
         p && !got && !secret ? h('div', { class: 'ach-bar', title: `${p[0]} od ${p[1]}` }, h('i', { style: { width: (100 * p[0] / p[1]) + '%' } }), h('span', {}, `${p[0]}/${p[1]}`)) : null,
         got ? h('span', { class: 'ach-when' }, 'Doseženo ' + new Date(ACHP.unlocked[a.id]).toLocaleDateString('sl-SI')) : null));
   };
-  const cards = all.filter(a => a.group === 'Zgodbe'), duels = all.filter(a => achCardKind(a) === 'rival');
+  const signs = all.filter(a => a.sign), cards = all.filter(a => a.group === 'Zgodbe'), duels = all.filter(a => achCardKind(a) === 'rival');
   return h('section', { class: 'achs' },
     h('h2', {}, 'Dosežki', h('span', { class: 'tag' }, `${done} od ${all.length}`)),
     h('p', { class: 'muted sec-lead' }, 'Štejejo le bitke na poti, ne vadba in ne preizkusni način. Napredek ostane tudi, ko začneš novo pot.'),
     ACH.groups.filter(g => g !== 'Zgodbe').map(g => h('div', { class: 'achgroup' }, h('h3', {}, g),
       h('ul', { class: 'achlist' }, all.filter(a => a.group === g && !achCardKind(a)).map(item)))),
+    h('div', { class: 'achgroup' }, h('h3', {}, 'Mojstrske karte', h('span', { class: 'tag' }, `${signs.filter(a => ACHP.unlocked[a.id]).length} od ${signs.length}`)),
+      h('p', { class: 'muted sec-lead' }, 'Mojstrsko karto dobiš, ko na poti prvič dvigneš veščino na 3. stopnjo. Osvojene karte so tudi pri junaku, v zavihku Junaki.'),
+      h('ul', { class: 'achlist signachs' }, signs.map(item))),
     h('div', { class: 'achgroup' }, h('h3', {}, 'Karte zgodb', h('span', { class: 'tag' }, `${cards.filter(a => ACHP.cards.story[a.card]).length} od ${cards.length}`)),
       h('p', { class: 'muted sec-lead' }, 'Karto zgodbe dobi junak, ki je živ v družini, ko pade Lintvern. Slike kart še nastajajo.'),
       h('ul', { class: 'achlist storycards' }, cards.map(item))),
@@ -271,69 +271,20 @@ function achResetButton() {
   return b;
 }
 
-// ---------------------------------------------------------------- the hero screen: the hero's card ↔ the folk skill cards
-// (docs/progression-design.md §11.8, approved 16 Nov 2026). A collected card shows Codex's painting, the skill's name and
-// what it does; one still to collect is a dark board with ???. A tapped card opens full screen; a tap or Esc closes it.
 const heroHasPaintings = id => [1, 2, 3].some(t => BGX.cards[skillCardKey(id, t)]);
-const skillCardText = (id, t) => fxText(isReviewed(id) ? rankText(id, t, 1) : SKILL_TEXT[id][t - 1]);
-function heroCardBox(id, flip, flipBtn, st = null) {
-  const box = h('div', { class: 'hm-card' }, flip);
-  const grid = skillCardsView(id, st);
-  grid.hidden = true;
-  const toggle = h('button', { class: 'btn', 'aria-pressed': 'false', onclick: () => {
-    const on = grid.hidden; grid.hidden = !on; flip.hidden = on; flipBtn.hidden = on;
-    toggle.setAttribute('aria-pressed', on ? 'true' : 'false'); toggle.textContent = on ? 'Karta junaka' : 'Karte veščin';
-    sfx('sel', { rate: on ? 1.2 : .8 });
-  } }, 'Karte veščin');
-  box.append(grid, h('div', { class: 'hm-actions' }, flipBtn, toggle));
-  return box;
-}
-// st: the hero's state on this journey: a collected card then shows the skill's stopnja next to its name (Game Director,
-// 29 Nov 2026), as Veščine does. compact: Veščine's row of three under the skills (their texts are already above it).
-function skillCardsView(id, st = null, { compact = false } = {}) {
-  // A skill without Codex's painting yet still shows the skill: its name, stopnja and what it does, on a plain board with
-  // the skill's number where the painting will go (Game Director, 6 Dec 2026, for the gods first; it supersedes 26 Nov,
-  // "an empty board with ???", on the hero screen only: battles and Liki in karte keep ???). There is no card to collect
-  // until the painting exists, so such a skill is never "še ni zbrana".
-  const ch = CHARS.find(c => c.id === id), n = [1, 2, 3].filter(t => hasSkillCard(id, t)).length, inRun = !!(S.run && st && st.sk);
-  const rank = t => { const l = inRun ? st.sk[t - 1] : 0;
-    return inRun ? h('span', { class: 'sc-rank' }, l ? [`stopnja ${l}`, rankPips(l)] : 'še ni znana') : null; };
-  const paints = heroHasPaintings(id);
-  const lead = compact ? (paints ? 'Karto veščine dobiš, ko jo junak prvič uporabi v bitki na poti. Pritisni karto, da jo odpreš čez ves zaslon.' : 'Slike teh kart še nastajajo.')
-    : paints ? `Karte veščin: ${n} od 3. Karto veščine dobiš, ko jo junak prvič uporabi v bitki na poti.` : 'Slike teh kart še nastajajo.';
-  return h('div', { class: 'skillcards' + (compact ? ' compact' : ''), style: { '--c': ch.c } },
-    compact ? h('h3', { class: 'sc-head' }, 'Karte veščin', h('span', { class: 'tag' }, paints ? `${n} od 3` : 'brez slik')) : null,
-    h('p', { class: 'muted sc-lead' }, lead),
-    h('ul', {}, [1, 2, 3].map(t => {
-      const P = BGX.cards[skillCardKey(id, t)];
-      if (!P) return h('li', { class: 'sc tbd' }, h('div', { class: 'sc-board', 'aria-hidden': 'true' }, h('span', { class: 'sc-num' }, ['I', 'II', 'III'][t - 1]), h('small', {}, 'slika še nastaja')),
-        h('div', { class: 'sc-cap' }, h('b', {}, ch.moves[t - 1]), rank(t), compact ? null : h('span', {}, skillCardText(id, t))));
-      if (!hasSkillCard(id, t)) return h('li', { class: 'sc locked' }, h('div', { class: 'sc-board', 'aria-hidden': 'true' }, '???'),
-        h('div', { class: 'sc-cap' }, h('b', {}, '???'), h('span', {}, compact ? 'še ni zbrana' : `Veščina ${t} · še ni zbrana`)));
-      return h('li', { class: 'sc' }, h('button', { class: 'sc-open', 'aria-label': `${ch.moves[t - 1]}: odpri karto čez ves zaslon`, onclick: () => openSkillCard(id, t) },
-        h('img', { src: P.src, alt: '', draggable: 'false' })),
-        h('div', { class: 'sc-cap' }, h('b', {}, ch.moves[t - 1]), rank(t), compact ? null : h('span', {}, skillCardText(id, t))));
-    })));
-}
 // ---------------------------------------------------------------- what a journey unlocked, all of it again at its end
 // Game Director, 28 Nov 2026: the toasts are short, so the end of a journey — the Lintvern won (renderEnding) or the
 // last battle lost (renderJourneyEnd) — shows every achievement and new card of the journey. Kept in the save (R.got).
 function achGot(x) { if (S.run) (S.run.got = S.run.got || []).push(x); }
 function achJourneyGot(got) {
-  const list = (got || []).filter(x => x.a ? ACH.achievements.some(a => a.id === x.a) : BGX.cards[skillCardKey(x.c, x.t)]);
+  const list = (got || []).filter(x => ACH.achievements.some(a => a.id === x.a));
   if (!list.length) return null;
   const tile = x => {
-    if (x.a) {
-      const a = ACH.achievements.find(b => b.id === x.a), kind = achCardKind(a), story = !!kind;
-      return h('button', { class: 'gottile t-' + a.tier + (story ? ' is-card' : ''), onclick: () => openAchCard(a), 'aria-label': `${a.title}: odpri kot karto` },
-        h('span', { class: 'gt-icon', 'aria-hidden': 'true' }, a.icon ? h('img', { src: a.icon, alt: '' }) : (story ? '❖' : '★')),
-        h('span', { class: 'gt-body' }, h('small', {}, kind === 'story' ? 'Karta zgodbe' : kind === 'rival' ? 'Karta spopada' : 'Dosežek'), h('b', {}, a.title),
-          h('span', {}, kind === 'story' ? CHARS.find(c => c.id === a.card).name : kind === 'rival' ? achDuelLine(a) : ACH_TIERS[a.tier])));
-    }
-    const ch = CHARS.find(c => c.id === x.c), name = ch.moves[x.t - 1];
-    return h('button', { class: 'gottile is-card skill', onclick: () => openSkillCard(x.c, x.t), 'aria-label': `${name} (${ch.name}): odpri karto` },
-      h('span', { class: 'gt-icon', 'aria-hidden': 'true' }, h('img', { src: BGX.cards[skillCardKey(x.c, x.t)].src, alt: '' })),
-      h('span', { class: 'gt-body' }, h('small', {}, 'Nova karta'), h('b', {}, name), h('span', {}, ch.name)));
+    const a = ACH.achievements.find(b => b.id === x.a), kind = achCardKind(a), hero = id => CHARS.find(c => c.id === id).name;
+    return h('button', { class: 'gottile t-' + a.tier + (kind || a.sign ? ' is-card' : '') + (a.sign ? ' sign' : ''), onclick: () => openAchCard(a), 'aria-label': `${a.title}${a.sign ? ` (${hero(a.sign[0])})` : ''}: odpri kot karto` },
+      h('span', { class: 'gt-icon', 'aria-hidden': 'true' }, a.icon ? h('img', { src: a.icon, alt: '' }) : (kind ? '❖' : '★')),
+      h('span', { class: 'gt-body' }, h('small', {}, a.sign ? 'Mojstrska karta' : kind === 'story' ? 'Karta zgodbe' : kind === 'rival' ? 'Karta spopada' : 'Dosežek'), h('b', {}, a.title),
+        h('span', {}, a.sign ? hero(a.sign[0]) : kind === 'story' ? hero(a.card) : kind === 'rival' ? achDuelLine(a) : ACH_TIERS[a.tier])));
   };
   const n = list.length;
   return h('div', { class: 'endgot' }, h('h3', {}, 'Na tej poti odklenjeno', h('span', { class: 'muted' }, ` · ${n}`)),
@@ -345,25 +296,26 @@ function achJourneyGot(got) {
 // with Enter and with a click or tap anywhere beside it (Esc only leaves full screen on a computer, so it is not taught,
 // though it still closes); on a computer a Naprej button with a shaking Enter key stands under the card's right edge.
 // ✕ Zapri stays on top. reveal: a card won for the first time flashes in; the menu shows the same card without the
-// effects. beat (ms): a reveal over a battle waits this long, invisible, so the blow that won it is seen first; it owns
-// the keys from the start, and Enter or a click only close it once it has landed (so the Enter that sent a word, or a
-// tap meant for a letter, does not throw it away unseen). Returns false if another window is open.
+// effects. A reveal owns the keys from the start, but Enter or a click only close it once it has landed (so a tap meant
+// for something else does not throw it away unseen). Returns false if another window is open.
 const CV_ARM = 700;   // ms after the card lands before Enter or a click beside it close a reveal
-function cardViewer({ label, front, back, kicker = '', reveal = false, tone = '', beat = 0, onClose }) {
+function cardViewer({ label, front, back, kicker = '', reveal = false, tone = '', blocks = false, onClose }) {
   if (S.bagEl) return false;
   let turned = false;
-  const armAt = performance.now() + (reveal ? beat + CV_ARM : 0), armed = () => performance.now() >= armAt;
-  const turn = () => { turned = !turned; ov.classList.toggle('turned', turned); card.setAttribute('aria-pressed', String(turned)); sfx('sel', { rate: turned ? 1.15 : .9 }); };
+  const armAt = performance.now() + (reveal ? CV_ARM : 0), armed = () => performance.now() >= armAt;
+  const turn = () => { turned = !turned; faces.forEach((f, i) => { f.inert = !!i !== turned; }); ov.classList.toggle('turned', turned); card.setAttribute('aria-pressed', String(turned)); sfx('sel', { rate: turned ? 1.15 : .9 }); };
   const close = () => { if (!ov.isConnected) return; ov.remove(); S.bagEl = null; S.overlayKey = null; if (onClose) onClose(); };
-  const card = h('button', { class: 'cv-card', 'aria-pressed': 'false', 'aria-label': `${label}: obrni karto`, onclick: turn },
-    h('span', { class: 'cv-inner' }, h('span', { class: 'cv-face cv-front' }, front), h('span', { class: 'cv-face cv-back' }, back)));
+  // blocks: the faces hold headings and paragraphs, which a button may not; the card is then a div in a button's role
+  const T = blocks ? 'div' : 'span', faces = [h(T, { class: 'cv-face cv-front' }, front), h(T, { class: 'cv-face cv-back' }, back)];
+  faces[1].inert = true;
+  const card = h(blocks ? 'div' : 'button', { class: 'cv-card', role: 'button', tabindex: '0', 'aria-pressed': 'false', 'aria-label': `${label}: obrni karto`, onclick: turn },
+    h(T, { class: 'cv-inner' }, faces));
   // the Enter key drawn as a key, so it reads the same on every keyboard (Enter, Return, ↵)
   const enterKey = () => { const ic = svgEl('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' });
     ic.append(svgEl('path', { d: 'M12.5 3v5.5H4M6.8 5.6 3.8 8.5l3 2.9', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
     return h('span', { class: 'cv-key', 'aria-hidden': 'true' }, ic); };
   const next = S.mobile ? null : h('button', { class: 'btn primary cv-next', 'aria-keyshortcuts': 'Enter', onclick: close }, enterKey(), h('span', {}, 'Naprej'));
-  const ov = h('div', { class: 'cardview cv2' + (reveal ? ' reveal' : '') + (beat && reveal ? ' beat' : '') + (tone ? ' ' + tone : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': label, tabindex: '-1',
-    style: beat && reveal ? { '--beat': beat + 'ms' } : null,
+  const ov = h('div', { class: 'cardview cv2' + (reveal ? ' reveal' : '') + (tone ? ' ' + tone : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': label, tabindex: '-1',
     // a click or tap beside the card (not on it, not on a button) closes it
     onclick: e => { if (armed() && !e.target.closest('.cv-card, button')) close(); } },
     h('div', { class: 'cv-top' }, h('span', { class: 'cv-kicker' }, kicker), h('button', { class: 'btn cv-close', onclick: close }, '✕ Zapri')),
@@ -376,44 +328,25 @@ function cardViewer({ label, front, back, kicker = '', reveal = false, tone = ''
     if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); if (armed()) close(); }
     else if (e.key === ' ') { e.preventDefault(); if (armed()) turn(); }
   };
-  if (reveal) setTimeout(() => { if (ov.isConnected) chorus(); }, beat);   // the short chorus of a new level, as the card lands
+  if (reveal) setTimeout(() => { if (ov.isConnected) chorus(); }, 0);   // the short chorus of a new level, as the card lands
   return true;
 }
-// a skill's card: Codex's painting in front; on the back the skill, what it does at each stopnja, when it was won
-function openSkillCard(id, t, opt = {}) {
-  const ch = CHARS.find(c => c.id === id), P = BGX.cards[skillCardKey(id, t)], name = ch.moves[t - 1], got = ACHP.cards.skill[skillCardKey(id, t)];
-  const ranks = isReviewed(id) ? [1, 2, 3].map(r => h('li', {}, h('b', {}, `${r}. stopnja`), ' ', fxText(rankText(id, t, r)))) : [h('li', {}, skillCardText(id, t))];
-  return cardViewer({ label: `${name} (${ch.name})`, reveal: !!opt.reveal, beat: opt.beat || 0, onClose: opt.onClose, kicker: opt.reveal ? 'Nova karta veščine' : `Karta veščine · ${ch.name}`,
+// a skill's battle painting (Liki in karte): on the back the skill and what it does at each stopnja
+function openSkillCard(id, t) {
+  const ch = CHARS.find(c => c.id === id), P = BGX.cards[skillCardKey(id, t)], name = ch.moves[t - 1];
+  const ranks = isReviewed(id) ? [1, 2, 3].map(r => h('li', {}, h('b', {}, `${r}. stopnja`), ' ', fxText(rankText(id, t, r)))) : [h('li', {}, fxText(SKILL_TEXT[id][t - 1]))];
+  return cardViewer({ label: `${name} (${ch.name})`, kicker: `Karta veščine · ${ch.name}`,
     front: [h('img', { src: P.src, alt: `${name} — ${ch.name}`, draggable: 'false' }), h('span', { class: 'cv-plate' }, h('b', {}, name), ` · ${ch.name}`)],
     back: h('span', { class: 'cv-sheet', style: { '--c': ch.c } }, h('small', {}, `${ch.name} · veščina ${t}`), h('b', { class: 'cv-name' }, name),
-      h('ul', { class: 'cv-ranks' }, ranks), h('small', { class: 'cv-when' }, got ? 'Zbrana ' + new Date(got).toLocaleDateString('sl-SI') : 'Še ni zbrana')) });
-}
-// A hero's shared folk card: the story painting in front, with skill descriptions and sourced trivia on the back.
-const heroCardArt = id => {
-  const P = BGX.characterCards[id];
-  if (P) return h('span', { class: 'cv-board' }, h('img', { src: P.src, alt: P.alt, draggable: 'false' }));
-  const s = h('span', { class: 'cv-board' }); s.innerHTML = CardArt.svg(id, 1); return s;
-};
-function openHeroCard(id, opt = {}) {
-  const ch = CHARS.find(c => c.id === id), L = LORE[id] || {}, met = ACHP.seen.hero[id];
-  const what = isGod(id) ? (heroF(id) ? 'boginja' : 'bog') : heroF(id) ? 'junakinja' : 'junak';
-  return cardViewer({ label: ch.name, reveal: !!opt.reveal, beat: opt.beat || 0, onClose: opt.onClose, tone: 'hero-cv', kicker: opt.reveal ? `Prvo srečanje · ${what}` : `Karta junaka · ${ch.name}`,
-    front: h('span', { class: 'cv-hero', style: { '--c': ch.c } }, heroCardArt(id),
-      h('span', { class: 'cv-heroplate' }, h('b', {}, ch.name), h('small', {}, ch.sub),
-        h('span', { class: 'cv-moves' }, ch.moves.map((m, i) => h('em', {}, h('i', { 'aria-hidden': 'true' }, '●'.repeat(i + 1)), m))))),
-    back: h('span', { class: 'cv-sheet cv-story cv-hero-sheet', style: { '--c': ch.c } }, h('small', {}, `${ch.name} · ${ch.sub}`), h('b', { class: 'cv-name' }, ch.name),
-      L.skills && L.skills.length ? h('section', { class: 'card-back-section card-back-skills' }, h('h5', {}, 'Veščine'),
-        ...L.skills.map(s => h('div', { class: 'card-back-skill' }, h('b', {}, s.name), h('p', {}, s.text)))) : null,
-      h('section', { class: 'card-back-section card-back-trivia' }, h('h5', {}, L.trivia ? 'Zanimivosti' : 'Zgodba'),
-        (L.trivia || L.story || []).map(p => h('p', { class: 'cv-text' }, p))),
-      met ? h('small', { class: 'cv-when' }, 'Prvo srečanje: ' + new Date(met).toLocaleDateString('sl-SI')) : null) });
+      h('ul', { class: 'cv-ranks' }, ranks)) });
 }
 // an achievement (or a story card) as a card: its medal in front, what it asks and how far you are on the back
 function openAchCard(a) {
-  const got = ACHP.unlocked[a.id], p = achProgress(a), secret = a.hidden && !got, lockedHero = a.card && a.group === 'Zgodbe' && !UNLOCKED.has(a.card);
+  if (a.sign && ACHP.unlocked[a.id]) return openSignCard(...a.sign);
+  const got = ACHP.unlocked[a.id], p = achProgress(a), secret = a.hidden && !got, lockedHero = achHeroUnknown(a);
   const title = secret || lockedHero ? '???' : a.title, text = secret ? 'Skrivni dosežek: kaj zahteva, izveš, ko ga dosežeš.' : lockedHero ? 'Karta junaka, ki ga še ne poznaš.' : a.text;
   return cardViewer({ label: title, kicker: a.group === 'Zgodbe' ? 'Karta zgodbe' : a.group === 'Spopadi' && a.card ? `Karta spopada · ${achDuelLine(a)}` : `Dosežek · ${a.group}`, tone: 'ach-cv t-' + a.tier + (got ? ' got' : ' locked'),
-    front: h('span', { class: 'cv-medal' }, h('span', { class: 'cv-icon', 'aria-hidden': 'true' }, a.icon && !secret ? h('img', { src: a.icon, alt: '' }) : (secret || lockedHero ? '?' : a.group[0])),
+    front: h('span', { class: 'cv-medal' }, h('span', { class: 'cv-icon', 'aria-hidden': 'true' }, a.icon && !secret && !lockedHero && (got || !a.sign) ? h('img', { src: a.icon, alt: '' }) : (secret || lockedHero ? '?' : a.group[0])),
       h('b', {}, title), h('small', {}, ACH_TIERS[a.tier] + (got ? '' : ' · še ni doseženo'))),
     back: h('span', { class: 'cv-sheet' }, h('small', {}, a.group), h('b', { class: 'cv-name' }, title), h('span', { class: 'cv-text' }, text),
       p && !got && !secret ? h('span', { class: 'ach-bar' }, h('i', { style: { width: (100 * p[0] / p[1]) + '%' } }), h('span', {}, `${p[0]}/${p[1]}`)) : null,
@@ -428,6 +361,6 @@ function galleryPaintedCards() {
     h('div', { class: 'gpaint' }, CHARS.filter(c => heroHasPaintings(c.id)).map(c => [1, 2, 3].map(t => {
       const P = BGX.cards[skillCardKey(c.id, t)]; if (!P) return null;
       return h('figure', {}, h('button', { class: 'sc-open', onclick: () => openSkillCard(c.id, t) }, h('img', { src: P.src, alt: '', loading: 'lazy' })),
-        h('figcaption', {}, `${c.name}: ${c.moves[t - 1]}`, hasSkillCard(c.id, t) ? ' ✓' : ''));
+        h('figcaption', {}, `${c.name}: ${c.moves[t - 1]}`));
     })))];
 }

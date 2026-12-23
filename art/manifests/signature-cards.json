@@ -1,0 +1,1155 @@
+{
+  "pack": "signature-cards",
+  "preview": "art/previews/characters/martin-krpan/signature/index.html",
+  "status": "Prototype for Game Director review. Portraits compared at 320 × 480. Replaces the boulder variant of Kmečka moč in this preview only.",
+  "copy": "Level-nine sample heroes. Slovenian skill descriptions use the character design briefs for defined rank-three effects and game skill descriptions for other effects. Values are illustrative where specifications differ from the live game. No live progression, combat, or save data is modified.",
+  "generationTool": "ImageGen (built-in)",
+  "styleReference": "art/source/characters/martin-krpan/folk-art/hero-card/hero-card-concept-v2.png",
+  "templates": {
+    "portrait": "Create an illustration for a Slovenian folk-tale game card, in the collection's consistent panjske-končnice-inspired folk-art style, matching the simplified tempera treatment of the game's battle-card paintings. Use clean, stylized flat color shapes, rounded folk figures, consistent dark umber outlines, limited modest shading, and one subtle, even horizontal wood-grain / wear treatment. Keep detail level and texture restrained and uniform. Make [SCENE] immediately readable at 320 by 480 pixels. Preserve the supplied character design, approved costume colors, signature props, and folklore constraints. Use a shared base of ochre, cream, dark umber, brick red, leaf green, and lake / sky blue; allow controlled fire, night, storm, or sea accents. No lettering, logos, UI, or card frame in the painting layer. Match a full bleed vertical 2:3 portrait with heroic near full-length action pose, main action in upper 70%, leave top 8% and bottom 22% free of critical detail for game overlays. Avoid painterly realism, photorealism, 3D, generic clip-art, sticker figures, anime, pixel art, glossy gradients, and heavy texture. The first reference (the smithy) fixes the drawing style, not the hero or location. Match its simple rounded faces, warm restrained colors and uniform bold outlines precisely. Use the last image for the actual character identity and clothing only. Ignore any borders, background props, lettering, texture or realism of the last image. No painted frames. Simplify the background shapes and pose for a clear silhouette. Keep heads and important objects within 7% margin. Portrait 2:3.",
+    "cover": "Create an illustration for a Slovenian folk-tale game card, in the collection's consistent panjske-končnice-inspired folk-art style, matching the simplified tempera treatment of the game's battle-card paintings. Use clean, stylized flat color shapes, rounded folk figures, consistent dark umber outlines, limited modest shading, and one subtle, even horizontal wood-grain / wear treatment. Keep detail level and texture restrained and uniform. Make [SCENE] immediately readable at 320 by 213 pixels. Preserve the supplied character design, approved costume colors, signature props, and folklore constraints. Use a shared base of ochre, cream, dark umber, brick red, leaf green, and lake / sky blue; allow controlled fire, night, storm, or sea accents. No lettering, logos, UI, or card frame in the painting layer. Match a full bleed horizontal 3:2 hero painting with heroic near full-length action pose, main action in upper 70%, leave top 6% and bottom 6% free of critical detail for game overlays. Avoid painterly realism, photorealism, 3D, generic clip-art, sticker figures, anime, pixel art, glossy gradients, and heavy texture. The first reference (the smithy) fixes the drawing style, not the hero or location. Match its simple rounded faces, warm restrained colors and uniform bold outlines precisely. Use the last image for the actual character identity and clothing only. Ignore any borders, background props, lettering, texture or realism of the last image. No painted frames. Simplify the background shapes and pose for a clear silhouette. Keep heads and important objects within 7% margin. Horizontal landscape 3:2."
+  },
+  "assets": [
+    {
+      "key": "krpan0",
+      "use": "Hero · Martin Krpan",
+      "reference": "art/source/characters/martin-krpan/folk-art/hero-card/hero-card-concept-v2.png",
+      "file": "art/source/characters/martin-krpan/folk-art/hero-card/hero-card-concept-v2.png",
+      "export": "art/exports/characters/martin-krpan/folk-art/signature/hero.jpg",
+      "template": "existing",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        1080,
+        720
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "krpan1",
+      "use": "Rank 3 portrait · Lipov kij",
+      "reference": "art/source/characters/martin-krpan/folk-art/hero-card/hero-card-concept-v2.png",
+      "file": "art/source/characters/martin-krpan/folk-art/signature/lipov-kij.png",
+      "export": "art/exports/characters/martin-krpan/folk-art/signature/lipov-kij.jpg",
+      "template": "existing",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        720,
+        1080
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "krpan2",
+      "use": "Rank 3 portrait · Kmečka moč",
+      "reference": "art/source/characters/martin-krpan/folk-art/hero-card/hero-card-concept-v2.png",
+      "file": "art/source/characters/martin-krpan/folk-art/signature/kmecka-moc-sol.png",
+      "export": "art/exports/characters/martin-krpan/folk-art/signature/kmecka-moc-sol.jpg",
+      "template": "portrait",
+      "scene": "Martin Krpan (same as reference), red vest, red sash, brown curls and moustache, broad brown hat, rolled cream sleeves, brown breeches and boots, firmly planted on an alpine flowered meadow. Martin brandishes TWO weighty, identical bulging cream cloth sacks filled with salt, each with a double red woven stripe and tied neck. He grips one gathered neck tightly in EACH hand with arms spread, both sacks suspended in air at shoulder height, one on the left and one on the right, mid-windup to hurl them. His face visible between them, blue sky and distant snowy mountains. Only Martin. No rock, weapons, animals, or bags on ground.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "krpan3",
+      "use": "Rank 3 portrait · Mesarica",
+      "reference": "art/source/characters/martin-krpan/folk-art/hero-card/hero-card-concept-v2.png",
+      "file": "art/source/characters/martin-krpan/folk-art/signature/mesarica.png",
+      "export": "art/exports/characters/martin-krpan/folk-art/signature/mesarica.jpg",
+      "template": "existing",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        720,
+        1080
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "jurij0",
+      "use": "Hero · Zeleni Jurij",
+      "reference": "art/source/characters/zeleni-jurij/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/zeleni-jurij/folk-art/hero-card/hero-card-concept.png",
+      "export": "art/exports/characters/zeleni-jurij/folk-art/signature/hero.jpg",
+      "template": "existing",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        1050,
+        700
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "jurij1",
+      "use": "Rank 3 portrait · Popek",
+      "reference": "art/source/characters/zeleni-jurij/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/zeleni-jurij/folk-art/signature/popek.png",
+      "export": "art/exports/characters/zeleni-jurij/folk-art/signature/popek.jpg",
+      "template": "portrait",
+      "scene": "Young brown-curled Zeleni Jurij dressed in birch leaves, cream sleeves, leafy wreath, ochre rope belt. Close view, alone by a white birch against clear sky in a spring meadow. Jurij smiles gently at ONE large green bud unfolding at the tip of a slim birch twig extending from one visible hand. Other arm out of view.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "jurij2",
+      "use": "Rank 3 portrait · Brstenje",
+      "reference": "art/source/characters/zeleni-jurij/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/zeleni-jurij/folk-art/signature/brstenje.png",
+      "export": "art/exports/characters/zeleni-jurij/folk-art/signature/brstenje.jpg",
+      "template": "portrait",
+      "scene": "Zeleni Jurij alone in a spring birch grove, steps forward and sweeps a long birch branch diagonally low with both hands. A patch of blue frost breaks open under the tip and fresh green shoots appear at his feet. No horse.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "jurij3",
+      "use": "Rank 3 portrait · Jurjevo",
+      "reference": "art/source/characters/zeleni-jurij/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/zeleni-jurij/folk-art/signature/jurjevo.png",
+      "export": "art/exports/characters/zeleni-jurij/folk-art/signature/jurjevo.jpg",
+      "template": "portrait",
+      "scene": "Zeleni Jurij alone kneels on one knee beside a whitewashed village doorway in Bela krajina. With both hands he lifts a bent sapling upright as it bursts into pink and white spring blossom. No horse.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "kurent0",
+      "use": "Hero · Kurent",
+      "reference": "art/source/characters/kurent/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/kurent/folk-art/hero-card/hero-card-concept.png",
+      "export": "art/exports/characters/kurent/folk-art/signature/hero.jpg",
+      "template": "existing",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        1050,
+        700
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "kurent1",
+      "use": "Rank 3 portrait · Ježevka",
+      "reference": "art/source/characters/kurent/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/kurent/folk-art/signature/jezevka.png",
+      "export": "art/exports/characters/kurent/folk-art/signature/jezevka.jpg",
+      "template": "portrait",
+      "scene": "Kurent alone swinging his wooden ježevka staff with its rounded brown hedgehog bristle head lifted diagonally. On a snowy field near Ptuj. Shaggy cream sheepskin, mask with tongue, bright ribbons, horns and large brass bells as reference.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "kurent2",
+      "use": "Rank 3 portrait · Zvonci",
+      "reference": "art/source/characters/kurent/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/kurent/folk-art/signature/zvonci.png",
+      "export": "art/exports/characters/kurent/folk-art/signature/zvonci.jpg",
+      "template": "portrait",
+      "scene": "Kurent alone jumping high in place with one bent knee, arms spread to shimmy and ring the THREE big swinging gold cowbells around his waist. Cream sound arcs at bells. Shaggy cream wool costume, red tongue on mask, horns, multicolored ribbons. Ptuj snowy village.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "kurent3",
+      "use": "Rank 3 portrait · Pregon zime",
+      "reference": "art/source/characters/kurent/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/kurent/folk-art/signature/pregon-zime.png",
+      "export": "art/exports/characters/kurent/folk-art/signature/pregon-zime.jpg",
+      "template": "portrait",
+      "scene": "Exactly three costumed Kurents in cream sheepskins, masks, tongues, ribbons and brass bells, one large in front, two smaller in back, leaping and dancing around a melting snow pile to drive winter away. Crocuses and patches of green grass emerge. Sunny Ptuj.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "matjaz0",
+      "use": "Hero · Kralj Matjaž",
+      "reference": "art/source/characters/kralj-matjaz/folk-art/hero-card/hero-card-concept-v2.png",
+      "file": "art/source/characters/kralj-matjaz/folk-art/hero-card/hero-card-concept-v2.png",
+      "export": "art/exports/characters/kralj-matjaz/folk-art/signature/hero.jpg",
+      "template": "existing",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        1050,
+        700
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "matjaz1",
+      "use": "Rank 3 portrait · Meč",
+      "reference": "art/source/characters/kralj-matjaz/folk-art/hero-card/hero-card-concept-v2.png",
+      "file": "art/source/characters/kralj-matjaz/folk-art/signature/mec.png",
+      "export": "art/exports/characters/kralj-matjaz/folk-art/signature/mec.jpg",
+      "template": "portrait",
+      "scene": "Kralj Matjaž awake, gold crown, flowing white beard, red ermine cloak over cream tunic. He strikes decisively with a long steel sword held in a two-handed diagonal swing on the grassy rocky slopes of Peca, mountains behind, protecting his company. No magic.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "matjaz2",
+      "use": "Rank 3 portrait · Kraljeva vojska",
+      "reference": "art/source/characters/kralj-matjaz/folk-art/hero-card/hero-card-concept-v2.png",
+      "file": "art/source/characters/kralj-matjaz/folk-art/signature/kraljeva-vojska.png",
+      "export": "art/exports/characters/kralj-matjaz/folk-art/signature/kraljeva-vojska.jpg",
+      "template": "portrait",
+      "scene": "Kralj Matjaž awake in his crown and red cloak, long white beard. Standing high on a rock he raises his sword straight up to rally two smaller loyal soldiers in simple helmets with shields who look up in readiness, Peca behind. No battle charge.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "matjaz3",
+      "use": "Rank 3 portrait · Prebujenje",
+      "reference": "art/source/characters/kralj-matjaz/folk-art/hero-card/hero-card-concept-v2.png",
+      "file": "art/source/characters/kralj-matjaz/folk-art/signature/prebujenje.png",
+      "export": "art/exports/characters/kralj-matjaz/folk-art/signature/prebujenje.jpg",
+      "template": "portrait",
+      "scene": "Inside the ochre Peca cave Kralj Matjaž in gold crown and red cloak opens his eyes and rises from his seat, very long white beard uncoiling from the stone table. Two small soldiers stirring awake in the background. Fresh green linden leaves at cave entrance.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "erazem0",
+      "use": "Hero · Erazem Predjamski",
+      "reference": "art/source/characters/erazem-predjamski/folk-art/entry-card.jpg",
+      "file": "art/source/characters/erazem-predjamski/folk-art/signature/hero.png",
+      "export": "art/exports/characters/erazem-predjamski/folk-art/signature/hero.jpg",
+      "template": "cover",
+      "scene": "Erazem Predjamski with brown hair black moustache, red plume on open steel helmet and red doublet under breastplate, holding a red shield with white zigzag and resting his hand on his sword hilt on a sunny green path close to Predjama castle nestled in a cliff, red cherries on a branch by the roadside. Erazem alone.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        1050,
+        700
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "erazem1",
+      "use": "Rank 3 portrait · Zamah z mečem",
+      "reference": "art/source/characters/erazem-predjamski/folk-art/entry-card.jpg",
+      "file": "art/source/characters/erazem-predjamski/folk-art/signature/zamah-z-mecem.png",
+      "export": "art/exports/characters/erazem-predjamski/folk-art/signature/zamah-z-mecem.jpg",
+      "template": "portrait",
+      "scene": "Erazem Predjamski with black moustache, open silver helmet with red plume, red doublet under breastplate and red shield with white zigzag. He steps forward delivering a vigorous diagonal sword slash on a battlement, small pale Predjama castle nestled in a cliff behind. No enemies.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "erazem2",
+      "use": "Rank 3 portrait · Češnje",
+      "reference": "art/source/characters/erazem-predjamski/folk-art/entry-card.jpg",
+      "file": "art/source/characters/erazem-predjamski/folk-art/signature/cesnje.png",
+      "export": "art/exports/characters/erazem-predjamski/folk-art/signature/cesnje.jpg",
+      "template": "portrait",
+      "scene": "Erazem Predjamski, black moustache, open steel helmet and red plume, steel breastplate red doublet, laughs and tosses a handful of bright red paired cherries from an open hand down from a high castle wall towards a tiny besiegers camp. Cherries in a clear arc. No sword.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "erazem3",
+      "use": "Rank 3 portrait · Skrivni rov",
+      "reference": "art/source/characters/erazem-predjamski/folk-art/entry-card.jpg",
+      "file": "art/source/characters/erazem-predjamski/folk-art/signature/skrivni-rov.png",
+      "export": "art/exports/characters/erazem-predjamski/folk-art/signature/skrivni-rov.jpg",
+      "template": "portrait",
+      "scene": "Erazem Predjamski, black moustache, open steel helmet and red plume, breastplate and red sleeves crouches low at the mouth of a secret limestone tunnel to dodge an arrow, sword forward ready to counter. Light from a torch on cave wall, green valley through opening.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "klepec0",
+      "use": "Hero · Peter Klepec",
+      "reference": "art/source/characters/peter-klepec/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/peter-klepec/folk-art/hero-card/hero-card-concept.png",
+      "export": "art/exports/characters/peter-klepec/folk-art/signature/hero.jpg",
+      "template": "existing",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        1050,
+        700
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "klepec1",
+      "use": "Rank 3 portrait · Pastirska palica",
+      "reference": "art/source/characters/peter-klepec/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/peter-klepec/folk-art/signature/pastirska-palica.png",
+      "export": "art/exports/characters/peter-klepec/folk-art/signature/pastirska-palica.jpg",
+      "template": "portrait",
+      "scene": "Blond young shepherd Peter Klepec, yellow straw hat red waistcoat rolled cream trousers bare feet, steps forward sweeping his single curved shepherd's crook across his body. Green hillside above the Kolpa, one little sheep in background. Only one person.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "klepec2",
+      "use": "Rank 3 portrait · Izruvano drevo",
+      "reference": "art/source/characters/peter-klepec/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/peter-klepec/folk-art/signature/izruvano-drevo.png",
+      "export": "art/exports/characters/peter-klepec/folk-art/signature/izruvano-drevo.jpg",
+      "template": "portrait",
+      "scene": "Blond barefoot young shepherd Peter Klepec, straw hat red waistcoat, rolled cream clothing. He leans back with feet braced as he wrenches ONE beech tree from a grassy slope with both hands. Compact crown of leaves and exposed branching roots shedding clods. No other people.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "klepec3",
+      "use": "Rank 3 portrait · Vilin dar",
+      "reference": "art/source/characters/peter-klepec/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/peter-klepec/folk-art/signature/vilin-dar.png",
+      "export": "art/exports/characters/peter-klepec/folk-art/signature/vilin-dar.jpg",
+      "template": "portrait",
+      "scene": "Blond young shepherd Peter Klepec in straw hat red waistcoat cream rolled trousers and bare feet, looks in wonder as he holds a single great round grey boulder in one open palm at shoulder height to test his new strength. Shady propped up leafy branch behind and blue Kolpa river. No other people.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "vida0",
+      "use": "Hero · Lepa Vida",
+      "reference": "art/source/characters/lepa-vida/folk-art/entry-card.jpg",
+      "file": "art/source/characters/lepa-vida/folk-art/signature/hero.png",
+      "export": "art/exports/characters/lepa-vida/folk-art/signature/hero.jpg",
+      "template": "cover",
+      "scene": "Lepa Vida alone stands by her wicker laundry basket, long dark hair flowing with a red ribbon, cream blouse blue skirt. She shades her eyes looking toward a distant sailboat off Piran, white salt piles by the lagoon behind, a calm evening.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        1050,
+        700
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "vida1",
+      "use": "Rank 3 portrait · Hrepenenje",
+      "reference": "art/source/characters/lepa-vida/folk-art/entry-card.jpg",
+      "file": "art/source/characters/lepa-vida/folk-art/signature/hrepenenje.png",
+      "export": "art/exports/characters/lepa-vida/folk-art/signature/hrepenenje.jpg",
+      "template": "portrait",
+      "scene": "Lepa Vida alone in a white blouse and long blue skirt, red ribbon in long dark hair. At the Piran shoreline gazing wistfully at a single distant sailing ship, one hand pressing a white cloth to her heart. Laundry basket on rocks. Warm sunset.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "vida2",
+      "use": "Rank 3 portrait · Morska pena",
+      "reference": "art/source/characters/lepa-vida/folk-art/entry-card.jpg",
+      "file": "art/source/characters/lepa-vida/folk-art/signature/morska-pena.png",
+      "export": "art/exports/characters/lepa-vida/folk-art/signature/morska-pena.jpg",
+      "template": "portrait",
+      "scene": "Lepa Vida alone, white blouse long blue skirt flowing dark hair tied in red ribbon, kneels at the shore washing white linen as a high curling turquoise wave breaks in white foam beside her, one hand raised. Human, no magic. Sea and distant Piran.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "vida3",
+      "use": "Rank 3 portrait · Pesem z obale",
+      "reference": "art/source/characters/lepa-vida/folk-art/entry-card.jpg",
+      "file": "art/source/characters/lepa-vida/folk-art/signature/pesem-z-obale.png",
+      "export": "art/exports/characters/lepa-vida/folk-art/signature/pesem-z-obale.jpg",
+      "template": "portrait",
+      "scene": "Lepa Vida alone singing from a stone shore under a pale rising moon. Long dark hair with red ribbon blowing sideways, white blouse and long blue skirt. Hand at her heart and other arm open towards the sea, longing expression, softly parted lips. Blue Adriatic and tiny warm lights of Piran. No music symbols.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "ajda0",
+      "use": "Hero · Ajdovska deklica",
+      "reference": "art/source/characters/ajdovska-deklica/folk-art/entry-card.jpg",
+      "file": "art/source/characters/ajdovska-deklica/folk-art/signature/hero.png",
+      "export": "art/exports/characters/ajdovska-deklica/folk-art/signature/hero.jpg",
+      "template": "cover",
+      "scene": "Ajdovska deklica, colossal giantess in a deep green dress cream sleeves, light blonde braid, edelweiss and a grey stone patch on her cheek sits on a rocky ledge in the alpine sun looking at the distant peaks of Prisank. Her stone hand rests on her knee, a few alpine flowers beside her. No other people.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        1050,
+        700
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "ajda1",
+      "use": "Rank 3 portrait · Metanje skal",
+      "reference": "art/source/characters/ajdovska-deklica/folk-art/entry-card.jpg",
+      "file": "art/source/characters/ajdovska-deklica/folk-art/signature/metanje-skal.png",
+      "export": "art/exports/characters/ajdovska-deklica/folk-art/signature/metanje-skal.jpg",
+      "template": "portrait",
+      "scene": "Ajdovska deklica a colossal giantess in a cream blouse and deep green dress with long pale blonde braid, white edelweiss and a grey stone patch on her cheek. Above snowy alpine crags she hurls a large angular grey rock from her stone hand at two tiny fleeing goblins far below. Nonviolent moment of release.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "ajda2",
+      "use": "Rank 3 portrait · Varstvo popotnikov",
+      "reference": "art/source/characters/ajdovska-deklica/folk-art/entry-card.jpg",
+      "file": "art/source/characters/ajdovska-deklica/folk-art/signature/varstvo-popotnikov.png",
+      "export": "art/exports/characters/ajdovska-deklica/folk-art/signature/varstvo-popotnikov.jpg",
+      "template": "portrait",
+      "scene": "Ajdovska deklica, colossal giantess with pale blonde braid, white edelweiss, stone patch on cheek, cream blouse green dress. Bending over, she shelters two tiny cloaked travellers with her giant stone hand held protectively above them against wind and snow on a mountain pass. Clear scale difference.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "ajda3",
+      "use": "Rank 3 portrait · Okamnitev",
+      "reference": "art/source/characters/ajdovska-deklica/folk-art/entry-card.jpg",
+      "file": "art/source/characters/ajdovska-deklica/folk-art/signature/okamnitev.png",
+      "export": "art/exports/characters/ajdovska-deklica/folk-art/signature/okamnitev.jpg",
+      "template": "portrait",
+      "scene": "Ajdovska deklica, colossal mountain giantess in cream and green with long pale blonde braid, edelweiss and one stone cheek, points with her stone hand towards two small goblins in the alpine valley who are turning into grey stone statues from feet up. Freeze them in place, no violence.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "kresnik0",
+      "use": "Hero · Kresnik",
+      "reference": "art/source/characters/kresnik/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/kresnik/folk-art/hero-card/hero-card-concept.png",
+      "export": "art/exports/characters/kresnik/folk-art/signature/hero.jpg",
+      "template": "existing",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        1050,
+        700
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "kresnik1",
+      "use": "Rank 3 portrait · Ognjeni meč",
+      "reference": "art/source/characters/kresnik/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/kresnik/folk-art/signature/ognjeni-mec.png",
+      "export": "art/exports/characters/kresnik/folk-art/signature/ognjeni-mec.jpg",
+      "template": "portrait",
+      "scene": "Young Kresnik with long windswept flame golden hair, red waistcoat, cream tunic. With both hands he swings a single sword edged with bold orange flames diagonally towards the raised head of a smaller dark green serpent on a lakeshore. Bled at dusk. No injury.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "kresnik2",
+      "use": "Rank 3 portrait · Kresna strela",
+      "reference": "art/source/characters/kresnik/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/kresnik/folk-art/signature/kresna-strela.png",
+      "export": "art/exports/characters/kresnik/folk-art/signature/kresna-strela.jpg",
+      "template": "portrait",
+      "scene": "Kresnik alone, flowing flame-gold hair red waistcoat cream clothes, launches a single branching orange firebolt from one outstretched open hand across the deep blue sky above Lake Bled. Diagonal stance, sparks, castle small in distance. No weapon.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "kresnik3",
+      "use": "Rank 3 portrait · Kresna moč",
+      "reference": "art/source/characters/kresnik/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/kresnik/folk-art/signature/kresna-moc.png",
+      "export": "art/exports/characters/kresnik/folk-art/signature/kresna-moc.jpg",
+      "template": "portrait",
+      "scene": "Kresnik, young man with flame-like golden hair red waistcoat cream clothes, alone by a bright midsummer bonfire at night. One hand on heart as golden embers curl up around his body restoring strength and turn into three small golden coins over his open palm. Ferns near lake, no sword.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "perun0",
+      "use": "Hero · Perun",
+      "reference": "art/source/characters/perun/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/perun/folk-art/hero-card/hero-card-concept.png",
+      "export": "art/exports/characters/perun/folk-art/signature/hero.jpg",
+      "template": "existing",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        1050,
+        700
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "perun1",
+      "use": "Rank 3 portrait · Blisk",
+      "reference": "art/source/characters/perun/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/perun/folk-art/signature/blisk.png",
+      "export": "art/exports/characters/perun/folk-art/signature/blisk.jpg",
+      "template": "portrait",
+      "scene": "Perun with silver hair, white beard and golden moustache, red cloak and embroidered cream tunic, upright broad silver axe in one hand. He watches one distinct yellow lightning bolt strike down from a small cloud beside the axe, blue sky, green hill. Perun alone.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "perun2",
+      "use": "Rank 3 portrait · Grom",
+      "reference": "art/source/characters/perun/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/perun/folk-art/signature/grom.png",
+      "export": "art/exports/characters/perun/folk-art/signature/grom.jpg",
+      "template": "portrait",
+      "scene": "Perun with silver hair and golden moustache, red cloak blowing, raises his broad silver axe high above one shoulder with both hands standing on a low bank of white cloud. Thunder ripples in short cream strokes, oak bends in the wind. Perun alone.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "perun3",
+      "use": "Rank 3 portrait · Nevihta",
+      "reference": "art/source/characters/perun/folk-art/hero-card/hero-card-concept.png",
+      "file": "art/source/characters/perun/folk-art/signature/nevihta.png",
+      "export": "art/exports/characters/perun/folk-art/signature/nevihta.jpg",
+      "template": "portrait",
+      "scene": "Perun, silver hair and golden moustache, red cloak, stands on a crag of Triglav above mountain peaks. He sweeps his silver axe out to direct an immense branching yellow lightning bolt across a dramatic deep slate blue storm sky. Perun alone.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "svarog0",
+      "use": "Hero · Svarog",
+      "reference": "art/source/characters/svarog/folk-art/entry-card.jpg",
+      "file": "art/source/characters/svarog/folk-art/signature/hero.png",
+      "export": "art/exports/characters/svarog/folk-art/signature/hero.jpg",
+      "template": "cover",
+      "scene": "A portrait scene of Svarog, the red-haired bearded smith in a russet leather apron standing at rest, cooling an orange sun disk with tongs in a trough of water by his simple stone forge. Hammer resting on anvil. Only one person.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        1050,
+        700
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "svarog1",
+      "use": "Rank 3 portrait · Kladivo",
+      "reference": "art/source/characters/svarog/folk-art/entry-card.jpg",
+      "file": "art/source/characters/svarog/folk-art/signature/kladivo.png",
+      "export": "art/exports/characters/svarog/folk-art/signature/kladivo.jpg",
+      "template": "portrait",
+      "scene": "Character identity — Svarog is the same muscular, mature smith from the forge illustration, with copper-red hair swept back, an ember-red beard, bare upper arms, a simple russet leather apron with a small gold solar mark, cream trousers, and dark brown wrapped boots. Use the same plain square-headed iron hammer and oak-brown haft in all scenes. His features are proud and warm in the rounded folk manner. Only one person. Scene — Kladivo (write no text in the illustration). Waist-up in a simple forge, Svarog makes one honest hammer blow. One visibly connected hand grips the raised hammer above a short glowing orange piece of iron on a gray anvil. His other arm is behind the anvil. Make the hammer, iron bar and anvil clean separate shapes. A few flat ochre sparks, a small arch of fire in the background, and broad warm stonework establish the forge. Keep the background still and the foreground objects centered.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "svarog2",
+      "use": "Rank 3 portrait · Kovani ščit",
+      "reference": "art/source/characters/svarog/folk-art/entry-card.jpg",
+      "file": "art/source/characters/svarog/folk-art/signature/kovani-scit.png",
+      "export": "art/exports/characters/svarog/folk-art/signature/kovani-scit.jpg",
+      "template": "portrait",
+      "scene": "Character identity — Svarog is the same muscular, mature smith from the forge illustration, with copper-red hair swept back, an ember-red beard, bare upper arms, a simple russet leather apron with a small gold solar mark, cream trousers, and dark brown wrapped boots. Use the same plain square-headed iron hammer and oak-brown haft in all scenes. His features are proud and warm in the rounded folk manner. Only one person. Scene — Kovani ščit (write no text in the illustration). Three-quarter view in the forge. Svarog lifts a large round newly forged iron shield at chest height, with a simple ochre sun in its center. One arm and hand are clearly connected and hold the shield behind its rim. His other connected hand holds his hammer low by the anvil. Keep his proud face fully visible above the shield and give the circular shape room. Two subdued orange forge flames sit in the background.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "svarog3",
+      "use": "Rank 3 portrait · Nebeška kovačnica",
+      "reference": "art/source/characters/svarog/folk-art/entry-card.jpg",
+      "file": "art/source/characters/svarog/folk-art/signature/nebeska-kovacnica.png",
+      "export": "art/exports/characters/svarog/folk-art/signature/nebeska-kovacnica.jpg",
+      "template": "portrait",
+      "scene": "Character identity — Svarog is the same muscular, mature smith from the forge illustration, with copper-red hair swept back, an ember-red beard, bare upper arms, a simple russet leather apron with a small gold solar mark, cream trousers, and dark brown wrapped boots. Use the same plain square-headed iron hammer and oak-brown haft in all scenes. His features are proud and warm in the rounded folk manner. Only one person. Scene — Nebeška kovačnica (write no text in the illustration). An open-air forge under a muted slate-blue night sky. Svarog is large at the anvil, hammer raised with one hand and a pair of forge tongs in his other hand securing a solid orange-gold sun disk on the anvil. Its simplified flat sun rays stay close to the disk. Two or three yellow forge sparks become simple four-point stars as they rise into the night sky. Keep the hammer inside the safe area with a band of sky above it. Use one short dark mantel of masonry and a steady flame as background shapes.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "mokos0",
+      "use": "Hero · Mokoš",
+      "reference": "art/source/characters/mokos/folk-art/portrait-card.jpg",
+      "file": "art/source/characters/mokos/folk-art/signature/hero.png",
+      "export": "art/exports/characters/mokos/folk-art/signature/hero.jpg",
+      "template": "cover",
+      "scene": "Mokoš in white embroidered blouse headscarf wheat wreath and navy skirt, kneeling at a wheat meadow spring sharing fresh water in a bowl with a little lamb and a brown white cow. Wooden distaff with white wool at her side. Only one person.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        1050,
+        700
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "mokos1",
+      "use": "Rank 3 portrait · Kapljica",
+      "reference": "art/source/characters/mokos/folk-art/portrait-card.jpg",
+      "file": "art/source/characters/mokos/folk-art/signature/kapljica.png",
+      "export": "art/exports/characters/mokos/folk-art/signature/kapljica.jpg",
+      "template": "portrait",
+      "scene": "Character identity — Mokoš is the same warm-faced mature woman in the portrait, with a chestnut braid, cream headscarf topped by a simple wheat wreath, cream blouse and apron with broad restrained brick-red embroidery, navy-blue skirt and an ochre-brown wooden distaff wound with cream wool. Use rounded features with a quiet, capable expression. Only one person. Scene — Kapljica (write no text in the illustration). In a meadow by a wheat field, show Mokoš from the waist up, calmly holding one open hand beneath one distinct blue droplet. Her other hand naturally holds the distaff beside her. The droplet and her face are the two strongest shapes. A few stalks of wheat, one carnation and a low hill give context. Leave open sky around the drop so it reads immediately.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "mokos2",
+      "use": "Rank 3 portrait · Vir",
+      "reference": "art/source/characters/mokos/folk-art/portrait-card.jpg",
+      "file": "art/source/characters/mokos/folk-art/signature/vir.png",
+      "export": "art/exports/characters/mokos/folk-art/signature/vir.jpg",
+      "template": "portrait",
+      "scene": "Character identity — Mokoš is the same warm-faced mature woman in the portrait, with a chestnut braid, cream headscarf topped by a simple wheat wreath, cream blouse and apron with broad restrained brick-red embroidery, navy-blue skirt and an ochre-brown wooden distaff wound with cream wool. Use rounded features with a quiet, capable expression. Only one person. Scene — Vir (write no text in the illustration). Mokoš kneels in three-quarter view beside a rocky spring. She opens one clearly connected hand over a broad clear blue arc of water emerging between two plain stones. Her distaff is propped naturally against a stone beside her. Show a short visible run of water into a small pool and a few clear ripples. A low oak and a small cluster of wheat sit back in the scene. The arc of water and kneeling figure are dominant.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "mokos3",
+      "use": "Rank 3 portrait · Materina roka",
+      "reference": "art/source/characters/mokos/folk-art/portrait-card.jpg",
+      "file": "art/source/characters/mokos/folk-art/signature/materina-roka.png",
+      "export": "art/exports/characters/mokos/folk-art/signature/materina-roka.jpg",
+      "template": "portrait",
+      "scene": "Character identity — Mokoš is the same warm-faced mature woman in the portrait, with a chestnut braid, cream headscarf topped by a simple wheat wreath, cream blouse and apron with broad restrained brick-red embroidery, navy-blue skirt and an ochre-brown wooden distaff wound with cream wool. Use rounded features with a quiet, capable expression. Only one person. Scene — Materina roka (write no text in the illustration). Show Mokoš prominently in a waist-up three-quarter view as she brings two ends of a cream wool thread together between her clearly connected hands, mending the break. The repaired strand is one clear curve over the darker green foreground, large enough to see. Her distaff leans beside her and a simple muted rainbow arches over a wheat field in the background. Include a small plain wooden beehive in the distance if helpful, with no ornamental edges. Use the mended thread as the game-fiction visual metaphor for restoring a life, with no other figures.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "veles0",
+      "use": "Hero · Veles",
+      "reference": "art/source/characters/veles/folk-art/entry-card.jpg",
+      "file": "art/source/characters/veles/folk-art/signature/hero.png",
+      "export": "art/exports/characters/veles/folk-art/signature/hero.jpg",
+      "template": "cover",
+      "scene": "Veles, man with dark brown hair and beard, horned bearskin hood and green cloak, seated playing a simple wooden lyre at the roots of a tree, with a quiet black bull and a bear listening. Green snake coiled on his staff propped on the trunk. Only one person.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        1050,
+        700
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "veles1",
+      "use": "Rank 3 portrait · Kačji pik",
+      "reference": "art/source/characters/veles/folk-art/entry-card.jpg",
+      "file": "art/source/characters/veles/folk-art/signature/kacji-pik.png",
+      "export": "art/exports/characters/veles/folk-art/signature/kacji-pik.jpg",
+      "template": "portrait",
+      "scene": "Character identity — Veles is the same broad, dark-bearded figure with long dark hair, green eyes, an earth-green cloak over a cream Slavic-style embroidered tunic, and a simple brown bearskin hood or mantle. Keep the game's signature ivory ox horns as part of his hood, with two broad curved points. Hold the same crooked umber staff with one green serpent coiled around it. He looks calm and imposing. Only one person. Scene — Kačji pik (write no text in the illustration). A waist-up view of Veles holding his staff at the forest edge. The coiled green snake stretches its head forward from the staff in one clear, slightly diagonal silhouette. Keep Veles's face and both horns visible. A very small gold coin cluster and one distant ox are optional quiet details low in the scene. Use a subdued green clearing and one low moon. Make the serpent silhouette distinct from foliage, with no bite victim.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "veles2",
+      "use": "Rank 3 portrait · Medvedja šapa",
+      "reference": "art/source/characters/veles/folk-art/entry-card.jpg",
+      "file": "art/source/characters/veles/folk-art/signature/medvedja-sapa.png",
+      "export": "art/exports/characters/veles/folk-art/signature/medvedja-sapa.jpg",
+      "template": "portrait",
+      "scene": "Character identity — Veles is the same broad, dark-bearded figure with long dark hair, green eyes, an earth-green cloak over a cream Slavic-style embroidered tunic, and a simple brown bearskin hood or mantle. Keep the game's signature ivory ox horns as part of his hood, with two broad curved points. Hold the same crooked umber staff with one green serpent coiled around it. He looks calm and imposing. Only one person. Scene — Medvedja šapa (write no text in the illustration). A dark green forest glade. Veles is large in three-quarter view, gripping his serpent staff with one naturally connected hand and extending the other toward a single rounded brown bear. It emerges beside him, clearly smaller and lower in the scene, raising one distinct paw. A muted green serpent coil on the staff preserves the skill's poison association visually. Keep the bear earthy and the scene non-graphic. A few broad trunks and one flattened moon shape suggest the deep woods.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "veles3",
+      "use": "Rank 3 portrait · Korenine sveta",
+      "reference": "art/source/characters/veles/folk-art/entry-card.jpg",
+      "file": "art/source/characters/veles/folk-art/signature/korenine-sveta.png",
+      "export": "art/exports/characters/veles/folk-art/signature/korenine-sveta.jpg",
+      "template": "portrait",
+      "scene": "Character identity — Veles is the same broad, dark-bearded figure with long dark hair, green eyes, an earth-green cloak over a cream Slavic-style embroidered tunic, and a simple brown bearskin hood or mantle. Keep the game's signature ivory ox horns as part of his hood, with two broad curved points. Hold the same crooked umber staff with one green serpent coiled around it. He looks calm and imposing. Only one person. Scene — Korenine sveta (write no text in the illustration). Place the whole scene UNDER the world tree in a root cavern, with no sky. Large, rounded Veles is in a diagonal, one-knee crouch on the right-hand bank of a shallow blue pool. Turn his body inward toward the center. He pushes the blunt end of his serpent staff down into the soil with one clearly attached hand, bent forward at the waist, and his other hand is firmly planted on the near root for balance. Use just three or four broad pale-umber roots that radiate from where the staff meets earth and arc above and around him, so the roots clearly define the space. Keep the full face, horn tips, both hands, and snake head safely inside the canvas. A few dark teal cave shapes and subdued coins by the water are secondary accents. He is the sole person. This is a different action from standing with the staff upright and one arm stretched out.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "dazbog0",
+      "use": "Hero · Dažbog",
+      "reference": "art/source/characters/dazbog/folk-art/portrait-card.jpg",
+      "file": "art/source/characters/dazbog/folk-art/signature/hero.png",
+      "export": "art/exports/characters/dazbog/folk-art/signature/hero.jpg",
+      "template": "cover",
+      "scene": "Dažbog in a sun disc halo, golden hair, long white and gold robe, with sun-tipped staff at rest surveying a rural village of white houses with red roofs amid golden fields and green hills in daylight. Only one person.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        1050,
+        700
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "dazbog1",
+      "use": "Rank 3 portrait · Žarek",
+      "reference": "art/source/characters/dazbog/folk-art/portrait-card.jpg",
+      "file": "art/source/characters/dazbog/folk-art/signature/zarek.png",
+      "export": "art/exports/characters/dazbog/folk-art/signature/zarek.jpg",
+      "template": "portrait",
+      "scene": "Character identity — Dažbog is the same young clean-shaven figure with wavy golden hair, cream robes with broad ochre-gold trim, a simple sun emblem on his chest, a gold-edged cream cloak and ochre sandals. A single flat gold solar disk sits directly behind his head in every composition. He carries a sun-tipped wooden staff in his standing scenes. Only one person. Scene — Žarek (write no text in the illustration). Show Dažbog waist-up in a bright field. One clearly connected hand holds his sun-tipped staff angled over golden wheat. A single defined cream-gold ray extends downward from the staff toward the crop. His free arm is naturally out of view. Leave sky blue open behind the ray. A small green ridge and a few wheat heads provide just enough setting. Keep the ray a simple flat shape, distinct from his round halo.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "dazbog2",
+      "use": "Rank 3 portrait · Jutranja zarja",
+      "reference": "art/source/characters/dazbog/folk-art/portrait-card.jpg",
+      "file": "art/source/characters/dazbog/folk-art/signature/jutranja-zarja.png",
+      "export": "art/exports/characters/dazbog/folk-art/signature/jutranja-zarja.jpg",
+      "template": "portrait",
+      "scene": "Character identity — Dažbog is the same young clean-shaven figure with wavy golden hair, cream robes with broad ochre-gold trim, a simple sun emblem on his chest, a gold-edged cream cloak and ochre sandals. A single flat gold solar disk sits directly behind his head in every composition. He carries a sun-tipped wooden staff in his standing scenes. Only one person. Scene — Jutranja zarja (write no text in the illustration). Dažbog stands large in full-body three-quarter view on a grassy ridge, opening one clearly attached hand toward the dawn as he holds his upright staff with the other. An ochre sunrise line spreads in a few broad flat apricot and rose color bands behind the low silhouette of Triglav. The small personal disk stays round and close behind his head. Give the open hand room against the sky. Show one quiet morning cloud and only a little grass in the foreground.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "dazbog3",
+      "use": "Rank 3 portrait · Sončni voz",
+      "reference": "art/source/characters/dazbog/folk-art/portrait-card.jpg",
+      "file": "art/source/characters/dazbog/folk-art/signature/soncni-voz.png",
+      "export": "art/exports/characters/dazbog/folk-art/signature/soncni-voz.jpg",
+      "template": "portrait",
+      "scene": "Character identity — Dažbog is the same young clean-shaven figure with wavy golden hair, cream robes with broad ochre-gold trim, a simple sun emblem on his chest, a gold-edged cream cloak and ochre sandals. A single flat gold solar disk sits directly behind his head in every composition. He carries a sun-tipped wooden staff in his standing scenes. Only one person. Scene — Sončni voz (write no text in the illustration). Dažbog rides standing in a simple red-and-gold sun chariot over two broad layers of cream clouds. He is the largest figure, clearly visible from the waist up above the sideboard, holding a clean pair of reins. One large ochre spoked wheel is visible. Two small light-colored horses pull the chariot at the right, clearly recognizable, calm and subordinate to the god. Use a light warm sky with a few flat rays to suggest forward movement. Keep the whole face, golden disk and one clear wheel inside the safe area.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "stribog0",
+      "use": "Hero · Stribog",
+      "reference": "art/source/characters/stribog/folk-art/entry-card.jpg",
+      "file": "art/source/characters/stribog/folk-art/signature/hero.png",
+      "export": "art/exports/characters/stribog/folk-art/signature/hero.jpg",
+      "template": "cover",
+      "scene": "Stribog, long white hair and beard, blue cloak over a cream tunic, at rest with his curved ochre wind horn hanging down from his belt, seated on a coastal rocky ledge looking out thoughtfully over an open blue sea. Single sailboat, pines. Only one person.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        1050,
+        700
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "stribog1",
+      "use": "Rank 3 portrait · Sapica",
+      "reference": "art/source/characters/stribog/folk-art/entry-card.jpg",
+      "file": "art/source/characters/stribog/folk-art/signature/sapica.png",
+      "export": "art/exports/characters/stribog/folk-art/signature/sapica.jpg",
+      "template": "portrait",
+      "scene": "Character identity — Stribog is the same older wind god with long white windblown hair and a flowing rounded white beard, a pale cream tunic with broad brick-red cuff trim, a sky-blue cloak with a plain round clasp, a rope belt and brown wrapped boots. He carries the same curved ochre-brown wind horn with two simple gold bands. His silhouette is defined by a sweeping blue cloak and white hair. Only one person. Scene — Sapica (write no text in the illustration). A waist-up view of Stribog at a grassy coastal foothill on a mostly clear day. He raises the curved horn to his lips, one visible hand at its grip with a clearly connected sleeve. Two short matte cream wind curls at the open bell send three small leaves drifting. Let his hair and cloak move gently in the same direction. Keep the background to one distant pine, a low hill and blue sky.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "stribog2",
+      "use": "Rank 3 portrait · Burja",
+      "reference": "art/source/characters/stribog/folk-art/entry-card.jpg",
+      "file": "art/source/characters/stribog/folk-art/signature/burja.png",
+      "export": "art/exports/characters/stribog/folk-art/signature/burja.jpg",
+      "template": "portrait",
+      "scene": "Character identity — Stribog is the same older wind god with long white windblown hair and a flowing rounded white beard, a pale cream tunic with broad brick-red cuff trim, a sky-blue cloak with a plain round clasp, a rope belt and brown wrapped boots. He carries the same curved ochre-brown wind horn with two simple gold bands. His silhouette is defined by a sweeping blue cloak and white hair. Only one person. Scene — Burja (write no text in the illustration). Show Stribog large and nearly full-body standing against a strong crosswind on a rocky coast. He blows his curved horn into one clear wind ribbon, and his blue cloak streams straight sideways. A bent pine and one small coastal house with just a few visible stones weighing down its tiled roof establish the burja. The house and tree remain behind him and much smaller. Soft slate-blue sky and a low green slope fill the scene. Keep the silhouette crisp and the horn inside the image.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "stribog3",
+      "use": "Rank 3 portrait · Vihar",
+      "reference": "art/source/characters/stribog/folk-art/entry-card.jpg",
+      "file": "art/source/characters/stribog/folk-art/signature/vihar.png",
+      "export": "art/exports/characters/stribog/folk-art/signature/vihar.jpg",
+      "template": "portrait",
+      "scene": "Character identity — Stribog is the same older wind god with long white windblown hair and a flowing rounded white beard, a pale cream tunic with broad brick-red cuff trim, a sky-blue cloak with a plain round clasp, a rope belt and brown wrapped boots. He carries the same curved ochre-brown wind horn with two simple gold bands. His silhouette is defined by a sweeping blue cloak and white hair. Only one person. Scene — Vihar (write no text in the illustration). Show Stribog on the RIGHT in a large, cropped-at-the-waist three-quarter view, turned toward the open sea on the LEFT. Stage him in a new moment. He has just lowered his familiar wind horn to his chest with one clearly connected hand, while he presses the open palm of his other hand outward toward the sea. His head is large and high on the right, clearly recognizable, and his wrapped gold-banded horn is visible at chest level. His white beard and sky-blue cloak stream toward the right. To the left, a single broad curl of wind meets a large curling dark blue wave, and one distant empty sailboat leans in the gale. Keep the hero larger and more prominent than the boat or waves. Low cloud bands, no lightning, no other people. This should feel like a different scene from Stribog blowing the horn with a wide standing stance.",
+      "size": [
+        1024,
+        1536
+      ],
+      "exportSize": [
+        700,
+        1050
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    }
+  ],
+  "review": {
+    "comparison": "art/previews/characters/martin-krpan/signature/all-skills.jpg",
+    "roster": "art/previews/characters/martin-krpan/signature/heroes.jpg",
+    "priorArt": "martin-krpan-signature.json",
+    "newPortraits": 43,
+    "newCovers": 8,
+    "reusedPortraits": 2,
+    "reusedCovers": 7,
+    "missingDisplayAssets": []
+  }
+}

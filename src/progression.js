@@ -4,7 +4,7 @@
 // (docs/characters/<hero>/character.md): Ajdovska deklica, Erazem Predjamski, Kralj Matjaž, Kresnik, Kurent and Martin Krpan.
 // Every other hero, god and enemy keeps the rules it had.
 // - A word still fires skill 1, 2 or 3 by the number of the hero's own letters (firedTier). Skill points learn skills
-//   2 and 3 and raise each learned skill to rank 3 (spendPoint, src/skills.js): eight points, as for everyone.
+//   2 and 3 and raise each learned skill to rank 3 (spendPoint, src/skills.js): eleven points, as for everyone (rank 3 costs two), so a hero cannot master all three.
 // - The rank values below replace TIER × RANK_POW, RANK_DUR and SKILL_UPS for these heroes; nothing generic is added.
 // - Damage values are the base for a three-letter word at level 1. The word still multiplies them (length, šumnik,
 //   repeats, relics and potions, the hero's own words, the hero's level), which is the heart of the game.
@@ -40,7 +40,7 @@ const RK = {
   ],
   krpan: [
     { name: 'Lipov kij', dmg: [10, 16, 20] },                                            // CONFIRMED (spec §3)
-    // Game Director, 18 Nov: rank 1 two punches of 8, each a hit of its own; rank 2 the sacks, 20 on one target; rank 3 the boulder, 22 split
+    // Game Director, 18 Nov: rank 1 two punches of 8, each a hit of its own; rank 2 the sacks, 20 on one target; rank 3 (22 Dec: two sacks of salt instead of the boulder), 22 split
     // between up to two enemies (the target and the one beside it; one enemy takes all 22). Targeting of the punches (one enemy) is my reading.
     { name: 'Kmečka moč', dmg: [8, 20, 22], hits: [2, 1, 1], foes: [1, 1, 2] },
     { name: 'Mesarica', dmg: [10, 14, 20], bleed: [2, 3, 4] },                           // CONFIRMED (spec §3): bleed BURN_DPS a second for that many seconds
@@ -400,7 +400,7 @@ const RANK_TEXT = {
   krpan: [
     (R, r) => r === 1 ? `Krpan zamahne s kijem iz cesaričine lipe in zadene nasprotnika za ${tock(v3(R.dmg, r))}.` : `Za ${tock(v3(R.dmg, r))}.`,
     (R, r) => r === 1 ? `Krpan pokaže svojo kmečko moč: dva zaporedna udarca s pestjo, vsak za ${tock(v3(R.dmg, r))}.`
-      : r === 2 ? `Vreče soli: za ${tock(v3(R.dmg, r))}.` : `Ogromna skala: ${tock(v3(R.dmg, r))} škode, razdeljenih med 2 nasprotnika.`,
+      : r === 2 ? `Vreča soli: za ${tock(v3(R.dmg, r))}.` : `Dve vreči soli: ${tock(v3(R.dmg, r))} škode, razdeljenih med 2 nasprotnika.`,
     (R, r) => r === 1 ? `Krpan potegne svojo mesarico in zadene nasprotnika za ${tock(v3(R.dmg, r))}; rana krvavi še ${secs(v3(R.bleed, r))}, po ${tock(BURN_DPS)} na sekundo.`
       : `Za ${tock(v3(R.dmg, r))}, krvavi ${secs(v3(R.bleed, r))}.`,
   ],
@@ -419,6 +419,41 @@ const RANK_TEXT = {
       : `Prestreže ${attacksAcc(v3(R.charges, r))}.`,
     (R, r) => r === 1 ? `Deklica, ki se je sama spremenila v kamen, okamni nasprotnika: ta izpusti en napad.`
       : r === 2 ? `Okamni ${foesAcc(v3(R.foes, r))}.` : `Okamnjeni izpustijo po ${v3(R.rounds, r)} napada.`,
+  ],
+};
+// what a skill does at stopnja r, whole and in one or two short sentences: on the hero's card (src/cards.js), where the
+// line under it says only what the next stopnja changes (RANK_TEXT). Game Director, 22 Dec 2026.
+const hitFor = (n, who = 'nasprotnika') => `Zadene ${who} za ${tock(n)}`;
+const NOW_TEXT = {
+  kurent: [
+    (R, r) => `${hitFor(v3(R.dmg, r))}; ta napade ${secs(v3(R.delay, r))} kasneje.`,
+    (R, r) => { const n = v3(R.foes, r); return `Zadene ${n === 1 ? 'nasprotnika' : foesAcc(n) + ', vsakega'} za ${tock(v3(R.dmg, r))}${n === 1 ? '' : ','} in ${['mu', 'jima', 'jim'][n - 1]} oslabi udarec {atk-} −${v3(R.weaken, r)}.`; },
+    (R, r) => `${hitFor(v3(R.dmg, r), 'vse nasprotnike')}; napadejo ${secs(v3(R.delay, r))} kasneje.` + (r === 1 ? '' : ` Duhovi in bitja mraza udarjajo s pol moči {atk-} ½${r === 3 ? ', tudi ob naslednjem napadu' : ' in si škodijo'}.`),
+  ],
+  matjaz: [
+    (R, r) => `${hitFor(v3(R.dmg, r))}.` + (v3(R.ward, r) ? ` Ob naslednjem napadu vsi junaki {def+} +${v3(R.ward, r)}.` : ''),
+    (R, r) => `Naslednji udarec vsakega junaka {atk+} +${v3(R.bonus, r)}.` + (v3(R.soften, r) ? ` Ob naslednjih ${R.hits} udarcih nasprotnikov vsi {def+} +${v3(R.soften, r)}.` : ''),
+    (R, r) => `Vsak junak dobi ${tock(v3(R.heal, r))} zdravja, padli vstanejo s ${Math.round(R.revive * 100)} %; ob naslednjem napadu vsi {def+} +${v3(R.ward, r)}.` + (v3(R.dmg, r) ? ` ${hitFor(v3(R.dmg, r), 'vse nasprotnike')}.` : ''),
+  ],
+  kresnik: [
+    (R, r) => `${hitFor(v3(R.dmg, r))} (zmaja za ${Math.round(v3(R.dmg, r) * R.vsDragon)}); ta gori ${secs(v3(R.burn, r))}.`,
+    (R, r) => `${hitFor(v3(R.dmg, r))}; ta gori ${secs(v3(R.burn, r))}.` + (v3(R.chain, r) ? ` Strela preskoči še na sosednjega (za ${tock(v3(R.chain, r))}).` : ''),
+    (R, r) => `${hitFor(v3(R.dmg, r), 'vse nasprotnike')}. Ob ${v3(R.charges, r) === 1 ? 'naslednji rani' : `naslednjih ${v3(R.charges, r)} ranah`} si povrne ${Math.round(v3(R.back, r) * 100)} % škode in dobi pol toliko zlatnikov.`,
+  ],
+  krpan: [
+    (R, r) => `${hitFor(v3(R.dmg, r))}.`,
+    (R, r) => r === 1 ? `Dvakrat udari s pestjo, vsakič za ${tock(v3(R.dmg, r))}.` : r === 2 ? `Vrže vrečo soli in zadene nasprotnika za ${tock(v3(R.dmg, r))}.` : `Vrže dve vreči soli: ${tock(v3(R.dmg, r))} škode, razdeljenih med 2 nasprotnika.`,
+    (R, r) => `${hitFor(v3(R.dmg, r))}; rana krvavi ${secs(v3(R.bleed, r))}.`,
+  ],
+  erazem: [
+    (R, r) => `${hitFor(v3(R.dmg, r))}.`,
+    (R, r) => `${hitFor(v3(R.dmg, r))}; junaki ob Erazmu dobijo po ${tock(v3(R.heal, r))} zdravja.`,
+    (R, r) => `Naslednji napad nanj${r === 3 ? ' in na junaka ob njem' : ''} zgreši {def+}.` + (r === 1 ? '' : ` Nazaj udari ${num(v3(R.counter, r))}-krat močneje kot z mečem.`),
+  ],
+  ajda: [
+    (R, r) => v3(R.all, r) ? `Zadene vse nasprotnike, vsakega za ${tock(v3(R.dmg, r))}.` : `${hitFor(v3(R.dmg, r))}.`,
+    (R, r) => `Prestreže ${attacksAcc(v3(R.charges, r))} na druge junake in utrpi le pol škode {def+}.`,
+    (R, r) => r === 1 ? 'Okamni nasprotnika, da izpusti en napad.' : `Okamni ${foesAcc(v3(R.foes, r))}; vsak izpusti ${v3(R.rounds, r) === 1 ? 'en napad' : `${v3(R.rounds, r)} napada`}.`,
   ],
 };
 const rankText = (id, t, r) => RANK_TEXT[id][t - 1](RK[id][t - 1], r);

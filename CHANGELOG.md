@@ -36,6 +36,34 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.45.0 — 22 Dec 2026 · zaprta alfa · The hero's deck: a portrait hero card and three signature cards
+
+Branch `feat/hero-card-tabs`, PR #85. Game Director's reviews of 22 Dec. (0.44.0 is PR #84.)
+
+- **The hero screens show a deck of four portrait cards** (`src/cards.js`). On top the **hero's card**: painting, level,
+  health and the three skills as text with their stopnje; the trivia on the back. The others peek out beside it. A swipe,
+  ← →, the side buttons or the small cards on top go through them; a tap, Space or *Obrni karto* turns a card.
+- **Signature cards (mojstrske karte):** one for each skill, open while the skill is at **stopnja 3** on this journey, a
+  blank gray card until then. The back says what the skill does at stopnja 3, with the hero's trivia.
+- **Won for the first time ever** it flashes in over Veščine and is an **achievement** for good: 45 of them, 112 in all.
+  On later journeys it opens in the deck without a flash. *Dosežki in junaki → Junaki* keeps every card ever won open.
+- **A skill's first use in battle no longer shows a card or stops the fight** (supersedes 8 Dec). Skill cards collected
+  under the old rule do not count as signature cards.
+- **Veščine is the same card.** Each skill says what it does now, whole, and under it only what the next stopnja changes;
+  at a well or a signpost that line is the button that buys it, with its price. The long list and its introduction are
+  gone. All three buttons are on screen on a 360 × 760 phone. Elsewhere the line is only to read. *Vse stopnje* in Junaki
+  opens the full list of a hero's stopnje.
+- **Stopnja 3 costs two points** (it was one). A hero gets eight points by level 9 and mastering all three skills takes
+  eleven, so one journey can master two skills at most.
+- **Martin Krpan throws salt, not a boulder:** Kmečka moč is two punches, one sack, then two sacks (22 split between two
+  enemies). The numbers are the same.
+- **Art:** the paintings of the skills stand in, whole, until Codex's portrait ones arrive
+  (`docs/art-workflow/SIGNATURE_CARDS_SPEC.md`). In battle the skill paintings show as before.
+- **A hero's place under the road opens their deck**; *Nazaj na pot* or Esc returns to the same stop. With a remedy in
+  hand the tap still heals.
+- **Fixed:** Erazem, Peter Klepec, Lepa Vida and Ajdovska deklica had no skill texts and no Zanimivosti on their cards: an
+  older entry in `src/journey.js` replaced the new one. What they say is unchanged.
+
 ## 0.44.1 — 23 Dec 2026 · zaprta alfa · The whole painting in a computer's scene
 
 - **The whole sky shows** (Game Director, 23 Dec 2026, from the PC demo): on a computer the 16:9 painting was enlarged to

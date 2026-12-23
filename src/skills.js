@@ -5,7 +5,7 @@
 // - SKILL_UPS: the extra effect a skill gains at stopnja 2 and at stopnja 3 (a point each)
 // - skillPanel(): the list of skills with their stopnje, used by the hero screens (read only) and by Veščine
 // - renderTrain(): Veščine, where points are spent. Since balance E (20 Nov 2026) it opens only at a well and at the
-//   signpost at a region's end, and only there are the skills shown on a journey (hero screens and battles show none).
+//   signpost at a region's end, and only there are they explained in full (since 22 Dec 2026 the hero's card shows each skill's stopnja).
 // Every hero has their own points (st.pts, PTS_PER_LV a level of their own) and spends them on their own skills.
 // The six reviewed heroes (src/progression.js) have no SKILL_UPS: each of their ranks is described by RANK_TEXT.
 const SKILL_TEXT = {
@@ -47,29 +47,38 @@ const rankPips = r => h('span', { class: 'rankpips', 'aria-label': `stopnja ${r}
 // extra effects in force for hero k's skill t
 const upTags = (k, t) => { const n = upsOf(S.heroes[k], t), ups = SKILL_UPS[HEROES[k].id]; return n && ups ? ups[t - 1].split(' ').slice(0, n) : []; };
 
-// spending points: learn skill 2 after 1 and 3 after 2; raise any known skill up to stopnja 3
+// spending points: learn skill 2 after 1 and 3 after 2; raise any known skill up to stopnja 3; the last
+// stopnja costs two points (Game Director, 22 Dec 2026; rankCost in src/game.js)
 const canLearn = (st, t) => !!st && heroPts(st) > 0 && st.sk[t - 1] === 0 && (t === 1 || st.sk[t - 2] > 0);
-const canUpgrade = (st, t) => !!st && heroPts(st) > 0 && st.sk[t - 1] > 0 && st.sk[t - 1] < MAX_RANK;
+const canUpgrade = (st, t) => !!st && st.sk[t - 1] > 0 && st.sk[t - 1] < MAX_RANK && heroPts(st) >= rankCost(st.sk[t - 1] + 1);
 function spendPoint(k, t) {
   const st = S.heroes[k]; if (!(canLearn(st, t) || canUpgrade(st, t))) return false;
-  st.pts--; st.sk[t - 1]++;
+  st.sk[t - 1]++; st.pts -= rankCost(st.sk[t - 1]);
+  if (st.sk[t - 1] >= MAX_RANK) achSign(HEROES[k].id, t);   // the skill's signature card (src/cards.js)
   return true;
 }
+const zaTocke = n => n === 1 ? '1 točko' : `${n} točki`;
 const partyPoints = () => poolPts();
 const TOCKE = ['točka', 'točki', 'točke', 'točk'];   // nForm (src/progression.js): 1 točka, 2 točki, 3 točke, 0 or 5 točk
 // XP still needed for the next level (and its skill point); null at the top level
 const xpToNext = st => st && st.lvl < MAX_LV ? LV_XP[st.lvl] - st.xp : null;
 
-// The skills of one hero. `st` is the hero's state on this journey (null: every skill shown as known,
-// as in the codex outside a journey); with `train` every skill gets a learn / upgrade button.
-function skillPanel(id, st, { train = null } = {}) {
+// what stopnja r adds to a skill of a hero without a reviewed kit: only the change (Game Director, 20 Nov 2026)
+const upsUntil = (id, t, r) => SKILL_UPS[id][t - 1].split(' ').slice(0, r - 1);
+const rankLine = (r, tag) => `moč +${r === 2 ? 20 : 40} %, učinki ${r === 2 ? '1,5' : '2'} × dlje; ${UP_TAG[tag][0].toLowerCase()}: ${UP_TAG[tag][1]}`;
+// on the hero's card (src/cards.js): what the skill does at stopnja r, and what the next one changes
+const skillNow = (id, t, r) => isReviewed(id) ? NOW_TEXT[id][t - 1](RK[id][t - 1], r)
+  : SKILL_TEXT[id][t - 1] + (r > 1 ? ` Moč +${r === 2 ? 20 : 40} %, učinki ${r === 2 ? '1,5' : '2'} × dlje; ${upsUntil(id, t, r).map(u => UP_TAG[u][0].toLowerCase()).join(', ')}.` : '');
+const skillNext = (id, t, r) => isReviewed(id) ? rankText(id, t, r) : `Moč +${r === 2 ? 20 : 40} %, učinki ${r === 2 ? '1,5' : '2'} × dlje; ${UP_TAG[upsUntil(id, t, r)[r - 2]][0].toLowerCase()}.`;
+
+// The skills of one hero with every stopnja, read only: the window behind Veščine in the menu's Junaki. `st` is the hero's state on this journey (null: every skill shown as known,
+// as in the codex outside a journey).
+function skillPanel(id, st) {
   const ch = CHARS.find(c => c.id === id), ups = SKILL_UPS[id], rev = isReviewed(id), inRun = !!(S.run && st);
   const lv = t => inRun ? st.sk[t - 1] : 1;
   const head = inRun ? h('div', { class: 'sk-sum' },
     h('span', {}, h('b', {}, `Raven ${st.lvl}`), st.lvl < MAX_LV ? ` · do naslednje še ${xpToNext(st)} XP` : ' · najvišja raven'),
     h('span', { class: 'sk-pts' + (heroPts(st) ? ' on' : '') }, `Točke: ${heroPts(st)}`)) : null;
-  // what stopnja 2 and 3 add on top of the skill: only the change (Game Director, 20 Nov 2026: short, for a phone)
-  const rankLine = (r, tag) => `moč +${r === 2 ? 20 : 40} %, učinki ${r === 2 ? '1,5' : '2'} × dlje; ${UP_TAG[tag][0].toLowerCase()}: ${UP_TAG[tag][1]}`;
   // once for all three: what the dots mean (it used to open every skill's text)
   // the dots are the colour of the hero's letters: their place in the party on a journey (ownC), else their own colour
   const pk = inRun ? HEROES.findIndex(x => x.id === id) : -1, dotC = pk >= 0 ? ownC(pk) : ch.c;
@@ -77,9 +86,6 @@ function skillPanel(id, st, { train = null } = {}) {
   return h('div', { class: 'skills' }, head, legend,
     [1, 2, 3].map(t => {
       const l = lv(t), known = l > 0, tags = rev ? [] : ups[t - 1].split(' ');
-      const act = train && inRun ? (canLearn(st, t) ? ['Nauči se', () => train(t)] : canUpgrade(st, t) ? [`Na stopnjo ${l + 1}`, () => train(t)] : null) : null;
-      // with no point to spend Veščine is only a place to look (29 Nov 2026): no »Ni točk« under every skill
-      const why = train && inRun && !act && heroPts(st) > 0 ? (l >= MAX_RANK ? 'Najvišja stopnja' : !known && t > 1 && !lv(t - 1) ? `Najprej veščina ${t - 1}` : 'Ni točk') : null;
       return h('section', { class: 'sk' + (known ? ' on' : ' off'), style: { '--c': ch.c } },
         h('div', { class: 'sk-head' },
           h('span', { class: 'sk-dots', title: `beseda ${LEN_INS(t)} te barve`, 'aria-label': `veščina ${t}`, style: { '--c': dotC } }, Array.from({ length: t }, () => h('i'))),
@@ -87,9 +93,7 @@ function skillPanel(id, st, { train = null } = {}) {
           h('span', { class: 'sk-state' }, known ? [`stopnja ${l}`, rankPips(l)] : 'še ni znana')),
         h('p', { class: 'sk-text' }, fxText(rev ? rankText(id, t, 1) : SKILL_TEXT[id][t - 1])),
         h('ol', { class: 'sk-ups' }, (rev ? [2, 3] : tags).map((tg, i) => h('li', { class: l >= i + 2 ? 'on' : '' },
-          h('i', { 'aria-hidden': 'true' }), h('b', {}, `Stopnja ${i + 2}`), ' ', fxText(rev ? rankText(id, t, i + 2) : rankLine(i + 2, tg))))),
-        train && inRun && (act || why) ? h('div', { class: 'sk-act' },
-          act ? h('button', { class: 'btn small primary', onclick: act[1] }, act[0], h('span', { class: 'cost' }, '1 točka')) : h('span', { class: 'muted' }, why)) : null);
+          h('i', { 'aria-hidden': 'true' }), h('b', {}, `Stopnja ${i + 2}`), ' ', fxText(rev ? rankText(id, t, i + 2) : rankLine(i + 2, tg))))));
     }));
 }
 
@@ -98,7 +102,7 @@ function openSkillInfo(id, st) {
   if (S.bagEl) return;
   const ch = CHARS.find(c => c.id === id);
   const close = () => { ov.remove(); S.bagEl = null; S.overlayKey = null; };
-  const where = st && S.run ? `Vsaka nova raven junaku prinese točko veščine. Porabi jo pri vodnjaku ali na kažipotu na koncu pokrajine.` : 'Prva veščina je znana od začetka. Točke novih ravni odklenejo drugo in tretjo ter jih dvignejo do stopnje 3.';
+  const where = st && S.run ? `Vsaka nova raven junaku prinese točko veščine. Porabi jo pri vodnjaku ali na kažipotu na koncu pokrajine.` : 'Prva veščina je znana od začetka. Točke novih ravni odklenejo drugo in tretjo ter jih dvignejo do stopnje 3; zadnja stopnja stane 2 točki.';
   const ov = h('div', { class: 'overlay', onclick: e => { if (e.target === ov) close(); } }, h('div', { class: 'dialog skilldlg', role: 'dialog', 'aria-modal': 'true', 'aria-label': `Veščine: ${ch.name}` },
     h('h2', {}, `Veščine: ${ch.name}`),
     skillPanel(id, st),
@@ -125,25 +129,20 @@ function refreshTrain(back) {
   const old = R.prompt.actions.find(a => a.train), t = trainAction(back, !!(old && old.always));
   R.prompt.actions = R.prompt.actions.filter(a => !a.train).concat(t ? [t] : []);
 }
+// Game Director, 22 Dec 2026: Veščine is the hero's own deck. On the hero's card each skill says what it does now and, under
+// it, what the next stopnja changes; with the points for it that line is the button that buys it.
 function renderTrain(arg) {
   arg = arg || S.trainArg; S.trainArg = arg;
   if (arg.sel == null) arg.sel = Math.max(0, S.heroes.findIndex(st => canGrow(st)));
-  const k = clamp(arg.sel, 0, HEROES.length - 1), hr = HEROES[k], st = S.heroes[k];
-  const characterCard = BGX.characterCards[hr.id];
-  const train = t => { if (spendPoint(k, t)) { sfx('heal', { rate: 1.1, vol: .7 }); mountShell(); renderTrain(arg); } };
-  SCR.append(h('div', { class: 'page train' },
-    crumb('Nazaj na pot', () => arg.back()),
-    pageH1('Veščine'),
-    h('p', { class: 'lead' }, `Vsaka nova raven junaku prinese točko veščine. Z njo odklene veščino za daljše besede (dve ali tri črke njegove barve) ali dvigne znano veščino na višjo stopnjo, do 3. Kaj prinese vsaka stopnja, piše pri veščini. Točke porabiš pri vodnjaku ali na kažipotu na koncu pokrajine.`),
-    h('p', { class: 'train-pool' }, h('b', {}, `${hr.name}: ${heroPts(st)} ${nForm(heroPts(st), TOCKE)}`)),
-    HEROES.length > 1 ? h('div', { class: 'hm-tabs' }, HEROES.map((x, i) => h('button', { class: 'btn small' + (i === k ? ' on' : ''), style: { '--c': x.c }, 'aria-pressed': i === k ? 'true' : 'false',
-      onclick: () => { arg.sel = i; mountShell(); renderTrain(arg); } },
-      h('i', { style: { 'background-image': `url(${SPRITES[x.id]})` } }), x.name, canGrow(S.heroes[i]) ? h('span', { class: 'ptsbadge', 'aria-label': 'lahko napreduje' }, '+') : null))) : null,
-    h('div', { class: 'train-hero', style: { '--c': hr.c } },
-      characterCard ? h('div', { class: 'train-character-card', role: 'group', 'aria-label': `Pripovedna karta: ${hr.name}` },
-        h('div', { class: 'character-card-art' }, h('img', { src: characterCard.src, alt: characterCard.alt, draggable: 'false' })),
-        h('div', { class: 'train-card-caption' }, h('b', {}, hr.name), h('span', {}, 'Pripovedna karta')))
-        : h('div', { class: 'spirit small' }, spriteEl(hr.id, hr.c)),
-      h('div', { class: 'train-main' }, skillPanel(hr.id, st, { train }), skillCardsView(hr.id, st, { compact: true })))));
+  const k = clamp(arg.sel, 0, HEROES.length - 1), hr = HEROES[k], st = S.heroes[k], again = () => { mountShell(); renderTrain(arg); };
+  const buy = t => { if (spendPoint(k, t)) { sfx('heal', { rate: 1.1, vol: .7 }); again(); } };
+  const deck = heroDeck(hr.id, st, { buy, dot: ownC(k) }); arg.key = deck.key;
+  SCR.append(belts({ cls: 'train', style: { '--c': hr.c },
+    top: [crumb('Nazaj na pot', () => arg.back()),
+      h('div', { class: 'train-head' }, h('h1', { class: 'page-h1', tabindex: '-1' }, 'Veščine'), h('span', { class: 'hstat' }, st.lvl < MAX_LV ? `do ravni ${st.lvl + 1} še ${xpToNext(st)} XP` : 'najvišja raven'), h('span', { class: 'sk-pts' + (heroPts(st) ? ' on' : '') }, `Točke: ${heroPts(st)}`)),
+      HEROES.length > 1 ? h('div', { class: 'hm-tabs' }, HEROES.map((x, i) => h('button', { class: 'btn small' + (i === k ? ' on' : ''), style: { '--c': x.c }, 'aria-pressed': i === k ? 'true' : 'false', onclick: () => { arg.sel = i; again(); } },
+        h('i', { style: { 'background-image': `url(${SPRITES[x.id]})` } }), h('span', {}, x.name), canGrow(S.heroes[i]) ? h('span', { class: 'ptsbadge', 'aria-label': 'lahko napreduje' }, '+') : null))) : null],
+    mid: [h('div', { class: 'hm-body alone' }, deck.el),
+      h('p', { class: 'sk-legend' }, h('span', { class: 'sk-dots', 'aria-hidden': 'true', style: { '--c': ownC(k) } }, h('i'), h('i')), ' = koliko črk junakove barve ima beseda')] }));
   focusPage();
 }

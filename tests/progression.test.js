@@ -67,14 +67,14 @@ run(async () => {
   check(Math.abs(c2 - c1 - 0.25) < 1e-9, 'a second Ježevka before the enemy acts adds no delay', JSON.stringify({ c1, c2 }));
   const ranks = await ev(page, () => { const Z = window.__ZG, st = Z.S.heroes[0]; st.pts = 4;   // Kurent's own points (balance E)
     const r = [Z.spendPoint(0, 1), Z.spendPoint(0, 1), Z.spendPoint(0, 1)]; return { r, sk: st.sk.join(), pts: st.pts }; });
-  check(ranks.r.join() === 'true,true,false' && ranks.sk === '3,0,0' && ranks.pts === 2, 'two points raise Ježevka to rank 3 and no further', JSON.stringify(ranks));
+  check(ranks.r.join() === 'true,true,false' && ranks.sk === '3,0,0' && ranks.pts === 1, 'three points raise Ježevka to rank 3 and no further', JSON.stringify(ranks));
   await ev(page, () => { window.__ZG.S.heroes[0].sk[0] = 2; });
   p = await play(page, 0, 1);
   check(p.dmg[0] === 6, 'Ježevka at rank 2 hits for 6', JSON.stringify(p));
   await ev(page, () => { window.__ZG.S.heroes[0].sk[0] = 3; });
   p = await play(page, 0, 1);
   check(p.dmg[0] === 8, 'Ježevka at rank 3 hits for 8', JSON.stringify(p));
-  const learn = await ev(page, () => { const Z = window.__ZG; return [Z.spendPoint(0, 3), Z.spendPoint(0, 2), Z.spendPoint(0, 3), Z.S.heroes[0].sk.join()]; });
+  const learn = await ev(page, () => { const Z = window.__ZG; Z.S.heroes[0].pts = 2; return [Z.spendPoint(0, 3), Z.spendPoint(0, 2), Z.spendPoint(0, 3), Z.S.heroes[0].sk.join()]; });
   check(learn.join() === 'false,true,true,3,1,1', 'skill 3 waits for skill 2; then each is learned with one point', JSON.stringify(learn));
   // Zvonci: Kurent dances for 2 s (his letters out of the mesh), the bells hit for 3 and the škrat's next blow is 3 weaker
   await ev(page, () => { window.__ZG.S.heroes[0].sk = [1, 1, 1]; window.__ZG.B.enemies[0].hp = window.__ZG.B.enemies[0].maxHp = 999; });
@@ -170,10 +170,10 @@ run(async () => {
   check(hp.kurent.every((x, i) => !i || x - hp.kurent[i - 1] >= 1), 'Kurent gains at least 1 health every level', hp.kurent.join());
 
   // 9. Veščine shows each reviewed skill's own ranks, not the generic stopnje
-  const panel = await ev(page, () => { const Z = window.__ZG; Z.S.heroes[0].pts = 1; Z.go('train', { back: () => Z.go('title') });
-    return { rows: document.querySelectorAll('.train .sk').length, ups: document.querySelectorAll('.train .sk-ups li').length, text: (document.querySelector('.train .skills') || {}).textContent || '' }; });
-  check(panel.rows === 3 && panel.ups === 6 && /Metanje skal/.test(panel.text) && /vse nasprotnike, vsakega za \d+ točk/.test(panel.text) && !/sovražnik|cilj/.test(panel.text) && !/učinki/.test(panel.text),
-    'Veščine lists Metanje skal, Varstvo popotnikov and Okamnitev with their own rank 2 and 3', panel.text.slice(0, 400));
+  const panel = await ev(page, () => { const Z = window.__ZG; Z.S.heroes[0].pts = 1; Z.S.heroes[0].sk = [2, 1, 1]; Z.go('train', { back: () => Z.go('title') });
+    return { rows: document.querySelectorAll('.train .dk-skill').length, ups: document.querySelectorAll('.train .dk-next').length, buy: document.querySelectorAll('.train button.dk-next').length, text: (document.querySelector('.train .dk-skills') || {}).textContent || '' }; });
+  check(panel.rows === 3 && panel.ups === 3 && panel.buy === 2 && /Stopnja 3 Za 8 točk/.test(panel.text) && /Metanje skal/.test(panel.text) && /vse nasprotnike, vsakega za \d+ točk/.test(panel.text) && !/sovražnik|cilj/.test(panel.text) && !/učinki/.test(panel.text),
+    'Veščine lists Metanje skal, Varstvo popotnikov and Okamnitev with what each does now and what its next rank changes; one point does not buy stopnja 3', panel.text.slice(0, 400));
   // Game Director, 20 Nov: short texts — stopnja 1 says what the skill does, 2 and 3 only what changes; time in words;
   // attack and defence changes as icons; the dots are explained once, not in every skill
   const short = await ev(page, () => { const Z = window.__ZG; Z.go('title'); openSkillInfo('kurent', null); const d = document.querySelector('.skilldlg');
@@ -199,17 +199,17 @@ run(async () => {
   q = await kp([1, 2, 0], 2);
   check(q.dmg[0] === 10 + 20, 'Krpan: Kmečka moč rank 2 (the salt sacks) hits one enemy for 20', JSON.stringify(q));
   q = await kp([1, 3, 0], 2, ['skrat', 'skrat']);
-  check(q.dmg[0] === 10 + 11 && q.dmg[1] === 11, 'Krpan: Kmečka moč rank 3 (the boulder) splits 22 between two enemies, 11 each', JSON.stringify(q));
+  check(q.dmg[0] === 10 + 11 && q.dmg[1] === 11, 'Krpan: Kmečka moč rank 3 (two sacks of salt) splits 22 between two enemies, 11 each', JSON.stringify(q));
   q = await kp([1, 3, 0], 2);
-  check(q.dmg[0] === 10 + 22, 'Krpan: the boulder against one enemy deals all 22', JSON.stringify(q));
+  check(q.dmg[0] === 10 + 22, 'Krpan: two sacks against one enemy deals all 22', JSON.stringify(q));
   q = await kp([1, 1, 1], 3);
   check(q.dmg[0] === 10 + 16 + 10 && q.dot[0] === 'krvavi', 'Krpan: Mesarica rank 1 hits for 10 and leaves a bleed (all three skills: 36)', JSON.stringify(q));
   q = await kp([1, 1, 3], 3);
   check(q.dmg[0] === 10 + 16 + 20, 'Krpan: Mesarica rank 3 hits for 20', JSON.stringify(q));
   const bleed = await ev(page, async () => { const Z = window.__ZG, e = Z.B.enemies[0]; const t0 = e.burnTurns, b = e.burn; await new Promise(r => setTimeout(r, 2300)); return { t0, b, hp: e.hp }; });
   check(bleed.t0 === 4 && bleed.hp === 999 - 46, 'Krpan: Mesarica rank 3 bleeds for 4 s (calm mode ticks per word, as Kresnik\'s fire does; nothing extra on the clock)', JSON.stringify(bleed));
-  const kt = await ev(page, () => { const Z = window.__ZG; Z.S.heroes[0].pts = 1; Z.go('train', { back: () => Z.go('title') }); return (document.querySelector('.train .skills') || {}).textContent || ''; });
-  check(/Lipov kij/.test(kt) && /Kmečka moč/.test(kt) && /Mesarica/.test(kt) && /dva zaporedna udarca s pestjo, vsak za 8 točk/.test(kt) && /Vreče soli: za 20 točk/.test(kt) && !/Kobilica/.test(kt), 'Veščine shows Krpan\'s new skills with their own rank text', kt.slice(0, 400));
+  const kt = await ev(page, () => { const Z = window.__ZG; Z.S.heroes[0].pts = 1; Z.S.heroes[0].sk = [1, 1, 1]; Z.go('train', { back: () => Z.go('title') }); return (document.querySelector('.train .dk-skills') || {}).textContent || ''; });
+  check(/Lipov kij/.test(kt) && /Kmečka moč/.test(kt) && /Mesarica/.test(kt) && /Dvakrat udari s pestjo, vsakič za 8 točk/.test(kt) && /Vreča soli: za 20 točk/.test(kt) && !/Kobilica/.test(kt), 'Veščine shows Krpan\'s new skills with their own rank text', kt.slice(0, 400));
 
   check(!errors.length, 'no page errors', errors.join(' | '));
   return ctx;

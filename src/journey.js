@@ -30,17 +30,14 @@ const canStart = id => setupVal('testMode') || UNLOCKED.has(id);   // the test m
 const pactBars = id => !!(isGod(id) && pactNext());
 const starterChoices = () => CHARS.filter(c => canStart(c.id) && !pactBars(c.id)).map(c => c.id);
 
-// backstories of the four heroes added with the journey
-Object.assign(LORE, {
-  erazem: { story: ['Erazem Predjamski je bil vitez iz 15. stoletja, gospodar gradu v skalni steni pri Postojni. Ko se je zameril cesarju, ga je vojska oblegala leto in dan.', 'Po skrivnem rovu skozi jamo je dobival svežo hrano in oblegovalcem za posmeh metal češnje. Izročilo pravi, da ga je izdal sluga in da ga je topovska krogla zadela na stranišču.'],
-    meet: 'Moj grad ne pade. Če greste na zmaja, grem z vami — rov poznam le jaz.', after: 'Leto in dan sem zdržal. To je bila malenkost.' },
-  klepec: { story: ['Peter Klepec je bil šibek pastirček iz Osilnice ob Kolpi, ki so ga drugi pastirji zmerjali in tepli.', 'Ko je na paši speče vile zasenčil pred soncem, so mu v zahvalo dale veliko moč. Odtlej je ruval drevesa in branil dolino pred sovražniki.'],
-    meet: 'Majhen sem, a drevo izrujem z eno roko. Smem zraven?', after: 'Vile bi bile zadovoljne.' },
-  vida: { story: ['Lepa Vida je junakinja ljudske pesmi, ki jo je zapisal tudi Prešeren. Ob morju je prala plenice, ko jo je črni zamorec zvabil na ladjo z obljubo zdravila za bolnega otroka.', 'V tujini je vsak dan stala ob oknu in spraševala sonce in luno po domu. Postala je podoba hrepenenja.'],
-    meet: 'Predolgo sem gledala čez morje. Grem z vami, da spet vidim dom.', after: 'Morje je mirno. Za zdaj.' },
-  ajda: { story: ['Ajdovska deklica je bila dobra velikanka s Prisanka. Popotnike je vodila čez prelaz Vršič in jim v snegu kazala pot.', 'Bila je tudi rojenica. Ko je otroku napovedala, da bo ustrelil Zlatoroga, so jo sestre preklele in okamnela je. Njen obraz še danes gleda iz stene Prisanka.'],
-    meet: 'Vidim, kam vodi vaša pot. Pol mene je že kamen — druga polovica gre z vami.', after: 'Skala pomni. Tudi tole si bo zapomnila.' },
-});
+// what the four heroes added with the journey say. Only their lines: their story, skills and trivia are in LORE (src/game.js);
+// a whole entry here used to replace those, so their cards had no skills and no Zanimivosti (fixed 22 Dec 2026)
+Object.entries({
+  erazem: { meet: 'Moj grad ne pade. Če greste na zmaja, grem z vami — rov poznam le jaz.', after: 'Leto in dan sem zdržal. To je bila malenkost.' },
+  klepec: { meet: 'Majhen sem, a drevo izrujem z eno roko. Smem zraven?', after: 'Vile bi bile zadovoljne.' },
+  vida: { meet: 'Predolgo sem gledala čez morje. Grem z vami, da spet vidim dom.', after: 'Morje je mirno. Za zdaj.' },
+  ajda: { meet: 'Vidim, kam vodi vaša pot. Pol mene je že kamen — druga polovica gre z vami.', after: 'Skala pomni. Tudi tole si bo zapomnila.' },
+}).forEach(([id, lines]) => Object.assign(LORE[id], lines));
 
 // ------------------------------------------------------------ small helpers
 const itemIcon = id => h('i', { class: 'icon', style: { 'background-image': `url(${ICONS[id]})` } });
@@ -463,7 +460,8 @@ function renderTravelPanel() {
       S.testMode && R.ri < roadEnd() ? h('button', { class: 'btn', onclick: () => { enterRegion(R.ri + 1); go('travel'); } }, 'Naslednja pokrajina') : null));
   T.status.append(
     h('div', { class: 'tv-heroes' }, HEROES.map((hr, k) => { const st = S.heroes[k], pct = st.down ? 0 : 100 * st.hp / st.maxHp;
-      return h('div', { class: 'tv-hero' + (st.down ? ' isdown' : ''), style: { '--c': hr.c }, onclick: () => healTap(k) },
+      return h('button', { type: 'button', class: 'tv-hero' + (st.down ? ' isdown' : ''), style: { '--c': hr.c }, title: S.healAim ? null : `${hr.name}: odpri karto junaka`, onclick: () => S.healAim ? healTap(k) : lookAtHero(k),
+        onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); } },   // picks the hero; it must not also press Naprej
         h('i', { style: { 'background-image': `url(${SPRITES[hr.id]})` } }),
         h('div', {}, h('b', {}, hr.name, hr.god ? h('span', { class: 'godtag' }, 'bog') : null),
           h('div', { class: 'hpbar' + (pct <= 25 ? ' crit' : pct <= 50 ? ' low' : '') }, h('i', { style: { width: pct + '%' } })),
@@ -589,6 +587,13 @@ function stopBattle(stop) {
     stop,
     battle: { enemies: stop.enemies, strong: stop.strong != null ? stop.strong : -1, scale: regionScale(R.ri), finishers: shuffle(Object.keys(FINISHER_FX)).slice(0, 2), meterStart: 0,
       ambush: stop.kind === 'elite' ? 'zaseda' : null, escort: boss ? reg.escort || null : null, tips: R.firstBattle ? NODES[0].battle.tips : [] } });
+}
+// a hero's place under the road opens their card, the whole party in the tabs (Game Director, 22 Dec 2026). The walk stops
+// meanwhile and the stop's prompt waits. With a remedy in hand the same tap heals instead (healTap).
+function lookAtHero(k) {
+  const R = S.run; if (!R || S.screen !== 'travel') return;
+  R.walking = false;
+  go('hero', { kind: 'look', ids: HEROES.map(x => x.id), sel: k, crumb: 'Nazaj na pot', next: () => go('travel') });
 }
 function meetHero(stop, ids) {
   const R = S.run, back = () => go('travel');

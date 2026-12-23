@@ -68,13 +68,11 @@ run(async () => {
 
   // the hero's card: the name on the plate under the painting, only the skills beside it; who the hero is on the back
   const card = async id => { await page.evaluate(id => window.__ZG.go('hero', { kind: 'codex', ids: [id], crumb: 'Nazaj na junake', next: () => {} }), id); await sleep(250);
-    return page.evaluate(() => { const f = document.querySelector('.face.front'), svg = f.querySelector('.character-card-art img').getBoundingClientRect(), b = f.querySelector('.plate b').getBoundingClientRect();
-      const rear = document.querySelector('.face.rear');
-      return { below: b.top >= svg.bottom - 0.5 && b.bottom <= f.getBoundingClientRect().bottom + 0.5, plate: [...f.querySelector('.plate').children].map(e => e.tagName + '.' + e.className).join(),
-        pills: f.querySelectorAll('.mv em').length, sub: (rear.querySelector('.rsub') || {}).textContent }; }); };
+    return page.evaluate(() => { const [f, rear] = document.querySelector('.dk-slot').querySelectorAll('.dk-face'), pic = f.querySelector('.dk-pic').getBoundingClientRect(), b = f.querySelector('.dk-name b').getBoundingClientRect(), k = f.querySelector('.dk-skills').getBoundingClientRect();
+      return { below: b.bottom <= pic.top + 0.5 && k.top >= pic.bottom - 0.5 && k.bottom <= f.getBoundingClientRect().bottom + 0.5, pills: f.querySelectorAll('.dk-skill').length, sub: (rear.querySelector('.dk-stats.sub') || {}).textContent }; }); };
   let C = await card('erazem');
-  check(C.below && C.plate === 'B.,DIV.mv' && C.pills === 3, 'the card front: the name on the plate under the painting, then the three skills, nothing else', JSON.stringify(C));
-  check(C.sub === 'vitez iz Predjame · meč, češnje, izmik', 'who the hero is moved to the back of the card', C.sub);
+  check(C.below && C.pills === 3, 'the card front: the name over the painting, the three skills under it', JSON.stringify(C));
+  check(C.sub === 'vitez iz Predjame · meč, češnje, izmik', 'who the hero is stands on the back of the card', C.sub);
   await shot('picker-card-desktop');
 
   // phones: still one row, the sprite never cut, nothing wider than the screen; the card's name on its plate
