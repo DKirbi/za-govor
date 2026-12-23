@@ -2261,9 +2261,8 @@ body:has(.page.heroes) .crumbs { background: #071420; } body:has(.page.heroes) .
 /* the hero's card */
 .dk-pic { flex: 1 1 0; min-height: 0; margin: 3.85cqw 3.8cqw 0; overflow: hidden; background: #96552e; }
 .dk-pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% top; }
-/* a god's card says so: the purple tag of the road (.godtag, src/game.css), larger, on the painting's lower edge */
-.dk-hero .dk-pic { position: relative; }
-.dk-god { position: absolute; left: 50%; bottom: 1.8cqw; transform: translateX(-50%); margin: 0; padding: .7cqw 3.6cqw 1.1cqw; font: 700 max(13px, 4cqw)/1.2 system-ui, sans-serif; box-shadow: 0 0 0 .5cqw #3a2360, 0 .8cqw 1.8cqw #1a0d30aa; }
+/* a god's card says so: the purple tag of the road (.godtag, src/game.css) beside the title, over the name */
+.dk-god { margin: 0; padding: .3cqw 2cqw .5cqw; font: 700 max(10.5px, 2.9cqw)/1.15 system-ui, sans-serif; letter-spacing: .02em; text-transform: none; text-shadow: none; }
 .dk-name { position: relative; flex: none; margin: 0 2cqw; height: 18.5cqw; display: flex; flex-direction: column; justify-content: center; gap: .7cqw; color: #fff0c4; text-shadow: 0 .55cqw #581b10; background: linear-gradient(90deg, #6e1d16, #aa3323 25%, #962519 70%, #68190f);
   box-shadow: 0 0 0 .4cqw #5e210f, inset 0 0 0 .5cqw #ffce74, inset 0 0 0 1.2cqw #711f16, inset 0 0 0 1.45cqw #d79146, 0 .8cqw 1cqw #732e1244; }
 .dk-name .dk-orn { color: #ffda8b; letter-spacing: .16em; }
@@ -3271,7 +3270,7 @@ const xpNeed = () => 100 * S.level;
 const letterEq = (tile, typed) => tile === typed;
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.48.0", "stage": "zaprta alfa", "commit": "a29d253"};
+const BUILD = {"version": "0.48.0", "stage": "zaprta alfa", "commit": "13b85cf"};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
@@ -10180,7 +10179,7 @@ document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="
 </defs></svg>`);
 const dkEl = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const dkUse = (id, cls = 'dk-ic') => dkEl(`<svg class="${cls}" aria-hidden="true"><use href="#dk-${id}"/></svg>`);
-const dkOrn = text => h('div', { class: 'dk-orn' }, dkUse('sprig', 'dk-leaf'), text, dkUse('sprig', 'dk-leaf'));
+const dkOrn = (text, tag = null) => h('div', { class: 'dk-orn' }, dkUse('sprig', 'dk-leaf'), text, tag, dkUse('sprig', 'dk-leaf'));
 // a name on one line whatever its length: the type gets smaller with it
 const dkTitle = name => h('b', { class: 'dk-title', style: { '--fs': Math.min(9.6, 143 / name.length).toFixed(2) + 'cqw' } }, name);
 const dkCorners = () => [0, 1, 2, 3].map(n => dkUse('flower', 'dk-flower f' + n)).concat(h('div', { class: 'dk-sheen', 'aria-hidden': 'true' }));
@@ -10236,8 +10235,8 @@ function heroFaces(id, st, deck = null) {
   const tell = t => { shown = t === shown ? 0 : t; note.hidden = !shown; note.replaceChildren(...(shown ? skillNote(id, shown, st, deck).filter(Boolean) : []));
     rows.forEach((r, i) => { if (r.hasAttribute('aria-expanded')) r.setAttribute('aria-expanded', String(i + 1 === shown)); }); if (deck.onNote) deck.onNote(shown); };
   const front = h('div', { class: 'dk-f dk-hero' },
-    h('div', { class: 'dk-over' }, h('div', { class: 'dk-pic' }, P ? h('img', { src: P.src, alt: ch.name, draggable: 'false' }) : null, isGod(id) ? h('span', { class: 'godtag dk-god' }, heroF(id) ? 'boginja' : 'bog') : null),
-      h('div', { class: 'dk-name' }, dkOrn(D.subtitle), dkTitle(ch.name)), deck ? note : null),
+    h('div', { class: 'dk-over' }, h('div', { class: 'dk-pic' }, P ? h('img', { src: P.src, alt: ch.name, draggable: 'false' }) : null),
+      h('div', { class: 'dk-name' }, dkOrn(D.subtitle, isGod(id) ? h('span', { class: 'godtag dk-god' }, heroF(id) ? 'boginja' : 'bog') : null), dkTitle(ch.name)), deck ? note : null),
     h('div', { class: 'dk-stats' }, heroStats(id, st)), dkOrn('Veščine'),
     h('div', { class: 'dk-skills' }, ch.moves.map((m, i) => { const t = i + 1, l = inRun ? st.sk[i] : 0, won = !!(deck && deck.has(t));
       // outside a journey there are no stopnje to show
