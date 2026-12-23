@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081725">
+  <title>Junaki · Zbirka kart · Za govor!</title>
+  <link rel="stylesheet" href="cards.css">
+  <script defer src="decks.js"></script>
+  <script defer src="emblems.js"></script>
+  <script defer src="fighters.js"></script>
+  <script defer src="foil.js"></script>
+  <script defer src="cards.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></symbol>
+      <symbol id="flip" viewBox="0 0 24 24"><path d="M3 9a9.5 9.5 0 0 1 17-2l1 2m0-5v5h-5M21 15a9.5 9.5 0 0 1-17 2l-1-2m0 5v-5h5"/></symbol>
+      <symbol id="swords" viewBox="0 0 24 24"><path d="m15 13 6-7 1-4-4 1-6 6M9 13l-6 7m3-8 6 6M2 19l3 3m16-2L6 3l-4-1 1 4 11 10m4-4-6 6m10 1-3 3"/></symbol>
+      <symbol id="heart" viewBox="0 0 24 24"><path fill="#b63428" stroke="#81291d" d="M12 21C-10 7 6-3 12 6 18-3 34 7 12 21Z"/></symbol>
+      <symbol id="star" viewBox="0 0 24 24"><path fill="#e69f2f" stroke="#8a491a" d="M12 1 15 8 23 9 17 14 19 22 12 18 5 22 7 14 1 9 9 8Z"/></symbol>
+      <symbol id="crown" viewBox="0 0 24 24"><path fill="#e69f2f" stroke="#8a491a" d="M4 17 1 6 7 10 12 3 17 10 23 6 20 17ZM4 20H20"/></symbol>
+      <symbol id="lipov-kij" viewBox="0 0 40 40">
+        <path fill="#dc8a29" d="M4 33Q12 25 22 9Q29-1 35 6Q41 13 30 19L8 36Q5 40 3 37Q1 35 4 33Z"/>
+        <path fill="#ffca59" stroke="none" d="M10 29 24 9Q30 2 34 8L24 15Z"/>
+        <path stroke="#984818" stroke-width="1.5" d="M17 25 30 13M21 25 32 16M5 32l4 4"/>
+        <path stroke="#fff1a5" d="M22 16 28 8"/>
+      </symbol>
+      <symbol id="rock" viewBox="0 0 40 40">
+        <path fill="#a89176" d="M2 23 8 13 21 5 31 8 38 18 35 29 26 34 9 32Z"/>
+        <path fill="#debf92" stroke="none" d="M4 23 9 14 21 6 30 9 19 14 9 24Z"/>
+        <path fill="#796253" d="M9 26 18 24 25 17 31 19 37 17 35 29 26 34 9 32Z"/>
+        <path fill="#514235" stroke="none" d="m13 31 9-5 8 2 4-6v6l-8 5Z"/>
+        <path stroke="#684e39" stroke-width="1.6" d="M9 26 14 17 19 15 22 11M25 17l5-3 2-4"/>
+      </symbol>
+      <symbol id="mesarica" viewBox="0 0 40 40">
+        <path fill="#bc692e" d="m3 32 13-13 6 6L8 37Q6 39 3 36Q1 34 3 32Z"/>
+        <path fill="#b3c5ca" d="M12 20 34 2Q43 11 22 29Z"/>
+        <path fill="#fff5ce" stroke="none" d="M17 21 34 4 15 20ZM20 25Q32 17 36 8Q36 15 22 27Z"/>
+        <path stroke="#8c4619" stroke-width="2.8" d="M5 32l4 4M10 27l4 4"/>
+        <path fill="#f3b73c" d="m10 21 3-3 11 10-3 3Z"/>
+      </symbol>
+      <symbol id="flower" viewBox="-25 -25 50 50">
+        <circle r="23" fill="#632221" stroke="#edb956" stroke-width="2"/>
+        <g fill="#e55433" stroke="#ffdc82" stroke-width="1.3">
+          <path d="M0 0Q-16-18 0-19Q16-18 0 0Q18-16 19 0Q18 16 0 0Q16 18 0 19Q-16 18 0 0Q-18 16-19 0Q-18-16 0 0"/>
+        </g><circle r="5" fill="#ffe793" stroke="#682b13" stroke-width="2"/>
+      </symbol>
+      <symbol id="sprig" viewBox="0 0 80 20">
+        <path fill="currentColor" d="M0 11 69 9 69 12ZM68 10Q54-6 46 3Q51 10 68 10M57 11Q43 24 37 16Q40 11 57 11M39 10Q29 0 24 6Q26 10 39 10M70 10l5-5 5 5-5 5Z"/>
+      </symbol>
+      <symbol id="signature" viewBox="0 0 212 54">
+        <g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 41Q14 39 32 7Q25 23 21 36L49 4Q31 42 39 37L53 24Q49 21 43 31T52 27Q45 44 59 23L55 33Q66 19 65 26T79 13Q57 54 84 23Q75 39 90 23L86 32Q102 15 96 26T110 23M65 19L85 17M86 17l1-2"/>
+          <path d="M107 43 132 6M115 14Q163-9 122 22L112 26Q124 20 134 34T162 39M136 30 143 20 140 27Q155 13 151 25L138 44Q157 15 161 20T150 30L172 18Q163 16 160 27T172 20Q164 36 181 17L175 27Q194 8 187 20T208 12M26 50Q89 35 196 31"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+  <header>
+    <button id="back"></button>
+    <h1><svg><use href="#sprig"/></svg><span>Zbirka kart</span><svg><use href="#sprig"/></svg></h1>
+    <button id="battle"><svg class="icon"><use href="#swords"/></svg>V boj</button>
+  </header>
+  <main>
+    <section id="collection" aria-label="Karte junaka">
+      <nav aria-label="Izberi karto"></nav>
+      <div id="deck"></div>
+      <div class="controls">
+        <button class="prev round" aria-label="Prejšnja karta"><svg class="icon"><use href="#arrow"/></svg></button>
+        <button id="turn"></button>
+        <button class="next round" aria-label="Naslednja karta"><svg class="icon"><use href="#arrow"/></svg></button>
+      </div>
+    </section>
+    <section id="roster" hidden></section>
+    <section id="training" hidden></section>
+  </main>
+  <dialog aria-label="Napad"></dialog>
+  <div id="announcement" class="sr" aria-live="polite"></div>
+</body>
+</html>

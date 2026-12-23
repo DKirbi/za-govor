@@ -1,0 +1,90 @@
+{
+  "pack": "martin-krpan-signature",
+  "preview": "art/previews/characters/martin-krpan/signature/index.html",
+  "status": "Prototype, pending Game Director review. Visually compared at 320 × 480 and in the prototype.",
+  "generationTool": "ImageGen (built-in)",
+  "reference": "art/source/characters/martin-krpan/folk-art/hero-card/hero-card-concept-v2.png",
+  "generationPromptTemplate": "Create an illustration for a Slovenian folk-tale game card, in the collection's consistent panjske-končnice-inspired folk-art style, matching the simplified tempera treatment of the game's battle-card paintings. Use clean, stylized flat color shapes, rounded folk figures, consistent dark umber outlines, limited modest shading, and one subtle, even horizontal wood-grain / wear treatment. Keep detail level and texture restrained and uniform. Make [SCENE] immediately readable at 320 by 480 pixels. Preserve the supplied character design, approved costume colors, signature props, and folklore constraints. Use a shared base of ochre, cream, dark umber, brick red, leaf green, and lake / sky blue; allow controlled fire, night, storm, or sea accents. No lettering, logos, UI, or card frame in the painting layer. Match a full bleed vertical 2:3 portrait with heroic near full-length action pose, main action in upper 70%, leave top 8% and bottom 22% free of critical detail for game overlays. Avoid painterly realism, photorealism, 3D, generic clip-art, sticker figures, anime, pixel art, glossy gradients, and heavy texture. Use the reference for EXACT character and drawing style only. One Martin Krpan, big strong man with brown curls black moustache, wide brim brown hat, red waistcoat gold buttons, rolled cream sleeves, red sash and brown breeches and boots. No horse, no sacks, no other people.",
+  "assets": [
+    {
+      "use": "Rank 3 portrait Lipov kij",
+      "file": "art/source/characters/martin-krpan/folk-art/signature/lipov-kij.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "format": "PNG",
+      "export": "art/exports/characters/martin-krpan/folk-art/signature/lipov-kij.jpg",
+      "exportSize": [
+        720,
+        1080
+      ],
+      "exportFormat": "JPEG",
+      "scene": "Lipov kij. In a sunlit linden grove above a green valley and distant white hilltop church, Martin winds up to swing his heavy pale golden limewood cudgel with both hands. The large solid thick rounded wooden end rises prominently in the upper LEFT against blue sky, head at upper right. A few heart shaped lime leaves fly loose. No other weapons."
+    },
+    {
+      "use": "Rank 3 portrait Kmečka moč",
+      "file": "art/source/characters/martin-krpan/folk-art/signature/kmecka-moc.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "format": "PNG",
+      "export": "art/exports/characters/martin-krpan/folk-art/signature/kmecka-moc.jpg",
+      "exportSize": [
+        720,
+        1080
+      ],
+      "exportFormat": "JPEG",
+      "scene": "Kmečka moč. On a rocky flowered mountain meadow overlooking layered high alpine peaks, Martin stands with feet wide and BOTH hands lifting ONE ENORMOUS grey angular boulder high just above his hat to hurl it. Clear separation between rock and hat. A few pebbles fall. The boulder fills the upper third, his face in the center. No weapons.",
+      "status": "Archived boulder study. The signature preview uses kmecka-moc-sol.png from signature-cards.json."
+    },
+    {
+      "use": "Rank 3 portrait Mesarica",
+      "file": "art/source/characters/martin-krpan/folk-art/signature/mesarica.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "format": "PNG",
+      "export": "art/exports/characters/martin-krpan/folk-art/signature/mesarica.jpg",
+      "exportSize": [
+        720,
+        1080
+      ],
+      "exportFormat": "JPEG",
+      "scene": "Mesarica. At dusk outside a stone village forge with glowing embers, against deep indigo-blue sky and a few small golden stars, Martin makes one decisive slash with a large bright steel butcher's cleaver with a long broad flat rectangular blade curving up slightly at tip (like the one on the workbench). Dynamic three quarter pose with the single blade prominent diagonally rising towards the upper RIGHT against the sky, his face at left. No other weapons, no blood."
+    },
+    {
+      "use": "Hero card, existing smithy illustration reused",
+      "file": "art/source/characters/martin-krpan/folk-art/hero-card/hero-card-concept-v2.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "format": "PNG",
+      "export": "art/exports/characters/martin-krpan/folk-art/signature/hero.jpg",
+      "exportSize": [
+        1080,
+        720
+      ],
+      "exportFormat": "JPEG"
+    },
+    {
+      "use": "Gallery backdrop",
+      "file": "art/source/ui/krpan-night.png",
+      "size": [
+        1672,
+        941
+      ],
+      "format": "PNG",
+      "export": "art/exports/ui/krpan-night.jpg",
+      "exportSize": [
+        1672,
+        941
+      ],
+      "exportFormat": "JPEG",
+      "generationPrompt": "Create a full-bleed very wide landscape 16:9 background for the card collection menu of a Slovenian folk-tale game, a starry MIDNIGHT in a dark blue Spruce forest in the Slovenian Alps. Simplified flat tempera color shapes, subtle even horizontal painted wood grain, naive printed folk art, elegant hand-illustrated storybook scenery. Restrained palette very deep inky midnight navy blue, layered desaturated blue mountains, dark teal, and tiny dots of warm golden window light. Moody and dark overall, a backdrop. Several large silhouettes of dark firs frame both edges with restrained leafy branches framing the upper corners. Simple layered mountain ridges fade in the distance across the middle under a few horizontal wisps of cloud. Far left at one-sixth of width in upper third, a small pale yellow crescent moon in the dark star-speckled sky, far right at five-sixths of width half way down a picturesque tiny white village church with dark spire and a few small cottages with ochre glowing windows on a forested hill. Lower third is in deep dark shadow, tiny glowing gold fireflies in the grass, dark foreground flowering meadow in BOTH bottom corners accented by a few traditional folk art stylized dark red carnations and leaves. The entire middle half of the image will be obscured by the interface; keep that area empty dark and plain. No characters, NO text, NO frame, NO cards, no UI. No photorealism, painterly realism, gradients, glossy 3D, or distressed texture. Rich, serene, magical, harmonious."
+    }
+  ]
+}
