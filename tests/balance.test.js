@@ -25,14 +25,14 @@ run(async () => {
 
   // ---- every hero levels on their own, more slowly than balance D's party; one point of their own a level
   const lv = await ev(page, () => { const Z = window.__ZG; return { xp: Z.LV_XP.join(), pts: Z.PTS_PER_LV }; });
-  check(lv.xp === '0,70,180,360,640,1000,1500,2200,3100' && lv.pts === 1, 'levels at 70 / 180 / 360 / 640 / 1000 / 1500 / 2200 / 3100 XP, one point each', JSON.stringify(lv));
+  check(lv.xp === '0,130,340,690,1220,1900,2850,4200,5900' && lv.pts === 1, 'levels at 130 / 340 / 690 / 1220 / 1900 / 2850 / 4200 / 5900 XP, one point each', JSON.stringify(lv));
   await journey(page, 'malcek', ['krpan', 'kurent']);
   const up = await ev(page, () => { const Z = window.__ZG, R = Z.S.run, H = Z.S.heroes; H[0].hp = 5; H[1].down = true; H[1].hp = 0;
-    Z.addXp(0, 190); Z.addXp(1, 75); const out = { pool: R.pts, lvls: H.map(h => h.lvl), xp: H.map(h => h.xp), pts: H.map(h => h.pts), hp0: [H[0].hp, H[0].maxHp], down: [H[1].down, H[1].hp, H[1].maxHp] };
+    Z.addXp(0, 350); Z.addXp(1, 135); const out = { pool: R.pts, lvls: H.map(h => h.lvl), xp: H.map(h => h.xp), pts: H.map(h => h.pts), hp0: [H[0].hp, H[0].maxHp], down: [H[1].down, H[1].hp, H[1].maxHp] };
     Z.joinHero('erazem'); out.joiner = { lvl: H[2].lvl, xp: H[2].xp, pts: H[2].pts, sk: H[2].sk.join() }; return out; });
-  check(up.pool === undefined && up.lvls.join() === '3,2' && up.xp.join() === '190,75' && up.pts.join() === '2,1', 'each hero\'s XP lifts only them: 190 XP make level 3 with two points, 75 XP level 2 with one', JSON.stringify(up));
+  check(up.pool === undefined && up.lvls.join() === '3,2' && up.xp.join() === '350,135' && up.pts.join() === '2,1', 'each hero\'s XP lifts only them: 350 XP make level 3 with two points, 135 XP level 2 with one', JSON.stringify(up));
   check(up.hp0[0] === up.hp0[1] && up.down[0] && up.down[1] === 0 && up.down[2] > 30, 'a new level heals a hero standing; a fallen hero stays down (with the new maximum)', JSON.stringify(up));
-  check(up.joiner.lvl === 2 && up.joiner.xp === 70 && up.joiner.pts === 1 && up.joiner.sk === '1,0,0', 'a hero who joins arrives at the level of the party\'s lowest hero, knowing skill 1, with the points of those levels', JSON.stringify(up.joiner));
+  check(up.joiner.lvl === 2 && up.joiner.xp === 130 && up.joiner.pts === 1 && up.joiner.sk === '1,0,0', 'a hero who joins arrives at the level of the party\'s lowest hero, knowing skill 1, with the points of those levels', JSON.stringify(up.joiner));
   const spend = await ev(page, () => { const Z = window.__ZG; return [Z.spendPoint(2, 2), Z.spendPoint(0, 1), Z.spendPoint(1, 2), Z.spendPoint(2, 3), Z.S.heroes.map(h => h.pts).join(), Z.S.heroes.map(h => h.sk.join()).join(' | ')]; });
   check(spend.slice(0, 5).join() === 'true,true,true,false,1,0,0', 'a hero spends only their own points', JSON.stringify(spend));
 
@@ -54,12 +54,28 @@ run(async () => {
   // ---- strong enemies from Trnovski gozd, about two battles in five
   const strong = await ev(page, () => { const Z = window.__ZG; let n = 0, early = 0;
     for (let i = 0; i < 1000; i++) { if (Z.rollStrong(4, 2) >= 0) n++; if (Z.rollStrong(3, 2) >= 0) early++; }
-    Z.S.know = 'ucenjak'; Z.S.run.ri = 4; const plain = Z.makeEnemy('volkodlak', 0, Z.regionScale(4)), st = Z.makeEnemy('volkodlak', 0, Z.regionScale(4), true);   // Učenjak: ×0,8 from Bled on
+    Z.S.know = 'ucenjak'; Z.S.run.ri = 4; const plain = Z.makeEnemy('volkodlak', 0, Z.regionScale(4)), st = Z.makeEnemy('volkodlak', 0, Z.regionScale(4), true);
     return { share: n / 1000, early, plain: [plain.name, plain.maxHp, plain.atk], st: [st.name, st.maxHp, st.atk, st.strong] }; });
   check(strong.early === 0 && strong.share > 0.33 && strong.share < 0.47, 'from Trnovski gozd on about 40 % of battles have a strong enemy (none before)', JSON.stringify(strong));
-  check(strong.st[0] === 'Silni volkodlak' && strong.st[1] === Math.round(45 * 1.25 * 1 * 0.8 * 1 * 1.6) && strong.st[2] === Math.round(6 * 1.15 * 1.25) && strong.st[3] && strong.plain[1] === Math.round(45 * 1.25 * 1 * 0.8), 'a strong enemy: Silni …, ×1,6 health and ×1,25 attack', JSON.stringify(strong));
+  check(strong.st[0] === 'Silni volkodlak' && Math.abs(strong.st[1] - strong.plain[1] * 1.6) <= 1 && strong.st[2] === Math.round(6 * 1.15 * 0.65 * 1.25) && strong.st[3], 'a strong enemy: Silni …, ×1,6 health and ×1,25 attack', JSON.stringify(strong));
 
-  // ---- region curve; Ptuj on Malček's numbers times the Znanje's own factor (balance.know); Knjižni molj steepens; the gods follow the road
+  // ---- enemy health follows the party (Game Director, 23 Dec 2026): a share of the party's full health and a flat number by
+  // region, cut into parts by the enemies' kinds; attack by region; Knjižni molj quickens; the gods follow the road
+  const pool = await ev(page, () => { const Z = window.__ZG, out = {}; Z.S.mode = 'calm';
+    const fight = (know, party, ri, lvl, foes) => { Z.S.know = know; Z.newRun(party[0]); party.slice(1).forEach(id => Z.joinHero(id)); Z.S.heroes.forEach(h => { h.lvl = lvl; h.maxHp = h.hp = Z.heroMaxHp(h.id, lvl); }); Z.S.run.ri = ri;
+      const full = Z.S.heroes.reduce((a, h) => a + h.maxHp, 0); Z.S.heroes[party.length - 1].down = party.length > 1;
+      Z.stopBattle({ kind: 'battle', enemies: foes, strong: -1 }); return { full, foes: Z.B.enemies.map(e => e.maxHp), all: Z.B.enemies.reduce((a, e) => a + e.maxHp, 0) }; };
+    out.first = fight('malcek', ['krpan'], 0, 1, ['skrat']); out.two = fight('malcek', ['krpan', 'kurent'], 0, 1, ['skrat', 'vesca']);
+    out.gozd = fight('malcek', ['krpan', 'kurent', 'ajda'], 4, 4, ['mora', 'volkodlak', 'vesca']); out.grown = fight('malcek', ['krpan', 'kurent', 'ajda'], 4, 7, ['mora', 'volkodlak', 'vesca']);
+    out.uc = fight('ucenjak', ['krpan', 'kurent', 'ajda'], 4, 4, ['mora', 'volkodlak', 'vesca']); out.molj = fight('molj', ['krpan', 'kurent', 'ajda'], 4, 4, ['mora', 'volkodlak', 'vesca']);
+    const st = Z.S.heroes[0], had = Z.S.run.relics.slice(); Z.S.know = 'malcek'; Z.S.run.relics.push('alatir'); Z.S.heroes.forEach(h => { h.maxHp = Z.heroMaxHp(h.id, h.lvl); });
+    Z.stopBattle({ kind: 'battle', enemies: ['mora', 'volkodlak', 'vesca'], strong: -1 }); out.alatir = Z.B.enemies.reduce((a, e) => a + e.maxHp, 0); Z.S.run.relics = had; Z.S.know = 'malcek'; return out; });
+  const near = (a, b) => Math.abs(a - b) <= 2;
+  check(near(pool.first.all, pool.first.full + 34) && near(pool.two.all, pool.two.full + 34) && near(pool.gozd.all, pool.gozd.full + 34 + 38 * 4), 'Malček: the enemies of a battle have the whole party\'s full health (the fallen too) + 34 + 38 a region between them', JSON.stringify(pool));
+  check(pool.gozd.foes[1] > pool.gozd.foes[0] && pool.gozd.foes[0] > pool.gozd.foes[2] && near(pool.gozd.foes[1] / pool.gozd.all * 106, 45), 'each gets its part by its kind: a Volkodlak more than a Mora, a Mora more than a Vešča', pool.gozd.foes.join());
+  check(pool.grown.all > pool.gozd.all + 20 && near(pool.grown.all - pool.gozd.all, pool.grown.full - pool.gozd.full) && near(pool.alatir, pool.gozd.all), 'a party that has grown meets tougher enemies; Alatir\'s extra health does not count', `${pool.gozd.all} → ${pool.grown.all}, Alatir ${pool.alatir}`);
+  check(pool.uc.all > pool.gozd.all && pool.molj.all > pool.uc.all * 1.1, 'more on Učenjak and most on Knjižni molj', [pool.gozd.all, pool.uc.all, pool.molj.all].join(' / '));
+  await ev(page, () => { const Z = window.__ZG; Z.newRun('krpan'); Z.go('travel'); });
   const curve = await ev(page, () => { const Z = window.__ZG, R = Z.S.run, out = {};
     const at = (know, ri, key) => { Z.S.know = know; R.ri = ri; const e = Z.makeEnemy(key, 0, Z.regionScale(ri)); return [e.maxHp, e.atk, +e.speed.toFixed(2)]; };
     out.ptuj = ['malcek', 'ucenjak', 'molj'].map(k => at(k, 0, 'skrat')[0]);
@@ -68,16 +84,15 @@ run(async () => {
     out.gods = [1, 7].map(ri => { R.ri = ri; const e = Z.ENEMIES[Z.godFoe('perun')]; return [e.hp, e.atk]; });
     out.gozdGods = ['veles', 'dazbog'].map(id => { R.ri = 4; const e = Z.ENEMIES[Z.godFoe(id)]; return [e.hp, e.atk]; });
     return out; });
-  check(curve.ptuj.join() === [1, 1.25, 1.35].map(k => Math.round(22 * 1 * 0.85 * k)).join(), 'Ptuj: Malček\'s numbers, ×1,25 on Učenjak and ×1,35 on Knjižni molj (29 Nov: two or three short words were enough)', JSON.stringify(curve.ptuj));
-  check(curve.peca[0] === Math.round(52 * 0.7 * 1 * 1.35) && curve.peca[1] === Math.round(7 * 0.7) && curve.malPeca[0] === Math.round(52 * 0.7 * 0.85) && curve.barje[0] === Math.round(45 * 2.2 * 1 * 0.8) && curve.barje[1] === Math.round(6 * 1.6),
-    'enemies grow by region: Peca ×0,7 health (Učenjak ×1,35 more) and ×0,7 attack, Barje ×2,2 (Učenjak ×0,8) and ×1,6', JSON.stringify(curve));
+  check(curve.peca[1] === Math.round(7 * 0.7 * 0.65) && curve.barje[1] === Math.round(6 * 1.6 * 0.65) && curve.moljBarje[1] === Math.round(6 * 1.6 * 0.78),
+    'enemies hit harder by region (Peca ×0,7, Barje ×1,6), and softer than before because battles last longer (×0,65 on Učenjak, ×0,78 on Knjižni molj)', JSON.stringify(curve));
   // 170 + 60 a region, attack 3 + half the region, then the god's own factor (30 Nov 2026: about equally strong gods)
   const god = (ri, f) => [Math.round((170 + 60 * ri) * f.hp), Math.max(1, Math.round((3 + Math.round(ri * 0.5)) * f.atk))];
   check(curve.gods.join() === [god(1, { hp: 0.86, atk: 0.88 }), god(7, { hp: 0.86, atk: 0.88 })].join(), 'Perun at Peca and at Barje: the gods\' curve times his own factor (×0,86 health, ×0,88 attack)', JSON.stringify(curve.gods));
   check(curve.gozdGods.join() === [god(4, { hp: 1.3, atk: 1.5 }), god(4, { hp: 0.58, atk: 0.7 })].join() && curve.gozdGods[0][0] > curve.gozdGods[1][0] * 2,
     'each god has their own factor: at Trnovski gozd Veles (×1,3 / ×1,5) is far tougher than Dažbog (×0,58 / ×0,7), whose sun climbs', JSON.stringify(curve.gozdGods));
-  const steepHp = Math.round(45 * 2.2 * 1.5 * 1.38 * (1 + 0.35 * 7 / 9)), steepSpd = +(11 * (1 - 0.18 * 7 / 9)).toFixed(2);
-  check(curve.moljBarje[0] === steepHp && curve.moljBarje[2] === steepSpd && curve.ucBarje[2] === 11, 'Knjižni molj steepens: by Barje more health and quicker attacks; Učenjak does not', JSON.stringify({ molj: curve.moljBarje, want: [steepHp, steepSpd], ucenjak: curve.ucBarje }));
+  const steepSpd = +(11 * (1 - 0.18 * 7 / 9)).toFixed(2);
+  check(curve.moljBarje[2] === steepSpd && curve.ucBarje[2] === 11, 'Knjižni molj quickens: by Barje its attacks come sooner; Učenjak\'s do not', JSON.stringify({ molj: curve.moljBarje, want: steepSpd, ucenjak: curve.ucBarje }));
 
   // ---- the bosses: Povodni mož with two vile; the Lintvern's health by Znanje and his wyverns by party size
   const boss = await ev(page, () => { const Z = window.__ZG, R = Z.S.run, out = {};
@@ -87,15 +102,15 @@ run(async () => {
     out.wyvern = Z.makeEnemy('zmajcek', 0, Z.regionScale(9)).maxHp;
     const reg = Z.WORLD.regions[9]; out.adds = [['krpan'], ['krpan', 'kurent'], ['krpan', 'kurent', 'ajda'], ['krpan', 'kurent', 'ajda', 'erazem']].map(p => { Z.setParty(p); return Z.bossGroup(reg).join(' '); });
     return out; });
-  check(boss.povodni.join() === '260,16' && boss.reka === 'vila,povodni,vila' && boss.vila === Math.round(30 * 3.65), 'Povodni mož: 260 health (less than the Lintvern on every Znanje), hits 16, two vile beside him that grow with the region', JSON.stringify(boss));
+  check(boss.povodni.join() === '260,16' && boss.reka === 'vila,povodni,vila' , 'Povodni mož: 260 health (less than the Lintvern on every Znanje), hits 16, two vile beside him', JSON.stringify(boss));
   // his vile (Game Director, 20 Nov): in the boss battle they hit weaker and every third move heal him; with him unhurt they strike
   const escort = await ev(page, () => { const Z = window.__ZG; Z.S.know = 'malcek'; Z.S.mode = 'calm'; Z.newRun('krpan'); Z.joinHero('kurent'); Z.enterRegion(8);
     Z.stopBattle(Z.S.run.stops.find(s => s.kind === 'boss')); const B = Z.B, pov = B.enemies[1], v = B.enemies[0]; B.enemies.forEach(e => { e.charge = -99; });
-    const out = { v: [v.maxHp, v.atk, v.pattern.join()], plain: Z.makeEnemy('vila', 0, Z.regionScale(8)).atk, pov: [pov.maxHp, pov.atk] };
+    const out = { v: [v.maxHp, v.atk, v.pattern.join()], helpers: 0.42 * (Z.S.heroes.reduce((a, h) => a + h.maxHp, 0) + 34 + 38 * 8) / 2, plain: Z.makeEnemy('vila', 0, Z.regionScale(8)).atk, pov: [pov.maxHp, pov.atk] };
     pov.hp = pov.maxHp - 30; v.step = 2; enemyAct(v); out.healed = pov.hp - (pov.maxHp - 30);
     pov.hp = pov.maxHp; v.step = 2; const hp0 = Z.S.partyHp; enemyAct(v); out.struck = hp0 - Z.S.partyHp; out.full = pov.hp === pov.maxHp;
     pov.hp = 0; v.step = 2; const hp1 = Z.S.partyHp; enemyAct(v); out.struckDead = hp1 - Z.S.partyHp; return out; });
-  check(escort.v[1] === Math.max(1, Math.round(escort.plain * 0.75)) && escort.v[2] === 'attack,flood,heal' && escort.pov[0] === 221 && escort.pov[0] < 289,
+  check(escort.v[1] === Math.max(1, Math.round(escort.plain * 0.75)) && escort.v[2] === 'attack,flood,heal' && Math.abs(escort.v[0] - escort.helpers) <= 1 && escort.pov[0] === 221 && escort.pov[0] < 289,
     'beside Povodni mož the vile hit at 0,75 and every third move is Zdravilni val; on Malček he has less health than the Lintvern (289)', JSON.stringify(escort));
   check(escort.healed === Math.round(escort.pov[0] * 0.08) && escort.struck > 0 && escort.full && escort.struckDead > 0,
     'Zdravilni val heals him 8 % of his health; unhurt or fallen, the vila strikes instead', JSON.stringify(escort));
@@ -162,7 +177,7 @@ run(async () => {
   await page.reload(); await sleep(1500);
   const loaded = await ev(page, () => { const Z = window.__ZG, ok = !!Z.SAVED && Z.loadSave(), R = Z.S.run;
     return { ok, gone: R && [R.pxp, R.plvl, R.pts, R.chestAt].every(x => x === undefined), events: R && R.eventAt && R.eventAt.length, lvls: Z.S.heroes.map(h => h.lvl), xp: Z.S.heroes.map(h => h.xp), pts: Z.S.heroes.map(h => h.pts) }; });
-  check(loaded.ok && loaded.gone && loaded.events === 10 && loaded.lvls.every(l => l === 3) && loaded.xp.every(x => x === 180) && loaded.pts.join() === '2,1',
+  check(loaded.ok && loaded.gone && loaded.events === 10 && loaded.lvls.every(l => l === 3) && loaded.xp.every(x => x === 340) && loaded.pts.join() === '2,1',
     'a balance D save loads hero by hero: each keeps their level (from its start on the new curve) and the pooled points are shared out; chests and traps are planned', JSON.stringify(loaded));
   await ev(page, () => { localStorage.removeItem('zg-save'); });
 
