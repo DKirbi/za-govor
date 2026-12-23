@@ -29,7 +29,7 @@ function applyHeld() { document.body.classList.toggle('held', held()); }
 function pauseBtn() {
   const ic = svgEl('svg', { viewBox: '0 0 14 14', 'aria-hidden': 'true' }); ic.append(svgEl('path', { d: 'M3 2h3v10H3zM8 2h3v10H8z', fill: 'currentColor' }));
   return h('button', { class: 'btn small pausebtn', title: 'Premor (Esc): čas se ustavi, uganka se zakrije', onclick: () => setPause(true) },
-    ic, h('span', {}, 'Premor'), S.mobile ? null : h('kbd', {}, 'Esc'));
+    ic, h('span', {}, 'Premor'), S.mobile ? null : keycap('Esc'));
 }
 // Sound on/off and the master volume: one control, in Nastavitve and in the pause window.
 function soundControls() {
@@ -71,7 +71,7 @@ function setPause(on) {
       h('h2', {}, 'Premor'),
       h('div', { class: 'muted' }, 'Čas stoji. Uganka je zakrita, dokler ne nadaljuješ.'),
       h('div', { class: 'pause-actions' },
-        h('button', { class: 'btn primary', ref: el => first = el, onclick: () => setPause(false) }, 'Nadaljuj ', h('kbd', {}, 'Esc')),
+        h('button', { class: 'btn primary', ref: el => first = el, onclick: () => setPause(false) }, 'Nadaljuj ', keycap('Esc')),
         h('button', { class: 'btn', onclick: () => showTut(curTutKind(), true) }, 'Kako se igra'),
         reportButton(),
         S.mobile ? null : h('button', { class: 'btn', onclick: toggleFullscreen }, isFs() ? 'Zapri cel zaslon' : 'Cel zaslon'),
@@ -95,7 +95,7 @@ const TUT_SEEN = new Set((() => { try { return JSON.parse(localStorage.getItem('
 function saveTutSeen() { try { localStorage.setItem('zg-tut', JSON.stringify([...TUT_SEEN])); } catch (e) { /* no storage */ } }
 function resetTuts() { TUT_SEEN.clear(); saveTutSeen(); }
 const curTutKind = () => S.screen === 'battle' ? (B && B.cw ? (B.cw.D.style === 'wheel' ? wheelTutKind(B.cw.kind) : B.cw.kind) : 'mesh') : S.screen;
-const K = t => h('kbd', {}, t);
+const K = t => keycap(t);
 
 // Figures are built from the real game pieces (tiles, cells, rocks, the chest sprite) in a solved state.
 function figMesh() {
@@ -329,7 +329,18 @@ window.addEventListener('keydown', e => {
 function toast(text) {
   const old = $('.toast'); if (old) old.remove();   // (the achievements' column on the right is its own: .ach-toast)
   const t = h('div', { class: 'toast', role: 'status' }, text);
-  document.body.append(t); setTimeout(() => t.remove(), 6500);
+  document.body.append(t); aboveButtons(t); setTimeout(() => t.remove(), 6500);
+}
+// A notification never covers a button (Game Director, 23 Dec 2026): it stands in the space above the ones at the bottom.
+function aboveButtons(t) {
+  const H = window.innerHeight, hits = [...document.querySelectorAll('button, a[href], input, select')].filter(b => !t.contains(b) && b.offsetParent).map(b => b.getBoundingClientRect()).filter(r => r.width && r.height);
+  for (let i = 0; i < 12; i++) {
+    const r = t.getBoundingClientRect(), over = hits.filter(b => b.left < r.right && b.right > r.left && b.top < r.bottom + 6 && b.bottom > r.top - 6);
+    if (!over.length) return;
+    const top = Math.min(...over.map(b => b.top));
+    if (top - r.height < H * 0.35) { t.style.bottom = ''; return; }   // buttons all the way up (a list): the usual place
+    t.style.bottom = Math.round(H - top + 10) + 'px';
+  }
 }
 const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 function toggleFullscreen() {
@@ -346,7 +357,7 @@ const FIT = { battle: 1, result: 1, chest: 1, trap: 1, darts: 1, travel: 1, hero
 // window, the scene gives way only as far as needed for the rest to read at FIT_ZOOM or more, never below SCENE_MIN; the
 // whole screen is then scaled to fit. So a laptop keeps a good part of the taller scene and the puzzle shrinks a little,
 // and only a short window takes the scene down to its old minimum.
-const SCENE_H = 430, SCENE_MIN = 240, FIT_ZOOM = 0.85, APP_W = 1000, APP_PAD = 32;
+const SCENE_H = 430, SCENE_SOFT = 360, SCENE_MIN = 240, FIT_ZOOM = 0.85, APP_W = 1000, APP_PAD = 32;
 let ZOOM = 1, fitRaf = 0;
 
 // One skeleton for the road and the battle (Game Director, 8 Dec 2026: "so we always have the two parts of the screen
@@ -355,7 +366,7 @@ let ZOOM = 1, fitRaf = 0;
 // and walking into a fight moves nothing. Each battle measures its deck at every fit, with the key legend and without it
 // (body.tight), by layout, Znanje and party size, and the numbers are kept between visits. Until a battle has been
 // measured, the nearest measured one (or a typical one) stands in.
-const DECK_GUESS = { pc: [589, 544], phone: [491, 491] };
+const DECK_GUESS = { pc: [634, 558], phone: [491, 491] };
 const DECK = (() => { try { const d = JSON.parse(localStorage.getItem('zg-deck') || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } })();
 // layout | Znanje | heroes | the deck's width (text wraps by it), to 10 px
 const deckKey = deck => [S.mobile ? 'phone' : 'pc', S.know, HEROES.length, Math.round(deck.getBoundingClientRect().width / 10) * 10].join('|');
@@ -369,6 +380,15 @@ function deckRef(deck) {
 function fitDeck() {
   const deck = SCR.querySelector('.split > .deck'); if (!deck) return;
   if (deck.classList.contains('road')) { const [full, tight] = deckRef(deck); deck.style.setProperty('--deck', full + 'px'); deck.style.setProperty('--deck-tight', tight + 'px'); return; }
+  const tall = !S.mobile && S.screen === 'battle' && !!B && !!B.cw && HEROES.length > 0;   // a crossword stands where the mesh stood
+  deck.classList.toggle('held-tall', tall);
+  if (tall) {
+    const [full, tight] = deckRef(deck), room = document.body.classList.contains('tight') ? tight : full, grid = deck.querySelector('.cwgrid:not(.wgrid)');
+    deck.style.setProperty('--deck', full + 'px'); deck.style.setProperty('--deck-tight', tight + 'px');
+    // a crossword with many rows gets smaller cells before it pushes the scene
+    for (let c = grid ? parseInt(getComputedStyle(grid).getPropertyValue('--cell'), 10) : 0; c > 22 && deck.getBoundingClientRect().height > room + 1; c--) grid.style.setProperty('--cell', (c - 1) + 'px');
+    return;
+  }
   if (S.screen !== 'battle' || !B || B.cw || B.over || !HEROES.length) return;
   const hgt = () => Math.round(deck.getBoundingClientRect().height * 10) / 10;
   const was = document.body.classList.contains('tight'), full = hgt();
@@ -381,28 +401,43 @@ function fitDeck() {
   try { localStorage.setItem('zg-deck', JSON.stringify(DECK)); } catch (e) { /* no storage */ }
 }
 
+// One width for the whole game on a computer (Game Director, 23 Dec 2026: "make sure that we have a width of the screen
+// determined and then follow it"). Every screen used to be scaled by its own content: in fullscreen 1920×1080 the column
+// was 760 px on Svetišče, 984 on the road, 1098 to 1404 in the events. Now the window alone sets the scale, from what the
+// road and a battle need (COLUMN_NEED: their height, and in a short window, TIGHT_UNDER, with smaller letters and no key legend), and every screen takes that width.
+// Content that is too tall for the window is drawn smaller inside the same width; it never narrows or widens the column.
+const COLUMN_NEED = [1124, 1048], TIGHT_UNDER = 980;
+const windowRoom = () => window.innerHeight - 28, isTight = () => windowRoom() < TIGHT_UNDER;
+// how much of the scene's height goes: first some sky (down to SCENE_SOFT) so that nothing has to be scaled, then, where
+// the rest would still read under FIT_ZOOM, as much as that takes
+const sceneCut = (need, avail) => { const soft = clamp(Math.ceil(need - avail), 0, SCENE_H - SCENE_SOFT);
+  return clamp(Math.max(soft, Math.ceil(need - avail / FIT_ZOOM)), 0, SCENE_H - SCENE_MIN); };
+function stageScale() {
+  const avail = windowRoom(), full = COLUMN_NEED[isTight() ? 1 : 0], zw = (window.innerWidth - APP_PAD) / (APP_W - APP_PAD);
+  const need = full - (full > avail ? sceneCut(full, avail) : 0);
+  const z = clamp(Math.min(avail / need, isFs() ? Math.min(zw, 2) : 1), 0.6, 2);
+  return Math.abs(z - 1) < 0.015 ? 1 : Math.round(z * 1000) / 1000;
+}
 function fitScreen() {
   if (!SCR) return;
-  // a screen with fixed belts (src/menu.js, belts) scrolls its middle instead of shrinking to the window
-  const on = !S.mobile && !!FIT[S.screen] && !document.body.classList.contains('belted'), fs = isFs();
+  const wide = !S.mobile && S.screen !== 'title';   // the start screen's painting is as wide as the window
+  // a screen with fixed belts (src/menu.js, belts) scrolls its middle, and a page scrolls, instead of shrinking to the window
+  const on = wide && !!FIT[S.screen] && !document.body.classList.contains('belted');
   const scene = SCR.querySelector('.split > .scene');   // the battle's and the road's (the same skeleton)
   SCR.style.zoom = ''; app.style.maxWidth = ''; if (scene) scene.style.height = '';
-  document.body.classList.toggle('fit', on); document.body.classList.remove('tight');
+  document.body.classList.toggle('fit', on); document.body.classList.toggle('tight', on && isTight());
   ZOOM = 1;
   fitDeck();
-  if (!on) return;
+  if (!wide) return;
+  const stage = stageScale(), column = Math.round(APP_PAD + (APP_W - APP_PAD) * stage) + 'px';
+  const draw = z => { ZOOM = Math.round(z * 1000) / 1000; SCR.style.zoom = ZOOM === 1 ? '' : ZOOM; app.style.maxWidth = column; };
+  if (!on) return draw(Math.max(1, stage));
   const top = SCR.getBoundingClientRect().top + window.scrollY;
   const avail = window.innerHeight - top - 12;
   let need = SCR.offsetHeight;
-  if (need < 40 || avail < 200) return;
-  if (need > avail) { document.body.classList.add('tight'); need = SCR.offsetHeight; }
-  if (scene && need > avail) { const cut = clamp(Math.ceil(need - avail / FIT_ZOOM), 0, SCENE_H - SCENE_MIN); if (cut) { scene.style.height = (SCENE_H - cut) + 'px'; need -= cut; } }
-  const zw = (window.innerWidth - APP_PAD) / (APP_W - APP_PAD);
-  const z = clamp(Math.min(avail / need, fs ? Math.min(zw, 2) : 1), 0.6, 2);
-  if (Math.abs(z - 1) < 0.015) return;
-  ZOOM = Math.round(z * 1000) / 1000;
-  SCR.style.zoom = ZOOM;
-  app.style.maxWidth = Math.round(APP_PAD + (APP_W - APP_PAD) * ZOOM) + 'px';
+  if (need < 40 || avail < 200) return draw(stage);
+  if (scene && need > avail) { const cut = sceneCut(need, avail); if (cut) { scene.style.height = (SCENE_H - cut) + 'px'; need -= cut; } }
+  draw(avail / need > stage * 0.99 ? stage : clamp(avail / need, 0.6, 2));
 }
 function fitSoon() { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => { fitScreen(); if (S.screen === 'travel') layoutTravel(); }); }
 // content that grows after the last fit (a taller crossword, more word proposals) must not push the page into scrolling

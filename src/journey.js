@@ -155,7 +155,7 @@ function openBag() {
     uses.length ? h('div', { class: 'itemlist' }, uses.map(id => row(id, R.bag[id]))) : h('p', { class: 'muted' }, heals.length ? 'Napojev in strupov ni.' : 'Torba je prazna. Napoje, strupe in zdravila prodaja krošnjar, nekaj jih je tudi v skrinjah.'),
     h('h4', {}, 'Predmeti (delujejo ves čas)'),
     R.relics.length ? h('div', { class: 'itemlist' }, R.relics.map(id => row(id, 1))) : h('p', { class: 'muted' }, 'Še nobenega predmeta.'),
-    h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: close }, 'Zapri ', h('kbd', {}, 'Esc')))));
+    h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: close }, 'Zapri ', keycap('Esc')))));
   document.body.append(ov); S.bagEl = ov;
   S.overlayKey = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); close(); } };
 }
@@ -165,36 +165,45 @@ function openBag() {
 // 60 %); attacks and words as chips; the special effects in plain words with icons; each hero's role (PLAYSTYLE),
 // shown only there, not on the cards in the list (15:12, same day).
 const roleTag = id => { const r = roleOf(id); return h('span', { class: 'rtag', style: { '--tc': r.col } }, pxIcon(r.icon), roleName(id, heroF(id))); };
+// A hero's details beside the sprite. `ghost`: only takes up its room (renderPick).
+function pickDetails(ch, ghost) {
+  const K = ROSTER[ch.id], fx = (PLAYSTYLE[ch.id] || { fx: [] }).fx;
+  const sec = (label, body) => h('div', { class: 'psec' }, h('h3', {}, label), body);
+  return h('div', { class: 'pdet' + (ghost ? ' ghost' : ''), 'aria-hidden': ghost ? 'true' : null },
+    h('h2', {}, ch.name),
+    h('div', { class: 'ptags' }, roleTag(ch.id),
+      h('span', { class: 'php', title: 'zdravje', 'aria-label': `zdravje ${HERO_HP[ch.id]}` }, pxIcon('heart'), HERO_HP[ch.id]),
+      isGod(ch.id) ? h('span', { class: 'gtag', style: { '--tc': ST_LABEL.bog[1] } }, ST_LABEL.bog[0]) : null),
+    h('p', { class: 'psub' }, ch.sub.split(' · ')[0]),
+    sec('Napadi', h('div', { class: 'pchips' }, ch.moves.map(m => h('span', { class: 'pchip' }, m)))),
+    fx.length ? sec(fx.length > 1 ? 'Posebni učinki' : 'Posebni učinek', h('ul', { class: 'pfx' }, fx.map(([ic, t]) => h('li', {}, pxIcon(ic), h('span', {}, t))))) : null,
+    sec(`${heroF(ch.id) ? 'Njene' : 'Njegove'} besede · ×1,5`, h('div', { class: 'pchips' }, K.domain.slice(0, 5).map(w => h('span', { class: 'pchip w' }, w)))));
+}
 function renderPick() {
   const ids = starterChoices(), list = ids.map(id => CHARS.find(c => c.id === id));
   S.pickSel = clamp(S.pickSel, 0, list.length - 1);
-  const ch = list[S.pickSel], K = ROSTER[ch.id], fx = (PLAYSTYLE[ch.id] || { fx: [] }).fx;
-  const sec = (label, body) => h('div', { class: 'psec' }, h('h3', {}, label), body);
+  const ch = list[S.pickSel];
   SCR.append(h('div', { class: 'pick' },
     h('h1', { class: 'logo pick-h' }, 'Kdo gre na pot?'),
     pactNext() ? h('p', { class: 'pactnote' }, godSign(pactNext().god), h('span', {}, (P => `Zaveza: ${GOD[P.god].name} gre s teboj in na poti izzove ${GOD[P.rival].acc} na spopad bogov. Drugi bogovi na to pot ne morejo.`)(pactNext()))) : null,
     h('div', { class: 'pickinfo', style: { '--c': ch.c } },
       h('div', { class: 'spirit' }, spriteEl(ch.id, ch.c)),
-      h('div', { class: 'pdet' },
-        h('h2', {}, ch.name),
-        h('div', { class: 'ptags' }, roleTag(ch.id),
-          h('span', { class: 'php', title: 'zdravje', 'aria-label': `zdravje ${HERO_HP[ch.id]}` }, pxIcon('heart'), HERO_HP[ch.id]),
-          isGod(ch.id) ? h('span', { class: 'gtag', style: { '--tc': ST_LABEL.bog[1] } }, ST_LABEL.bog[0]) : null),
-        h('p', { class: 'psub' }, ch.sub.split(' · ')[0]),
-        sec('Napadi', h('div', { class: 'pchips' }, ch.moves.map(m => h('span', { class: 'pchip' }, m)))),
-        fx.length ? sec(fx.length > 1 ? 'Posebni učinki' : 'Posebni učinek', h('ul', { class: 'pfx' }, fx.map(([ic, t]) => h('li', {}, pxIcon(ic), h('span', {}, t))))) : null,
-        sec(`${heroF(ch.id) ? 'Njene' : 'Njegove'} besede · ×1,5`, h('div', { class: 'pchips' }, K.domain.slice(0, 5).map(w => h('span', { class: 'pchip w' }, w))))),
+      // every character's details lie invisibly under the chosen one's, so the panel is always as tall as the tallest and
+      // the buttons and the list never move (Game Director, 23 Dec 2026)
+      h('div', { class: 'pdets' }, pickDetails(ch), CHARS.filter(c => c !== ch).map(c => pickDetails(c, true))),
       h('div', { class: 'pickgo' },
-        h('button', { class: 'btn primary', onclick: startJourney }, 'Na pot ', h('kbd', {}, 'Enter')),
+        h('button', { class: 'btn primary', onclick: startJourney }, 'Na pot ', keycap('Enter')),
         h('button', { class: 'btn', onclick: () => go('newrun') }, 'Nazaj'))),
     h('div', { class: 'pickgrid' }, CHARS.map(c => { const i = ids.indexOf(c.id);
       if (i < 0 && canStart(c.id) && pactBars(c.id)) return h('div', { class: 'pickcard off god', style: { '--c': c.c }, title: pactNext().god === c.id ? 'Gre s teboj po zavezi' : 'Na tej poti je bog že v družini' },
         h('i', { style: { 'background-image': `url(${SPRITES[c.id]})` } }), h('b', {}, c.name), h('span', {}, pactNext().god === c.id ? 'gre s teboj' : 'ne tokrat'));
       return i < 0 ? h('div', { class: 'pickcard locked', title: 'Še neznan: srečaš ga na poti' }, h('i', { class: 'shade', style: { 'background-image': `url(${SPRITES[c.id]})` } }), h('b', {}, '???'), h('span', {}, 'še neznan'))
         : h('button', { class: 'pickcard' + (i === S.pickSel ? ' on' : '') + (isGod(c.id) ? ' god' : ''), style: { '--c': c.c }, 'aria-pressed': i === S.pickSel ? 'true' : 'false',
-          onclick: () => { if (S.pickSel === i) return startJourney(); S.pickSel = i; sfx('sel'); mountShell(); renderPick(); pickShow(); } },
+          onclick: () => { if (S.pickSel === i) return startJourney(); rePick(i); } },
           h('i', { style: { 'background-image': `url(${SPRITES[c.id]})` } }), h('b', {}, c.name)); }))));
 }
+// another hero chosen: the screen is drawn again, so it is also fitted again (without it, fullscreen lost its scale)
+function rePick(i) { S.pickSel = i; sfx('sel'); mountShell(); renderPick(); fitScreen(); pickShow(); }
 // a hero tapped low in the list: bring the chosen hero's details (now at the top) back into view
 function pickShow() {
   const p = $('.pickinfo'); if (!p || p.getBoundingClientRect().top >= 0) return;
@@ -203,7 +212,7 @@ function pickShow() {
 }
 function pickKey(e) {
   const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-  if (d) { e.preventDefault(); const n = starterChoices().length; S.pickSel = (S.pickSel + d + n) % n; sfx('sel'); mountShell(); renderPick(); pickShow(); }
+  if (d) { e.preventDefault(); const n = starterChoices().length; rePick((S.pickSel + d + n) % n); }
   else if (e.key === 'Enter') { e.preventDefault(); startJourney(); }
   else if (e.key === 'Escape') go('newrun');
 }
@@ -453,10 +462,10 @@ function renderTravelPanel() {
   T.prompt.innerHTML = ''; T.status.innerHTML = '';
   const P = S.healAim ? healPrompt() : R.prompt;   // a remedy in hand: its button takes the stop's place (healing by tapping)
   if (P) T.prompt.append(h('div', { class: 'ptext' }, P.icon || null, h('span', {}, P.text), P.tag ? h('span', { class: 'ptag', title: 'Uganka, ki te čaka' }, 'Uganka: ', P.tag) : null),
-    h('div', { class: 'pbtns' }, P.actions.map(a => h('button', { class: 'btn' + (a.primary ? ' primary' : ''), disabled: !!a.disabled, onclick: a.fn }, a.label, a.primary ? h('kbd', { style: { 'margin-left': '6px' } }, 'Enter') : null))));
+    h('div', { class: 'pbtns' }, P.actions.map(a => h('button', { class: 'btn' + (a.primary ? ' primary' : ''), disabled: !!a.disabled, onclick: a.fn }, a.label, a.primary ? keycap('Enter') : null))));
   else T.prompt.append(h('div', { class: 'ptext' }, h('span', {}, R.walking ? 'Družina hodi …' : 'Pot je prosta.')),
     h('div', { class: 'pbtns' },
-      h('button', { class: 'btn primary', onclick: () => travelAct('go') }, R.walking ? 'Postoj ' : 'Naprej ▶ ', h('kbd', {}, '→')),
+      h('button', { class: 'btn primary', onclick: () => travelAct('go') }, R.walking ? 'Postoj ' : 'Naprej ▶ ', keycap('→')),
       S.testMode ? h('button', { class: 'btn', onclick: () => travelAct('skip') }, 'Preskoči postajo') : null,
       S.testMode && R.ri < roadEnd() ? h('button', { class: 'btn', onclick: () => { enterRegion(R.ri + 1); go('travel'); } }, 'Naslednja pokrajina') : null));
   T.status.append(
@@ -471,7 +480,7 @@ function renderTravelPanel() {
     h('div', { class: 'tv-gear' },
       h('span', { class: 'goldtag', title: 'Zlatniki' }, h('i', { class: 'coin' }), R.gold),
       h('span', { class: 'relics' }, R.relics.map(id => h('span', { title: `${ITEMS[id].name}: ${ITEMS[id].text}` }, itemIcon(id)))),
-      h('button', { class: 'btn small', onclick: openBag }, `Torba (${Object.values(R.bag).reduce((a, n) => a + n, 0)}) `, h('kbd', {}, 'T'))));
+      h('button', { class: 'btn small', onclick: openBag }, `Torba (${Object.values(R.bag).reduce((a, n) => a + n, 0)}) `, keycap('T'))));
   if (S.healAim) paintHealAim();
 }
 
@@ -704,7 +713,7 @@ function openShop(stop) {
     h('h2', {}, 'Krošnjar', goldEl),
     h('div', { class: 'shophead' }, objEl('krosnjar', 1, 'npc'), h('p', { class: 'muted' }, '»Suha roba, mokra roba! Napoj za žejo, strup za nasprotnika, pa kaj starega iz časov bogov.«')),
     list,
-    h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: close }, 'Hvala, grem naprej ', h('kbd', {}, 'Esc')))));
+    h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: close }, 'Hvala, grem naprej ', keycap('Esc')))));
   paint(); document.body.append(ov); S.bagEl = ov;
   S.overlayKey = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
 }
@@ -773,8 +782,8 @@ function renderEnding() {
     inspiredLine(),
     // below everything, centred, one under the other, like a game's last screen (Game Director, 27 Nov 2026)
     h('div', { class: 'endbtns' },
-      h('button', { class: 'btn primary', onclick: () => leaveEnding('newrun') }, 'Nova pot', S.mobile ? null : [' ', h('kbd', {}, 'Enter')]),
-      h('button', { class: 'btn', onclick: () => leaveEnding('title') }, 'Nazaj na meni', S.mobile ? null : [' ', h('kbd', {}, 'Esc')]))));
+      h('button', { class: 'btn primary', onclick: () => leaveEnding('newrun') }, 'Nova pot', S.mobile ? null : [' ', keycap('Enter')]),
+      h('button', { class: 'btn', onclick: () => leaveEnding('title') }, 'Nazaj na meni', S.mobile ? null : [' ', keycap('Esc')]))));
   sfx('win');
 }
 
@@ -788,8 +797,8 @@ function renderJourneyEnd({ got, region } = {}) {
     h('div', { class: 'folk-rule' }),
     achJourneyGot(got),
     h('div', { class: 'endbtns' },
-      h('button', { class: 'btn primary', onclick: () => go('newrun') }, 'Nova pot', S.mobile ? null : [' ', h('kbd', {}, 'Enter')]),
-      h('button', { class: 'btn', onclick: () => go('title') }, 'Nazaj na meni', S.mobile ? null : [' ', h('kbd', {}, 'Esc')]))));
+      h('button', { class: 'btn primary', onclick: () => go('newrun') }, 'Nova pot', S.mobile ? null : [' ', keycap('Enter')]),
+      h('button', { class: 'btn', onclick: () => go('title') }, 'Nazaj na meni', S.mobile ? null : [' ', keycap('Esc')]))));
 }
 
 // ------------------------------------------------------------ gallery: road objects and items
@@ -835,15 +844,15 @@ function renderDarts() {
       h('div', { class: 'timer', style: { margin: '14px 0 4px' } }, h('i', { ref: el => UI.evTimer = el, style: { width: clamp(100 * E.time / E.timeMax, 0, 100) + '%' } })),
       h('div', { class: 'sendrow' },
         h('div', { class: 'guess' }, E.cols.map((_, c) => h('span', { class: 'lt' }, c < n ? E.cols[c][E.sel[c]] : ''))),
-        E.done ? null : h('button', { class: 'btn primary send' + (n >= MINW() ? ' ready' : ''), disabled: n < MINW(), onclick: dartsSubmit }, 'Pošlji ', h('kbd', {}, 'Enter'))),
+        E.done ? null : h('button', { class: 'btn primary send' + (n >= MINW() ? ' ready' : ''), disabled: n < MINW(), onclick: dartsSubmit }, 'Pošlji ', keycap('Enter'))),
       h('div', { class: 'dartcols' }, E.cols.map((col, c) => h('div', { class: 'dartcol' + (c === n && !E.done ? ' next' : c > n ? ' later' : '') },
         col.map((ch, r) => h('div', { class: 'tile' + (E.sel[c] === r ? ' sel' : ''), onclick: () => dartsPick(c, r) }, ch))))),
       E.msg ? h('p', { class: 'fb ' + E.msgKind }, E.msg) : null,
       E.done && E.word2 && (E.isNew || meaningOf(E.word2)) ? h('div', { class: 'newwords' }, meaningChip(E.word2, 'puscice')) : null,
-      E.done ? h('div', {}, h('button', { class: 'btn primary', onclick: () => finishEvent() }, 'Na pot ', h('kbd', {}, 'Enter')))
+      E.done ? h('div', {}, h('button', { class: 'btn primary', onclick: () => finishEvent() }, 'Na pot ', keycap('Enter')))
       : h('div', { class: 'row', style: { 'justify-content': 'flex-start', 'flex-wrap': 'wrap' } },
         h('button', { class: 'btn small', onclick: () => { E.sel.pop(); renderDarts(); } }, '⌫ Briši'),
-        h('button', { class: 'btn small', onclick: () => { E.sel = []; renderDarts(); } }, 'Počisti ', h('kbd', {}, 'Del')),
+        h('button', { class: 'btn small', onclick: () => { E.sel = []; renderDarts(); } }, 'Počisti ', keycap('Del')),
         h('span', { class: 'muted', style: { 'align-self': 'center' } }, `najmanj ${MINW()} črke`))),
     // the party stands in front of the wall: every dart that flies hits one of them
     h('div', { class: 'dartparty' }, HEROES.map((hr, k) => { const st = S.heroes[k], shown = E.shown ? E.shown[k] : st.hp;

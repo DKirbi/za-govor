@@ -19,6 +19,14 @@ if (EDITION.demo) try {
 
 // ============================================================ helpers
 const $ = (sel, root = document) => root.querySelector(sel);
+// A key of the keyboard as a keycap. Enter is the picture of the return key (Game Director, 23 Dec 2026); its name stays
+// in the page for screen readers.
+function keycap(key) {
+  if (key !== 'Enter') return h('kbd', {}, key);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  svg.setAttribute('viewBox', '0 0 16 12'); svg.setAttribute('aria-hidden', 'true'); line.setAttribute('d', 'M14 1.5V7H3M6.5 3 2.5 7l4 4'); svg.append(line);
+  return h('kbd', { class: 'ret', title: 'Enter' }, svg, h('span', { class: 'sr-only' }, 'Enter'));
+}
 function h(tag, props, ...kids) {
   const el = document.createElement(tag);
   if (props) for (const [k, v] of Object.entries(props)) {
@@ -543,6 +551,16 @@ const xpNeed = () => 100 * S.level;
 // Č, Š and Ž are letters of their own: only č matches č, c never stands in for it.
 const letterEq = (tile, typed) => tile === typed;
 
+// Temni or Svetli prikaz (Nastavitve → Zaslon; Game Director, 23 Dec 2026): the light one is sepia paper, src/game.css.
+// The page's head sets a stored one before the first paint (src/index.src.html).
+let LOOK = (() => { try { return localStorage.getItem('zg-videz') === 'svetlo' ? 'svetlo' : 'temno'; } catch (e) { return 'temno'; } })();
+function applyLook() {
+  if (LOOK === 'svetlo') document.documentElement.dataset.videz = 'svetlo'; else delete document.documentElement.dataset.videz;
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = LOOK === 'svetlo' ? '#e8d9ba' : '#121318';
+}
+function setLook(v) { LOOK = v === 'svetlo' ? 'svetlo' : 'temno'; try { localStorage.setItem('zg-videz', LOOK); } catch (e) { /* no storage */ } applyLook(); }
+applyLook();
+
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
 const BUILD = /*__BUILD__*/ { version: '0.0.0', stage: '', commit: '' };
 const app = $('#app');
@@ -932,7 +950,7 @@ function buildBattleDom() {
       // whole word (bindMeshPointer).
       h('div', { class: 'wbtns' },
         S.mobile ? h('button', { class: 'btn clr back', ref: el => UI.clr = el, onclick: () => meshBackspace(), 'aria-label': 'Briši zadnjo črko', title: 'Briši zadnjo črko' }, '⌫') : null,
-        h('button', { class: 'btn send', ref: el => UI.send = el, onclick: () => submitWord('button'), title: 'Pošlji izbrano besedo' }, 'Pošlji', S.mobile ? null : [' ', h('kbd', {}, 'Enter')])),
+        h('button', { class: 'btn send', ref: el => UI.send = el, onclick: () => submitWord('button'), title: 'Pošlji izbrano besedo' }, 'Pošlji', S.mobile ? null : [' ', keycap('Enter')])),
       // one row for all three (Game Director, 21 Dec 2026: no blank space here, more room for the mesh)
       h('div', { class: 'winfo' },
         h('div', { class: 'chips', ref: el => UI.chips = el }),
@@ -1080,22 +1098,22 @@ function renderSide() {
       h('div', { class: 'muted', style: { 'font-size': '12px', 'margin-bottom': '6px' } },
         full ? 'Pripravljen! Reši križanko za mogočen udarec.' : `Polni se z besedami: ${Math.floor(B.meter)}/${METER_MAX} črk`),
       h('button', { class: 'btn' + (full ? ' primary' : ''), disabled: !full || !!B.cw, onclick: openFinisher, style: { width: '100%' } },
-        'Izreci zagovor ', h('kbd', {}, 'presledek'))),
+        'Izreci zagovor ', keycap('presledek'))),
     h('div', { class: 'box', style: { display: 'flex', gap: '8px' } },
-      !LV().noHints && (LV().hints || B.hints > 0) ? h('button', { class: 'btn small', style: { flex: 1 }, disabled: !!B.cw || B.hints <= 0, onclick: useHint }, `Namig (${B.hints}) `, h('kbd', {}, '1')) : null,
-      h('button', { class: 'btn small', style: { flex: 1 }, disabled: !!B.cw, onclick: () => shuffleGrid(true) }, 'Premešaj ', h('kbd', {}, '2')),
-      S.run ? h('button', { class: 'btn small', style: { flex: 1 }, disabled: !bagCount(true), onclick: () => openBag() }, `Torba (${bagCount(true)}) `, h('kbd', {}, '3')) : null),
+      !LV().noHints && (LV().hints || B.hints > 0) ? h('button', { class: 'btn small', style: { flex: 1 }, disabled: !!B.cw || B.hints <= 0, onclick: useHint }, `Namig (${B.hints}) `, keycap('1')) : null,
+      h('button', { class: 'btn small', style: { flex: 1 }, disabled: !!B.cw, onclick: () => shuffleGrid(true) }, 'Premešaj ', keycap('2')),
+      S.run ? h('button', { class: 'btn small', style: { flex: 1 }, disabled: !bagCount(true), onclick: () => openBag() }, `Torba (${bagCount(true)}) `, keycap('3')) : null),
     h('div', { class: 'box' }, h('h4', {}, 'Junaki in barve'),
       h('div', { class: 'legend' }, HEROES.map((hr, i) => h('div', { style: { '--c': ownC(i) } },
         h('span', { class: 'sw' }), h('span', {}, h('b', {}, hr.ini), ' ', hr.name, ' · ', hr.role),
         h('span', { class: 'zz' }, S.heroes[i].down ? 'padel' : busy(i) && !B.sleep[i] ? 'pleše' : asleep(i) ? (B.sleep[i] && B.sleep[i].why === 'topot' ? 'omamljen' : 'spi') : ''))))),
     // the keys of what is open: the mesh, or Kolo črk, which a computer plays from the keyboard (Game Director, 6 Dec 2026)
     h('div', { class: 'box keys' }, isWheel()
-      ? [h('kbd', {}, 'črke'), h('span', {}, 'sestavi besedo'), h('kbd', {}, 'Enter'), h('span', {}, 'pošlji'), h('kbd', {}, '⌫'), h('span', {}, 'zadnja črka'),
-        h('kbd', {}, 'Del'), h('span', {}, 'počisti'), h('kbd', {}, 'presledek'), h('span', {}, 'premešaj'), h('kbd', {}, '?'), h('span', {}, 'razkrij črko'),
-        h('kbd', {}, 'Esc'), h('span', {}, 'premor')]
-      : [h('kbd', {}, 'Enter'), h('span', {}, 'potrdi'), h('kbd', {}, 'Del'), h('span', {}, 'počisti'), h('kbd', {}, 'Esc'), h('span', {}, 'premor'),
-        h('kbd', {}, '← →'), h('span', {}, 'izberi nasprotnika')]));
+      ? [keycap('črke'), h('span', {}, 'sestavi besedo'), keycap('Enter'), h('span', {}, 'pošlji'), keycap('⌫'), h('span', {}, 'zadnja črka'),
+        keycap('Del'), h('span', {}, 'počisti'), keycap('presledek'), h('span', {}, 'premešaj'), keycap('?'), h('span', {}, 'razkrij črko'),
+        keycap('Esc'), h('span', {}, 'premor')]
+      : [keycap('Enter'), h('span', {}, 'potrdi'), keycap('Del'), h('span', {}, 'počisti'), keycap('Esc'), h('span', {}, 'premor'),
+        keycap('← →'), h('span', {}, 'izberi nasprotnika')]));
 }
 
 // ------------------------------------------------------------ feedback + log
@@ -2428,7 +2446,7 @@ function renderCrossword() {
   UI.puzzle.append(...[C.banner, body,
     h('div', { class: 'legend-cw' }, h('span', { class: 'sw ok' }), 'pravilno — sproži napad', h('span', { class: 'sw typed' }, ''), 'vpisano, še ni pravilno',
       G ? h('span', { class: 'sw gk' }) : null, G ? 'skrito geslo' : null),
-    S.mobile ? null : h('div', { class: 'muted cwkeys' }, 'Tipkaj črke · ', h('kbd', {}, 'Tab'), ' ali ', h('kbd', {}, 'Enter'), ' naslednja beseda · puščice za premik', LV().reveals ? h('span', {}, ' · ', h('kbd', {}, '?'), ' razkrij črko') : null)].filter(Boolean));
+    S.mobile ? null : h('div', { class: 'muted cwkeys' }, 'Tipkaj črke · ', keycap('Tab'), ' ali ', keycap('Enter'), ' naslednja beseda · puščice za premik', LV().reveals ? h('span', {}, ' · ', keycap('?'), ' razkrij črko') : null)].filter(Boolean));
   cwFit(C, body, grid);
   if (B.paused) UI.puzzle.append(h('div', { class: 'pausebanner' }, h('div', {}, 'Premor — ', h('button', { class: 'btn', onclick: togglePause }, 'Nadaljuj'))));
   cwPaint();
@@ -2710,7 +2728,7 @@ function showResult(win) {
       !win && (!R || S.testMode) ? h('button', { class: 'btn', onclick: () => {
         ov.remove(); S.heroes = JSON.parse(B.snap); if (R && B.snapBag) { R.bag = JSON.parse(B.snapBag); R.gold = B.snapGold; } go('battle', node); } }, 'Poskusi znova') : null,
       h('button', { class: 'btn primary', onclick: () => { ov.remove(); afterResult(win); } },
-        win || (R && C) ? 'Naprej ' : !R ? 'Nazaj ' : canWithdraw(node) ? 'Umakni se ' : 'Konec poti ', h('kbd', {}, 'Enter')))));
+        win || (R && C) ? 'Naprej ' : !R ? 'Nazaj ' : canWithdraw(node) ? 'Umakni se ' : 'Konec poti ', keycap('Enter')))));
   document.body.append(ov);
   S.screen = 'result'; S.resultEl = ov; S.resultNode = node;
 }
@@ -2852,12 +2870,12 @@ function renderChest() {
           // ⌫ takes the last letter off (Game Director, 30 Nov 2026: ✕ means close); a tap on a picked letter takes it off with
           // the letters after it, so the first one clears the word (chestPick); Del still clears on a computer
           h('button', { class: 'btn clr back', onclick: chestBack, disabled: !guess.length, 'aria-label': 'Briši zadnjo črko', title: 'Briši zadnjo črko (Backspace)' }, '⌫'),
-          h('button', { class: 'btn primary send' + (guess.length >= MINW() ? ' ready' : ''), disabled: guess.length < MINW(), onclick: chestSubmit }, 'Pošlji', S.mobile ? null : [' ', h('kbd', {}, 'Enter')]))),
+          h('button', { class: 'btn primary send' + (guess.length >= MINW() ? ' ready' : ''), disabled: guess.length < MINW(), onclick: chestSubmit }, 'Pošlji', S.mobile ? null : [' ', keycap('Enter')]))),
       h('div', { class: 'letters' }, E.letters.map((l, i) => h('div', { class: 'tile' + (l.used ? ' used' : ''), onclick: () => chestPick(i) }, l.ch))),
       E.msg ? h('p', { class: 'fb ' + E.msgKind }, E.msg) : null,
       E.done && E.word && (E.isNew || meaningOf(E.word)) ? h('div', { class: 'newwords' }, meaningChip(E.word, 'skrinja')) : null,
       E.loot ? h('p', { class: 'lootline' }, itemIcon(E.loot.id), h('b', {}, E.loot.name), ' — ', E.loot.text) : null,
-      E.done ? h('div', {}, h('button', { class: 'btn primary', onclick: () => finishEvent() }, 'Na pot ', h('kbd', {}, 'Enter')))
+      E.done ? h('div', {}, h('button', { class: 'btn primary', onclick: () => finishEvent() }, 'Na pot ', keycap('Enter')))
       : h('div', { class: 'row', style: { 'justify-content': 'flex-start', 'flex-wrap': 'wrap' } },
         h('button', { class: 'btn small', onclick: () => { E.letters = shuffle(E.letters.map((l, i) => ({ ...l, i }))); chestRemap(); } }, 'Premešaj')),
       null)));
@@ -2950,7 +2968,7 @@ function renderTrap() {
           readonly: S.mobile, tabindex: S.mobile ? -1 : null, inputmode: S.mobile ? 'none' : null,
           autocapitalize: 'none', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'send', 'aria-label': 'Beseda za razbijanje skal',
           onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); trapSubmit(); } } }),
-        h('button', { class: 'btn primary send ready', onclick: () => { trapSubmit(); if (UI.trapInput && !S.mobile) UI.trapInput.focus(); } }, 'Pošlji ', h('kbd', {}, 'Enter'))),
+        h('button', { class: 'btn primary send ready', onclick: () => { trapSubmit(); if (UI.trapInput && !S.mobile) UI.trapInput.focus(); } }, 'Pošlji ', keycap('Enter'))),
       h('div', { class: 'fb', ref: el => UI.trapFb = el, style: { 'margin-top': '6px' } }),
       h('div', { class: 'muted', ref: el => UI.trapStat = el, style: { 'font-size': '12.5px', 'margin-top': '4px' } }),
       h('div', { ref: el => UI.trapEnd = el }))));
@@ -3026,7 +3044,7 @@ function trapShowEnd() {
   if (UI.trapKb) { UI.trapKb.remove(); UI.trapKb = null; }
   UI.trapEnd.append(h('p', {}, `Razbite skale: ${E.broken}/${E.rocks.length} · prejeta škoda: ${E.dmg}.` + (E.gold ? ` +${zlat(E.gold)}.` : '') + (E.dmg ? ' Rane ostanejo do vodnjaka ali do konca pokrajine.' : '')),
     E.word && (E.isNew || meaningOf(E.word)) ? h('div', { class: 'newwords' }, meaningChip(E.word, 'plaz')) : null,
-    h('button', { class: 'btn primary', onclick: () => finishEvent() }, 'Na pot ', h('kbd', {}, 'Enter')));
+    h('button', { class: 'btn primary', onclick: () => finishEvent() }, 'Na pot ', keycap('Enter')));
 }
 function trapKey(e) {
   const E = S.ev;
@@ -3095,7 +3113,7 @@ function frame(t) {
 requestAnimationFrame(frame);
 
 // test hook for automated checks (harmless in play)
-window.__ZG = { Stage, staged, openFoeCard, openItemCard, itemFound, COLL, folkArt: () => ({ SPRITES, ICONS, ART, fxUrl, pxUrl }), ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, hasSign, openSignCard, rankCost, openHeroCard, openAchCard, achToast, ENC, encHero, achSign, heroDeck, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
+window.__ZG = { setLook, toast, stageScale, Stage, staged, openFoeCard, openItemCard, itemFound, COLL, folkArt: () => ({ SPRITES, ICONS, ART, fxUrl, pxUrl }), ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, hasSign, openSignCard, rankCost, openHeroCard, openAchCard, achToast, ENC, encHero, achSign, heroDeck, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
 go('title');
 // The loading screen (#zgload, src/loader.css) has covered the page since its first bytes; the first screen is drawn,
 // so it goes. If it was shown, it fades out; from the browser's cache it has not appeared yet and simply goes.
