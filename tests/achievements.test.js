@@ -113,7 +113,7 @@ run(async () => {
     return { groups: q('.achs .achgroup h3').map(h => h.firstChild.textContent), got: q('.ach.got').length, bars: q('.ach .ach-bar').length,
       secret: q('.ach.secret b').slice(0, 1).map(b => b.firstChild.textContent), tier: (document.querySelector('.ach.got .ach-tier') || {}).textContent,
       lockedStory: q('.storycards .ach.secret').length, count: document.querySelector('.achs h2 .tag').textContent }; });
-  check(pg.groups.join() === 'Besede,Pošasti,Pot,Druščina,Spopadi,Skrivnost,Mojstrske karte,Karte zgodb,Karte spopadov bogov' && pg.got >= 2 && pg.bars > 10 && pg.secret[0] === '???' && pg.tier === 'bronasta' && pg.lockedStory >= 10 && /^\d+ od 112$/.test(pg.count),
+  check(pg.groups.join() === 'Besede,Pošasti,Pot,Druščina,Spopadi,Skrivnost,Karte veščin,Karte zgodb,Karte spopadov bogov' && pg.got >= 2 && pg.bars > 10 && pg.secret[0] === '???' && pg.tier === 'bronasta' && pg.lockedStory >= 10 && /^\d+ od 112$/.test(pg.count),
     'Dosežki in junaki: groups, tier tags, progress bars, ??? for secrets and for the cards of heroes not met', JSON.stringify(pg));
 
   // ---------------------------------------------------------------- the hero's deck (src/cards.js; Game Director, 22 Dec 2026)
@@ -123,7 +123,7 @@ run(async () => {
     const key = k => document.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })), cur = () => q('.dk-slot').findIndex(t => t.classList.contains('cur'));
     const see = () => q('.dk-slot').map(x => x.dataset.card).join(), show = (kind, id = 'krpan') => Z.go('hero', { kind, ids: [id], sel: 0, crumb: 'Nazaj', next: () => {} });
     Z.S.testMode = false; Z.newRun('krpan'); Z.S.heroes[0].sk = [2, 1, 0]; show('look'); out.start = see(); const h0 = document.querySelector('.hm-body').offsetHeight;
-    out.hint = q('.dk-tab, .dk-sep, .dk-go').length + (/mojstrsk|karto odkle/i.test(document.querySelector('.hm').innerHTML) ? ' leaks' : ''); key('ArrowRight'); out.alone = cur();
+    out.hint = q('.dk-tab, .dk-sep, .dk-go').length + (/mojstrsk|kart[aeio] vešč|karto odkle/i.test(document.querySelector('.hm').innerHTML) ? ' leaks' : ''); key('ArrowRight'); out.alone = cur();
     out.text = q('.dk-slot')[0].querySelectorAll('.dk-skill').length; out.levels = q('.dk-skill .dk-level').map(e => e.textContent).join(); out.gems = q('.dk-skill .dk-level').map(e => e.querySelectorAll('[class*=g-rank]').length).join();
     Z.S.heroes[0].sk = [3, 1, 3]; Z.ACHP.cards.sign['krpan:1'] = 1; show('look'); out.won = see(); out.sep = [...document.querySelector('.dk-tabs').children].map(e => e.classList.contains('dk-sep') ? '|' : 'k').join('');
     key('ArrowRight'); out.at = cur(); key(' '); out.turned = q('.dk-slot')[1].classList.contains('turned'); key('ArrowRight'); key('ArrowRight'); out.last = cur(); key('ArrowLeft'); out.back = cur(); out.steady = document.querySelector('.hm-body').offsetHeight === h0;
@@ -162,6 +162,36 @@ run(async () => {
   const gods = await ev(() => { const Z = window.__ZG; return Z.CHARS.map(c => { Z.go('hero', { kind: 'codex', ids: [c.id], crumb: 'Nazaj', next: () => {} }); const g = document.querySelector('.dk-hero .dk-name .dk-orn .dk-god'); return g ? c.id + ':' + g.textContent : ''; }).filter(Boolean).sort().join(); });
   check(gods === 'dazbog:bog,mokos:boginja,perun:bog,stribog:bog,svarog:bog,veles:bog', 'the six gods carry a tag on their card, no hero does', gods);
   // the words of the cards belong to the skills the game has
+  // the back of a skill card: the effect, the skill's own story, the three diamonds; no numbers of stopnja 3 (Game Director, 23 Dec 2026)
+  const org = await ev(() => { const Z = window.__ZG, keep = Z.ACHP.cards.sign, all = [], bad = []; Z.resetRun(); Z.ACHP.cards.sign = Object.fromEntries(Z.CHARS.flatMap(c => [1, 2, 3].map(t => [c.id + ':' + t, 1])));
+    Z.CHARS.forEach(c => { Z.go('hero', { kind: 'codex', ids: [c.id], sel: 0, crumb: 'Nazaj', next: () => {} });
+      [...document.querySelectorAll('.dk-slot .dk-back')].slice(1, 4).forEach((b, i) => { const q = s => b.querySelectorAll(s), t = q('.dk-lore').length === 1 ? q('.dk-lore')[0].textContent : ''; all.push(t);
+        const skill = Z.BGX.deck.heroes[c.id].skills[i], credit = q('button.dk-source');
+        if (t !== skill.story || credit.length !== 1 || credit[0].textContent !== skill.sourceLine || !skill.sourceNote ||
+            !skill.sources.length || !skill.sources.every(s => s.title && s.url.startsWith('https://'))) bad.push(c.id + ':' + (i + 1) + ' source');
+        if (t.length < 80 || /undefined/.test(b.textContent) || q('.dk-effect').length !== 1 || q('.dk-top').length || q('.dk-level [class*=g-rank]').length !== 3 || getComputedStyle(q('.dk-lore')[0]).fontStyle !== 'italic') bad.push(c.id + ':' + (i + 1)); }); });
+    Z.ACHP.cards.sign = keep; return { n: all.length, own: new Set(all).size, bad }; });
+  check(org.n === 45 && org.own === 45 && !org.bad.length, 'the back of all 45 skill cards: the effect, a story of its own in italics, a source credit and three diamonds', JSON.stringify(org));
+  // Opening the sources must not flip or dismiss the card underneath.
+  await ev(() => { window.__ZG.openSignCard('krpan', 1); document.querySelector('.cv-card').click(); });
+  await page.focus('.cv-back .dk-source'); await page.keyboard.press('Enter');
+  const links = await ev(() => {
+    const d = document.querySelector('.dk-sources[open]'), skill = window.__ZG.BGX.deck.heroes.krpan.skills[0];
+    return !!d && d.querySelector('p').textContent === skill.sourceNote && d.querySelectorAll('a').length === skill.sources.length &&
+      skill.sources.every((s, i) => { const a = d.querySelectorAll('a')[i]; return a.getAttribute('href') === s.url && a.textContent.startsWith(s.title); });
+  });
+  await page.keyboard.press('Escape');
+  const returned = await ev(() => !!document.querySelector('.cv2.turned .dk-source:focus') && !document.querySelector('.dk-sources[open]'));
+  check(links && returned, 'Enter opens the note and references, Escape restores focus to the same card back', JSON.stringify({ links, returned }));
+  const back = await ev(() => {
+    document.querySelector('.cv-back .dk-source')?.click();
+    const open = !!document.querySelector('.dk-sources[open]');
+    window.zgBack();
+    const stayed = !!document.querySelector('.cv2.turned') && !document.querySelector('.dk-sources[open]');
+    document.querySelector('.cv-close')?.click();
+    return open && stayed;
+  });
+  check(back, 'Android Back dismisses only the source note');
   const words = await ev(() => { const Z = window.__ZG; return Z.CHARS.filter(c => { const D = Z.BGX.deck.heroes[c.id]; return !D || !D.bio || !D.lore || D.skills.map(s => s.name).join() !== c.moves.join() || D.skills.some(s => !s.story || !s.icon); }).map(c => c.id); });
   check(!words.length, 'data/deck.json names the same three skills as the game, for all fifteen heroes', words.join());
   // every achievement in the menu opens the same way, as a card
@@ -221,13 +251,13 @@ run(async () => {
     for (let i = 0; i < 80 && document.querySelector('.ach-toast'); i++) await wait(100);
     st.sk = [2, 0, 0]; st.pts = 1; out.one = Z.spendPoint(0, 1); out.oneSk = st.sk.join(); st.pts = 3; Z.go('train', { back: () => Z.go('travel') });
     const b = document.querySelector('.train .dk-slot.cur button.dk-buy.on'); out.label = b.getAttribute('aria-label'); out.cost = b.querySelectorAll('.dk-gem').length; out.purse = document.querySelector('.dk-pts b').textContent; b.click(); await wait(200); const v = document.querySelector('.cv2'); out.pts = st.pts; out.sk = st.sk.join();
-    out.card = v && { kicker: v.querySelector('.cv-kicker').textContent, label: v.getAttribute('aria-label'), reveal: v.classList.contains('reveal'), toast: !!document.querySelector('.ach-toast'), top: v.querySelector('.cv-back .dk-top').textContent };
+    out.card = v && { kicker: v.querySelector('.cv-kicker').textContent, label: v.getAttribute('aria-label'), reveal: v.classList.contains('reveal'), toast: !!document.querySelector('.ach-toast'), effect: v.querySelector('.cv-back .dk-effect').textContent, gems: v.querySelectorAll('.cv-back .dk-level [class*=g-rank]').length, plate: v.querySelector('.cv-front .dk-plate').textContent };
     await wait(900); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); await wait(100);
     out.closed = !document.querySelector('.cv2') && !Z.G.card; out.toast = (document.querySelector('.ach-toast') || { getAttribute: () => '' }).getAttribute('aria-label'); out.ach = !!Z.ACHP.unlocked['mojstrska-krpan-1']; out.got = JSON.stringify(Z.S.run.got);
     Z.newRun('krpan'); Z.go('train', { back: () => Z.go('travel') }); Z.S.heroes[0].sk = [2, 0, 0]; Z.S.heroes[0].pts = 2; out.again = Z.spendPoint(0, 1); await wait(500); out.quiet = !document.querySelector('.cv2');
     Z.go('hero', { kind: 'look', ids: ['krpan'], next: () => {} }); out.deck = !!document.querySelector('.dk-slot[data-card=s1]'); return out; });
   check(!sg.one && sg.oneSk === '2,0,0' && sg.label === 'Lipov kij: nadgradi na stopnjo 3, 2 točki' && sg.cost === 2 && sg.purse === '3' && sg.pts === 1 && sg.sk === '3,0,0', 'stopnja 3 costs two points: one is not enough; the button shows two diamonds, the corner the points', JSON.stringify(sg));
-  check(sg.card && sg.card.kicker === 'Nova mojstrska karta' && /^Lipov kij \(Martin Krpan\)/.test(sg.card.label) && sg.card.reveal && !sg.card.toast && /20 točk/.test(sg.card.top) && sg.closed && /Lipov kij · Martin Krpan/.test(sg.toast) && sg.ach && sg.got.includes('mojstrska-krpan-1'),
+  check(sg.card && sg.card.kicker === 'Nova karta veščine' && /^Lipov kij \(Martin Krpan\)/.test(sg.card.label) && sg.card.reveal && !sg.card.toast && /lipovim kijem/.test(sg.card.effect) && sg.card.gems === 3 && /20 točk/.test(sg.card.plate) && sg.closed && /Lipov kij · Martin Krpan/.test(sg.toast) && sg.ach && sg.got.includes('mojstrska-krpan-1'),
     'the first time a skill reaches stopnja 3 its signature card flashes in; then the achievement\'s toast', JSON.stringify(sg));
   check(sg.again && sg.quiet && sg.deck, 'on a later journey the card opens in the deck without a flash', JSON.stringify(sg));
   await ev(() => { const Z = window.__ZG; Z.S.mode = 'calm'; });

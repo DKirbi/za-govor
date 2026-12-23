@@ -37,6 +37,10 @@ calls him resourceful support), Lepa Vida (*ovira* or *podpora*).
 The picker's **Posebni učinek** lines (a few plain words with an icon, e.g. *nasprotnik krvavi*, *izmik in
 protinapad*) describe what each kit does today; the individual specifications stay authoritative for the mechanics.
 
+## Where the skills come from
+
+The story behind each skill, shown on the back of its card, with its source: [skill-origins.md](./skill-origins.md).
+
 ## Documentation rules
 
 - Individual character folders are the source of truth for that character.

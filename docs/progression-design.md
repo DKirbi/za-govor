@@ -5,6 +5,7 @@ Prototype: https://claude.ai/artifact/NTdMnud7X8Um2p38G1fVnb
 This replaces the earlier "three starters and cursed-god bosses" proposal. Everything below is built in the browser prototype unless marked *not built*.
 
 ## Status at a glance
+- **23 Dec — v0.49.0, branch `feat/skill-origin-stories` (built, Game Director 23 Dec):** every skill card tells where its skill comes from (`docs/characters/skill-origins.md`); *mojstrska karta* is now *karta veščine*.
 - **23 Dec — v0.48.0, branch `feat/codex-card-design` (built, Game Director 23 Dec):** Codex's card design itself, not only his paintings; Veščine paid in diamonds: the points in the corner, a button with one or two diamonds at each skill, what a stopnja changes in a note over the hero's painting; a signature card is not shown at all until its skill is at stopnja 3 (supersedes the gray cards and the text buttons of 22 Dec); the party's relics as cards after them.
 - **23 Dec — v0.47.0, branch `feat/folk-combat-motion` (built, Game Director 23 Dec):** Codex's painted battle animations for every skill, enemy and challenger (`docs/combat-stage.md`).
 - **23 Dec — v0.46.0, branch `feat/card-collection` (built, Game Director 23 Dec):** Codex's 45 signature paintings with their shine; cards for opponents (open once beaten) and items (open once found) in *Dosežki in junaki*; no cards over a battle.
@@ -668,8 +669,10 @@ Built (v0.10.0): the rocks come from the region's rock words (`data/words.json`:
     name, stopnja and what each does, on a plain board with the skill's number (I, II, III) and *slika še nastaja*.
     *Supersedes 26 Nov ("an empty board with ???") on the hero screen and in Veščine; battles and Liki in karte keep ???.*
 - **Built (22 Dec, v0.45.0, Game Director): the hero's deck.** Every hero screen shows four portrait cards: the hero's
-  card (level, health, the three skills as text with their stopnje; trivia on the back) and a **signature card** (mojstrska
-  karta, name PROPOSED) for each skill.
+  card (level, health, the three skills as text with their stopnje; trivia on the back) and a **signature card** (*karta
+  veščine*; until 23 Dec *mojstrska karta*) for each skill.
+  - The back of a skill card (23 Dec, v0.49.0) shows the effect in large type, the skill's story in italics, a short
+    credit and the three diamonds of stopnja 3. Select the credit to read the [source note and references](characters/skill-origins.md).
   - A signature card is open while its skill is at **stopnja 3** on this journey, a blank gray card until then. The first
     time ever it flashes in over Veščine and is an achievement for good; later it opens without a flash. *Junaki* keeps
     every card ever won open. *Supersedes 8 Dec: no card and no pause at a skill's first use in battle.*

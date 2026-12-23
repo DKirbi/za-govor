@@ -15,7 +15,7 @@ const ACH = (() => { try { return JSON.parse($('#achdata').textContent); } catch
 // second edit. PROPOSED: all of them srebrna, since each asks for the same.
 const skillCardKey = (id, tier) => `${id}:${tier}`, signAchId = (id, t) => `mojstrska-${id}-${t}`;
 CHARS.forEach(c => c.moves.forEach((m, i) => ACH.achievements.push({ id: signAchId(c.id, i + 1), title: m, text: `${c.name}: na poti dvigni veščino ${m} na 3. stopnjo.`,
-  group: 'Mojstrske karte', tier: 'srebrna', rule: { event: 'skillMastered', hero: c.id, skill: i + 1 }, sign: [c.id, i + 1], icon: (BGX.signCards[`${c.id}:${i + 1}`] || {}).src || null })));
+  group: 'Karte veščin', tier: 'srebrna', rule: { event: 'skillMastered', hero: c.id, skill: i + 1 }, sign: [c.id, i + 1], icon: (BGX.signCards[`${c.id}:${i + 1}`] || {}).src || null })));
 const ACH_KEY = 'zg-dosezki', ACH_WORDS_MAX = 5000;   // enough for Tisoč obrazov with room; the list stays a few tens of KB
 const achBlank = () => ({ v: 1, counters: {}, sets: {}, words: [], unlocked: {}, cards: { sign: {}, story: {}, rival: {} }, seen: { hero: {}, foe: {} } });
 // a card achievement: a story card (Zgodbe, a hero's) or a duel card (Spopadi, ally-rival: Spopad bogov, 30 Nov 2026)
@@ -251,8 +251,8 @@ function achSection() {
     h('p', { class: 'muted sec-lead' }, 'Štejejo le bitke na poti, ne vadba in ne preizkusni način. Napredek ostane tudi, ko začneš novo pot.'),
     ACH.groups.filter(g => g !== 'Zgodbe').map(g => h('div', { class: 'achgroup' }, h('h3', {}, g),
       h('ul', { class: 'achlist' }, all.filter(a => a.group === g && !achCardKind(a)).map(item)))),
-    h('div', { class: 'achgroup' }, h('h3', {}, 'Mojstrske karte', h('span', { class: 'tag' }, `${signs.filter(a => ACHP.unlocked[a.id]).length} od ${signs.length}`)),
-      h('p', { class: 'muted sec-lead' }, 'Mojstrsko karto dobiš, ko na poti prvič dvigneš veščino na 3. stopnjo. Osvojene karte so tudi pri junaku, v zavihku Junaki.'),
+    h('div', { class: 'achgroup' }, h('h3', {}, 'Karte veščin', h('span', { class: 'tag' }, `${signs.filter(a => ACHP.unlocked[a.id]).length} od ${signs.length}`)),
+      h('p', { class: 'muted sec-lead' }, 'Karto veščine dobiš, ko na poti prvič dvigneš veščino na 3. stopnjo. Osvojene karte so tudi pri junaku, v zavihku Junaki.'),
       h('ul', { class: 'achlist signachs' }, signs.map(item))),
     h('div', { class: 'achgroup' }, h('h3', {}, 'Karte zgodb', h('span', { class: 'tag' }, `${cards.filter(a => ACHP.cards.story[a.card]).length} od ${cards.length}`)),
       h('p', { class: 'muted sec-lead' }, 'Karto zgodbe dobi junak, ki je živ v družini, ko pade Lintvern. Slike kart še nastajajo.'),
@@ -282,7 +282,7 @@ function achJourneyGot(got) {
     const a = ACH.achievements.find(b => b.id === x.a), kind = achCardKind(a), hero = id => CHARS.find(c => c.id === id).name;
     return h('button', { class: 'gottile t-' + a.tier + (kind || a.sign ? ' is-card' : '') + (a.sign ? ' sign' : ''), onclick: () => openAchCard(a), 'aria-label': `${a.title}${a.sign ? ` (${hero(a.sign[0])})` : ''}: odpri kot karto` },
       h('span', { class: 'gt-icon', 'aria-hidden': 'true' }, a.icon ? h('img', { src: a.icon, alt: '' }) : (kind ? '❖' : '★')),
-      h('span', { class: 'gt-body' }, h('small', {}, a.sign ? 'Mojstrska karta' : kind === 'story' ? 'Karta zgodbe' : kind === 'rival' ? 'Karta spopada' : 'Dosežek'), h('b', {}, a.title),
+      h('span', { class: 'gt-body' }, h('small', {}, a.sign ? 'Karta veščine' : kind === 'story' ? 'Karta zgodbe' : kind === 'rival' ? 'Karta spopada' : 'Dosežek'), h('b', {}, a.title),
         h('span', {}, a.sign ? hero(a.sign[0]) : kind === 'story' ? hero(a.card) : kind === 'rival' ? achDuelLine(a) : ACH_TIERS[a.tier])));
   };
   const n = list.length;

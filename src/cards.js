@@ -3,7 +3,7 @@
 // the game: every number and every text about a skill comes from the kits (src/progression.js, src/skills.js), never from
 // the prototype. The words of folklore are in data/deck.json.
 //  - the hero's card: cover, level, health, attack, experience, and the three skills with their stopnje as diamonds;
-//  - a signature card (mojstrska karta) for each skill: the painting, the skill's name and what it does at stopnja 3.
+//  - a signature card (karta veščine) for each skill: the painting, the skill's name and what it does at stopnja 3.
 //    It is a surprise (Game Director, 23 Dec 2026): until the skill stands at stopnja 3 (MAX_RANK) on this journey nothing in
 //    the deck shows that it exists. The first time ever it is won it flashes in over the screen and is an achievement, for
 //    good (ACHP.cards.sign); later it joins the deck without a flash. Junaki shows every card ever won;
@@ -25,10 +25,11 @@ function achSign(id, t) {
   if (S.revealOff) signToast(id, t); else encPush({ kind: 'sign', id, tier: t });
 }
 const signAch = (id, t) => ACH.achievements.find(a => a.id === signAchId(id, t));
-function signToast(id, t) { const a = signAch(id, t); achToast({ kind: 'Dosežek · mojstrska karta', title: a.title, sub: CHARS.find(c => c.id === id).name, tier: a.tier, card: true, icon: a.icon }); }
+function signToast(id, t) { const a = signAch(id, t); achToast({ kind: 'Dosežek · karta veščine', title: a.title, sub: CHARS.find(c => c.id === id).name, tier: a.tier, card: true, icon: a.icon }); }
 
 // ---------------------------------------------------------------- Codex's ornaments, once on the page as symbols
 document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="dk-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
   <symbol id="dk-arrow" viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></symbol>
   <symbol id="dk-flip" viewBox="0 0 24 24"><path d="M3 9a9.5 9.5 0 0 1 17-2l1 2m0-5v5h-5M21 15a9.5 9.5 0 0 1-17 2l-1-2m0 5v-5h5"/></symbol>
   <symbol id="dk-swords" viewBox="0 0 24 24"><path d="m15 13 6-7 1-4-4 1-6 6M9 13l-6 7m3-8 6 6M2 19l3 3m16-2L6 3l-4-1 1 4 11 10m4-4-6 6m10 1-3 3"/></symbol>
@@ -103,7 +104,7 @@ function heroFaces(id, st, deck = null) {
     h('div', { class: 'dk-skills' }, ch.moves.map((m, i) => { const t = i + 1, l = inRun ? st.sk[i] : 0, won = !!(deck && deck.has(t));
       // outside a journey there are no stopnje to show
       const row = [skillIcon(id, t), h('b', { style: { '--fs': Math.min(4.5, 72 / m.length).toFixed(2) + 'cqw' } }, m), inRun ? levelGems(l) : null];
-      const el = !deck ? h('div', { class: 'dk-row' }, row) : won ? h('button', { class: 'dk-row', 'aria-label': `${m}, mojstrska karta`, onclick: () => deck.to(t) }, row)
+      const el = !deck ? h('div', { class: 'dk-row' }, row) : won ? h('button', { class: 'dk-row', 'aria-label': `${m}, karta veščine`, onclick: () => deck.to(t) }, row)
         : h('button', { class: 'dk-row', 'aria-expanded': 'false', onclick: () => tell(t) }, row); rows.push(el);
       return h('div', { class: 'dk-skill' + (inRun && !l ? ' off' : '') }, el, !deck ? null : won ? h('button', { class: 'dk-buy go', tabindex: '-1', 'aria-hidden': 'true', onclick: () => deck.to(t) }, dkUse('arrow'))
         : deck.own ? stepBtn(id, t, st, deck.buy, x => { if (shown !== x) tell(x); }) : null); })),
@@ -135,9 +136,30 @@ const signLine = (id, t) => { const x = SIGN_LINE[id][t - 1], s = typeof x === '
 // how many of the hero's letters a word needs for the skill
 const lettersLine = (t, dot) => h('span', { class: 'dk-letters' }, h('span', { class: 'dk-dots', 'aria-hidden': 'true', style: { '--dot': dot } }, Array.from({ length: t }, () => h('i'))), `beseda ${LEN_INS(t)} te barve`);
 const dotOf = id => { const k = S.run ? HEROES.findIndex(x => x.id === id) : -1; return k >= 0 ? ownC(k) : CHARS.find(c => c.id === id).c; };
+// Keep the short credit on the parchment. A native dialog holds the longer note and links
+// outside the rotating card, with its own focus and Escape handling.
+function skillSource(skill) {
+  const show = e => {
+    e.stopPropagation();   // the full-screen viewer flips on click
+    const dialog = h('dialog', { class: 'dk-sources', 'aria-label': 'Viri · ' + skill.name,
+      onkeydown: ev => ev.stopPropagation(), onclose: () => dialog.remove() },
+      h('h2', {}, skill.name), h('p', {}, skill.sourceNote), h('h3', {}, 'Viri'),
+      h('ul', {}, skill.sources.map(s => h('li', {}, extLink(s.url, s.title)))),
+      h('button', { class: 'dk-btn', autofocus: true, onclick: () => dialog.close() }, 'Zapri'));
+    document.body.append(dialog);
+    dialog.showModal();
+  };
+  return h('button', { class: 'dk-source', 'aria-haspopup': 'dialog', 'aria-label': 'Viri · ' + skill.sourceLine,
+    onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); }, onclick: show },
+    dkUse('book'), h('span', {}, skill.sourceLine));
+}
 function signFaces(id, t) {
   const ch = CHARS.find(c => c.id === id), name = ch.moves[t - 1], P = signArt(id, t), ink = { '--ink': DK_INK[t - 1] };
-  const back = storyFace(skillIcon(id, t), 'Veščina', name, [h('p', { class: 'dk-top' }, fxText(skillNow(id, t, MAX_RANK))), lettersLine(t, dotOf(id)), dkOrn('Iz pripovedk'), h('p', {}, heroDk(id).skills[t - 1].story)], id);
+  // the back (Game Director, 23 Dec 2026): the effect large, the skill's story in italics, the three diamonds of stopnja 3 at the
+  // bottom; its numbers stand on the plate in front
+  const text = LORE[id].skills[t - 1].text, skill = heroDk(id).skills[t - 1];
+  const back = storyFace(skillIcon(id, t), 'Karta veščine', name, [h('p', { class: 'dk-effect', style: { '--fs': (text.length > 100 ? 4.8 : text.length > 60 ? 5.3 : 6) + 'cqw' } }, text), lettersLine(t, dotOf(id)), dkOrn(), h('p', { class: 'dk-lore' }, skill.story), skillSource(skill)], id);
+  back.append(levelGems(MAX_RANK));
   back.classList.add('sign'); back.style.setProperty('--ink', DK_INK[t - 1]);
   return [h('div', { class: 'dk-f sign', style: ink },
     h('div', { class: 'dk-art' }, P ? [h('img', { src: P.src, alt: `${name} — ${ch.name}`, draggable: 'false' }), foilEl(id, t)] : null),
@@ -153,7 +175,7 @@ function heroDeck(id, st, { all = false, buy = null, info = null, at = 'hero', o
   const ch = CHARS.find(c => c.id === id), own = !!(S.run && st && st.sk && HEROES.some(x => x.id === id));
   // the cards that exist: { key, name, label, pic, faces }
   const cards = [{ key: 'hero', name: ch.name, label: `${ch.name}, karta junaka`, pic: heroCover(id), faces: () => heroFaces(id, st, { buy, own, noteAt, onNote, has: t => cards.some(c => c.key === 's' + t), to: t => to(cards.findIndex(c => c.key === 's' + t)) }) },
-    ...[1, 2, 3].filter(t => signOpen(id, t, st, all)).map(t => ({ key: 's' + t, cls: ' sign', name: ch.moves[t - 1], label: `${ch.moves[t - 1]}, mojstrska karta`, pic: signArt(id, t), faces: () => signFaces(id, t) })),
+    ...[1, 2, 3].filter(t => signOpen(id, t, st, all)).map(t => ({ key: 's' + t, cls: ' sign', name: ch.moves[t - 1], label: `${ch.moves[t - 1]}, karta veščine`, pic: signArt(id, t), faces: () => signFaces(id, t) })),
     ...partyRelics(id).map(r => ({ key: r, cls: ' item', name: ITEMS[r].name, label: `${ITEMS[r].name}, predmet družine`, pic: COLL.art[r], faces: () => itemFaces(r) }))];
   const n = cards.length, turned = cards.map(() => false);
   let cur = Math.max(0, cards.findIndex(c => c.key === at)), from = null, moved = 0;
@@ -212,5 +234,5 @@ function openHeroCard(id, opt = {}) {
 function openSignCard(id, t, opt = {}) {
   const ch = CHARS.find(c => c.id === id), F = signFaces(id, t);
   setTimeout(foilStart, 0);
-  return cardViewer({ label: `${ch.moves[t - 1]} (${ch.name})`, reveal: !!opt.reveal, onClose: opt.onClose, blocks: true, tone: 'port-cv sign-cv', kicker: opt.reveal ? 'Nova mojstrska karta' : `Mojstrska karta · ${ch.name}`, front: F[0], back: F[1] });
+  return cardViewer({ label: `${ch.moves[t - 1]} (${ch.name})`, reveal: !!opt.reveal, onClose: opt.onClose, blocks: true, tone: 'port-cv sign-cv', kicker: opt.reveal ? 'Nova karta veščine' : `Karta veščine · ${ch.name}`, front: F[0], back: F[1] });
 }
