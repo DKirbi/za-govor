@@ -31,7 +31,12 @@
         100
       ],
       "fit": "fill",
-      "mirrored": "both sides"
+      "mirrored": "both sides",
+      "sun": [
+        218,
+        325,
+        30
+      ]
     },
     {
       "id": "clouds",
