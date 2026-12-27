@@ -12,7 +12,7 @@ layers that tile horizontally so they can scroll at different speeds (parallax):
   near   a forest ridge of spruces                                            160 wide, medium
   road   grass verge, the dirt road with ruts and stones, the meadow          96 wide, walking speed
 
-The heroes (src/game.js SPRITES), the kažipot (src/art-extra.js) and the wordmark (src/art-title.js) are not drawn
+The heroes (src/game.js SPRITES), the kažipot (src/art-extra.js) and the wordmark (tools/title_wordmark.js) are not drawn
 here: build.py takes them from the game's own art, so the loading screen always shows the current sprites.
 """
 import base64, io, json, math, pathlib, random, sys

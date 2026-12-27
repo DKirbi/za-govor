@@ -98,10 +98,11 @@ run(async () => {
     return { kindTop: Math.round(t.top), btnGap: Math.round(innerHeight - f.bottom) }; });
   check(ins.kindTop >= 28 && ins.btnGap >= 48, 'the top belt clears the status bar and the buttons clear the navigation bar', JSON.stringify(ins));
   await page.evaluate(() => { const d = document.documentElement.style; d.removeProperty('--safe-area-inset-top'); d.removeProperty('--safe-area-inset-bottom'); });
-  // the hero's line hovers over the lower part of the picture
+  // on a phone the hero's line stands beside them, in one low row over the card (27 Dec 2026)
   const over = await page.evaluate(() => { const s = document.querySelector('.stage .say.over').getBoundingClientRect(), p = document.querySelector('.stage .spirit').getBoundingClientRect();
-    return { inside: s.top > p.top + p.height / 2 && s.bottom <= p.bottom + 1 }; });
-  check(over.inside, 'the hero\'s line hovers over the lower half of the picture', JSON.stringify(over));
+    const c = document.querySelector('.dk-slot.cur').getBoundingClientRect();
+    return { inside: s.left >= p.right && s.bottom <= c.top && p.bottom <= c.top && p.height >= 56 }; });
+  check(over.inside, 'on a phone the hero and their line stand side by side over the card', JSON.stringify(over));
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }); await sleep(200);
 
   // the god's word after a prayer: the line over the god, the choice under the picture, the notes as toasts, no scrolling

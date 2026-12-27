@@ -2069,7 +2069,7 @@ body.mobile .winfo:has(> .props:not([style*="none"])) { height: 36px; }   /* pro
 }
 /* KEEP: the dark ground's own colours come back inside painted things */
 :root[data-videz='svetlo'] :is(.scene, .title-stage, .spirit, .shrine-art, .lanes, .dk-face, .colltile, .gfx, .healnum, .healfx, .float, .actcard,
-  .page.heroes, .hm.cards-only, .hm.train, .hm-body) {
+  .page.heroes, .hm.cards-only, .hm.train, body.mobile .hm.meet, .hm-body) {
   --bg: #121318; --bg2: #191b22; --panel: #20232c; --panel2: #272b36; --line: #333847; --ink: #efe9dc; --dim: #a7a194; --faint: #6f6c66;
   --gold: #e8b74a; --gold-ink: #e8b74a; --danger: #ff6b6b; --good: #5fd38d; --good-ink: #5fd38d; --water: #4fb3d9; --tile: #2b2f3b; --tile-ink: #fff; color: #efe9dc; }
 :root[data-videz='svetlo'] { color-scheme: light; }
@@ -2100,7 +2100,7 @@ body.mobile .winfo:has(> .props:not([style*="none"])) { height: 36px; }   /* pro
 [data-videz='svetlo'] :is(.hm.under-foot > .hm-foot) { box-shadow: 0 -14px 14px -14px rgba(80, 55, 20, .7); }
 /* names in a hero's, a god's or a tier's own colour: the same hue, dark enough for paper */
 [data-videz='svetlo'] :is(.rtag, .gtag):not(.page.heroes *, .hm-body *) { color: color-mix(in srgb, var(--tc) 48%, #2b1f12); }
-[data-videz='svetlo'] .hm .kind:not(.hm-body *, .cards-only *, .train *) { color: color-mix(in srgb, var(--c) 25%, #2b1f12); }
+[data-videz='svetlo'] .hm .kind:not(.hm-body *, .cards-only *, .train *, body.mobile .meet *) { color: color-mix(in srgb, var(--c) 25%, #2b1f12); }
 [data-videz='svetlo'] :is(.at-body small, .gt-body small, .ach-tier):not(.page.heroes *) { color: color-mix(in srgb, var(--t, var(--gold)) 28%, #2b1f12); }
 [data-videz='svetlo'] :is(.cwhead, .whead) .k.lock { color: #fff; }
 [data-videz='svetlo'] .wshuffle { background: var(--panel2); }
