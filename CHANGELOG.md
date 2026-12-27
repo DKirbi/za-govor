@@ -36,6 +36,17 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.51.2 — 27 Dec 2026 · zaprta alfa · A hero's card once, at the meeting
+
+Branch `fix/hero-card-once`. Game Director, 27 Dec 2026, from a playtest.
+
+- **A hero met on the road shows their card once,** on the meeting screen. Joining the party goes straight back to the road;
+  before, the same card flashed in a second time.
+- **The three starters** (Martin Krpan, Zeleni Jurij, Kurent) are known from the start: their hero cards are open in *Junaki* and a
+  journey begins on the road, with no card over it.
+- Unchanged: a god's card flashes in the first time the god comes, and a skill's card the first time the skill reaches stopnja 3
+  (the starters' skill cards are still won).
+
 ## 0.51.1 — 27 Dec 2026 · zaprta alfa · The hero's card always fits, the painted wordmark on the loading screen
 
 Branch `fix/meet-card-fits`. Game Director, 27 Dec 2026.

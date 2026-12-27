@@ -5,6 +5,7 @@ Prototype: https://claude.ai/artifact/NTdMnud7X8Um2p38G1fVnb
 This replaces the earlier "three starters and cursed-god bosses" proposal. Everything below is built in the browser prototype unless marked *not built*.
 
 ## Status at a glance
+- **27 Dec — v0.51.2, branch `fix/hero-card-once` (built, Game Director 27 Dec):** a hero's card is shown once, on the meeting screen on the road, not again when they join; the three starters' hero cards are open from the start, so a journey begins without a card.
 - **23 Dec — v0.49.0, branch `feat/skill-origin-stories` (built, Game Director 23 Dec):** every skill card tells where its skill comes from (`docs/characters/skill-origins.md`); *mojstrska karta* is now *karta veščine*.
 - **23 Dec — v0.48.0, branch `feat/codex-card-design` (built, Game Director 23 Dec):** Codex's card design itself, not only his paintings; Veščine paid in diamonds: the points in the corner, a button with one or two diamonds at each skill, what a stopnja changes in a note over the hero's painting; a signature card is not shown at all until its skill is at stopnja 3 (supersedes the gray cards and the text buttons of 22 Dec); the party's relics as cards after them.
 - **23 Dec — v0.47.0, branch `feat/folk-combat-motion` (built, Game Director 23 Dec):** Codex's painted battle animations for every skill, enemy and challenger (`docs/combat-stage.md`).
@@ -731,6 +732,8 @@ Built (v0.10.0): the rocks come from the region's rock words (`data/words.json`:
   `docs/achievements-platforms.md`.
 - **Built (8 Dec, v0.39.0, Game Director): first encounters.** *Supersedes 28 Nov (a skill's card when it is learned, the
   first skill's card on starting or joining).*
+  - **Superseded 27 Dec (v0.51.2) for heroes:** the meeting screen shows the card, joining and starting a journey bring none.
+    The flash stays for a god's first coming.
   - The first time a hero comes into the party (the starter as a journey begins, a hero who joins on the road or at a
     shrine) the **hero's card** flashes in: the folk board in front (still the prototype `CardArt` board until Codex's
     hero cards exist, `docs/art-workflow/FOLK_HERO_CARDS_SPEC.md`), the name, who they are and their three skills; the
