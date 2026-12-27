@@ -5,6 +5,8 @@ Prototype: https://claude.ai/artifact/NTdMnud7X8Um2p38G1fVnb
 This replaces the earlier "three starters and cursed-god bosses" proposal. Everything below is built in the browser prototype unless marked *not built*.
 
 ## Status at a glance
+- **23 Dec — v0.49.0, branch `feat/skill-origin-stories` (built, Game Director 23 Dec):** every skill card tells where its skill comes from (`docs/characters/skill-origins.md`); *mojstrska karta* is now *karta veščine*.
+- **23 Dec — v0.48.0, branch `feat/codex-card-design` (built, Game Director 23 Dec):** Codex's card design itself, not only his paintings; Veščine paid in diamonds: the points in the corner, a button with one or two diamonds at each skill, what a stopnja changes in a note over the hero's painting; a signature card is not shown at all until its skill is at stopnja 3 (supersedes the gray cards and the text buttons of 22 Dec); the party's relics as cards after them.
 - **23 Dec — v0.47.0, branch `feat/folk-combat-motion` (built, Game Director 23 Dec):** Codex's painted battle animations for every skill, enemy and challenger (`docs/combat-stage.md`).
 - **23 Dec — v0.46.0, branch `feat/card-collection` (built, Game Director 23 Dec):** Codex's 45 signature paintings with their shine; cards for opponents (open once beaten) and items (open once found) in *Dosežki in junaki*; no cards over a battle.
 - **8 Dec — v0.39.0, branch `feat/encounter-cards` (built, Game Director 8 Dec):** first encounters: a hero's card flashes in the first time the hero comes into the party, a skill's card the first time the skill fires in a journey battle, with the whole game held; Enter, a click beside the card or *Naprej* go on; once ever on a device. Zeleni Jurij's painted skill cards are in the game (§11.8). Codex's hero cards are still to be painted (`docs/art-workflow/FOLK_HERO_CARDS_SPEC.md`).
@@ -192,7 +194,7 @@ On knjižni molj only a healer's skill or *Mrtva voda* during the battle (or a b
 
 ## 4. Levels, skill points and skills (16 Nov — reviewed-hero testing scope)
 
-- **Levels 1–9.** *Since v0.17.0 (balance E, §4c) every hero levels on their own (since v0.49.0, §4f, at 0, 130, 340, 690, 1220, 1900, 2850, 4200 and 5900 XP; before at 0, 70, 180, 360, 640, 1000, 1500, 2200 and 3100), with **one point of their own** a level; v0.13.0–0.16.0 the party levelled together at 0, 45, 110, 220, 360, 540, 760, 1020 and 1350 XP with three shared points a level (§4b).* Each level adds 8 % health and 4 % attack, a little extra attack for long words (up to +10 % per letter beyond the fourth at level 9), and **heals the hero fully** (v0.11.0). Until v0.12.0 each hero levelled alone at 0, 60, 140, 240, 360, 500, 660, 840 and 1050 XP with one point a level.
+- **Levels 1–9.** *Since v0.17.0 (balance E, §4c) every hero levels on their own (since v0.51.0, §4f, at 0, 130, 340, 690, 1220, 1900, 2850, 4200 and 5900 XP; before at 0, 70, 180, 360, 640, 1000, 1500, 2200 and 3100), with **one point of their own** a level; v0.13.0–0.16.0 the party levelled together at 0, 45, 110, 220, 360, 540, 760, 1020 and 1350 XP with three shared points a level (§4b).* Each level adds 8 % health and 4 % attack, a little extra attack for long words (up to +10 % per letter beyond the fourth at level 9), and **heals the hero fully** (v0.11.0). Until v0.12.0 each hero levelled alone at 0, 60, 140, 240, 360, 500, 660, 840 and 1050 XP with one point a level.
 - **Skill trigger remains based on the hero's own letters in the submitted word**, not total word length: one, two or three of that hero's letters selects skill 1, 2 or 3. *Since v0.13.0 a reviewed hero fires every skill they know up to that number, each at its own rank (§4b); the rest of this bullet holds for heroes whose reviews are pending.* If the selected skill is not yet known, the strongest known skill below it is used, with +15 % power for every letter beyond the selected skill's threshold. Skill 1 is known from the start.
 - **Reviewed heroes — character-specific skill progression for testing:** skill 2 and skill 3 are learned in order, one skill point each. Every learned skill can then be upgraded through its documented ranks (rank 1 → 2 → 3): one skill point for rank 2, **two for rank 3** (Game Director, 22 Dec 2026). The rank values and effects come from that hero's reviewed character specification. **Do not apply the old generic `RANK_POW`, `RANK_DUR` or `SKILL_UPS` bonuses on top of those values** unless a character specification explicitly says so. The reviewed rank 1–3 definitions are the source of truth for what each skill does at each rank.
 - **Heroes whose character reviews are still pending:** they continue to gain levels and receive the normal health and attack increases above. Their existing attacks remain flat for now: no skill-point upgrades, rank scaling, or additional skill effects. Do not redesign or rebalance their existing attacks as part of this testing pass.
@@ -443,7 +445,7 @@ measured before the gods were evened, 30 Nov, with Učenjak ×0.88 and Knjižni 
 6. Unchanged caveats: the bot never uses Razkrij, hints, proposals or starter words, and plays crossword and wheel
    entries at word pace.
 
-## 4f. Enemy health follows the party (23 Dec 2026, v0.49.0)
+## 4f. Enemy health follows the party (23 Dec 2026, v0.51.0)
 **Decided by the Game Director (23 Dec) — CONFIRMED:** Malček needs to be a bit harder and its enemies need more health;
 the difficulty rises with the full health of the whole party plus a flat number by region, and the enemies get their
 parts of it; stronger heroes still take bigger chunks, but no battle should be over in a word or two: at least five.
@@ -705,8 +707,10 @@ Built (v0.10.0): the rocks come from the region's rock words (`data/words.json`:
     name, stopnja and what each does, on a plain board with the skill's number (I, II, III) and *slika še nastaja*.
     *Supersedes 26 Nov ("an empty board with ???") on the hero screen and in Veščine; battles and Liki in karte keep ???.*
 - **Built (22 Dec, v0.45.0, Game Director): the hero's deck.** Every hero screen shows four portrait cards: the hero's
-  card (level, health, the three skills as text with their stopnje; trivia on the back) and a **signature card** (mojstrska
-  karta, name PROPOSED) for each skill.
+  card (level, health, the three skills as text with their stopnje; trivia on the back) and a **signature card** (*karta
+  veščine*; until 23 Dec *mojstrska karta*) for each skill.
+  - The back of a skill card (23 Dec, v0.49.0) shows the effect in large type, the skill's story in italics, a short
+    credit and the three diamonds of stopnja 3. Select the credit to read the [source note and references](characters/skill-origins.md).
   - A signature card is open while its skill is at **stopnja 3** on this journey, a blank gray card until then. The first
     time ever it flashes in over Veščine and is an achievement for good; later it opens without a flash. *Junaki* keeps
     every card ever won open. *Supersedes 8 Dec: no card and no pause at a skill's first use in battle.*

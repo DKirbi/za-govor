@@ -8,13 +8,15 @@
 - Four paintings for each hero: the hero's card and **one for each skill**. Not one for each stopnja.
 - A signature card shows the skill at stopnja 3, its strongest form.
 - **Martin Krpan, Kmečka moč: sacks of salt**, not the boulder.
-- The front carries only the painting, the skill's name and the hero's name. The game draws the names, the gold frame and the plate: **no text, no frame, no rounded corners in the painting**.
+- **The card's design is Codex's too** (Game Director, 23 Dec 2026): frames, plates, seals, sprites, backs and backdrop, from
+  `art/previews/characters/martin-krpan/signature`. The game draws them (`src/cards.css`), so a painting still has **no text, no
+  frame, no rounded corners**. A change to the prototype's design is a change for the game: say so in the pull request.
 
 ## Format
 
 | | |
 | --- | --- |
-| Painting's window on the card | about 324 × 410 on a computer, 280 × 400 on a phone |
+| Painting's window on the card | the whole 2:3 painting, 92 % of the card's width; the plate covers its lower fifth |
 | Master | portrait **2:3**, 1024 × 1536 PNG (delivered so; first asked for as 4:5) |
 | Export | 640 × 960 WebP, about 75 KB (45 of them: 3.4 MB) |
 | Safe area | the hero's face and the weapon within the middle 80 % of the width; a phone crops the sides; the lower fifth lies under the plate |
@@ -37,7 +39,9 @@ tools/art_collection_cards.py`, and a new tracing in `src/foil.js`.
 
 Hero ids: krpan, jurij, kurent, kresnik, matjaz, erazem, klepec, vida, ajda, perun, svarog, mokos, dazbog, stribog, veles.
 
-The hero's card reads `character-cards.json` as before; its window is about 316 × 186, so the 3:2 paintings fit as they are.
+The hero's card reads `hero-covers.json` (key `…0` of the manifest, 768 × 512), written by the same tool. The story paintings of
+`character-cards.json` are in *Junaki → Več o junaku*. The skill and rank sprites are read from `art/exports/ui/cards`; the words of
+folklore from `data/deck.json`; what a skill does always from the game (`SIGN_LINE` in `src/cards.js`, the kits).
 
 ## Decided
 
