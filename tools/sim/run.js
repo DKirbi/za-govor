@@ -5,7 +5,7 @@
 //   node tools/sim/run.js tools/sim/plan.json malcek-10  only the entries whose name contains "malcek-10"
 //
 // A plan is a JSON list: [{ "name": "malcek-10", "know": "malcek", "pace": 10, "n": 200,
-//   "set": { "WORLD.balance.hp": [ ... ], "LV_XP": [ ... ] },        overrides of the game's own data, in place
+//   "set": { "WORLD.balance.pool.malcek": { ... }, "LV_XP": [ ... ] },        overrides of the game's own data, in place
 //   "bot": { "lens": { "3": 25, ... } } }]                             the player model (tools/sim/bot.js, DEF)
 // Options: --dist <file> (another build, e.g. main's, for a comparison), --workers <n> (default: CPUs, at most 4),
 // --out <file> (the journeys as JSON, default tools/sim/out/<plan>-<time>.json).

@@ -292,7 +292,8 @@ const DEMO_END = EDITION.demo && DEMO_CUT >= 0 && DEMO_CUT < WORLD.regions.lengt
 const inDemo = i => DEMO_END < 0 || i <= DEMO_END;
 const roadEnd = () => DEMO_END < 0 ? WORLD.regions.length - 1 : DEMO_END;
 // how much the enemies of region ri have grown (bosses and the dragon's wyverns ignore it: makeEnemy)
-const regionScale = ri => ({ hp: (BAL.hp || [])[ri] || 1 + 0.1 * ri, atk: (BAL.atk || [])[ri] || 1 + 0.06 * ri });
+// (their health follows the party: foePool, src/game.js)
+const regionScale = ri => ({ atk: (BAL.atk || [])[ri] || 1 + 0.06 * ri });
 // how many enemies a battle has: the region's fixed sizes (Ptuj: 1, 1, 2, 2), else one against a lone hero, two
 // otherwise, and three from Bled on once the party has three or more heroes (an ambush never has fewer than two)
 function groupSize(reg, ri, kind, nth) {

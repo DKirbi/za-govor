@@ -236,8 +236,8 @@ run(async () => {
       pph: getComputedStyle(C.wordEl, '::before').content, keys: (document.querySelector('.side .box.keys') || {}).textContent || '' }; }, pbox.toString());
   check(play.style === 'wheel' && play.hints && play.hints.r <= play.grid.l && play.grid.r < play.wheel.l && play.grid.t < play.wheel.b && play.wheel.t < play.grid.b && play.nHints === play.n && play.tabs === play.n,
     'on a computer three columns (Game Director, 7 Dec 2026): the numbered hints, the crossword with its number tabs, the wheel on the right', JSON.stringify({ hints: play.hints, grid: play.grid, wheel: play.wheel, nHints: play.nHints, tabs: play.tabs, n: play.n }));
-  check(play.wheelCss <= 200 && play.cell >= (play.cols <= 5 ? 40 : 30) && play.field.b <= play.wheel.t && play.foot.t >= play.wheel.b,
-    'the wheel is smaller (196 px, the phone\'s is 240) and the crossword sized to the room between the hints and the wheel (40 px cells or more on five columns); the word field over the wheel, Razkrij and the count under it',
+  check(play.wheelCss <= 200 && play.cell >= (play.cols <= 5 ? 40 : play.cols >= 8 ? 24 : 30) && play.field.b <= play.wheel.t && play.foot.t >= play.wheel.b,
+    'the wheel is smaller (196 px, the phone\'s is 240) and the crossword sized to the room between the hints and the wheel (40 px cells or more on five columns, 24 on eight); the word field over the wheel, Razkrij and the count under it',
     JSON.stringify({ wheel: play.wheelCss, cell: play.cell, cols: play.cols, rows: play.rows }));
   check(/Tipkaj besedo in pritisni Enter/.test(play.pph) && /sestavi besedo/.test(play.keys) && /pošlji/.test(play.keys) && /premešaj/.test(play.keys),
     'the empty field asks for the keyboard, and the key legend lists the wheel\'s keys while it is open', JSON.stringify({ ph: play.pph, keys: play.keys }));

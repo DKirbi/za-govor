@@ -112,13 +112,14 @@
     if (start) start(); else stopBattle(stop);
     const b = B, used = new Set(), dt = 0.1, R = S.run, ri = R.ri;
     const hp0 = S.partyHp, max0 = S.maxHp, n0 = HEROES.length;
-    let next = o.pace * rndIn(0.6, 1.4), cwT = null, t = 0, words = 0;
+    let next = o.pace * rndIn(0.6, 1.4), cwT = null, t = 0, words = 0, entries = 0;
+    const foeHp = b.enemies.reduce((s, e) => s + e.maxHp, 0), maxAll = S.heroes.reduce((s, h) => s + h.maxHp, 0);
     while (S.screen === 'battle' && t < o.maxT) {
       t += dt; runLater(dt);
       if (S.screen !== 'battle' || !B) break;
       battleTick(dt);
       if (S.screen !== 'battle' || !B || B.over) continue;
-      if (B.cw) { if (cwT == null) cwT = o.pace * o.cw * rndIn(0.6, 1.4); cwT -= dt; if (cwT <= 0) { aim(o); solveEntry(); cwT = null; } continue; }
+      if (B.cw) { if (cwT == null) cwT = o.pace * o.cw * rndIn(0.6, 1.4); cwT -= dt; if (cwT <= 0) { aim(o); solveEntry(); entries++; cwT = null; } continue; }
       cwT = null;
       if (B.meter >= METER_MAX) { aim(o); openFinisher(); continue; }
       next -= dt; if (next <= 0) { if (playWord(o, used)) words++; next = o.pace * rndIn(0.6, 1.4); }
@@ -128,7 +129,7 @@
     let win;
     if (S.screen === 'result') { win = !!b.won; S.resultEl.remove(); }
     else { win = false; J.stalls++; b.over = true; b.won = false; S.resultNode = b.node; showResult(false); S.resultEl.remove(); }
-    J.battles.push({ ri, kind: stop.kind, n: stop.enemies.length, heroes: n0, win, t: Math.round(t), words,
+    J.battles.push({ ri, kind: stop.kind, n: stop.enemies.length, heroes: n0, win, t: Math.round(t), words, entries, foeHp, maxAll,
       drain: max0 ? +((hp0 - (win ? S.partyHp : 0)) / max0).toFixed(3) : 0, hpStart: max0 ? +(hp0 / max0).toFixed(3) : 0 });
     J.snap = { lv: S.heroes.map(st => st.lvl), party: HEROES.map(x => x.id), sk: S.heroes.map(st => st.sk.join('')), gold: R.gold, relics: R.relics.slice() };
     afterResult(win);
