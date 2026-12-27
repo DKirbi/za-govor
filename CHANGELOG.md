@@ -36,6 +36,35 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.48.0 — 23 Dec 2026 · zaprta alfa · Codex's cards as he designed them, and Veščine paid in diamonds
+
+Branch `feat/codex-card-design`. Game Director, 23 Dec 2026. 0.46.0 had taken Codex's paintings, shine and texts but kept
+the plain card layout of 0.45.0; this version brings in the design itself.
+
+- **Every card is Codex's design** (`src/cards.css`, from `art/previews/characters/martin-krpan/signature`): the hero's card
+  with its cover, red plate, level, health, attack and experience; the gilded signature cards with the skill's seal and what
+  it does on a coloured plate; parchment backs; opponents and items; the night over the village behind them. The full-screen
+  cards, *Junaki*, *Nasprotniki* and *Predmeti* follow.
+- **Veščine:** the hero's points are the **diamonds in the corner**. Each skill shows its stopnja in golden diamonds and, in
+  place of the arrow, a **button with the price**: one green diamond, two for stopnja 3. Points are still spent only at a well
+  or a signpost.
+- **What a skill does** now and what the next stopnja changes is a note over the hero's painting: a tap on the skill's name
+  opens it, and so does a price that cannot be paid, with the reason.
+- **Signature cards are a surprise:** until its skill is at stopnja 3 a card is not in the deck at all, and nothing there
+  hints at it (supersedes the gray cards of 22 Dec). Then it joins the deck, on top.
+- **The row over the deck:** the hero, a line, the signature cards won, then a card for each **item** (relic) the party
+  carries. A hero with no other card has no row and no side buttons; the card stands in the same place.
+- **Gods:** the hero's card of a god says *bog* or *boginja* in purple after the title. Empty diamonds are fainter, so the stopnje reached
+  stand out.
+- **Type:** the names of the characters are set in the cards' serif everywhere in the game; skills, values, labels and effects in
+  the sans. Folklore and the title of a signature card stay in the serif.
+- **No coloured bar along a panel's edge any more:** the hero, god, opponent and end-of-journey panels have a whole frame with a
+  soft glow in their own colour, and the cards themselves glow.
+- **Numbers come from the game,** not from the prototype: the plates read the reviewed heroes' kits. The words of folklore are
+  in `data/deck.json`.
+- **Junaki → Več o junaku** (it was *Vse stopnje*) also keeps the story painting and the *Zanimivosti* that stood on the back.
+- **Fixed:** after a purchase the keyboard's focus stays on the button.
+
 ## 0.47.0 — 23 Dec 2026 · zaprta alfa · The folk theatre: painted battle animations
 
 Branch `feat/folk-combat-motion`, with Codex's studies (PR #87). Game Director, 23 Dec 2026. How it works:

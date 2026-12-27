@@ -437,7 +437,7 @@ body.mobile .curclue { margin-top: 0; }
 /* ---------- Gallery: characters and their cards ---------- */
 .gallery { max-width: 780px; margin: 14px auto 40px; display: grid; gap: 16px; }
 .gallery .lead { color: var(--dim); margin: 0; line-height: 1.5; }
-.gchar { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: var(--radius); padding: 12px; display: grid; gap: 10px; }
+.gchar { background: var(--panel); border: 1px solid color-mix(in srgb, var(--c) 55%, var(--line)); box-shadow: var(--glow); border-radius: var(--radius); padding: 12px; display: grid; gap: 10px; }
 .gchar h3 { font-size: 19px; } .gchar h3 small { font-size: 12.5px; font-weight: 500; color: var(--dim); margin-left: 8px; }
 .gchar p { margin: 0; color: var(--dim); line-height: 1.5; font-size: 13px; }
 .gstage { height: 336px; }
@@ -514,7 +514,7 @@ body.mobile .gbg { grid-template-columns: 1fr; }
 .hm-tabs .btn { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; }
 .hm-tabs .btn.on { border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset; }
 .hm-tabs i { width: 32px; height: 32px; background-size: 200% 100%; image-rendering: pixelated; display: block; }
-.hm-body { display: grid; grid-template-columns: 240px 1fr; gap: 18px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: var(--radius); padding: 16px; }
+.hm-body { display: grid; grid-template-columns: 240px 1fr; gap: 18px; align-items: center; background: var(--panel); border: 1px solid color-mix(in srgb, var(--c) 55%, var(--line)); box-shadow: var(--glow); border-radius: var(--radius); padding: 16px; }
 .spirit { position: relative; height: 250px; display: grid; place-items: end center; padding-bottom: 22px; overflow: hidden; border-radius: 10px;
   background: radial-gradient(ellipse at 50% 78%, color-mix(in srgb, var(--c) 30%, transparent) 0%, transparent 62%), linear-gradient(180deg, #171b29, #1d2130); }
 .spirit::before { content: ''; position: absolute; left: 50%; bottom: 30px; width: 190px; height: 190px; margin-left: -95px; border-radius: 50%;
@@ -702,7 +702,7 @@ body.mobile .pick h1.pick-h { font-size: 24px; }
 .pickcard b { font-size: 12.5px; text-align: center; } .pickcard span { font-size: 11px; color: var(--dim); text-align: center; }
 /* the chosen hero, in one row: the sprite 40 %, the details 60 % (Game Director, 27 Nov 2026) */
 .pickinfo { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px; align-items: stretch; background: var(--panel);
-  border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: var(--radius); padding: 14px; scroll-margin-top: 8px; }
+  border: 1px solid color-mix(in srgb, var(--c) 55%, var(--line)); box-shadow: var(--glow); border-radius: var(--radius); padding: 14px; scroll-margin-top: 8px; }
 .pickinfo .spirit { height: auto; min-height: 220px; padding-bottom: 18px; }
 .pdet { display: grid; gap: 9px; align-content: start; min-width: 0; }
 .pdet h2 { margin: 0; font-size: 24px; line-height: 1.15; }
@@ -1115,7 +1115,7 @@ body.mobile .lv-more { min-height: 44px; }
 .subopt[hidden] { display: none; }
 .set-opts { display: grid; gap: 2px; margin-top: 28px; }
 /* Nova pot: the one-time question about battle statistics (src/stats.js) */
-.stat-ask { margin-top: 24px; padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 8px; background: rgba(255,255,255,.02); }
+.stat-ask { margin-top: 24px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); box-shadow: 0 0 20px color-mix(in srgb, var(--gold) 16%, transparent); border-radius: 8px; background: rgba(255,255,255,.02); }
 .stat-ask h2 { margin: 0 0 6px; font-size: 1rem; }
 .stat-ask p { margin: 0 0 12px; color: var(--dim); font-size: .9rem; line-height: 1.45; }
 .stat-ask .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-start; }
@@ -1264,7 +1264,7 @@ body.mobile .spirit.small .hero.spr { --px: 2px; }
 
 /* ------------------------------------------------------------ Svetišče: the shrine of challenge */
 .godsign { image-rendering: pixelated; display: block; }
-.shrine-body { display: grid; grid-template-columns: 240px 1fr; gap: 18px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: var(--radius); padding: 16px; }
+.shrine-body { display: grid; grid-template-columns: 240px 1fr; gap: 18px; align-items: center; background: var(--panel); border: 1px solid color-mix(in srgb, var(--c) 55%, var(--line)); box-shadow: var(--glow); border-radius: var(--radius); padding: 16px; }
 .shrine-art { position: relative; height: 250px; display: grid; place-items: end center; padding-bottom: 16px; overflow: hidden; border-radius: 10px;
   background: radial-gradient(ellipse at 50% 26%, color-mix(in srgb, var(--c) 26%, transparent) 0%, transparent 58%), linear-gradient(180deg, #131724, #1d2130); }
 .shrine-art .godsign.big, .godspirit .godsign.big { position: absolute; top: 16px; left: 50%; width: 64px; height: 64px; margin-left: -32px; z-index: 1;
@@ -1292,7 +1292,7 @@ body.mobile .godspirit { height: 250px; } body.mobile .godspirit .hero.spr { --p
 .rival-duo > .godspirit:last-child .hero.spr { transform: scaleX(-1); }
 .rival-vs { font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: 12px; color: var(--gold); text-shadow: 0 0 8px rgba(255, 214, 110, .5); }
 .rivalcome h2, .rivalword h2 { color: var(--gold); }
-.say.god.ally { border-left: 3px solid color-mix(in srgb, var(--gold) 70%, transparent); padding-left: 8px; }
+.say.god.ally { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--gold) 70%, transparent), 0 0 18px color-mix(in srgb, var(--gold) 45%, transparent); }
 .godchoice { border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); border-radius: 8px; padding: 10px 12px; background: color-mix(in srgb, var(--c) 8%, var(--bg2)); }
 .godchoice h3 { margin: 0 0 6px; font-size: 15px; } .godchoice p { margin: 0 0 6px; line-height: 1.45; } .godchoice p:last-child { margin: 0; }
 .pactnote { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 0 auto 10px; max-width: 640px; color: var(--gold); }
@@ -1582,7 +1582,7 @@ body .ending .endhero .hero.spr { --px: min(4px, calc(92cqw / var(--art, 48))); 
 @keyframes endglow { 0%, 100% { opacity: .55; transform: translateX(-50%) scale(.9); } 50% { opacity: 1; transform: translateX(-50%) scale(1.05); } }
 .endtap { margin: 2px 0 10px; font-size: 13px; text-align: center; }
 .endinfo:empty { display: none; }
-.endinfo { border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: var(--radius); background: var(--panel); padding: 12px 14px; display: grid; gap: 10px; }
+.endinfo { border: 1px solid color-mix(in srgb, var(--c) 55%, var(--line)); box-shadow: var(--glow); border-radius: var(--radius); background: var(--panel); padding: 12px 14px; display: grid; gap: 10px; }
 .endinfo > h3 { margin: 0; font-size: 19px; }
 .endinfo .pchip .stars { font-style: normal; color: var(--gold); }
 .endhits { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
@@ -1746,7 +1746,7 @@ body.mobile .gotgrid { grid-template-columns: 1fr 1fr; }
 .mm-demo b { color: var(--gold); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .mm-demo + .mm-version { margin-top: 6px; }
 .mm-version .ed, .about-version .ed { color: var(--gold); }
-.about .demonote { border-left: 3px solid var(--gold); padding: 6px 0 6px 12px; color: var(--ink); background: color-mix(in srgb, var(--gold) 7%, transparent); }
+.about .demonote { border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); border-radius: 8px; padding: 8px 12px; color: var(--ink); background: color-mix(in srgb, var(--gold) 7%, transparent); }
 .regdots i.locked { background: none; box-shadow: inset 0 0 0 1.5px #3a3e4b; }
 .ending.demoend .demomore { margin: 10px 0 4px; color: var(--ink); font-size: 15px; line-height: 1.5; }
 .ending.demoend .logo { font-size: clamp(30px, 5.4vw, 44px); line-height: 1.12; text-wrap: balance; }
@@ -2022,97 +2022,6 @@ body.mobile .enemies.giants > .slot-g1 { right: max(calc(var(--gh) * .5), 80px);
 body.mobile .battle .puzzle { padding: 8px; }
 body.mobile .battle .mesh { gap: 5px; --tile-size: calc((min(100vw, 430px) - 20px - 18px - 25px) / 6); }
 body.mobile .winfo:has(> .props:not([style*="none"])) { height: 36px; }   /* proposals are thumb-size buttons */
-
-/* ---------- The hero's deck (src/cards.js; Game Director, 22 Dec 2026): the hero's card, three signature cards ---------- */
-:root { --dw: 372px; --dh: 560px; }
-body.mobile { --dw: min(312px, 84vw); --dh: 540px; }
-.hm-body.alone { grid-template-columns: minmax(0, 1fr); }
-.dk-tabs { display: flex; justify-content: center; gap: 10px; padding-top: 2px; }
-.dk-tab { width: 46px; height: 62px; padding: 0; border: 2px solid #6e5a30; border-radius: 6px; overflow: hidden; background: #3b3e47; opacity: .7; cursor: pointer; transition: opacity .2s, transform .2s; }
-.dk-tab img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.dk-tab.locked { border-color: #565a65; }
-.dk-tab[aria-selected="true"] { opacity: 1; border-color: #ffe39a; transform: scale(1.08); box-shadow: 0 0 12px rgba(224,184,79,.55); }
-.dk-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.dk-deck { position: relative; height: var(--dh); margin: 6px 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; overflow: visible; cursor: pointer; }
-.dk-slot { position: absolute; left: 50%; top: 0; width: var(--dw); height: var(--dh); margin-left: calc(var(--dw) / -2); perspective: 1500px; transition: transform .4s cubic-bezier(.2,.8,.25,1), filter .4s; }
-.dk-deck.drag .dk-slot { transition: none; }
-.dk-in { position: relative; height: 100%; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.3,1.2,.5,1); }
-.dk-slot.turned .dk-in { transform: rotateY(180deg); }
-.dk-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.dk-back { transform: rotateY(180deg); }
-.dk-go { min-width: 46px; font-size: 20px; line-height: 1; }
-.hm-actions .btn:disabled { opacity: .35; }
-.dk-f { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; overflow: hidden; text-align: left; border: 4px solid #d3a33a; border-radius: 16px; background: #fffaf0; color: #271d15;
-  box-shadow: inset 0 0 0 2px #fff0b0, 0 0 0 1px #6e5420, 0 12px 28px rgba(0,0,0,.6); --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
-.dk-name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 9px 14px 6px; }
-.dk-name b { font: 700 19px/1.1 var(--serif); } .dk-name small { font-size: 12px; font-weight: 600; color: #6b5230; white-space: nowrap; }
-.dk-pic { flex: none; height: 168px; margin: 0 10px; border: 2px solid #2a1a12; border-radius: 6px; overflow: hidden; }
-.dk-pic img, .dk-pic svg { display: block; width: 100%; height: 100%; object-fit: cover; }
-.dk-stats { display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-bottom: 2px solid #d7b86b; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
-.dk-stats.sub { font: italic 13.5px/1.3 var(--serif); color: #4a3220; white-space: normal; }
-.dk-hp { flex: 1; height: 9px; border: 1px solid #2a1a12; border-radius: 9px; overflow: hidden; background: #e3d6b8; } .dk-hp i { display: block; height: 100%; background: #5fa84f; }
-.dk-skills { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(3, auto); align-content: space-between; padding: 0 14px 10px; }
-.dk-skill { padding-top: 7px; border-top: 1px solid #e8ddc4; } .dk-skill:first-child { border-top: 0; }
-.dk-skill.off b { color: #6d5b44; }
-.dk-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .dk-row b { font-size: 13.5px; }
-.dk-level { --c: #8a5f12; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: #5a4120; white-space: nowrap; }
-.dk-skill.off .dk-level { font-weight: 400; font-style: italic; color: #6d5b44; }
-.dk-skill p { margin: 2px 0 0; font: 13px/1.3 var(--serif); }
-.dk-text { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 16px 12px; font: 14px/1.38 var(--serif); }
-.dk-text p { margin: 0; } .dk-text h5 { margin: 4px 0 0; font: 700 15px var(--serif); color: #755316; }
-.dk-top { padding: 7px 11px; border: 1.5px solid #b98a2c; border-radius: 8px; background: #f6e6b8; } .dk-top small { display: block; font: 600 12px system-ui, sans-serif; color: #6b4a10; }
-.dk-when { margin-top: auto; font: 12px system-ui, sans-serif; color: #6d5b44; }
-.dk-f.blank { align-items: center; justify-content: center; gap: 6px; padding: 26px; text-align: center; font-size: 14px; color: #c3c6ce; border-color: #565a65; background: linear-gradient(160deg, #44474f, #30323a); box-shadow: 0 12px 28px rgba(0,0,0,.6); }
-.dk-f.blank b { font: 700 20px var(--serif); color: #dcdee4; }
-/* a signature card: the painting to the edges of a gold frame that keeps turning */
-.dk-f.sign { position: relative; padding: 6px; border: 0; background: #140d08; box-shadow: 0 0 26px rgba(240,190,70,.4), 0 12px 28px rgba(0,0,0,.6); }
-.dk-f.sign::before { content: ''; position: absolute; inset: -60%; background: conic-gradient(#7a5413, #fff2b8, #c98f22, #fffbe0, #8b6115, #ffe89a, #c98f22, #fff6cf, #7a5413); animation: dkSpin 9s linear infinite; }
-@keyframes dkSpin { to { transform: rotate(1turn); } }
-.dk-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border: 2px solid #2a1a0c; border-radius: 11px; background: #1c120b; }
-.dk-art { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-.dk-art img, .foil, .foil svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.dk-art img { object-fit: cover; object-position: 50% 0; }   /* the paintings leave their lower fifth for the plate */
-.foil { pointer-events: none; mix-blend-mode: screen; }
-.dk-plate { display: grid; gap: 4px; padding: 14px 12px 16px; text-align: center; border-top: 3px solid #d3a33a; background: linear-gradient(#2c1b0f, #120b06); }
-.dk-plate b { font: 700 29px/1.1 var(--serif); color: #ffe08a; } .dk-plate span { font-size: 13px; color: #ead9ae; }
-/* the same cards over the whole screen */
-.cardview.cv2.port-cv { --cvw: min(94vw, 620px); }
-.cv2.port-cv .cv-card { width: var(--dw); height: var(--dh); aspect-ratio: auto; }
-.cv2.port-cv .cv-face { border-radius: 16px; }
-.cv2.port-cv .cv-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; border-radius: 16px; }
-@media (max-height: 700px) { .cv2.port-cv .cv-stage { zoom: .84; } }
-@media (prefers-reduced-motion: reduce) { .dk-slot, .dk-in { transition: none; } .dk-f.sign::before { animation: none; } }
-/* a phone's card is narrower: the texts a step smaller, the painting a little lower, the small cards on top flatter */
-body.mobile .dk-text { font-size: 13px; line-height: 1.32; gap: 6px; padding: 8px 13px 9px; } body.mobile .dk-pic { height: 118px; }
-body.mobile .dk-skills { padding: 0 11px; } body.mobile .dk-tab { width: 44px; height: 46px; } body.mobile .hm-body.alone { padding: 8px; }
-body.mobile .cards-only .hstat, body.mobile .cards-only h2 small { display: none; }   /* on the card below, and the deck then fits without scrolling */
-/* what the next stopnja brings, under what the skill does now: a line to read on the road, a button in Veščine */
-.dk-next { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin: 4px 0 0; padding: 0; border: 0; background: none; text-align: left; color: #6d5b44; font: 12.5px/1.28 var(--serif); }
-.dk-next b { font: 700 11.5px system-ui, sans-serif; } .dk-next .dk-cost { flex: none; font: 700 12px system-ui, sans-serif; white-space: nowrap; }
-.train .dk-next { min-height: 34px; box-sizing: border-box; padding: 4px 9px; border: 1.5px dashed #cdbb8d; border-radius: 8px; }
-.train button.dk-next { min-height: 40px; border: 1.5px solid #8a5f12; background: #e6b84a; color: #271d15; cursor: pointer; }
-.train button.dk-next:hover { background: #f0c75f; } .dk-next:focus-visible { outline: 2px solid #271d15; outline-offset: 2px; }
-.dk-dots { display: inline-flex; gap: 2px; margin-right: 6px; vertical-align: 1px; } .dk-dots i { width: 8px; height: 8px; border-radius: 2px; background: var(--dot); box-shadow: 0 0 0 1px rgba(39,29,21,.35); }
-.train .sk-legend { margin-top: 2px; }
-.dk-f img.fxi { height: 1.15em; width: auto; vertical-align: -.2em; }
-.train-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .train-head .page-h1 { margin: 0; font-size: 24px; }
-.train .hm-body + .sk-legend { justify-content: center; margin: 8px 0; }
-.train-head .hstat { margin-right: auto; } .train .dk-pic { height: 148px; } body.mobile .train .dk-pic { height: 84px; }
-body.mobile .train { --dh: 520px; } body.mobile .train .hm-tabs .btn { position: relative; } body.mobile .train .ptsbadge { position: absolute; top: 4px; right: 4px; }
-.dk-skill button.dk-next b { color: #271d15; }
-
-/* ---------- The collection (src/collection.js; Game Director, 23 Dec 2026): opponent and item cards ---------- */
-.collgroup { margin-top: 16px; } .collgroup h3 { margin: 0 0 8px; font-size: 15px; }
-.collgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.colltile { box-sizing: border-box; width: 100%; height: 100%; padding: 0 0 8px; display: grid; align-content: start; gap: 6px; overflow: hidden; border: 2px solid #6e5a30; border-radius: 10px; background: #241a10; color: #f3e6c4; font: inherit; text-align: center; cursor: pointer; }
-.colltile img, .colltile i { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
-.colltile b { padding: 0 6px; font-size: 13.5px; line-height: 1.2; } .colltile span { font-size: 12px; color: var(--dim); }
-.colltile.locked { border-color: #565a65; background: #30323a; color: #c3c6ce; cursor: default; }
-.colltile.locked i { display: grid; place-items: center; font: 700 26px Georgia, serif; background: #3b3e47; }
-button.colltile:hover { border-color: #ffe39a; } .colltile:focus-visible, .foepic:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.foepic { align-self: start; padding: 0; border: 2px solid #6e5a30; border-radius: 8px; overflow: hidden; background: none; cursor: pointer; } .foepic img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
-body.mobile .cv2.coll-cv { --dh: 540px; } .coll .dk-pic, body.mobile .coll .dk-pic { height: auto; aspect-ratio: 3 / 2; } .coll .dk-text { font-size: 15px; } .coll .dk-text p b { font-size: 16px; }
-.gboards > .colltile { max-width: 240px; } .gboard.skill .sc-open img { aspect-ratio: 2 / 3; }
 
 /* ---------- The painted battle animations (src/stage.js; Game Director, 23 Dec 2026) ---------- */
 .stagefx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

@@ -7,7 +7,7 @@ The demo is the same game with EDITION.demo set (src/game.js): its road goes to 
 8 Dec 2026 the final region, so the whole road; Bled before), it keeps its own browser storage, and it carries only the
 background packs a demo player can see (the default pack of each region on its road, plus live A/B variants).
 
-Inputs:  src/index.src.html (template), src/game.css + src/title.css,
+Inputs:  src/index.src.html (template), src/game.css + src/title.css + src/cards.css (the cards, Codex's design),
          src/loader.css + src/art-loader.json (the loading screen in the page's first bytes, art from tools/art_loader.py;
            its heroes, kažipot and wordmark are taken from src/game.js, src/art-extra.js and src/art-title.js; the pixel
            wordmark lives on only there),
@@ -42,7 +42,9 @@ Inputs:  src/index.src.html (template), src/game.css + src/title.css,
            with the layer PNGs it lists (art/exports/...), inlined as base64 — a pack is left out until all are committed
          art/exports/characters/signature-cards.json and art/exports/collection-cards.json (the signature, opponent and item
            paintings, tools/art_collection_cards.py) and data/collection.json (the opponents' and items' card texts), inlined
-         art/exports/characters/character-cards.json (folk narrative character cards, tools/art_character_cards.py), inlined the same way
+         art/exports/characters/hero-covers.json (the hero cards' covers, the same tool), data/deck.json (their words) and
+           art/exports/ui/cards (the skill and rank sprites), inlined
+         art/exports/characters/character-cards.json (the story paintings in Junaki, tools/art_character_cards.py), inlined the same way
 Output:  dist/index.html — open it in any modern browser, no server needed.
 """
 import base64, hashlib, json, pathlib, struct, subprocess, sys
@@ -241,6 +243,21 @@ bgdata, bgnotes = background_packs()
 character_art, character_art_notes = character_cards()
 bgdata['characterCards'] = character_art; bgnotes += character_art_notes
 bgdata['signCards'], notes = painted_cards('art/exports/characters/signature-cards.json', 'signature cards', 45); bgnotes += notes
+bgdata['covers'], notes = painted_cards('art/exports/characters/hero-covers.json', 'hero covers', 15); bgnotes += notes
+
+
+def deck_ui():
+    """Codex's skill and rank sprites (art/exports/ui/cards, SVG) and the hero cards' words (data/deck.json)."""
+    svg = lambda rel: 'data:image/svg+xml;base64,' + base64.b64encode((root / 'art/exports/ui/cards' / (rel + '.svg')).read_bytes()).decode('ascii')
+    heroes = json.loads(read('data/deck.json'))['heroes']
+    assert set(heroes) == set(bgdata['covers']), 'data/deck.json and art/exports/characters/hero-covers.json list different heroes'
+    for h in heroes.values():
+        for s in h['skills']:
+            s['icon'] = svg(f"skills/{h['slug']}/{s['icon']}")
+    return {'heroes': heroes, 'level': {k: svg('levels/' + k) for k in ('empty', 'next', 'rank-1', 'rank-2', 'rank-3')}}
+
+
+bgdata['deck'] = deck_ui()
 coll_art, notes = painted_cards('art/exports/collection-cards.json', 'opponent and item cards', 38); bgnotes += notes
 coll = json.loads(read('data/collection.json'))
 assert set(coll_art) == set(coll['foes']) | set(coll['items']), 'data/collection.json and art/exports/collection-cards.json list different cards'
@@ -318,7 +335,12 @@ def loader_css():
     return css
 
 
-out = template.replace('/*__LOADER_CSS__*/', loader_css()).replace('/*__CSS__*/', read('src/game.css') + title_css)
+# The cards (src/cards.css): Codex's night scene behind them
+cards_css = read('src/cards.css')
+assert cards_css.count('/*__NIGHT__*/') == 1, '/*__NIGHT__*/ must appear exactly once in src/cards.css'
+cards_css = cards_css.replace('/*__NIGHT__*/', 'data:image/webp;base64,' + base64.b64encode((root / 'art/exports/ui/night.webp').read_bytes()).decode('ascii'))
+
+out = template.replace('/*__LOADER_CSS__*/', loader_css()).replace('/*__CSS__*/', read('src/game.css') + title_css + cards_css)
 for mark, text in data.items():
     out = out.replace(mark, text)
 out = out.replace('/*__JS__*/', js)

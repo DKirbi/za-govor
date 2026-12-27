@@ -1,0 +1,365 @@
+{
+ "note": "The hero cards' words, from Codex's deck (art/previews/characters/martin-krpan/signature/decks.js): who the hero is and a line of folklore for the hero's card, and one for each signature card. What a skill does is never written here: src/cards.js reads it from the game. icon: the file under art/exports/ui/cards/skills/<slug>/. x: where the hero stands in the cover, in percent (the small card on top).",
+ "heroes": {
+  "krpan": {
+   "slug": "martin-krpan",
+   "subtitle": "Silak z Vrha",
+   "x": 32,
+   "bio": "Martin Krpan z Vrha pri Sveti Trojici je junak povesti Frana Levstika iz leta 1858. S kobilico je s Primorskega tovoril prepovedano angleško sol.",
+   "lore": "Na Dunaju je z lipovim kijem in mesarico premagal Brdavsa. Za nagrado je prosil za cesarsko pismo, ki bi mu dovoljevalo prevažati sol.",
+   "skills": [
+    {
+     "name": "Lipov kij",
+     "icon": "lipov-kij",
+     "story": "Brdavsov meč se je pri udarcu zagozdil v mehki lipov les. Krpan je zasukal kij in velikana razorožil."
+    },
+    {
+     "name": "Kmečka moč",
+     "icon": "kmecka-moc-sol",
+     "story": "Krpan je tihotapil angleško sol. Ko je na ozki poti srečal cesarsko kočijo, je kobilico s tovorom vred prestavil s poti."
+    },
+    {
+     "name": "Mesarica",
+     "icon": "mesarica",
+     "story": "Krpan si je mesarico skoval sam. V cesarski kovačnici je pograbil najtežje kladivo in iz železa izdelal rezilo, podobno mesarski sekiri."
+    }
+   ]
+  },
+  "jurij": {
+   "slug": "zeleni-jurij",
+   "subtitle": "Glasnik pomladi",
+   "x": 50,
+   "bio": "Ko v Beli krajini ozeleni breza, se po vaseh oglasi pesem. Med pevci stopa fant, od glave do peta odet v zelenje.",
+   "lore": "Pri jurjevanju otroci s pesmijo voščijo dobro letino. V igri moč pomladi pomaga ranjenim junakom.",
+   "skills": [
+    {
+     "name": "Popek",
+     "icon": "popek",
+     "story": "V Črnomlju v sprevodu za okrašenim drevesom hodi človek, ki ga prekrivajo brezove veje."
+    },
+    {
+     "name": "Brstenje",
+     "icon": "brstenje",
+     "story": "Jurijeva zelena obleka je od kraja do kraja drugačna. Na karti se ob dotiku veje izpod slane pokažejo prvi poganjki."
+    },
+    {
+     "name": "Jurjevo",
+     "icon": "jurjevo",
+     "story": "V nekaterih belokranjskih vaseh so otroci vodili Jurija od hiše do hiše. Za pesem so dobili jajca ali drobiž."
+    }
+   ]
+  },
+  "kurent": {
+   "slug": "kurent",
+   "subtitle": "Preganjalec zime",
+   "x": 50,
+   "bio": "Na Ptujskem in Dravskem polju mu pravijo kurent ali korant. Prepoznaš ga po kožuhu, zvoncih in dolgem rdečem jeziku.",
+   "lore": "S poskoki požene zvonce v tek. Njihovo bobnenje preganja zimo in kliče pomlad.",
+   "skills": [
+    {
+     "name": "Ježevka",
+     "icon": "jezevka",
+     "story": "Ježevka je palica, ki jo kurent nosi v roki. Ime je dobila po ježevi koži, oviti okoli njenega konca."
+    },
+    {
+     "name": "Zvonci",
+     "icon": "zvonci",
+     "story": "Veliki zvonci so pripeti okoli pasu. Ko kurent poskoči, se zanihajo in njihov glas se razlega daleč naokrog."
+    },
+    {
+     "name": "Pregon zime",
+     "icon": "pregon-zime",
+     "story": "Kurenti na pustnih obhodih obiskujejo domačije. Njihov hrup oznanja slovo od zime."
+    }
+   ]
+  },
+  "matjaz": {
+   "slug": "kralj-matjaz",
+   "subtitle": "Speči kralj",
+   "x": 50,
+   "bio": "Pod goro Peco spi pravični kralj. Glavo je naslonil na kamnito mizo in z njim je zaspala vsa njegova vojska.",
+   "lore": "Iz roda v rod se prenaša upanje, da se bo kralj vrnil, ko ga bo ljudstvo najbolj potrebovalo.",
+   "skills": [
+    {
+     "name": "Meč",
+     "icon": "mec",
+     "story": "V ljudskem izročilu je Matjaž dober in pravičen kralj. V igri zato tudi med napadom varuje svojo družino."
+    },
+    {
+     "name": "Kraljeva vojska",
+     "icon": "kraljeva-vojska",
+     "story": "V votlini pod Peco kralj ni sam. Tam počiva tudi njegova zvesta vojska in čaka na njegov klic."
+    },
+    {
+     "name": "Prebujenje",
+     "icon": "prebujenje",
+     "story": "Po eni od pripovedk se bo kralj zbudil, ko se mu bo brada devetkrat ovila okoli kamnite mize."
+    }
+   ]
+  },
+  "erazem": {
+   "slug": "erazem-predjamski",
+   "subtitle": "Vitez iz Predjame",
+   "x": 79,
+   "bio": "Grad ob vhodu v kraško jamo je bil dom viteza Erazma. Med obleganjem mu je prišla prav vsaka skrivnost strme pečine.",
+   "lore": "Pripovedke o njegovi iznajdljivosti so se spletle okoli resničnega viteza iz 15. stoletja.",
+   "skills": [
+    {
+     "name": "Zamah z mečem",
+     "icon": "zamah-z-mecem",
+     "story": "V zgodovinskih virih srečamo viteza tudi pod imenoma Erazem Jamski in Erazem Lueger."
+    },
+    {
+     "name": "Češnje",
+     "icon": "cesnje",
+     "story": "Oblegovalci so pričakovali, da bo gradu zmanjkalo hrane. Erazem jim je po legendi v posmeh poslal sveže češnje."
+    },
+    {
+     "name": "Skrivni rov",
+     "icon": "skrivni-rov",
+     "story": "Za gradom se res razpredajo kraške jame. Legenda pravi, da je po skrivnem rovu med obleganjem prihajala hrana."
+    }
+   ]
+  },
+  "klepec": {
+   "slug": "peter-klepec",
+   "subtitle": "Pastir ob Kolpi",
+   "x": 50,
+   "bio": "V dolinah ob zgornji Kolpi in Čabranki si pripovedujejo zgodbe o drobnem pastirju z izjemno močjo.",
+   "lore": "V eni od zgodb je Peter pomagal spečim vilam. V zahvalo so mu dale moč, s katero je lahko ruval drevesa.",
+   "skills": [
+    {
+     "name": "Pastirska palica",
+     "icon": "pastirska-palica",
+     "story": "Preden je zaslovel kot silak, je bil Peter pastir. Na karti ga ob ovci prepoznaš po zaviti pastirski palici."
+    },
+    {
+     "name": "Izruvano drevo",
+     "icon": "izruvano-drevo",
+     "story": "V eni od zgodb iz Osilnice Peter svojo novo moč pokaže tako, da iz zemlje izruje celo bukev."
+    },
+    {
+     "name": "Vilin dar",
+     "icon": "vilin-dar",
+     "story": "Ko je sonce pripekalo na speče vile, jim je pastir z vejami naredil senco. Veje na karti spominjajo na to uslugo."
+    }
+   ]
+  },
+  "vida": {
+   "slug": "lepa-vida",
+   "subtitle": "Pevka z obale",
+   "x": 22,
+   "bio": "Vida pere perilo ob morju, ko se ji približa ladja. S tem prizorom se začenjajo različne pesmi o hrepenenju po domu.",
+   "lore": "V vsaki različici se Vidina pot obrne drugače. Na kartah ostaja na obali, od koder se njen glas širi čez zaliv.",
+   "skills": [
+    {
+     "name": "Hrepenenje",
+     "icon": "hrepenenje",
+     "story": "V dolenjski različici balade Vida na tujem dvoru pogreša svojega otroka, moža in dom."
+    },
+    {
+     "name": "Morska pena",
+     "icon": "morska-pena",
+     "story": "Pesmi o Vidi poznajo več koncev. V eni od različic iz Krope ji sonce pomaga, da se vrne domov."
+    },
+    {
+     "name": "Pesem z obale",
+     "icon": "pesem-z-obale",
+     "story": "Ljudsko balado je po svoje prepesnil tudi France Prešeren. Svojo pesem je naslovil Od lepe Vide."
+    }
+   ]
+  },
+  "ajda": {
+   "slug": "ajdovska-deklica",
+   "subtitle": "Varuhinja gorskih poti",
+   "x": 25,
+   "bio": "Visoko v steni Prisanka se iz skale izrisuje obraz. Pripovedka pravi, da je to obraz velikanke, ki je pomagala popotnikom.",
+   "lore": "Bila je tudi sojenica. Njena napoved o lovcu, ki bo ustrelil Zlatoroga, je razjezila druge ajdovske deklice.",
+   "skills": [
+    {
+     "name": "Metanje skal",
+     "icon": "metanje-skal",
+     "story": "V skalah nad Vršičem lahko od daleč razločiš čelo, oči in usta. Po tem obrazu je znana Ajdovska deklica."
+    },
+    {
+     "name": "Varstvo popotnikov",
+     "icon": "varstvo-popotnikov",
+     "story": "Kadar so popotniki v snegu izgubili pot čez gore, jim je po pripovedki velikanka pokazala, kje lahko varno hodijo."
+    },
+    {
+     "name": "Okamnitev",
+     "icon": "okamnitev",
+     "story": "Ajdovska deklica je napovedala Zlatorogovo smrt. Po pripovedki so jo druge velikanke za kazen spremenile v kamen."
+    }
+   ]
+  },
+  "kresnik": {
+   "slug": "kresnik",
+   "subtitle": "Junak kresne noči",
+   "x": 38,
+   "bio": "Kresnika v slovenskem izročilu spremljajo ogenj, sonce in kresna noč. Nekatere zgodbe ga poznajo kot kraljeviča z zlatimi lasmi.",
+   "lore": "Kadar se v pripovedkah spopade s kačo ali zmajem, je včasih na kocki usoda vse letine.",
+   "skills": [
+    {
+     "name": "Ognjeni meč",
+     "icon": "ognjeni-mec",
+     "story": "Med Kresnikovimi nasprotniki se pojavljata kača in zmaj. V nekaterih zgodbah jima iztrga ukradeno živino."
+    },
+    {
+     "name": "Kresna strela",
+     "icon": "kresna-strela",
+     "story": "Kresnik je povezan s kresno nočjo, ko se na gričih prižigajo kresovi. Njegova strela je v igri iz ognja."
+    },
+    {
+     "name": "Kresna moč",
+     "icon": "kresna-moc",
+     "story": "V nekaterih pripovedih po zmagi nad zmajem pade dež ali pa na poljih dozori zlato žito."
+    }
+   ]
+  },
+  "perun": {
+   "slug": "perun",
+   "subtitle": "Gromovnik",
+   "x": 50,
+   "bio": "Peruna na kartah spremljajo strele, hrast in orel. S sekiro v roki stoji visoko nad gorskimi vrhovi.",
+   "lore": "Stara kronika opisuje lesen kip s srebrno glavo in zlatimi brki. Po tem zapisu so nastali tudi Perunovi lasje in brki v igri.",
+   "skills": [
+    {
+     "name": "Blisk",
+     "icon": "blisk",
+     "story": "V stari kroniki so zapisane prisege, v katerih so ljudje klicali Peruna za pričo."
+    },
+    {
+     "name": "Grom",
+     "icon": "grom",
+     "story": "Hrast v ozadju se upogiba v vetru. V izročilu se s Perunom povezujejo tudi hrastovi gaji."
+    },
+    {
+     "name": "Nevihta",
+     "icon": "nevihta",
+     "story": "V eni od razlag slovanskega izročila se gromovnik visoko na nebu spopada z Velesom pri koreninah drevesa."
+    }
+   ]
+  },
+  "svarog": {
+   "slug": "svarog",
+   "subtitle": "Nebeški kovač",
+   "x": 38,
+   "bio": "Svarog stoji za nakovalom. Kadar njegovo kladivo zadene železo, se čez nebo razletijo iskre.",
+   "lore": "Stari slovanski zapis povezuje Svaroga s Hefajstom, grškim bogom kovaštva. Po tej povezavi je nastala njegova kovačnica v igri.",
+   "skills": [
+    {
+     "name": "Kladivo",
+     "icon": "kladivo",
+     "story": "V starem zapisu o Svarogu ima pomembno mesto obdelovanje železa. Na karti železo pod kladivom še žari."
+    },
+    {
+     "name": "Kovani ščit",
+     "icon": "kovani-scit",
+     "story": "Sončni znak na ščitu spominja na zapis, v katerem je sonce Dažbog sin nebeškega kovača."
+    },
+    {
+     "name": "Nebeška kovačnica",
+     "icon": "nebeska-kovacnica",
+     "story": "V igri je kovačnica odprta proti nebu. Iskre, ki odletijo s sončnega diska, postanejo zvezde."
+    }
+   ]
+  },
+  "mokos": {
+   "slug": "mokos",
+   "subtitle": "Varuhinja preje",
+   "x": 32,
+   "bio": "Mokoš na kartah nosi preslico in venec iz klasja. Njeno prejo in vodo v igri povezuje moč zdravljenja.",
+   "lore": "V stari kroniki najdemo Mokoš med božanstvi, katerih kipe je dal postaviti knez Vladimir v Kijevu.",
+   "skills": [
+    {
+     "name": "Kapljica",
+     "icon": "kapljica",
+     "story": "Poznejše vzhodnoslovansko izročilo povezuje Mokoš s predenjem in volno. Zato tudi ob studencu nosi preslico."
+    },
+    {
+     "name": "Vir",
+     "icon": "vir",
+     "story": "Nekateri raziskovalci povezujejo Mokoš z vlažno zemljo. Na karti se voda med kamni zbira v bistrem tolmunu."
+    },
+    {
+     "name": "Materina roka",
+     "icon": "materina-roka",
+     "story": "Na karti Mokoš pod mavrico združi pretrgano nit. S to podobo predice igra ponazori vrnitev v življenje."
+    }
+   ]
+  },
+  "veles": {
+   "slug": "veles",
+   "subtitle": "Varuh čred",
+   "x": 35,
+   "bio": "Velesa spremljajo črede, gozdne živali in kača, ki se ovija okoli palice. Njegov prostor v igri je med koreninami svetovnega drevesa.",
+   "lore": "V stari kroniki se ob prisegah pojavlja tudi ime Volos. Zapis ga povezuje z živino.",
+   "skills": [
+    {
+     "name": "Kačji pik",
+     "icon": "kacji-pik",
+     "story": "Po eni od razlag izročila se Veles pred Perunom skriva pri koreninah drevesa. Od tod tudi podzemni svet na njegovih kartah."
+    },
+    {
+     "name": "Medvedja šapa",
+     "icon": "medvedja-sapa",
+     "story": "Nekateri raziskovalci povezujejo Velesa tudi z medvedom. Na karti mu iz gozda odgovori dvignjena šapa."
+    },
+    {
+     "name": "Korenine sveta",
+     "icon": "korenine-sveta",
+     "story": "V Pesmi o Igorjevem pohodu je pevec Bojan imenovan Velesov vnuk. Zato Veles na svoji prvi karti igra na liro."
+    }
+   ]
+  },
+  "dazbog": {
+   "slug": "dazbog",
+   "subtitle": "Prinašalec sonca",
+   "x": 31,
+   "bio": "Kjer Dažbog razgrne zlati plašč, prvi žarki dosežejo strehe in polja. Na kartah ga prepoznaš po krogu svetlobe za glavo.",
+   "lore": "Slovanski prevod stare kronike ga povezuje s soncem in ga imenuje Svarogov sin.",
+   "skills": [
+    {
+     "name": "Žarek",
+     "icon": "zarek",
+     "story": "V pripovedi, zapisani v kroniki pod letom 1114, nosi sonce ime Dažbog."
+    },
+    {
+     "name": "Jutranja zarja",
+     "icon": "jutranja-zarja",
+     "story": "Dažbogovo ime najdemo tudi na seznamu božanstev, katerih kipi so nekoč stali v Kijevu."
+    },
+    {
+     "name": "Sončni voz",
+     "icon": "soncni-voz",
+     "story": "Sonce v igri potuje na vozu. Njegovo zlato kolo ponovi obliko sončnega kroga za Dažbogovo glavo."
+    }
+   ]
+  },
+  "stribog": {
+   "slug": "stribog",
+   "subtitle": "Ded vetrov",
+   "x": 23,
+   "bio": "Striboga na kartah izdajo vihravi beli lasje in plašč barve neba. Ko zatrobi v rog, se na morju dvignejo valovi.",
+   "lore": "V Pesmi o Igorjevem pohodu so vetrovi, ki pihajo z morja, Stribogovi vnuki.",
+   "skills": [
+    {
+     "name": "Sapica",
+     "icon": "sapica",
+     "story": "Stribogovo ime je zapisano med imeni božanstev, ki jim je dal knez Vladimir postaviti kipe v Kijevu."
+    },
+    {
+     "name": "Burja",
+     "icon": "burja",
+     "story": "Ob burji se upogibajo bori. Na Krasu so ljudje pred močnim vetrom strešnike zavarovali s kamni."
+    },
+    {
+     "name": "Vihar",
+     "icon": "vihar",
+     "story": "V starem epu se vetrovi z morja zaganjajo kakor puščice. Na karti lahko njihovo moč razbereš iz nagnjenega jadra."
+    }
+   ]
+  }
+ }
+}
