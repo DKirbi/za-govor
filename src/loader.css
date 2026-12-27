@@ -60,3 +60,5 @@
 @keyframes zglHover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.7778%); } }
 @keyframes zglBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.0833%); } }
 @media (prefers-reduced-motion: reduce) { .zgl-logo, .zgl-l, .zgl-pass, .zgl-h i { animation: none; } }
+
+:root[data-videz='svetlo'] .zgl { background: #e8d9ba; color: #655239; }

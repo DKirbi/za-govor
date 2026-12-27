@@ -114,7 +114,7 @@ function askExit() {
     h('p', { class: 'saveline' }, saveLine()),
     h('div', { class: 'row' },
       h('button', { class: 'btn', ref: el => first = el, onclick: close }, 'Ostani'),
-      h('button', { class: 'btn primary', onclick: leave }, 'Izhod ', h('kbd', {}, 'Enter')))));
+      h('button', { class: 'btn primary', onclick: leave }, 'Izhod ', keycap('Enter')))));
   document.body.append(ov); S.exitEl = ov;
   S.overlayKey = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'Enter') { e.preventDefault(); leave(); } };
   first.focus();

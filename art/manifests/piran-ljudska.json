@@ -176,7 +176,7 @@
       "height": 133,
       "x": 2,
       "y": 254,
-      "alpha": true,
+      "alpha": false,
       "tileX": true,
       "role": "background",
       "source": "docs/art-benchmarks/piranske-soline-parallax/layers/salt-pan-water.png",
@@ -193,6 +193,7 @@
         254,
         null
       ],
+      "whole": true,
       "floor": 0.5
     },
     {

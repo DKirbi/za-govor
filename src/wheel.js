@@ -172,7 +172,7 @@ function renderWheel() {
   C.wordEl = h('div', { class: 'wword', 'aria-live': 'polite', 'data-ph': wide ? 'Tipkaj besedo in pritisni Enter' : null });
   C.revTxt = h('span');
   C.revBtn = C.reveals > 0 ? h('button', { class: 'btn small wrev', title: 'Razkrij črko (?): pokaže eno črko v križanki; beseda z njo udari s pol moči', onclick: wheelReveal },
-    C.revTxt, wide ? [' ', h('kbd', {}, '?')] : null) : null;
+    C.revTxt, wide ? [' ', keycap('?')] : null) : null;
   C.extraEl = h('span', { class: 'wextra muted' });
   // a tapped word goes out with a second tap on its last letter (Game Director, 6 Dec 2026) or with Pošlji, and ⌫ takes
   // its last letter off (30 Nov 2026, as in the mesh); the two buttons take the count's place while letters are tapped,

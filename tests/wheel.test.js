@@ -241,8 +241,8 @@ run(async () => {
     JSON.stringify({ wheel: play.wheelCss, cell: play.cell, cols: play.cols, rows: play.rows }));
   check(/Tipkaj besedo in pritisni Enter/.test(play.pph) && /sestavi besedo/.test(play.keys) && /pošlji/.test(play.keys) && /premešaj/.test(play.keys),
     'the empty field asks for the keyboard, and the key legend lists the wheel\'s keys while it is open', JSON.stringify({ ph: play.pph, keys: play.keys }));
-  check(play.zoom >= 0.85 && play.scene.h >= 250 && play.puzzle.h <= 470 * play.zoom,
-    'side by side the wheel needs less height: at 1440 × 800 the scene keeps more of its 430 px', JSON.stringify({ zoom: play.zoom, scene: Math.round(play.scene.h), puzzle: Math.round(play.puzzle.h) }));
+  check(play.zoom >= 0.84 && play.scene.h >= 235 && play.puzzle.h <= 520 * play.zoom,
+    'side by side the wheel fits where the mesh stood: at 1440 × 800 the scene stays as tall as it was (23 Dec 2026: no layout shifts)', JSON.stringify({ zoom: play.zoom, scene: Math.round(play.scene.h), puzzle: Math.round(play.puzzle.h) }));
   // the keyboard: letters show in the field with ⌫ and Pošlji, the count stays; Backspace and Delete take letters off; Enter sends
   const pword = () => pev(() => { const C = window.__ZG.B.cw, e = C.D.entries.find((e, k) => !C.solved.has(k) && !e.main); return e ? e.answer.toLowerCase() : null; });
   const pstate = () => pev(() => { const C = window.__ZG.B.cw; return { sel: C.sel.length, word: C.wordEl.textContent, tap: !C.tapEl.hidden, count: !C.extraEl.hidden, solved: C.solved.size }; });

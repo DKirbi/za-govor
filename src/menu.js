@@ -72,7 +72,8 @@ function focusPage() { const t = SCR && SCR.querySelector('.page-h1'); if (t) t.
 // Game Director, 6 Dec 2026: on the hero and god screens the top belt (the way back, the heading, the party's tabs) and
 // the bottom belt (the buttons) always stay in place; only the content between them scrolls. On a phone the belts also
 // keep clear of the status bar and the system's navigation bar (--sat, --sab). The page itself never scrolls: #app is
-// one screen tall while body.belted is on (mountShell takes it off). toasts: lines shown over the bottom belt (beltToasts).
+// one screen tall while body.belted is on (mountShell takes it off). toasts: lines shown in the bottom belt, in their own row
+// above the buttons (beltToasts).
 function belts({ cls = '', style, top, mid, foot, toasts }) {
   document.body.classList.add('belted');
   const inner = h('div', { class: 'hm-mid-in' }, mid), midEl = h('div', { class: 'hm-mid' }, inner);
@@ -87,10 +88,11 @@ function belts({ cls = '', style, top, mid, foot, toasts }) {
   requestAnimationFrame(edges);
   return el;
 }
-const footBtn = (label, fn, primary = false) => h('button', { class: 'btn' + (primary ? ' primary' : ''), onclick: fn }, label, primary ? h('kbd', {}, 'Enter') : null);
+const footBtn = (label, fn, primary = false) => h('button', { class: 'btn' + (primary ? ' primary' : ''), onclick: fn }, label, primary ? keycap('Enter') : null);
 // Lines that used to stand as dashed boxes under a picture (what the god gave, who is healed, who is unlocked) come as
-// toasts over the bottom belt: one at a time for three seconds, sliding on to the next, then gone (Game Director,
-// 6 Dec 2026). A tap moves on at once. Every line stays in the page (faded out), so a screen reader still finds them all.
+// toasts in the bottom belt: one at a time for three seconds, sliding on to the next, then gone (Game Director,
+// 6 Dec 2026). They have a row of their own above the buttons, kept when the last one is gone, so they cover nothing and
+// nothing moves (Game Director, 23 Dec 2026). A tap moves on at once. Every line stays in the page (faded out), so a screen reader still finds them all.
 const BELT_TOAST_MS = 3000;
 function beltToasts(lines) {
   const items = lines.map(t => h('p', { class: 'note bt' }, t));
@@ -103,7 +105,6 @@ function beltToasts(lines) {
     k++;
     items.forEach((el, i) => { el.classList.toggle('on', i === k); el.classList.toggle('out', i < k); });
     if (dots) [...dots.children].forEach((d, i) => d.classList.toggle('on', i === k));
-    const hm = box.closest('.hm'); if (hm) hm.classList.toggle('toasting', k < items.length);
     if (k >= items.length) { box.classList.add('done'); return; }
     timer = setTimeout(next, BELT_TOAST_MS);
   };
@@ -180,7 +181,7 @@ function renderNewRun() {
       : saved ? h('p', { class: 'note' }, `Shranjena pot (${saved}) se izbriše, ko izbereš junaka za novo pot.`) : null,
     h('div', { class: 'cta-row' },
       h('button', { class: 'btn primary cta', onclick: setupNext }, 'Izberi junaka', h('span', { 'aria-hidden': 'true' }, ' →')),
-      h('kbd', {}, 'Enter'))));
+      keycap('Enter'))));
   focusPage();
 }
 // Znanje: what losing and a fallen hero mean stays folded until asked for; one toggle opens all three cards
@@ -230,7 +231,7 @@ const PLATFORMS = [
 const devicePlatform = () => S.mobile ? (Math.min(screen.width, screen.height) >= 600 ? 'tablica' : 'telefon') : 'racunalnik';
 function controlsEl(platform = S.ctlPlatform || devicePlatform()) {
   // keys of a keyboard are keycaps; the names of touch gestures and buttons are chips
-  const keys = ks => Array.isArray(ks) ? ks.map((k, i) => [i ? ' ' : null, h('kbd', {}, k)]) : h('span', { class: 'ctl-chip' }, ks);
+  const keys = ks => Array.isArray(ks) ? ks.map((k, i) => [i ? ' ' : null, keycap(k)]) : h('span', { class: 'ctl-chip' }, ks);
   return h('div', { class: 'ctl-groups' }, (platform === 'racunalnik' ? CONTROLS_DESK : CONTROLS_PHONE).map(([title, rows]) =>
     h('section', { class: 'ctl-group' }, h('h3', {}, title),
       h('dl', { class: 'ctl' }, rows.map(([k, text]) => [h('dt', {}, keys(k)), h('dd', {}, text)])))));
@@ -369,8 +370,12 @@ function renderSettings() {
           h('label', { class: 'toggle' }, h('input', { type: 'radio', name: 'set-kolo', class: 'set-kolo', value: v, checked: wheelPref() === v, onchange: () => setWheelPref(v) }),
             h('span', {}, label, h('small', {}, hint)))))),
     statsSection(),
-    S.mobile ? null : h('section', {}, h('h2', {}, 'Zaslon'),
-      h('label', { class: 'toggle' },
+    h('section', {}, h('h2', { id: 'set-videz' }, 'Zaslon'),
+      h('div', { role: 'radiogroup', 'aria-labelledby': 'set-videz' },
+        ...[['temno', 'Temni prikaz (privzeto)', 'Temno ozadje, svetle tipke.'], ['svetlo', 'Svetli prikaz', 'Topel sepijast papir namesto teme, temne tipke.']].map(([v, label, hint]) =>
+          h('label', { class: 'toggle' }, h('input', { type: 'radio', name: 'set-videz', class: 'set-videz', value: v, checked: LOOK === v, onchange: () => setLook(v) }),
+            h('span', {}, label, h('small', {}, hint))))),
+      S.mobile ? null : h('label', { class: 'toggle' },
         h('input', { type: 'checkbox', class: 'set-fs', checked: isFs(), onchange: e => {
           if (e.target.checked !== isFs()) toggleFullscreen();
           setTimeout(() => { e.target.checked = isFs(); }, 500);   // where fullscreen is refused, the box goes back

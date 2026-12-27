@@ -110,7 +110,7 @@ function openSkillInfo(id, st, more = false) {
     skillPanel(id, st),
     h('p', { class: 'muted sk-where' }, where),
     more ? h('section', { class: 'sk-more' }, h('h3', {}, 'Zanimivosti'), P ? h('img', { src: P.src, alt: P.alt }) : null, triviaOf(id)) : null,
-    h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: close }, 'Zapri ', h('kbd', {}, 'Esc')))));
+    h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: close }, 'Zapri ', keycap('Esc')))));
   document.body.append(ov); S.bagEl = ov;
   S.overlayKey = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); close(); } };
   const b = ov.querySelector('.btn.primary'); if (b) b.focus();

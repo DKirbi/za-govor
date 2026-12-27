@@ -211,7 +211,7 @@ function renderShrine(arg) {
         h('p', {}, `Tu se ne prosi za pomoč, tu se izziva. Če se pokloniš, ti ${G.name} posodi svoj dar: ko beseda nosi tri črke iste barve, ${G.gift}.`),
         h('p', {}, `Na koncu te pokrajine, pred kažipotom, pride ${G.name} ${G.f ? 'sama' : 'sam'} in te preizkusi. Boj mora biti pošten, zato pred njim vsem junakom vrne polno zdravje. Če ${G.f ? 'jo' : 'ga'} premagaš, ${G.f ? 'jo' : 'ga'} odkleneš za naslednje poti in izbereš: ${G.f ? 'njen' : 'njegov'} dar ostane s tabo do konca poti ali pa ${G.f ? 'jo' : 'ga'} povabiš v družino. Če izgubiš, se pot ne konča: junaki so spet tako zdravi kot pred izzivom, dar pa ugasne, ko je za tabo še naslednja pokrajina.`),
         h('p', { class: 'muted' }, 'Na eni poti srečaš le dve svetišči.'))),
-    foot: arg.actions.map(a => h('button', { class: 'btn' + (a.primary ? ' primary' : ''), onclick: a.fn }, a.label, h('kbd', {}, a.primary ? 'Enter' : 'Esc'))) }));
+    foot: arg.actions.map(a => h('button', { class: 'btn' + (a.primary ? ' primary' : ''), onclick: a.fn }, a.label, keycap(a.primary ? 'Enter' : 'Esc'))) }));
   focusPage();
 }
 function shrineKey(e) {
