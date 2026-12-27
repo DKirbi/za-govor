@@ -538,7 +538,7 @@ python3 tools/build_lexicon.py ~/Downloads/SlovenianResource   # word list -> da
 python3 tools/xref_sources.py ~/Downloads/SlovenianResource    # what each dictionary has that the game does not accept
 python3 tools/cluebank.py     # crossword clues   -> data/clues.json (validates every clue on every level)
 python3 tools/art_title_folk.py # painted title scene -> art/exports/title/
-python3 tools/art_title.py    # the loading screen's pixel wordmark (the old title scene) -> src/art-title.js
+node tools/title_wordmark.js  # the loading screen's painted wordmark, from the start screen's lettering -> art/exports/title
 python3 tools/art_loader.py   # loading screen    -> src/art-loader.json (--preview writes test-output/loader-preview.png)
 python3 build.py
 ```
@@ -637,7 +637,7 @@ za-govor/
 │   ├── art-extra.js          # generated pixel art (tools/art_extra.py)
 │   ├── art-folk.js           # generated: Codex's painted sprites (tools/art_folk_sprites.py)
 │   ├── folk.js               # lays them over the pixel art; ?liki=piksel shows the pixel art
-│   ├── art-title.js          # generated pixel title art; only its wordmark is used, on the loading screen (tools/art_title.py)
+│   ├── art-title.js          # the old pixel title art, no longer used (tools/art_title.py)
 │   ├── art-loader.json       # generated loading-screen road: sky, mountains, forest, road (tools/art_loader.py)
 │   ├── title.js              # the painted title scene: layout, moving clouds and lake, ripples
 │   ├── title.css             # the title scene's layers and motion

@@ -36,6 +36,20 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.51.1 — 27 Dec 2026 · zaprta alfa · The hero's card always fits, the painted wordmark on the loading screen
+
+Branch `fix/meet-card-fits`. Game Director, 27 Dec 2026.
+
+- **The hero's card fits the screen** when a hero is met, after a battle, on the road and at Veščine. It takes the height the
+  screen leaves it (412 to 690 px) instead of a guess from the window's height, so it is no longer cut off at the bottom. Only
+  a screen too low for the smallest readable card still scrolls.
+- **On a phone** a hero met on the road and their greeting are one low row over the card, with a round button that turns the card; the
+  night fills the screen. Before, the picture took the top third and the card began below it.
+- **On a computer** the note and the party's tabs stand beside the heading. In a low window Obrni karto moves beside the card and
+  the choices stand side by side.
+- **Loading screen:** the painted *Za govor!* of the start screen in place of the pixel one (`tools/title_wordmark.js`).
+- **Fixed:** small nicks in the Z of the wordmark where the device has no Georgia (Android).
+
 ## 0.51.0 — 23 Dec 2026 · zaprta alfa · Enemies as tough as the party that meets them
 
 Branch `feat/enemy-health-from-party`, on top of 0.50.0. Game Director, 23 Dec 2026. Numbers: `docs/progression-design.md` §4f.

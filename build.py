@@ -9,8 +9,8 @@ background packs a demo player can see (the default pack of each region on its r
 
 Inputs:  src/index.src.html (template), src/game.css + src/title.css + src/cards.css (the cards, Codex's design),
          src/loader.css + src/art-loader.json (the loading screen in the page's first bytes, art from tools/art_loader.py;
-           its heroes, kažipot and wordmark are taken from src/game.js, src/art-extra.js and src/art-title.js; the pixel
-           wordmark lives on only there),
+           its heroes and kažipot are taken from src/game.js, src/art-extra.js and src/art-folk.js, its wordmark is
+           art/exports/title/wordmark.webp, from tools/title_wordmark.js),
          src/game.js (battles, crosswords, events) with generated/added parts spliced in:
            src/lexicon.js (reads the word list) at the top,
            src/art-extra.js (pixel art from tools/art_extra.py), src/art-folk.js + src/folk.js (Codex's painted sprites laid
@@ -308,7 +308,8 @@ if DEMO:
     js = js.replace("/*__EDITION__*/ { demo: false }", json.dumps({'demo': True}))
 
 # The loading screen (src/loader.css, #zgload in the template): its own road art, and the game's sprites for the party,
-# the kažipot and the wordmark, read from the generated JS files so it always shows the current art.
+# the kažipot, read from the generated JS files so it always shows the current art; the painted wordmark is a picture
+# of the start screen's (tools/title_wordmark.js).
 LOADER_PARTY = ('matjaz', 'krpan', 'kurent')   # back to front: Kralj Matjaž, Martin Krpan, Kurent leading
 
 
@@ -324,7 +325,7 @@ def loader_css():
     folk = next(l for l in read('src/art-folk.js').split('\n') if l.startswith('const FOLK_ART = '))
     spr.update(json.loads(folk[folk.index('sprites: ') + 9:folk.rindex('}') + 1]))   # the painted cast, as in the game (src/folk.js)
     imgs = {k: art[k] for k in ('sky', 'far', 'near', 'road')}
-    imgs.update({'kazipot': spr['kazipot'], 'logo': js_object('src/art-title.js', 'const TITLE_ART = ')['logo']})
+    imgs.update({'kazipot': spr['kazipot'], 'logo': title_uri('wordmark.webp', 'image/webp')})
     imgs.update({f'hero{i + 1}': spr[k] for i, k in enumerate(LOADER_PARTY)})
     css = read('src/loader.css')
     for k, uri in imgs.items():

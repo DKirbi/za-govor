@@ -19,7 +19,7 @@
   font-family: Georgia, 'ZG Gelasio', serif; font-weight: 700; }
 .narrow .ts-mark { top: calc(var(--sat-px, 0px) + var(--art-h) * .11); }
 .ts-logo { font-size: clamp(49px, min(calc(var(--w) * .077), calc(var(--art-h) * .22)), 108px); line-height: .99; letter-spacing: -.043em; white-space: nowrap; color: #ffe4a0;
-  -webkit-text-stroke: .55px #87512c; text-shadow: 0 2px #a85e39, 0 4px #643a2a, 0 7px 15px #150f20; }
+  -webkit-text-stroke: .9px #87512c; paint-order: stroke fill; text-shadow: 0 2px #a85e39, 0 4px #643a2a, 0 7px 15px #150f20; }
 .ts-excl { display: inline-block; position: relative; width: .32em; height: .73em; vertical-align: -.015em; filter: drop-shadow(0 2px #8f4c2b) drop-shadow(0 2px #573124); }
 .ts-excl::before { content: ''; position: absolute; inset: .03em .062em .23em; background: #ffe4a0;
   clip-path: polygon(5% 0, 95% 0, 100% 20%, 67% 95%, 56% 100%, 43% 100%, 32% 95%, 0 20%); }

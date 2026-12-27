@@ -2,7 +2,7 @@
    The whole game is one page of about 13 MB (the PC demo) that starts only when the last byte has arrived. This screen
    is in the page's first bytes, so on a slow connection the party is already walking while the rest downloads.
    - Art: the dusk road from tools/art_loader.py (src/art-loader.json); Kralj Matjaž, Martin Krpan and Kurent, the
-     kažipot and the wordmark come from the game's own art; build.py fills in the image placeholders (__L:name__).
+     kažipot and the painted wordmark come from the game's own art; build.py fills in the image placeholders (__L:name__).
    - It fades in only after .45 s, so a page from the browser's cache never flashes it. src/game.js takes it away once
      the first screen is drawn; an error while the game starts takes it away too (src/index.src.html).
    - Everything moves by transform in percentages, one art pixel per step: the compositor keeps it moving while the
@@ -14,10 +14,10 @@
   opacity: 0; animation: zglIn .4s ease-out .45s forwards; }
 @media (min-width: 900px) and (min-height: 640px) { .zgl { --u: 3px; } }
 .zgl i { display: block; }
-.zgl-logo, .zgl-scene i { image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; }
+.zgl-scene i { image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; }
 .zgl-scene .zgl-sign { image-rendering: auto; }   /* the kažipot and the heroes are paintings (tools/art_folk_sprites.py) */
-.zgl-logo { width: calc(149 * var(--u)); height: calc(36 * var(--u)); background: url(/*__L:logo__*/) 0 0 / 100% 100% no-repeat;
-  animation: zglHover 3.2s steps(1) infinite; }
+/* the painted wordmark of the start screen, as a picture (tools/title_wordmark.js) */
+.zgl-logo { width: min(calc(150 * var(--u)), 86vw); aspect-ratio: 820 / 203; background: url(/*__L:logo__*/) 0 0 / 100% 100% no-repeat; }
 
 /* the scene: a window onto the 192-pixel road, its edges fading into the page */
 .zgl-view { position: relative; width: min(calc(192 * var(--u)), 100%); height: calc(80 * var(--u)); overflow: hidden;
@@ -57,8 +57,7 @@
   background: linear-gradient(135deg, #e8b74a 25%, transparent 25%) -4px 0/8px 8px, linear-gradient(225deg, #ff7b4a 25%, transparent 25%) -4px 0/8px 8px; }
 
 @keyframes zglIn { to { opacity: 1; } }
-@keyframes zglHover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.7778%); } }
 @keyframes zglBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.0833%); } }
-@media (prefers-reduced-motion: reduce) { .zgl-logo, .zgl-l, .zgl-pass, .zgl-h i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .zgl-l, .zgl-pass, .zgl-h i { animation: none; } }
 
 :root[data-videz='svetlo'] .zgl { background: #e8d9ba; color: #655239; }

@@ -777,16 +777,18 @@ function renderHeroMoment(arg) {
   // belts (src/menu.js, Game Director 6 Dec 2026): the way back, the heading and the party's tabs stay at the top, the way on
   // at the bottom; the hero, their card and the notes scroll between them. The hero's line hovers over their legs.
   const acts = arg.actions ? arg.actions(arg) : arg.crumb ? [] : [{ label: arg.nextLabel || 'Naprej ', fn: () => arg.next(), primary: true }];
-  const wrap = belts({ cls: alone ? 'cards-only' : '', style: { '--c': ch.c },
+  // on a computer they stand beside the heading, on a phone over the picture (src/cards.css)
+  const mob = document.body.classList.contains('mobile'), notes = [kind === 'freed' ? h('div', { class: 'note' }, CHAR_ST[id] === 'konec' ? `${ch.name} se ti pridruži šele po koncu zgodbe — takrat lahko zaigraš tudi z njim.` : `${ch.name} se ti ne pridruži takoj: svojo moč ti posodi, ko se srečata na naslednji poti.`) : null,
+      arg.info ? h('div', { class: 'note' }, arg.info(arg)) : null];
+  const wrap = belts({ cls: alone ? 'cards-only' : 'meet', style: { '--c': ch.c },
     top: [arg.crumb ? crumb(arg.crumb, () => arg.next()) : null,
-      h('div', {}, h('div', { class: 'kind' }, HM_KIND[kind]), h('h2', {}, ch.name, h('small', {}, ch.sub)),
+      h('div', { class: 'hm-name' }, h('div', { class: 'kind' }, HM_KIND[kind]), h('h2', {}, ch.name, h('small', {}, ch.sub)),
         hs ? h('div', { class: 'hstat' }, hs.down ? 'Obležal. Obudi ga junak z zdravilno močjo, mrtva voda ali premagan bog; vodnjak ne.' : [`Raven ${hs.lvl} · zdravje ${hs.hp}/${hs.maxHp}`, hs.leveled ? h('b', {}, ' · nova raven: polno zdravje!') : null,
           hs.lvl < MAX_LV ? ` · do naslednje ravni še ${LV_XP[hs.lvl] - hs.xp} XP` : ' · najvišja raven']) : null),
       arg.ids.length > 1 ? h('div', { class: 'hm-tabs' }, arg.ids.map((hid, k) => { const c2 = CHARS.find(c => c.id === hid);
-        return h('button', { class: 'btn small' + (k === arg.sel ? ' on' : ''), style: { '--c': c2.c }, 'aria-pressed': k === arg.sel ? 'true' : 'false', onclick: () => { arg.sel = k; mountShell(); renderHeroMoment(arg); } }, h('i', { style: { 'background-image': `url(${SPRITES[hid]})` } }), h('span', {}, c2.name)); })) : null],
+        return h('button', { class: 'btn small' + (k === arg.sel ? ' on' : ''), style: { '--c': c2.c }, 'aria-pressed': k === arg.sel ? 'true' : 'false', onclick: () => { arg.sel = k; mountShell(); renderHeroMoment(arg); } }, h('i', { style: { 'background-image': `url(${SPRITES[hid]})` } }), h('span', {}, c2.name)); })) : null, mob ? null : notes],
     // what this moment means (unlocked, room in the party, a freed god) comes first, before the pictures
-    mid: [kind === 'freed' ? h('div', { class: 'note' }, CHAR_ST[id] === 'konec' ? `${ch.name} se ti pridruži šele po koncu zgodbe — takrat lahko zaigraš tudi z njim.` : `${ch.name} se ti ne pridruži takoj: svojo moč ti posodi, ko se srečata na naslednji poti.`) : null,
-      arg.info ? h('div', { class: 'note' }, arg.info(arg)) : null,
+    mid: [mob ? notes : null,
       h('div', { class: 'hm-body' + (alone ? ' alone' : '') },
         alone ? null : h('div', { class: 'stage says' }, spirit, h('div', { class: 'say over' }, h('b', {}, ch.name), '»' + line + '«')),
         deck.el)],
