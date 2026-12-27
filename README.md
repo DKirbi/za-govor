@@ -276,7 +276,7 @@ the game does not announce.
 *Dosežki in junaki* first lists the **achievements** (112: 67 in seven groups and one for each signature card, bronze, silver and gold, with progress bars
 and two secrets; only real journeys count) and the **story cards** a hero earns by being alive when Lintvern falls.
 **First encounters** (since 0.39.0): the first time a hero comes into the party (the starter as a journey begins, a
-hero who joins) their card flashes in over the whole screen. A **signature card** (*mojstrska karta*) does so the first
+hero who joins) their card flashes in over the whole screen. A **signature card** (*karta veščine*) does so the first
 time its skill is raised to stopnja 3, which costs two points. While such a card is up the whole game holds;
 `Enter`, a click or tap beside the card, or *Naprej* (on a computer, with a nudging Enter key) go on. Each flashes in
 once on a device, never again. A hero's screen is a deck of four cards: the hero's own and three
@@ -641,6 +641,7 @@ za-govor/
 │   ├── art-loader.json       # generated loading-screen road: sky, mountains, forest, road (tools/art_loader.py)
 │   ├── title.js              # the painted title scene: layout, moving clouds and lake, ripples
 │   ├── title.css             # the title scene's layers and motion
+│   ├── cards.css             # the cards: Codex's design (cards.js, collection.js)
 │   └── game.css              # styles, desktop and phone layouts
 ├── android/                  # Capacitor 8 Android project (npm run android:open)
 ├── capacitor.config.json     # app id, name, webDir: dist
@@ -678,7 +679,7 @@ za-govor/
 │   ├── art_folk_parallax.py  # game layers (WebP) of Codex's ten folk parallax studies, their manifests and placement
 │   ├── art_folk_sprites.py   # game copies of Codex's painted heroes, gods, enemies, objects, items and signs; the large Lintvern
 │   ├── art_skill_cards.py    # game exports (WebP) of Codex's 24 painted skill cards (Zeleni Jurij's since 0.39.0); not in the build since 0.46.0
-│   ├── art_collection_cards.py # game exports of Codex's signature, opponent and item paintings
+│   ├── art_collection_cards.py # game exports of Codex's signature, opponent and item paintings, the hero covers and the night backdrop
 │   ├── art_ptuj_parallax.py  # draws variant C of the Ptuj background: ten pixel-art parallax layers and their manifest (needs Pillow)
 │   ├── readme-shots.js       # regenerates docs/images/
 │   └── sim/                  # balance simulator: a bot plays whole journeys inside dist/index.html (node tools/sim/run.js tools/sim/plan.json)

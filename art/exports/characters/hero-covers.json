@@ -1,0 +1,92 @@
+{
+ "krpan": {
+  "alt": "Martin Krpan",
+  "source": "art/source/characters/martin-krpan/folk-art/hero-card/hero-card-concept-v2.png",
+  "sourceSha1": "bbbbd6e3e38413e13759c645bfed6f9073eb83af",
+  "card": "art/exports/characters/martin-krpan/folk-art/signature/cover.webp"
+ },
+ "jurij": {
+  "alt": "Zeleni Jurij",
+  "source": "art/source/characters/zeleni-jurij/folk-art/hero-card/hero-card-concept.png",
+  "sourceSha1": "0eba4d900b4bbbac6cd65a600b76f9193de070d5",
+  "card": "art/exports/characters/zeleni-jurij/folk-art/signature/cover.webp"
+ },
+ "kurent": {
+  "alt": "Kurent",
+  "source": "art/source/characters/kurent/folk-art/hero-card/hero-card-concept.png",
+  "sourceSha1": "ba654d5720a4cfd6e7d6dafc09726ac4934c27da",
+  "card": "art/exports/characters/kurent/folk-art/signature/cover.webp"
+ },
+ "matjaz": {
+  "alt": "Kralj Matjaž",
+  "source": "art/source/characters/kralj-matjaz/folk-art/hero-card/hero-card-concept-v2.png",
+  "sourceSha1": "c7e78ded20d0bf96c5816a5065bf4ff2af7bf620",
+  "card": "art/exports/characters/kralj-matjaz/folk-art/signature/cover.webp"
+ },
+ "erazem": {
+  "alt": "Erazem Predjamski",
+  "source": "art/source/characters/erazem-predjamski/folk-art/signature/hero.png",
+  "sourceSha1": "bbd33af26af0c5949493cf7c3f1db191bca20649",
+  "card": "art/exports/characters/erazem-predjamski/folk-art/signature/cover.webp"
+ },
+ "klepec": {
+  "alt": "Peter Klepec",
+  "source": "art/source/characters/peter-klepec/folk-art/hero-card/hero-card-concept.png",
+  "sourceSha1": "4e6c1ca83710e83293481464cfa78fa337dba44d",
+  "card": "art/exports/characters/peter-klepec/folk-art/signature/cover.webp"
+ },
+ "vida": {
+  "alt": "Lepa Vida",
+  "source": "art/source/characters/lepa-vida/folk-art/signature/hero.png",
+  "sourceSha1": "3a8c59c73950769527ed2f1ce3730f87ca7b3a7c",
+  "card": "art/exports/characters/lepa-vida/folk-art/signature/cover.webp"
+ },
+ "ajda": {
+  "alt": "Ajdovska deklica",
+  "source": "art/source/characters/ajdovska-deklica/folk-art/signature/hero.png",
+  "sourceSha1": "c31dab017a16658453b79f04e36fac491d85b740",
+  "card": "art/exports/characters/ajdovska-deklica/folk-art/signature/cover.webp"
+ },
+ "kresnik": {
+  "alt": "Kresnik",
+  "source": "art/source/characters/kresnik/folk-art/hero-card/hero-card-concept.png",
+  "sourceSha1": "5ebee0109aa9e5512b4d0d8419aa033d2c99ab17",
+  "card": "art/exports/characters/kresnik/folk-art/signature/cover.webp"
+ },
+ "perun": {
+  "alt": "Perun",
+  "source": "art/source/characters/perun/folk-art/hero-card/hero-card-concept.png",
+  "sourceSha1": "3ecdce65a9143fc257f482a7138cf159221022bf",
+  "card": "art/exports/characters/perun/folk-art/signature/cover.webp"
+ },
+ "svarog": {
+  "alt": "Svarog",
+  "source": "art/source/characters/svarog/folk-art/signature/hero.png",
+  "sourceSha1": "70dead36bb27f494ce850b4838f995649a539327",
+  "card": "art/exports/characters/svarog/folk-art/signature/cover.webp"
+ },
+ "mokos": {
+  "alt": "Mokoš",
+  "source": "art/source/characters/mokos/folk-art/signature/hero.png",
+  "sourceSha1": "b08aa5be99bb6508a2f9e71a6cf342c41256eeb2",
+  "card": "art/exports/characters/mokos/folk-art/signature/cover.webp"
+ },
+ "veles": {
+  "alt": "Veles",
+  "source": "art/source/characters/veles/folk-art/signature/hero.png",
+  "sourceSha1": "1012baef56c19a4aaa6b76e75063f45efce0782d",
+  "card": "art/exports/characters/veles/folk-art/signature/cover.webp"
+ },
+ "dazbog": {
+  "alt": "Dažbog",
+  "source": "art/source/characters/dazbog/folk-art/signature/hero.png",
+  "sourceSha1": "f53150e537556cb3a3cf2dd83ae360fbeeacc121",
+  "card": "art/exports/characters/dazbog/folk-art/signature/cover.webp"
+ },
+ "stribog": {
+  "alt": "Stribog",
+  "source": "art/source/characters/stribog/folk-art/signature/hero.png",
+  "sourceSha1": "37a37ec33c370c634b33dedecd66c56574e6fdee",
+  "card": "art/exports/characters/stribog/folk-art/signature/cover.webp"
+ }
+}

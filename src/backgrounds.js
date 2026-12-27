@@ -12,7 +12,7 @@
 // fallback of a region without a pack.
 // The variant goes into the tester statistics (src/stats.js), so the rows of A and B can be compared.
 const NO_COLL = { foes: {}, items: {}, art: {} };   // the opponent and item cards (src/collection.js)
-const BGX = (() => { try { const v = JSON.parse($('#bgdata').textContent); return { tests: v.tests || {}, packs: v.packs || {}, signCards: v.signCards || {}, characterCards: v.characterCards || {}, collection: v.collection || NO_COLL }; } catch (e) { return { tests: {}, packs: {}, signCards: {}, characterCards: {}, collection: NO_COLL }; } })();
+const BGX = (() => { try { const v = JSON.parse($('#bgdata').textContent); return { tests: v.tests || {}, packs: v.packs || {}, signCards: v.signCards || {}, characterCards: v.characterCards || {}, collection: v.collection || NO_COLL, covers: v.covers || {}, deck: v.deck || { heroes: {}, level: {} } }; } catch (e) { return { tests: {}, packs: {}, signCards: {}, characterCards: {}, collection: NO_COLL, covers: {}, deck: { heroes: {}, level: {} } }; } })();
 const AB_KEY = 'zg-ab';
 const AB = (() => { try { const v = JSON.parse(localStorage.getItem(AB_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } })();
 let bgForce = (() => { try { const v = (new URLSearchParams(location.search).get('ozadje') || '').toUpperCase(); return /^[A-Z]$/.test(v) ? v : null; } catch (e) { return null; } })();
