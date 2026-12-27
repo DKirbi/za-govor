@@ -11,17 +11,53 @@
     {
      "name": "Lipov kij",
      "icon": "lipov-kij",
-     "story": "Brdavsov meč se je pri udarcu zagozdil v mehki lipov les. Krpan je zasukal kij in velikana razorožil."
+     "story": "Krpan na cesarskem vrtu poseka košato lipo in si iz nje oteše kij. Brdavs zamahne in meč mu obtiči v mehki lipovini. Še preden velikanu uspe izvleči meč, ga Krpan potegne s konja.",
+     "sourceLine": "Fran Levstik · Martin Krpan z Vrha, 1858",
+     "sourceNote": "Krpan Brdavsu nastavi kij, da se meč zarije v mehko lipovino. Velikana premaga prav s tem, kar bi se pri orožju zdelo slabost.",
+     "sources": [
+      {
+       "title": "Fran Levstik · Martin Krpan z Vrha",
+       "url": "https://sl.wikisource.org/wiki/Martin_Krpan_z_Vrha"
+      },
+      {
+       "title": "SPread Karawanks · O Levstikovi povesti in letu prve objave",
+       "url": "https://spread-karawanks.eu/sl/martin-krpan-2/"
+      }
+     ]
     },
     {
      "name": "Kmečka moč",
      "icon": "kmecka-moc-sol",
-     "story": "Krpan je tihotapil angleško sol. Ko je na ozki poti srečal cesarsko kočijo, je kobilico s tovorom vred prestavil s poti."
+     "story": "Po ozki gazi pripelje cesarjev voz. Krpan kobilico s tovorom angleške soli vred prenese v sneg tako zlahka, kot bi kdo drug prestavil stol.",
+     "sourceLine": "Fran Levstik · Martin Krpan z Vrha, 1858",
+     "sourceNote": "Primerjava s prestavljanjem stola je Levstikova. Krpan še ne ve, da se je na zasneženi poti umaknil samemu cesarju.",
+     "sources": [
+      {
+       "title": "Fran Levstik · Martin Krpan z Vrha",
+       "url": "https://sl.wikisource.org/wiki/Martin_Krpan_z_Vrha"
+      },
+      {
+       "title": "SPread Karawanks · O Levstikovi povesti in letu prve objave",
+       "url": "https://spread-karawanks.eu/sl/martin-krpan-2/"
+      }
+     ]
     },
     {
      "name": "Mesarica",
      "icon": "mesarica",
-     "story": "Krpan si je mesarico skoval sam. V cesarski kovačnici je pograbil najtežje kladivo in iz železa izdelal rezilo, podobno mesarski sekiri."
+     "story": "Kar Krpan prime v cesarski orožarni, se mu zdrobi v rokah. Pa si sam skuje mesarico. Kladivo, ki ga kovač vihti z obema rokama, Krpanu kar poje v eni.",
+     "sourceLine": "Fran Levstik · Martin Krpan z Vrha, 1858",
+     "sourceNote": "Toporišče je lesen ročaj sekire. Krpan ga izdela iz iste lipe kot kij.",
+     "sources": [
+      {
+       "title": "Fran Levstik · Martin Krpan z Vrha",
+       "url": "https://sl.wikisource.org/wiki/Martin_Krpan_z_Vrha"
+      },
+      {
+       "title": "SPread Karawanks · O Levstikovi povesti in letu prve objave",
+       "url": "https://spread-karawanks.eu/sl/martin-krpan-2/"
+      }
+     ]
     }
    ]
   },
@@ -30,22 +66,54 @@
    "subtitle": "Glasnik pomladi",
    "x": 50,
    "bio": "Ko v Beli krajini ozeleni breza, se po vaseh oglasi pesem. Med pevci stopa fant, od glave do peta odet v zelenje.",
-   "lore": "Pri jurjevanju otroci s pesmijo voščijo dobro letino. V igri moč pomladi pomaga ranjenim junakom.",
+   "lore": "V Adlešičih in Vinici je zeleni Jurij prijezdil na belem konju. Čez ramo je nosil kar celo brezo.",
    "skills": [
     {
      "name": "Popek",
      "icon": "popek",
-     "story": "V Črnomlju v sprevodu za okrašenim drevesom hodi človek, ki ga prekrivajo brezove veje."
+     "story": "Ko se na brezah odprejo prvi popki, je zimi odklenkalo. V Črnomlju so v mlado brezovo zelenje odeli fanta, ki je kot zeleni Jurij naznanjal pomlad.",
+     "sourceLine": "Črnomaljsko jurjevanje · ZRC SAZU",
+     "sourceNote": "Okoli leta 1830 je šel črnomaljski sprevod na pot zadnjo nedeljo v aprilu. Na čelu so fantje trobili na trobente iz češnjevega lubja.",
+     "sources": [
+      {
+       "title": "Monika Kropej Telban · Belokranjsko jurjevanje, ZRC SAZU",
+       "url": "https://vsakdanjik.zrc-sazu.si/jurjevanje/"
+      },
+      {
+       "title": "Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 45",
+       "url": "https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=46"
+      }
+     ]
     },
     {
      "name": "Brstenje",
      "icon": "brstenje",
-     "story": "Jurijeva zelena obleka je od kraja do kraja drugačna. Na karti se ob dotiku veje izpod slane pokažejo prvi poganjki."
+     "story": "Ponekod se je zeleni Jurij spopadel z Raboljem, ki je poosebljal zimo. Ko je Jurij zmagal, je prišel čas, da drevje spet ozeleni.",
+     "sourceLine": "Belokranjsko jurjevanje · ZRC SAZU",
+     "sourceNote": "Običaji so se razlikovali od kraja do kraja. V Adlešičih in Vinici je Jurij prijezdil na belem konju in čez ramo nosil brezo.",
+     "sources": [
+      {
+       "title": "Monika Kropej Telban · Belokranjsko jurjevanje, ZRC SAZU",
+       "url": "https://vsakdanjik.zrc-sazu.si/jurjevanje/"
+      },
+      {
+       "title": "Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 45",
+       "url": "https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=46"
+      }
+     ]
     },
     {
      "name": "Jurjevo",
      "icon": "jurjevo",
-     "story": "V nekaterih belokranjskih vaseh so otroci vodili Jurija od hiše do hiše. Za pesem so dobili jajca ali drobiž."
+     "story": "Na kamnitem mostu v Črnomlju so zelenega Jurija pred vsemi pahnili v reko. Vsaj tako je bilo videti. V vodo je čofnila le njegova zelena oprava.",
+     "sourceLine": "Črnomaljsko jurjevanje · ZRC SAZU",
+     "sourceNote": "Jurijeva preobleka je bila podobna košu. Na kamnitem mostu pod cerkvijo svetega Duha so jo fantu sneli in vrgli čez ograjo.",
+     "sources": [
+      {
+       "title": "Monika Kropej Telban · Belokranjsko jurjevanje, ZRC SAZU",
+       "url": "https://vsakdanjik.zrc-sazu.si/jurjevanje/"
+      }
+     ]
     }
    ]
   },
@@ -53,23 +121,63 @@
    "slug": "kurent",
    "subtitle": "Preganjalec zime",
    "x": 50,
-   "bio": "Na Ptujskem in Dravskem polju mu pravijo kurent ali korant. Prepoznaš ga po kožuhu, zvoncih in dolgem rdečem jeziku.",
-   "lore": "S poskoki požene zvonce v tek. Njihovo bobnenje preganja zimo in kliče pomlad.",
+   "bio": "Na Ptujskem in Dravskem polju mu pravijo kurent ali korant. Izpod kosmate kape mu čez ovčji kožuh visi dolg rdeč jezik.",
+   "lore": "Ko kurent poskoči, mu za pasom zazvonijo zvonci. S truščem odganja zlo in prinaša srečo domačim.",
    "skills": [
     {
      "name": "Ježevka",
      "icon": "jezevka",
-     "story": "Ježevka je palica, ki jo kurent nosi v roki. Ime je dobila po ježevi koži, oviti okoli njenega konca."
+     "story": "Ježevka je dobila ime po ježevi koži, oviti okoli konca palice. Na njej plapolajo tudi robčki, ki jih kurentu med obhodi podarijo dekleta.",
+     "sourceLine": "Fran · ježevka  /  Slovenski etnografski muzej",
+     "sourceNote": "Ježevko nosi tudi prekmurski pozvačin. Kurent lahko podarjene robčke priveže na ježevko ali na verigo z zvonci.",
+     "sources": [
+      {
+       "title": "Fran · slovarski sestavek ježevka",
+       "url": "https://fran.si/iskanje?View=1&Query=ježevka"
+      },
+      {
+       "title": "Slovenski etnografski muzej · Obhodi kurentov",
+       "url": "https://www.etno-muzej.si/sl/obhodi-kurentov"
+      }
+     ]
     },
     {
      "name": "Zvonci",
      "icon": "zvonci",
-     "story": "Veliki zvonci so pripeti okoli pasu. Ko kurent poskoči, se zanihajo in njihov glas se razlega daleč naokrog."
+     "story": "Ko kurent poskoči, mu za pasom zazvonijo veliki kravji zvonci. Nekoč je bila za kurenta največja sramota, če so mu jih drugi kurenti vzeli.",
+     "sourceLine": "Slovenski etnografski muzej · Obhodi kurentov",
+     "sourceNote": "Zvonci visijo na verigi okoli pasu. Med obhodi so se nekoč srečevale sprte skupine kurentov in si skušale vzeti dele oprave.",
+     "sources": [
+      {
+       "title": "Slovenski etnografski muzej · Obhodi kurentov",
+       "url": "https://www.etno-muzej.si/sl/obhodi-kurentov"
+      },
+      {
+       "title": "Unesco · Obhodi kurentov",
+       "url": "https://ich.unesco.org/en/RL/door-to-door-rounds-of-kurenti-01278"
+      }
+     ]
     },
     {
      "name": "Pregon zime",
      "icon": "pregon-zime",
-     "story": "Kurenti na pustnih obhodih obiskujejo domačije. Njihov hrup oznanja slovo od zime."
+     "story": "Od svečnice do pepelnice hodijo kurenti od hiše do hiše. Na dvorišču obstopijo domače in poskakujejo. S truščem odganjajo zlo in vabijo pomlad.",
+     "sourceLine": "UNESCO · Obhodi kurentov",
+     "sourceNote": "Obhodi kurentov so bili leta 2017 vpisani na Unescov reprezentativni seznam nesnovne kulturne dediščine človeštva.",
+     "sources": [
+      {
+       "title": "Unesco · Obhodi kurentov",
+       "url": "https://ich.unesco.org/en/RL/door-to-door-rounds-of-kurenti-01278"
+      },
+      {
+       "title": "Slovenski etnografski muzej · Obhodi kurentov",
+       "url": "https://www.etno-muzej.si/sl/obhodi-kurentov"
+      },
+      {
+       "title": "Kurenti in kurentovanja · šolska raziskovalna naloga, 2020",
+       "url": "https://zbirke.zotks.si/resources/Bronasto_OS_Etnologija_584815.pdf"
+      }
+     ]
     }
    ]
   },
@@ -83,17 +191,45 @@
     {
      "name": "Meč",
      "icon": "mec",
-     "story": "V ljudskem izročilu je Matjaž dober in pravičen kralj. V igri zato tudi med napadom varuje svojo družino."
+     "story": "Pisar Križman potegne sabljo iz nožnice komaj za palec, pa kralj Matjaž in vojaki že odpirajo oči. Kdor jo bo izvlekel do konca, bo prebudil vso vojsko.",
+     "sourceLine": "Po Hubadovem zapisu · Kralj Matjaž",
+     "sourceNote": "V tej pripovedki obvisi na steni težka sablja. Ko Križmanu zdrsne nazaj v nožnico, kralj in vojaki spet zadremajo.",
+     "sources": [
+      {
+       "title": "Hubad · Kralj Matjaž, Pripovedke za mladino, II. zvezek",
+       "url": "https://sl.wikisource.org/wiki/Kralj_Matjaž_(Franc_Hubad)"
+      }
+     ]
     },
     {
      "name": "Kraljeva vojska",
      "icon": "kraljeva-vojska",
-     "story": "V votlini pod Peco kralj ni sam. Tam počiva tudi njegova zvesta vojska in čaka na njegov klic."
+     "story": "Na zadnji dan v letu odkrije deklica votlino, kjer spi kralj Matjaž. Ko se opogumi in stopi še v sosednjo votlino, zagleda vso njegovo vojsko. Še konji spijo.",
+     "sourceLine": "Po Hubadovem zapisu · Kralj Matjaž",
+     "sourceNote": "Hubad je zbral več pripovedk. V eni najde deklica dve votlini, v drugi pisar Križman uzre vojake skozi okno podzemne cerkve.",
+     "sources": [
+      {
+       "title": "Hubad · Kralj Matjaž, Pripovedke za mladino, II. zvezek",
+       "url": "https://sl.wikisource.org/wiki/Kralj_Matjaž_(Franc_Hubad)"
+      }
+     ]
     },
     {
      "name": "Prebujenje",
      "icon": "prebujenje",
-     "story": "Po eni od pripovedk se bo kralj zbudil, ko se mu bo brada devetkrat ovila okoli kamnite mize."
+     "story": "Pod Peco spi kralj Matjaž za kamnito mizo. Le brada mu še raste. Ko se bo devetkrat ovila okoli mize, se bo kralj prebudil in prišel svojemu ljudstvu na pomoč.",
+     "sourceLine": "Koroško izročilo · Črna na Koroškem",
+     "sourceNote": "V pripovedki izpod Pece se brada devetkrat ovije okrog mize. V eni od Hubadovih različic se kralju okrog vseh štirih miznih nog ovijejo brki.",
+     "sources": [
+      {
+       "title": "Hiša Matevž · Kralj Matjaž",
+       "url": "https://www.hisamatevz.si/kralj-matjaz/"
+      },
+      {
+       "title": "Hubad · Kralj Matjaž, Pripovedke za mladino, II. zvezek",
+       "url": "https://sl.wikisource.org/wiki/Kralj_Matjaž_(Franc_Hubad)"
+      }
+     ]
     }
    ]
   },
@@ -107,17 +243,41 @@
     {
      "name": "Zamah z mečem",
      "icon": "zamah-z-mecem",
-     "story": "V zgodovinskih virih srečamo viteza tudi pod imenoma Erazem Jamski in Erazem Lueger."
+     "story": "Pravijo, da je maršal Pappenheim očrnil ime Erazmovega pokojnega prijatelja. Vitez je potegnil meč, ubil maršala in se zatekel v Predjamo.",
+     "sourceLine": "Izročilo o Erazmu Predjamskem · Pisno izročilo",
+     "sourceNote": "V pripovedi naj bi maršal žalil Andreja Baumkircherja. Zgodovinarji pri Erazmovem pregonu opozarjajo tudi na njegovo podporo ogrskemu kralju Matiji Korvinu.",
+     "sources": [
+      {
+       "title": "Pisno izročilo · Predjamski grad v nekaj starih (pisnih) virih",
+       "url": "https://pisno-izrocilo.com/to-in-ono/predjamski-grad-v-starih-pisnih-virih"
+      }
+     ]
     },
     {
      "name": "Češnje",
      "icon": "cesnje",
-     "story": "Oblegovalci so pričakovali, da bo gradu zmanjkalo hrane. Erazem jim je po legendi v posmeh poslal sveže češnje."
+     "story": "V vasi je sadno drevje komaj odcvetelo, ko je Erazmov služabnik oblegovalcem prinesel zrele češnje in jagode. Menda so verjeli, da sadje raste kar v jami.",
+     "sourceLine": "Po Valvasorju · Slava vojvodine Kranjske",
+     "sourceNote": "Valvasorjevo pripoved povzema portal Pisno izročilo. Erazmov služabnik naj bi spomladansko sadje prinesel Gašperju Ravbarju, poveljniku oblegovalcev.",
+     "sources": [
+      {
+       "title": "Pisno izročilo · Predjamski grad v nekaj starih (pisnih) virih",
+       "url": "https://pisno-izrocilo.com/to-in-ono/predjamski-grad-v-starih-pisnih-virih"
+      }
+     ]
     },
     {
      "name": "Skrivni rov",
      "icon": "skrivni-rov",
-     "story": "Za gradom se res razpredajo kraške jame. Legenda pravi, da je po skrivnem rovu med obleganjem prihajala hrana."
+     "story": "Oblegovalci so čakali, da bo Erazmu pošel živež. Po legendi so mu medtem skozi skrivni rov nosili celo sveže sadje iz Vipavske doline.",
+     "sourceLine": "Predjamska legenda · Pisno izročilo",
+     "sourceNote": "Iz Vipavske doline je bilo sadje. Pripoved o oskrbi gradu skozi podzemlje ne pove, da bi rov segal vse do Vipavske doline.",
+     "sources": [
+      {
+       "title": "Pisno izročilo · Predjamski grad v nekaj starih (pisnih) virih",
+       "url": "https://pisno-izrocilo.com/to-in-ono/predjamski-grad-v-starih-pisnih-virih"
+      }
+     ]
     }
    ]
   },
@@ -131,17 +291,45 @@
     {
      "name": "Pastirska palica",
      "icon": "pastirska-palica",
-     "story": "Preden je zaslovel kot silak, je bil Peter pastir. Na karti ga ob ovci prepoznaš po zaviti pastirski palici."
+     "story": "V stari pripovedki se pred Petrom bodeta dva vola. Peter s šibami udari rdečega po rogovih. Drugi vol se spremeni v človeka in pastirju v zahvalo podari moč.",
+     "sourceLine": "Zapis Janeza Zime · okoli 1828",
+     "sourceNote": "Zima je zgodbo zapisal v Loškem Potoku. V volu se skriva kresnik. Ko spet postane človek, ponudi Petru, da mu izpolni željo.",
+     "sources": [
+      {
+       "title": "Monika Kropej Telban · Tradicijski junak Peter Klepec na stičišču izročil, Traditiones 46, 2017, str. 13",
+       "url": "https://ojs.zrc-sazu.si/traditiones/article/download/6557/6202/16354#page=3"
+      }
+     ]
     },
     {
      "name": "Izruvano drevo",
      "icon": "izruvano-drevo",
-     "story": "V eni od zgodb iz Osilnice Peter svojo novo moč pokaže tako, da iz zemlje izruje celo bukev."
+     "story": "V Osilnici pravijo, da je Peter izruval bukev in z njo pregnal Turke. V Malem Lugu pa vedo povedati, da jih je čez Kolpo nagnal kar s češnjo.",
+     "sourceLine": "Izročilo Osilnice in Malega Luga · Traditiones, 2017",
+     "sourceNote": "Monika Kropej Telban navaja oba zapisa. V pripovedi št. 268 iz Malega Luga nastopa češnja, v št. 269 iz Osilnice pa bukev.",
+     "sources": [
+      {
+       "title": "Monika Kropej Telban · Tradicijski junak Peter Klepec na stičišču izročil, Traditiones 46, 2017, str. 21",
+       "url": "https://ojs.zrc-sazu.si/traditiones/article/download/6557/6202/16354#page=11"
+      }
+     ]
     },
     {
      "name": "Vilin dar",
      "icon": "vilin-dar",
-     "story": "Ko je sonce pripekalo na speče vile, jim je pastir z vejami naredil senco. Veje na karti spominjajo na to uslugo."
+     "story": "Ko je Peter zagledal vilo, ki je spala na žgočem soncu, ji je z vejami naredil senco. V zahvalo mu je podarila tolikšno moč, da je lahko ruval drevesa.",
+     "sourceLine": "Osilniško izročilo · Občina Osilnica",
+     "sourceNote": "V različici, ki jo pripovedujejo v Osilnici, Peter zasenči spečo gorsko vilo. V pripovedi iz Malega Luga se mu za senco zahvali več vil.",
+     "sources": [
+      {
+       "title": "Občina Osilnica · Peter Klepec",
+       "url": "https://osilnica.si/2021/09/20/peter-klepec/"
+      },
+      {
+       "title": "Monika Kropej Telban · Tradicijski junak Peter Klepec na stičišču izročil, Traditiones 46, 2017, str. 21",
+       "url": "https://ojs.zrc-sazu.si/traditiones/article/download/6557/6202/16354#page=11"
+      }
+     ]
     }
    ]
   },
@@ -150,22 +338,50 @@
    "subtitle": "Pevka z obale",
    "x": 22,
    "bio": "Vida pere perilo ob morju, ko se ji približa ladja. S tem prizorom se začenjajo različne pesmi o hrepenenju po domu.",
-   "lore": "V vsaki različici se Vidina pot obrne drugače. Na kartah ostaja na obali, od koder se njen glas širi čez zaliv.",
+   "lore": "Na španskem dvoru Vida doji kraljiča. Doma jo z bolnim otrokom čaka mož, ki se nazadnje odpravi čez morje iskat ženo.",
    "skills": [
     {
      "name": "Hrepenenje",
      "icon": "hrepenenje",
-     "story": "V dolenjski različici balade Vida na tujem dvoru pogreša svojega otroka, moža in dom."
+     "story": "Daleč od doma Vida ob oknu španskega dvora čaka na sonce. Le kako je z njenim bolnim detetom? Zjutraj o njem povpraša sonce, zvečer še luno.",
+     "sourceLine": "Lepa Vida · dolenjska različica balade",
+     "sourceNote": "Vida isto vprašanje dvakrat zastavi različnima sogovornikoma. Jutranji pogovor s soncem in večerni pogovor z luno oklepata ves njen dan.",
+     "sources": [
+      {
+       "title": "Lepa Vida · dolenjska različica, e-učbeniki SIO",
+       "url": "https://eucbeniki.sio.si/slo1/2672/Lepa%20Vida.pdf"
+      }
+     ]
     },
     {
      "name": "Morska pena",
      "icon": "morska-pena",
-     "story": "Pesmi o Vidi poznajo več koncev. V eni od različic iz Krope ji sonce pomaga, da se vrne domov."
+     "story": "Na sinji skali ob morju Vida pere plenice. Ko stopi v barko in se odrine od brega, že joče. Doma je pustila bolno dete in starega moža.",
+     "sourceLine": "Lepa Vida · dolenjska različica balade",
+     "sourceNote": "V tej različici pošlje po Vido španska kraljica. Doma pusti bolnega otroka, da bi daleč čez morje dojila kraljiča.",
+     "sources": [
+      {
+       "title": "Lepa Vida · dolenjska različica, e-učbeniki SIO",
+       "url": "https://eucbeniki.sio.si/slo1/2672/Lepa%20Vida.pdf"
+      }
+     ]
     },
     {
      "name": "Pesem z obale",
      "icon": "pesem-z-obale",
-     "story": "Ljudsko balado je po svoje prepesnil tudi France Prešeren. Svojo pesem je naslovil Od lepe Vide."
+     "story": "V eni od ljudskih pesmi se Vida vrne domov. V Prešernovi pesmi pa ostane na španskem dvoru in dan za dnem ob oknu joče za sinom, očetom in možem.",
+     "sourceLine": "Ljudska balada in Prešernova Od lepe Vide",
+     "sourceNote": "E-učbenik navaja 19 različic balade. Prešeren je pri prepesnitvi uporabil Smoletov prepis dolenjske različice.",
+     "sources": [
+      {
+       "title": "SIO · Različice Lepe Vide",
+       "url": "https://eucbeniki.sio.si/slo1/2672/index1.html"
+      },
+      {
+       "title": "France Prešeren · Od lepe Vide",
+       "url": "https://sl.wikisource.org/wiki/Od_lepe_Vide"
+      }
+     ]
     }
    ]
   },
@@ -179,17 +395,49 @@
     {
      "name": "Metanje skal",
      "icon": "metanje-skal",
-     "story": "V skalah nad Vršičem lahko od daleč razločiš čelo, oči in usta. Po tem obrazu je znana Ajdovska deklica."
+     "story": "Na Štajerskem so pravili, da je neka velikanka izruvala hrast tako zlahka kot česen na vrtu. Celo mlinski kamen je zalučala v Dravo.",
+     "sourceLine": "Štajersko izročilo · Monika Kropej, str. 134",
+     "sourceNote": "To je druga velikanka. Na Štajerskem so takim velikankam pravili rimske deklice. Pripoved o kamnitem obrazu Ajdovske deklice izvira izpod Prisanka.",
+     "sources": [
+      {
+       "title": "Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 134",
+       "url": "https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=135"
+      },
+      {
+       "title": "Triglavski narodni park · Miti in legende",
+       "url": "https://www.tnp.si/sl/park/narava-in-kultura/miti-in-legende/"
+      }
+     ]
     },
     {
      "name": "Varstvo popotnikov",
      "icon": "varstvo-popotnikov",
-     "story": "Kadar so popotniki v snegu izgubili pot čez gore, jim je po pripovedki velikanka pokazala, kje lahko varno hodijo."
+     "story": "Ko je sneg zametel pot čez Vršič, je Ajdovska deklica utrla gaz v Trento. Tovorniki so ji na poti domov pod skalo pustili kruh, meso in vino.",
+     "sourceLine": "Pripovedka izpod Prisanka · SIO in TNP",
+     "sourceNote": "Tovorniki so po gorskih poteh prenašali blago. Pripoved o poti čez Vršič pove, zakaj so se ob vrnitvi ustavili pod previsno skalo.",
+     "sources": [
+      {
+       "title": "SIO · Legenda o Ajdovski deklici",
+       "url": "https://skupnost.sio.si/mod/page/view.php?id=313317"
+      },
+      {
+       "title": "Triglavski narodni park · Miti in legende",
+       "url": "https://www.tnp.si/sl/park/narava-in-kultura/miti-in-legende/"
+      }
+     ]
     },
     {
      "name": "Okamnitev",
      "icon": "okamnitev",
-     "story": "Ajdovska deklica je napovedala Zlatorogovo smrt. Po pripovedki so jo druge velikanke za kazen spremenile v kamen."
+     "story": "Ajdovska deklica je dečku v Trenti prerokovala, da bo ustrelil Zlatoroga. Sestre so jo zaradi prerokbe preklele. Ko se je vrnila pod Prisank, je okamnela.",
+     "sourceLine": "Triglavski narodni park · Miti in legende",
+     "sourceNote": "Ajdovska deklica je bila tudi sojenica. Sojenice so ob rojstvu otroka napovedovale njegovo usodo.",
+     "sources": [
+      {
+       "title": "Triglavski narodni park · Miti in legende",
+       "url": "https://www.tnp.si/sl/park/narava-in-kultura/miti-in-legende/"
+      }
+     ]
     }
    ]
   },
@@ -203,17 +451,49 @@
     {
      "name": "Ognjeni meč",
      "icon": "ognjeni-mec",
-     "story": "Med Kresnikovimi nasprotniki se pojavljata kača in zmaj. V nekaterih zgodbah jima iztrga ukradeno živino."
+     "story": "Šest mesecev je pred gradom Vurberk krilata kača prežala na kraljično Vesino. Na jurjevo je prišel Kresnik s svetlim mečem in kačo premagal.",
+     "sourceLine": "Vurberški Kresnik · po Jakobu Kelemini",
+     "sourceNote": "V pripovedki je Kresnikov meč svetel. Kača je tako velika, da lahko s telesom objame grajsko obzidje in z gobcem zgrabi svoj rep.",
+     "sources": [
+      {
+       "title": "Gradovi Slovenije · Vurberški Kresnik, po Jakobu Kelemini (1930)",
+       "url": "https://gradovislovenije.si/vurberski-kresnik/"
+      },
+      {
+       "title": "Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 37",
+       "url": "https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=38"
+      }
+     ]
     },
     {
      "name": "Kresna strela",
      "icon": "kresna-strela",
-     "story": "Kresnik je povezan s kresno nočjo, ko se na gričih prižigajo kresovi. Njegova strela je v igri iz ognja."
+     "story": "Kresnik je po izročilu metal strele. Štajerski kmetje so verjeli, da so kamnite sekire, ki so jih izorali na polju, ostanki strel. Doma so jih hranili za varstvo pred požarom.",
+     "sourceLine": "Zmago Šmitek · Studia mythologica Slavica, 1998",
+     "sourceNote": "Šmitek povezuje Kresnikovo orožje s strelo. Na Štajerskem so za sledove strel imeli tako kamnite kot bakrene sekire.",
+     "sources": [
+      {
+       "title": "Zmago Šmitek · Kresnik: An Attempt at a Mythological Reconstruction, Studia mythologica Slavica 1, 1998, str. 105",
+       "url": "https://ojs.zrc-sazu.si/sms/article/download/1867/1614/#page=13"
+      }
+     ]
     },
     {
      "name": "Kresna moč",
      "icon": "kresna-moc",
-     "story": "V nekaterih pripovedih po zmagi nad zmajem pade dež ali pa na poljih dozori zlato žito."
+     "story": "Ko je Kresnik premagal kačo, jo je vrgel v grajski vodnjak in jo priklenil na skalo. Tedaj je z neba namesto dežja začela padati zlata pšenica.",
+     "sourceLine": "Vurberška pripovedka · Monika Kropej, str. 39",
+     "sourceNote": "Zlata pšenica pade na zemljo, potem ko Kresnik premaga kačo. S tem se zmaga nad pošastjo poveže z upanjem na obilno žetev.",
+     "sources": [
+      {
+       "title": "Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 39",
+       "url": "https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=40"
+      },
+      {
+       "title": "Gradovi Slovenije · Vurberški Kresnik, po Jakobu Kelemini (1930)",
+       "url": "https://gradovislovenije.si/vurberski-kresnik/"
+      }
+     ]
     }
    ]
   },
@@ -221,23 +501,59 @@
    "slug": "perun",
    "subtitle": "Gromovnik",
    "x": 50,
-   "bio": "Peruna na kartah spremljajo strele, hrast in orel. S sekiro v roki stoji visoko nad gorskimi vrhovi.",
-   "lore": "Stara kronika opisuje lesen kip s srebrno glavo in zlatimi brki. Po tem zapisu so nastali tudi Perunovi lasje in brki v igri.",
+   "bio": "Perun, gospodar groma in strele, ima svoja svetišča na vzpetinah. Na zahodu slovanskega sveta so ga častili v hrastovih gajih.",
+   "lore": "Leta 971 je knez Svjatoslav prisegel pri Perunu in Volosu. Če prelomi dano besedo, naj pade pod lastnim orožjem.",
    "skills": [
     {
      "name": "Blisk",
      "icon": "blisk",
-     "story": "V stari kroniki so zapisane prisege, v katerih so ljudje klicali Peruna za pričo."
+     "story": "Na griču v Kijevu je nekoč stal lesen kip Peruna, gospodarja strel. Ob vsakem blisku se mu je zasvetila srebrna glava, pod njo pa zlati brki.",
+     "sourceLine": "Staroruski letopis · zapis za leto 980",
+     "sourceNote": "Letopis opisuje lesen kip s srebrno glavo in zlatimi brki, ki ga je dal knez Vladimir postaviti v Kijevu. Odsev bliska je dodan v pripovedi.",
+     "sources": [
+      {
+       "title": "Staroruski letopis · zapis za leto 980, Mouseia",
+       "url": "https://en.mouseia.org/texts/primary-chronicle/chapter-12"
+      },
+      {
+       "title": "Britannica · Perun",
+       "url": "https://www.britannica.com/topic/Perun"
+      }
+     ]
     },
     {
      "name": "Grom",
      "icon": "grom",
-     "story": "Hrast v ozadju se upogiba v vetru. V izročilu se s Perunom povezujejo tudi hrastovi gaji."
+     "story": "V bobnenju kamenja in silnem rjovenju bika so ljudje slišali Perunov grom. V poljščini streli še danes pravijo »piorun«.",
+     "sourceLine": "Encyclopaedia Britannica · Perun",
+     "sourceNote": "Poljska beseda »piorun« pomeni strelo. Blisk vidimo, grom slišimo. V izročilu sta oba povezana s Perunom.",
+     "sources": [
+      {
+       "title": "Britannica · Perun",
+       "url": "https://www.britannica.com/topic/Perun"
+      },
+      {
+       "title": "Wiktionary · poljska beseda piorun",
+       "url": "https://en.wiktionary.org/wiki/piorun"
+      }
+     ]
     },
     {
      "name": "Nevihta",
      "icon": "nevihta",
-     "story": "V eni od razlag slovanskega izročila se gromovnik visoko na nebu spopada z Velesom pri koreninah drevesa."
+     "story": "Pravijo, da Veles ukrade Perunu čredo in se v podobi kače požene v beg. Gromovnik ga zasleduje s strelami. Ko Velesa premaga, se ulije dež.",
+     "sourceLine": "Rekonstrukcija mita o Perunu in Velesu",
+     "sourceNote": "Motiv ukradene črede in razlago nevihte kot spopada so raziskovalci povezali iz različnih izročil. Podrobnosti se med razlagami razlikujejo.",
+     "sources": [
+      {
+       "title": "Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 34",
+       "url": "https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=35"
+      },
+      {
+       "title": "Angleška Wikipedija · Veles in rekonstrukcija mita",
+       "url": "https://en.wikipedia.org/wiki/Veles_(god)"
+      }
+     ]
     }
    ]
   },
@@ -246,22 +562,58 @@
    "subtitle": "Nebeški kovač",
    "x": 38,
    "bio": "Svarog stoji za nakovalom. Kadar njegovo kladivo zadene železo, se čez nebo razletijo iskre.",
-   "lore": "Stari slovanski zapis povezuje Svaroga s Hefajstom, grškim bogom kovaštva. Po tej povezavi je nastala njegova kovačnica v igri.",
+   "lore": "Preden so z neba padle kovaške klešče, so se ljudje bojevali s kiji in kamenjem. Tedaj je Svarog skoval prvo orožje.",
    "skills": [
     {
      "name": "Kladivo",
      "icon": "kladivo",
-     "story": "V starem zapisu o Svarogu ima pomembno mesto obdelovanje železa. Na karti železo pod kladivom še žari."
+     "story": "Stari letopis pripoveduje, da so se ljudje nekoč bojevali s kiji in kamenjem. Potem so z neba padle klešče in Svarog je začel kovati orožje.",
+     "sourceLine": "Staroruski letopis · zapis za leto 1114",
+     "sourceNote": "Letnica označuje mesto v letopisu. V pripovedi z neba padejo klešče, s katerimi lahko kovač drži razbeljeno kovino.",
+     "sources": [
+      {
+       "title": "Staroruski letopis · zapis za leto 1114, Mouseia",
+       "url": "https://en.mouseia.org/texts/primary-chronicle/chapter-45"
+      }
+     ]
     },
     {
      "name": "Kovani ščit",
      "icon": "kovani-scit",
-     "story": "Sončni znak na ščitu spominja na zapis, v katerem je sonce Dažbog sin nebeškega kovača."
+     "story": "Na ščitu, ki ga je Hefajst skoval Ahilu, so sijali sonce, luna in zvezde. V slovanskem prevodu stare kronike se ob Hefajstovem imenu pojavi še ime Svarog.",
+     "sourceLine": "Homer · Iliada, 18. spev  /  Staroruski letopis",
+     "sourceNote": "Homer opisuje, kako Hefajst kuje Ahilov ščit. Povezava grškega kovača s Svarogom izhaja iz slovanskega prevoda drugega besedila.",
+     "sources": [
+      {
+       "title": "Homer · Iliada, 18. spev",
+       "url": "https://classics.mit.edu/Homer/iliad.18.xviii.html"
+      },
+      {
+       "title": "Staroruski letopis · zapis za leto 1114, Mouseia",
+       "url": "https://en.mouseia.org/texts/primary-chronicle/chapter-45"
+      },
+      {
+       "title": "Hrvatska enciklopedija · Svarog",
+       "url": "https://www.enciklopedija.hr/clanak/svarog"
+      }
+     ]
     },
     {
      "name": "Nebeška kovačnica",
      "icon": "nebeska-kovacnica",
-     "story": "V igri je kovačnica odprta proti nebu. Iskre, ki odletijo s sončnega diska, postanejo zvezde."
+     "story": "Po eni od razlag je Svarog na nakovalu skoval kar sonce. Stari letopis pa pravi, da je za kovačem zavladal njegov sin Dažbog, sonce samo.",
+     "sourceLine": "Razlaga mita in staroruski letopis",
+     "sourceNote": "Po eni od poznejših razlag je kovač skoval sončni kolut. V letopisnem odlomku pod letom 1114 pa Sonce kot sin nasledi očetov prestol.",
+     "sources": [
+      {
+       "title": "Angleška Wikipedija · razlage Svarogovega mita",
+       "url": "https://en.wikipedia.org/wiki/Svarog"
+      },
+      {
+       "title": "Staroruski letopis · zapis za leto 1114, Mouseia",
+       "url": "https://en.mouseia.org/texts/primary-chronicle/chapter-45"
+      }
+     ]
     }
    ]
   },
@@ -269,23 +621,55 @@
    "slug": "mokos",
    "subtitle": "Varuhinja preje",
    "x": 32,
-   "bio": "Mokoš na kartah nosi preslico in venec iz klasja. Njeno prejo in vodo v igri povezuje moč zdravljenja.",
+   "bio": "Mokoš je varovala predice in tkalke. Pod njenim varstvom so se na vretenih sukale niti in na njivah je klilo žito.",
    "lore": "V stari kroniki najdemo Mokoš med božanstvi, katerih kipe je dal postaviti knez Vladimir v Kijevu.",
    "skills": [
     {
      "name": "Kapljica",
      "icon": "kapljica",
-     "story": "Poznejše vzhodnoslovansko izročilo povezuje Mokoš s predenjem in volno. Zato tudi ob studencu nosi preslico."
+     "story": "V imenu boginje Mokoš se po eni od razlag skriva isti koren kot v besedi »moker«. Z njo so povezovali vlažno zemljo, iz katere vzklije žito.",
+     "sourceLine": "Hrvatska enciklopedija · Mokoš",
+     "sourceNote": "Povezava med imenom boginje in vlago je ena od razlag imena. Monika Kropej opisuje tudi povezavo Mokoši z rodovitnostjo.",
+     "sources": [
+      {
+       "title": "Hrvatska enciklopedija · Mokoš",
+       "url": "https://www.enciklopedija.hr/clanak/mokos"
+      },
+      {
+       "title": "Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 48",
+       "url": "https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=49"
+      }
+     ]
     },
     {
      "name": "Vir",
      "icon": "vir",
-     "story": "Nekateri raziskovalci povezujejo Mokoš z vlažno zemljo. Na karti se voda med kamni zbira v bistrem tolmunu."
+     "story": "Mokoš je varovala predice, tkalke in perice. Ljudsko izročilo pozna tudi skrivnostne žene v belem, ki so ponoči prale pri studencih. Gorje tistemu, ki jih je zmotil!",
+     "sourceLine": "Monika Kropej · ZRC SAZU, str. 48 in 53",
+     "sourceNote": "Kropej ločeno opisuje boginjo Mokoš in bajne perice. Te naj bi ponoči prale pri studencih in v mlakah ter kaznovale ljudi, ki so jih motili.",
+     "sources": [
+      {
+       "title": "Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 48",
+       "url": "https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=49"
+      },
+      {
+       "title": "Monika Kropej · o bajnih pericah, str. 53",
+       "url": "https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=54"
+      }
+     ]
     },
     {
      "name": "Materina roka",
      "icon": "materina-roka",
-     "story": "Na karti Mokoš pod mavrico združi pretrgano nit. S to podobo predice igra ponazori vrnitev v življenje."
+     "story": "Mokoš je ljudi naučila, kako iz niti nastane platno in iz moke kruh. Zaupala jim je tudi skrivnost, kako bolnemu povrniti zdravje.",
+     "sourceLine": "Monika Kropej · ZRC SAZU, str. 48",
+     "sourceNote": "V pripovedih o Mokoši sodijo skupaj znanja, od katerih je bilo odvisno življenje domačih. Med njimi avtorica izrecno omenja tudi zdravljenje.",
+     "sources": [
+      {
+       "title": "Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 48",
+       "url": "https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=49"
+      }
+     ]
     }
    ]
   },
@@ -293,23 +677,59 @@
    "slug": "veles",
    "subtitle": "Varuh čred",
    "x": 35,
-   "bio": "Velesa spremljajo črede, gozdne živali in kača, ki se ovija okoli palice. Njegov prostor v igri je med koreninami svetovnega drevesa.",
+   "bio": "Veles gospoduje v podzemlju, med koreninami svetovnega drevesa. V podobi kače se po deblu vzpenja proti Perunu.",
    "lore": "V stari kroniki se ob prisegah pojavlja tudi ime Volos. Zapis ga povezuje z živino.",
    "skills": [
     {
      "name": "Kačji pik",
      "icon": "kacji-pik",
-     "story": "Po eni od razlag izročila se Veles pred Perunom skriva pri koreninah drevesa. Od tod tudi podzemni svet na njegovih kartah."
+     "story": "Ko se Veles prelevi v kačo, se lahko splazi iz podzemlja prav do neba. Tam ga pričaka njegov stari nasprotnik Perun z zlato sekiro v roki.",
+     "sourceLine": "Rekonstrukcija mita · Monika Kropej, str. 34",
+     "sourceNote": "Kropej omenja dve Velesovi podobi, kačo in zmaja. Vzpon iz podzemlja do neba je del rekonstrukcije boja s Perunom.",
+     "sources": [
+      {
+       "title": "Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 34",
+       "url": "https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=35"
+      },
+      {
+       "title": "Angleška Wikipedija · Veles in rekonstrukcija mita",
+       "url": "https://en.wikipedia.org/wiki/Veles_(god)"
+      }
+     ]
     },
     {
      "name": "Medvedja šapa",
      "icon": "medvedja-sapa",
-     "story": "Nekateri raziskovalci povezujejo Velesa tudi z medvedom. Na karti mu iz gozda odgovori dvignjena šapa."
+     "story": "Velesa so častili kot varuha živine. Po eni od razlag je vladal tudi gozdnim zverem in se med njimi prikazoval v podobi medveda.",
+     "sourceLine": "Poznejša razlaga Velesove živalske podobe",
+     "sourceNote": "Volos je v starih zapisih bog živine. Povezava z medvedom je sporna razlaga, ki sta jo med drugim zagovarjala Ivanov in Toporov.",
+     "sources": [
+      {
+       "title": "Hrvatska enciklopedija · Volos",
+       "url": "https://www.enciklopedija.hr/clanak/veles"
+      },
+      {
+       "title": "Ruska Wikipedija · Veles in medved v razlagah mita",
+       "url": "https://ru.wikipedia.org/wiki/Велес"
+      }
+     ]
     },
     {
      "name": "Korenine sveta",
      "icon": "korenine-sveta",
-     "story": "V Pesmi o Igorjevem pohodu je pevec Bojan imenovan Velesov vnuk. Zato Veles na svoji prvi karti igra na liro."
+     "story": "Visoko v krošnji svetovnega drevesa gospoduje Perun. Daleč pod njim, kjer se korenine razraščajo v podzemlje, se začenja Velesovo kraljestvo.",
+     "sourceLine": "Rekonstrukcija mita o svetovnem drevesu",
+     "sourceNote": "Raziskovalci so nasprotje med nebeškim Perunom in podzemnim Velesom ponazorili z drevesom, ki s koreninami in krošnjo povezuje oba svetova.",
+     "sources": [
+      {
+       "title": "Angleška Wikipedija · Veles in rekonstrukcija mita",
+       "url": "https://en.wikipedia.org/wiki/Veles_(god)"
+      },
+      {
+       "title": "Monika Kropej · Supernatural Beings from Slovenian Myth and Folktales, Založba ZRC, 2012, str. 34",
+       "url": "https://omp.zrc-sazu.si/zalozba/catalog/download/930/3945/440?inline=1#page=35"
+      }
+     ]
     }
    ]
   },
@@ -317,23 +737,63 @@
    "slug": "dazbog",
    "subtitle": "Prinašalec sonca",
    "x": 31,
-   "bio": "Kjer Dažbog razgrne zlati plašč, prvi žarki dosežejo strehe in polja. Na kartah ga prepoznaš po krogu svetlobe za glavo.",
+   "bio": "Ko Dažbog razgrne zlati plašč, prvi sončni žarki sežejo čez strehe in polja. Okrog glave mu žari sončni kolut.",
    "lore": "Slovanski prevod stare kronike ga povezuje s soncem in ga imenuje Svarogov sin.",
    "skills": [
     {
      "name": "Žarek",
      "icon": "zarek",
-     "story": "V pripovedi, zapisani v kroniki pod letom 1114, nosi sonce ime Dažbog."
+     "story": "Ko se Svarogova vladavina konča, prestol zasede njegov sin. Ime mu je Sonce, piše letopisec, pravijo pa mu Dažbog.",
+     "sourceLine": "Staroruski letopis · zapis za leto 1114",
+     "sourceNote": "Letopisec v zgodbo o vladarjih vključi tudi Sonce. V prevodu nastopa kot Svarogov sin in naslednik.",
+     "sources": [
+      {
+       "title": "Staroruski letopis · zapis za leto 1114, Mouseia",
+       "url": "https://en.mouseia.org/texts/primary-chronicle/chapter-45"
+      },
+      {
+       "title": "Internet Encyclopedia of Ukraine · Dažbog",
+       "url": "https://www.encyclopediaofukraine.com/display.asp?linkpath=pages%5CD%5CA%5CDazhboh.htm"
+      }
+     ]
     },
     {
      "name": "Jutranja zarja",
      "icon": "jutranja-zarja",
-     "story": "Dažbogovo ime najdemo tudi na seznamu božanstev, katerih kipi so nekoč stali v Kijevu."
+     "story": "Ob zori Dažbog obsije polja. Že njegovo ime naj bi pomenilo »bog, ki daje«. Njegov prvi dar je svetloba.",
+     "sourceLine": "Razlaga imena · Hrvatska enciklopedija, Dabog",
+     "sourceNote": "Povezava z velelnikom »daj« je ena od razlag Dažbogovega imena. Svetloba kot prvi dar je pesniška prispodoba.",
+     "sources": [
+      {
+       "title": "Hrvatska enciklopedija · Dabog",
+       "url": "https://www.enciklopedija.hr/clanak/dabog"
+      },
+      {
+       "title": "Wikipedija · Dažbog",
+       "url": "https://sl.wikipedia.org/wiki/Dažbog"
+      }
+     ]
     },
     {
      "name": "Sončni voz",
      "icon": "soncni-voz",
-     "story": "Sonce v igri potuje na vozu. Njegovo zlato kolo ponovi obliko sončnega kroga za Dažbogovo glavo."
+     "story": "Grškemu sončnemu bogu Heliju so voz čez nebo vlekli štirje krilati konji. V slovanskem prevodu stare kronike nosi Helij ime Dažbog.",
+     "sourceLine": "Grško izročilo o Heliju in staroruski letopis",
+     "sourceNote": "Štirje krilati konji pripadajo Heliju v grškem izročilu. Povezavo med Helijem in Dažbogom prinaša slovanski prevod kronike.",
+     "sources": [
+      {
+       "title": "Theoi · Helij",
+       "url": "https://www.theoi.com/Titan/Helios.html"
+      },
+      {
+       "title": "Angleška Wikipedija · Dažbog in grški vir",
+       "url": "https://en.wikipedia.org/wiki/Dazhbog"
+      },
+      {
+       "title": "Staroruski letopis · zapis za leto 1114, Mouseia",
+       "url": "https://en.mouseia.org/texts/primary-chronicle/chapter-45"
+      }
+     ]
     }
    ]
   },
@@ -341,23 +801,51 @@
    "slug": "stribog",
    "subtitle": "Ded vetrov",
    "x": 23,
-   "bio": "Striboga na kartah izdajo vihravi beli lasje in plašč barve neba. Ko zatrobi v rog, se na morju dvignejo valovi.",
+   "bio": "Stribogu veter mrši dolge bele lase in mu razpira sinji plašč. Ko zatrobi v rog, se na morju dvignejo valovi.",
    "lore": "V Pesmi o Igorjevem pohodu so vetrovi, ki pihajo z morja, Stribogovi vnuki.",
    "skills": [
     {
      "name": "Sapica",
      "icon": "sapica",
-     "story": "Stribogovo ime je zapisano med imeni božanstev, ki jim je dal knez Vladimir postaviti kipe v Kijevu."
+     "story": "Še tako rahla sapica je v sorodu z viharjem. V spevu o Igorjevem pohodu so vsi vetrovi Stribogovi vnuki.",
+     "sourceLine": "Pesem o Igorjevem pohodu · XVI. del",
+     "sourceNote": "Pesnik vetrove imenuje Stribogove vnuke. V drugem prizoru Jaroslavna sprašuje veter, zakaj proti vojakom njenega moža nosi puščice.",
+     "sources": [
+      {
+       "title": "Pesem o Igorjevem pohodu, XVI. del · angleški prevod J. A. V. Haneya in E. Dahla, 1992",
+       "url": "https://faculty.washington.edu/dwaugh/rus/texts/igortxt2.htm"
+      }
+     ]
     },
     {
      "name": "Burja",
      "icon": "burja",
-     "story": "Ob burji se upogibajo bori. Na Krasu so ljudje pred močnim vetrom strešnike zavarovali s kamni."
+     "story": "V Vipavski dolini oblačno kapo nad gorami imenujejo »zastava«. Ko se zastava veča, se burja krepi. Da ne bi odnesla strešnikov, so jih obtežili s kamni.",
+     "sourceLine": "Vipavska dolina · zapis o burji",
+     "sourceNote": "»Zastava« je krajevno ime za oblačno kapo. Opis burje izhaja iz vremenskih pojavov na Primorskem. Stribogovi vetrovi sodijo v vzhodnoslovansko izročilo.",
+     "sources": [
+      {
+       "title": "Slovenska Wikipedija · Burja",
+       "url": "https://sl.wikipedia.org/wiki/Burja"
+      },
+      {
+       "title": "Angleška Wikipedija · Bora (wind)",
+       "url": "https://en.wikipedia.org/wiki/Bora_(wind)"
+      }
+     ]
     },
     {
      "name": "Vihar",
      "icon": "vihar",
-     "story": "V starem epu se vetrovi z morja zaganjajo kakor puščice. Na karti lahko njihovo moč razbereš iz nagnjenega jadra."
+     "story": "Ko so se Stribogovi vetrovi kakor puščice zagnali z morja nad Igorjeve bojevnike, je zemlja zabobnela in stepo je zagrnil prah.",
+     "sourceLine": "Pesem o Igorjevem pohodu · XVI. del",
+     "sourceNote": "V istem odlomku se zvrstijo podobe vetrov, puščic, bobneče zemlje in prahu. Pesnik z njimi napoveduje silovitost spopada.",
+     "sources": [
+      {
+       "title": "Pesem o Igorjevem pohodu, XVI. del · angleški prevod J. A. V. Haneya in E. Dahla, 1992",
+       "url": "https://faculty.washington.edu/dwaugh/rus/texts/igortxt2.htm"
+      }
+     ]
     }
    ]
   }

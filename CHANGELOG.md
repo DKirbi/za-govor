@@ -36,6 +36,17 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.49.0 — 23 Dec 2026 · zaprta alfa · Skill cards: the effect, its story and three diamonds
+
+Branch `feat/skill-origin-stories`, on top of 0.48.0 (PR #90). Game Director, 23 Dec 2026.
+
+- **Slovene skill stories and sources.** All 45 skill cards tell the story behind the skill. The approved text also
+  revises the introductions and folklore on several hero cards. See [the source index](docs/characters/skill-origins.md).
+- **Reading a card.** The effect appears in large type above the italic story. Select the book credit to read a short
+  note and follow the references. The three diamonds at the bottom mark stopnja 3. Its numbers stay on the front.
+- **Mojstrska karta is now *karta veščine*,** plural *karte veščin*, everywhere in the game. Achievement ids are unchanged, so
+  won cards stay won.
+
 ## 0.48.0 — 23 Dec 2026 · zaprta alfa · Codex's cards as he designed them, and Veščine paid in diamonds
 
 Branch `feat/codex-card-design`. Game Director, 23 Dec 2026. 0.46.0 had taken Codex's paintings, shine and texts but kept
