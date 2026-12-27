@@ -50,8 +50,7 @@ run(async () => {
   check(!t2.counters.words && !Object.keys(t2.unlocked).length, 'a practice battle (no journey) counts for nothing', JSON.stringify(t2.counters));
 
   // ---------------------------------------------------------------- a real journey battle: words, the first skill card, toasts
-  // (the heroes count as met already, so only the word's toasts come here; the first encounters are tested below)
-  await ev(() => { const Z = window.__ZG; Z.ACHP.seen.hero.krpan = Z.ACHP.seen.hero.kurent = 1; Z.resetRun(); Z.S.testMode = false; Z.newRun('krpan'); Z.joinHero('kurent'); });
+  await ev(() => { const Z = window.__ZG; Z.resetRun(); Z.S.testMode = false; Z.newRun('krpan'); Z.joinHero('kurent'); });
   await battle(false); await sleep(300);
   const w1 = await playWord(); await sleep(120);
   await page.waitForSelector('.float.dmg, .float.crit', { timeout: 3000 }).catch(() => {});   // the number comes with the blow (src/stage.js)
@@ -204,39 +203,54 @@ run(async () => {
   check(achc && achc.opened && !achc.reveal && achc.turned && achc.text && achc.closed, 'an achievement in Dosežki opens as a card the same way (front, back, Esc or Zapri)', JSON.stringify(achc));
 
   // ---------------------------------------------------------------- first encounters (Game Director, 8 Dec 2026)
-  // A hero's card the first time the hero comes into the party; a signature card the first time its skill reaches stopnja 3
+  // A god's card the first time the god comes (a hero's is on the meeting screen, no flash: 27 Dec 2026); a signature card the first time its skill reaches stopnja 3
   // (22 Dec 2026). It was: a skill's card the first time the skill fires in a
   // journey battle, with the whole game held. Enter, a click beside the card or Naprej go on; once seen, never again.
   // (Supersedes 28 Nov: a skill's card when it is learned at a well, the first skill's card on starting or joining.)
   const encClose = async () => { for (let i = 0; i < 6; i++) { if (!(await ev(() => !!document.querySelector('.cv2')))) return i; await sleep(1350); await page.keyboard.press('Enter'); } return -1; };
   await ev(() => { const Z = window.__ZG; Z.go('title'); Z.achReset(); Z.resetRun(); Z.S.revealOff = false; Z.S.tutOn = false; Z.S.testMode = false; Z.S.mode = 'real'; });
-  const h1 = await ev(async () => { const Z = window.__ZG; Z.newRun('kurent'); Z.go('travel'); await new Promise(r => setTimeout(r, 250)); const v = document.querySelector('.cv2');
+  // the three starters are known from the start: a journey with any of them begins on the road, with no card over it
+  const st0 = await ev(async () => { const Z = window.__ZG, out = []; for (const id of ['krpan', 'jurij', 'kurent']) { Z.newRun(id); Z.go('travel'); await new Promise(r => setTimeout(r, 450));
+    out.push({ id, card: !!document.querySelector('.cv2'), held: !!Z.G.card }); }
+    Z.go('heroes'); [...document.querySelectorAll('[role=tab]')].find(b => /Junaki/.test(b.textContent)).click(); out.open = document.querySelectorAll('.herogrid button.pickcard').length;
+    return { out, open: out.open }; });
+  check(st0.out.every(x => !x.card && !x.held) && st0.open === 3, 'a journey with a starter brings no card; the three starters\' cards are open in Junaki on a fresh profile', JSON.stringify(st0));
+  // a hero met on the road: the meeting shows the card once; joining goes straight back to the road
+  const mt = await ev(async () => { const Z = window.__ZG, wait = ms => new Promise(r => setTimeout(r, ms)); Z.newRun('krpan'); const R = Z.S.run;
+    R.stops = [{ x: 620, kind: 'hero', hero: 'kresnik', done: false, passed: false }, { kind: 'chest', x: 1240, passed: false, done: false }]; R.endX = 1860; R.x = 620; R.walking = false; R.prompt = null; Z.go('travel'); await wait(150);
+    Z.travelAct('go'); await wait(300); const out = { screen: Z.S.screen, card: (document.querySelector('.hm-card .dk-name b') || {}).textContent, over: !!document.querySelector('.cv2') };
+    [...document.querySelectorAll('button')].find(b => /Kresnik gre s teboj/.test(b.textContent)).click(); await wait(900);
+    return { ...out, after: Z.S.screen, party: Z.S.heroes.map(x => x.id).join(), again: !!document.querySelector('.cv2'), held: !!Z.G.card }; });
+  check(mt.screen === 'hero' && mt.card === 'Kresnik' && !mt.over && mt.after === 'travel' && mt.party === 'krpan,kresnik' && !mt.again && !mt.held,
+    'a hero met on the road shows their card once, at the meeting; joining does not show it again', JSON.stringify(mt));
+  const h1 = await ev(async () => { const Z = window.__ZG; Z.newRun('kurent'); const R = Z.S.run; R.prayers.push({ god: 'perun', ri: 0, result: null }); Z.godArrives(); await new Promise(r => setTimeout(r, 250)); const v = document.querySelector('.cv2');
     return v && { hero: v.classList.contains('hero-cv'), reveal: v.classList.contains('reveal'), kicker: v.querySelector('.cv-kicker').textContent, name: (v.querySelector('.cv-front .dk-name b') || {}).textContent,
       board: !!v.querySelector('.cv-front .dk-pic img'), moves: [...v.querySelectorAll('.cv-front .dk-row b')].map(e => e.textContent),
       skillDescriptions: v.querySelectorAll('.cv-front .dk-skill p').length, story: v.querySelectorAll('.cv-back .dk-text p').length,
       held: Z.G.card && document.body.classList.contains('held'), next: !!v.querySelector('.cv-foot .cv-next .cv-key svg'), nextText: (v.querySelector('.cv-next') || {}).textContent,
-      seen: !!Z.ACHP.seen.hero.kurent, skills: Object.keys(Z.ACHP.cards.sign) }; });
+      seen: !!Z.ACHP.seen.hero.perun, skills: Object.keys(Z.ACHP.cards.sign) }; });
   await page.keyboard.press('Enter'); await sleep(100);
   const early = await ev(() => !!document.querySelector('.cv2'));
   await sleep(800); await page.keyboard.press(' '); await sleep(120);
   const spun = await ev(() => !!document.querySelector('.cv2.turned'));
   await page.keyboard.press('Enter'); await sleep(150);
   const after1 = await ev(() => ({ open: !!document.querySelector('.cv2'), card: window.__ZG.G.card, held: document.body.classList.contains('held'), bag: !!window.__ZG.S.bagEl }));
-  check(h1 && h1.hero && h1.reveal && h1.kicker === 'Prvo srečanje · junak' && h1.name === 'Kurent' && h1.board && h1.moves.join() === 'Ježevka,Zvonci,Pregon zime' && h1.skillDescriptions === 0 && h1.story === 2 && h1.seen && !h1.skills.length,
-    'a journey begins: the starter\'s card flashes in with painted folk art, its three skills and the folklore on the back; no signature card yet', JSON.stringify(h1));
+  check(h1 && h1.hero && h1.reveal && h1.kicker === 'Prvo srečanje · bog' && h1.name === 'Perun' && h1.board && h1.moves.length === 3 && h1.skillDescriptions === 0 && h1.story === 2 && h1.seen && !h1.skills.length,
+    'a god comes for the first time: the god\'s card flashes in with painted folk art, its three skills and the folklore on the back; no signature card yet', JSON.stringify(h1));
   check(h1 && h1.held && h1.next && h1.nextText === 'Naprej', 'while a card is up the game holds; on a computer Naprej with the Enter key stands under it', JSON.stringify(h1));
   check(early && spun && !after1.open && !after1.card && !after1.held && !after1.bag, 'Enter does not throw away a card that is still landing; Space turns it; then Enter goes on and the game runs again', JSON.stringify({ early, spun, after1 }));
-  // a hero who joins: their card; a click beside the card goes on, a click on it turns it
-  const h2 = await ev(async () => { const Z = window.__ZG, wait = ms => new Promise(r => setTimeout(r, ms)); Z.joinHero('kresnik'); await wait(900); const v = document.querySelector('.cv2');
+  // another god: a click beside the card goes on, a click on it turns it
+  const h2 = await ev(async () => { const Z = window.__ZG, wait = ms => new Promise(r => setTimeout(r, ms)); Z.S.run.prayers = [{ god: 'mokos', ri: 0, result: null }]; Z.godArrives(); await wait(900); const v = document.querySelector('.cv2');
     if (!v) return null; const out = { name: v.querySelector('.cv-front .dk-name b').textContent };
     v.querySelector('.cv-card').click(); await wait(80); out.turned = v.classList.contains('turned') && !!document.querySelector('.cv2');
     v.querySelector('.cv-stage').click(); await wait(80); out.closed = !document.querySelector('.cv2') && !Z.G.card; return out; });
-  check(h2 && h2.name === 'Kresnik' && h2.turned && h2.closed, 'a hero who joins brings their card; a click on it turns it, a click beside it goes on', JSON.stringify(h2));
-  // seen once: never again (a new journey with the same starter, the same hero joining again); learning a skill brings none
-  const h3 = await ev(async () => { const Z = window.__ZG, wait = ms => new Promise(r => setTimeout(r, ms)); Z.newRun('kurent'); Z.go('travel'); Z.joinHero('kresnik'); await wait(400);
-    const a = !!document.querySelector('.cv2'); Z.S.heroes[0].pts = 1; const ok = Z.spendPoint(0, 2); await wait(600);
-    return { again: a, ok, learned: !!document.querySelector('.cv2'), card2: Z.hasSign('kurent', 2), held: Z.G.card }; });
-  check(!h3.again && h3.ok && !h3.learned && !h3.card2 && !h3.held, 'a hero already met brings no card; a skill learned at a well brings none either', JSON.stringify(h3));
+  check(h2 && h2.name === 'Mokoš' && h2.turned && h2.closed, 'a click on the card turns it, a click beside it goes on', JSON.stringify(h2));
+  // seen once: never again; a god who then joins brings none, nor does learning a skill
+  const h3 = await ev(async () => { const Z = window.__ZG, wait = ms => new Promise(r => setTimeout(r, ms)); Z.newRun('kurent'); Z.S.run.prayers.push({ god: 'perun', ri: 0, result: null }); Z.godArrives(); await wait(400);
+    const a = !!document.querySelector('.cv2'); Z.go('travel'); Z.joinHero('perun'); await wait(400); const joined = !!document.querySelector('.cv2');
+    Z.S.heroes[0].pts = 1; const ok = Z.spendPoint(0, 2); await wait(600);
+    return { again: a, joined, ok, learned: !!document.querySelector('.cv2'), card2: Z.hasSign('kurent', 2), held: Z.G.card }; });
+  check(!h3.again && !h3.joined && h3.ok && !h3.learned && !h3.card2 && !h3.held, 'a god already met brings no card, joining brings none, a skill learned at a well brings none either', JSON.stringify(h3));
 
   // a skill's first use in a journey battle: nothing stops the fight
   await ev(() => { const Z = window.__ZG; Z.newRun('krpan'); Z.go('travel'); }); await encClose();

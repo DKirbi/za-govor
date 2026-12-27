@@ -481,7 +481,6 @@ function joinHero(id, at) {
   if (at == null || at < 0) { HEROES.push(ROSTER[id]); S.heroes.push(st); } else { HEROES[at] = ROSTER[id]; S.heroes[at] = st; }
   S.lastHero = 0;
   achParty();
-  if (R) encHero(id);   // a hero who joins for the first time ever: their card flashes in (src/achievements.js)
   if (S.run && typeof fitGroups === 'function') fitGroups();   // battles ahead in this region match the new party size
 }
 const partyGod = () => HEROES.findIndex(x => x.god);

@@ -6,7 +6,7 @@
 //   counters  lifetime numbers (words, len6, foe:volkodlak, chests …)   sets  ids seen (foeTypes, godsBeaten, knowsWon …)
 //   words     the base forms already used (LEMMA), for the unique-word goals
 //   unlocked  {achievement id: time}   cards.sign {"krpan:1": time}   cards.story {krpan: time}   cards.rival {"perun-veles": time}
-//   seen      first encounters whose card has flashed in: seen.hero {krpan: time}, seen.foe (enemies, still to come)
+//   seen      first encounters whose card has flashed in: seen.hero {perun: time} (gods only since 0.51.2), seen.foe (enemies, still to come)
 //   (a profile from before 0.45.0 may also hold cards.skill, the skill cards of the old first-use rule: no longer read)
 // Nothing counts in test mode or outside a journey (practice battles): achOn().
 const ACH = (() => { try { return JSON.parse($('#achdata').textContent); } catch (e) { return { achievements: [], groups: [] }; } })();
@@ -188,8 +188,9 @@ function achParty() { if (S.run) S.run.achMaxParty = Math.max(S.run.achMaxParty 
 
 // ---------------------------------------------------------------- first encounters: a card flashes in, once ever
 // Game Director, 8 and 22 Dec 2026:
-//  - a hero's card the first time the hero comes into the party: the starter as a journey begins (newRun), a hero who
-//    joins on the road or at a shrine (joinHero);
+//  - a god's card the first time the god stands before the party (godArrives, rivalArrives in src/shrines.js);
+//  - no flash for a hero (Game Director, 27 Dec 2026): the meeting on the road already shows their card (meetHero,
+//    src/journey.js), so joining does not show it again, and the three starters are known from the start (STARTERS);
 //  - a signature card the first time its skill reaches stopnja 3 (achSign, src/cards.js), in Veščine. A skill's first use
 //    in battle no longer brings a card (it supersedes 8 Dec), so nothing stops a fight.
 // While a card is up the whole game holds (G.card, src/playtest.js). Enter, a click beside the card or Naprej go on

@@ -275,8 +275,9 @@ codex in the menu). Tapping the hero plays the skills they know, one after anoth
 the game does not announce.
 *Dosežki in junaki* first lists the **achievements** (112: 67 in seven groups and one for each signature card, bronze, silver and gold, with progress bars
 and two secrets; only real journeys count) and the **story cards** a hero earns by being alive when Lintvern falls.
-**First encounters** (since 0.39.0): the first time a hero comes into the party (the starter as a journey begins, a
-hero who joins) their card flashes in over the whole screen. A **signature card** (*karta veščine*) does so the first
+**First encounters:** a hero met on the road shows their card on the meeting screen, once; joining does not show it again,
+and the three starters are known from the start (0.51.2). The first time a god comes for a challenge or a duel, the
+god's card flashes in over the whole screen. A **signature card** (*karta veščine*) does so the first
 time its skill is raised to stopnja 3, which costs two points. While such a card is up the whole game holds;
 `Enter`, a click or tap beside the card, or *Naprej* (on a computer, with a nudging Enter key) go on. Each flashes in
 once on a device, never again. A hero's screen is a deck of four cards: the hero's own and three
