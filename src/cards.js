@@ -33,10 +33,10 @@ document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="
   <symbol id="dk-arrow" viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></symbol>
   <symbol id="dk-flip" viewBox="0 0 24 24"><path d="M3 9a9.5 9.5 0 0 1 17-2l1 2m0-5v5h-5M21 15a9.5 9.5 0 0 1-17 2l-1-2m0 5v-5h5"/></symbol>
   <symbol id="dk-swords" viewBox="0 0 24 24"><path d="m15 13 6-7 1-4-4 1-6 6M9 13l-6 7m3-8 6 6M2 19l3 3m16-2L6 3l-4-1 1 4 11 10m4-4-6 6m10 1-3 3"/></symbol>
-  <symbol id="dk-heart" viewBox="0 0 24 24"><path fill="#b63428" stroke="#81291d" d="M12 21C-10 7 6-3 12 6 18-3 34 7 12 21Z"/></symbol>
-  <symbol id="dk-star" viewBox="0 0 24 24"><path fill="#e69f2f" stroke="#8a491a" d="M12 1 15 8 23 9 17 14 19 22 12 18 5 22 7 14 1 9 9 8Z"/></symbol>
-  <symbol id="dk-crown" viewBox="0 0 24 24"><path fill="#e69f2f" stroke="#8a491a" d="M4 17 1 6 7 10 12 3 17 10 23 6 20 17ZM4 20H20"/></symbol>
-  <symbol id="dk-flower" viewBox="-25 -25 50 50"><circle r="23" fill="#632221" stroke="#edb956" stroke-width="2"/><g fill="#e55433" stroke="#ffdc82" stroke-width="1.3"><path d="M0 0Q-16-18 0-19Q16-18 0 0Q18-16 19 0Q18 16 0 0Q16 18 0 19Q-16 18 0 0Q-18 16-19 0Q-18-16 0 0"/></g><circle r="5" fill="#ffe793" stroke="#682b13" stroke-width="2"/></symbol>
+  <symbol id="dk-heart" viewBox="0 0 24 24"><path fill="var(--card-heart)" stroke="var(--card-heart-line)" d="M12 21C-10 7 6-3 12 6 18-3 34 7 12 21Z"/></symbol>
+  <symbol id="dk-star" viewBox="0 0 24 24"><path fill="var(--card-star)" stroke="var(--card-star-line)" d="M12 1 15 8 23 9 17 14 19 22 12 18 5 22 7 14 1 9 9 8Z"/></symbol>
+  <symbol id="dk-crown" viewBox="0 0 24 24"><path fill="var(--card-star)" stroke="var(--card-star-line)" d="M4 17 1 6 7 10 12 3 17 10 23 6 20 17ZM4 20H20"/></symbol>
+  <symbol id="dk-flower" viewBox="-25 -25 50 50"><circle r="23" fill="var(--card-flower-ground)" stroke="var(--card-flower-ring)" stroke-width="2"/><g fill="var(--card-flower)" stroke="var(--card-flower-line)" stroke-width="1.3"><path d="M0 0Q-16-18 0-19Q16-18 0 0Q18-16 19 0Q18 16 0 0Q16 18 0 19Q-16 18 0 0Q-18 16-19 0Q-18-16 0 0"/></g><circle r="5" fill="var(--card-symbol-1)" stroke="var(--card-symbol-2)" stroke-width="2"/></symbol>
   <symbol id="dk-sprig" viewBox="0 0 80 20"><path fill="currentColor" d="M0 11 69 9 69 12ZM68 10Q54-6 46 3Q51 10 68 10M57 11Q43 24 37 16Q40 11 57 11M39 10Q29 0 24 6Q26 10 39 10M70 10l5-5 5 5-5 5Z"/></symbol>
   <symbol id="dk-sign" viewBox="0 0 212 54"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 41Q14 39 32 7Q25 23 21 36L49 4Q31 42 39 37L53 24Q49 21 43 31T52 27Q45 44 59 23L55 33Q66 19 65 26T79 13Q57 54 84 23Q75 39 90 23L86 32Q102 15 96 26T110 23M65 19L85 17M86 17l1-2"/><path d="M107 43 132 6M115 14Q163-9 122 22L112 26Q124 20 134 34T162 39M136 30 143 20 140 27Q155 13 151 25L138 44Q157 15 161 20T150 30L172 18Q163 16 160 27T172 20Q164 36 181 17L175 27Q194 8 187 20T208 12M26 50Q89 35 196 31"/></g></symbol>
 </defs></svg>`);
@@ -54,7 +54,7 @@ const gem = k => h('img', { class: 'dk-gem g-' + k, src: DK.level[k], alt: '', d
 const gems = n => Array.from({ length: n }, () => gem('next'));   // the green diamond is a point; the golden ones are stopnje
 const stopnja = l => l ? `stopnja ${l}` : 'še ni znana';
 const levelGems = l => h('span', { class: 'dk-level' }, h('span', { class: 'sr-only' }, stopnja(l)), [1, 2, 3].map(n => gem(n <= l ? 'rank-' + n : 'empty')));
-const DK_INK = ['#143e33', '#713022', '#14274c'];   // the three signature plates
+const DK_INK = ['var(--skillcard-ground-1)', 'var(--skillcard-ground-2)', 'var(--skillcard-ground-3)'];   // the three signature plates
 
 // ---------------------------------------------------------------- a skill's next stopnja
 const triviaOf = id => (LORE[id].trivia || LORE[id].story || []).map(p => h('p', {}, p));

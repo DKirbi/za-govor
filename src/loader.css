@@ -9,8 +9,8 @@
      game's script starts, which blocks the page for a moment at the end.
    - 192 x 80 art pixels at a whole-number scale --u (2 px; 3 px on a large screen); a narrow phone shows the middle. */
 .zgl { --u: 2px; position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: calc(5 * var(--u)); padding: 12px; background: #121318; color: #a7a194; text-align: center;
-  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  gap: calc(5 * var(--u)); padding: 12px; background: var(--loader-bg); color: var(--loader-ink); text-align: center;
+  font: calc(14px * var(--text))/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   opacity: 0; animation: zglIn .4s ease-out .45s forwards; }
 @media (min-width: 900px) and (min-height: 640px) { .zgl { --u: 3px; } }
 .zgl i { display: block; }
@@ -45,7 +45,7 @@
 /* the party walks on the road: each hero bobs one pixel, as on the game's road while it walks */
 .zgl-h { position: absolute; top: calc(24 * var(--u)); width: calc(48 * var(--u)); height: calc(48 * var(--u)); }
 .zgl-h::before { content: ''; position: absolute; left: 22%; right: 22%; bottom: calc(-1 * var(--u)); height: calc(3 * var(--u));
-  border-radius: 50%; background: #000; opacity: .35; }
+  border-radius: 50%; background: var(--shadow); opacity: .35; }
 .zgl-h i { position: absolute; inset: 0; background-size: 200% 100%; background-position: 0 0; background-repeat: no-repeat;
   animation: zglBob .34s steps(1) infinite; }
 .zgl-h.h1 { left: calc(44 * var(--u)); } .zgl-h.h1 i { background-image: url(/*__L:hero1__*/); animation-delay: -.11s; }
@@ -54,10 +54,10 @@
 
 .zgl-cap { margin: 0; letter-spacing: .02em; }
 .zgl-rule { width: 96px; height: 8px; opacity: .55;
-  background: linear-gradient(135deg, #e8b74a 25%, transparent 25%) -4px 0/8px 8px, linear-gradient(225deg, #ff7b4a 25%, transparent 25%) -4px 0/8px 8px; }
+  background: linear-gradient(135deg, var(--loader-rule) 25%, transparent 25%) -4px 0/8px 8px, linear-gradient(225deg, var(--loader-rule-2) 25%, transparent 25%) -4px 0/8px 8px; }
 
 @keyframes zglIn { to { opacity: 1; } }
 @keyframes zglBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.0833%); } }
 @media (prefers-reduced-motion: reduce) { .zgl-l, .zgl-pass, .zgl-h i { animation: none; } }
 
-:root[data-videz='svetlo'] .zgl { background: #e8d9ba; color: #655239; }
+:root[data-videz='svetlo'] .zgl { background: var(--loader-bg); color: var(--loader-ink); }

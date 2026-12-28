@@ -7,7 +7,7 @@ The demo is the same game with EDITION.demo set (src/game.js): its road goes to 
 8 Dec 2026 the final region, so the whole road; Bled before), it keeps its own browser storage, and it carries only the
 background packs a demo player can see (the default pack of each region on its road, plus live A/B variants).
 
-Inputs:  src/index.src.html (template), src/game.css + src/title.css + src/cards.css (the cards, Codex's design),
+Inputs:  src/index.src.html (template), src/tokens.css (every colour, size and font of the interface), src/game.css + src/title.css + src/cards.css (the cards, Codex's design),
          src/loader.css + src/art-loader.json (the loading screen in the page's first bytes, art from tools/art_loader.py;
            its heroes and kažipot are taken from src/game.js, src/art-extra.js and src/art-folk.js, its wordmark is
            art/exports/title/wordmark.webp, from tools/title_wordmark.js),
@@ -341,7 +341,9 @@ cards_css = read('src/cards.css')
 assert cards_css.count('/*__NIGHT__*/') == 1, '/*__NIGHT__*/ must appear exactly once in src/cards.css'
 cards_css = cards_css.replace('/*__NIGHT__*/', 'data:image/webp;base64,' + base64.b64encode((root / 'art/exports/ui/night.webp').read_bytes()).decode('ascii'))
 
-out = template.replace('/*__LOADER_CSS__*/', loader_css()).replace('/*__CSS__*/', read('src/game.css') + title_css + cards_css)
+# The tokens (src/tokens.css) come first: the loading screen in the page's first bytes reads them too
+assert template.count('/*__TOKENS_CSS__*/') == 1, '/*__TOKENS_CSS__*/ must appear exactly once in src/index.src.html'
+out = template.replace('/*__TOKENS_CSS__*/', read('src/tokens.css')).replace('/*__LOADER_CSS__*/', loader_css()).replace('/*__CSS__*/', read('src/game.css') + title_css + cards_css)
 for mark, text in data.items():
     out = out.replace(mark, text)
 out = out.replace('/*__JS__*/', js)

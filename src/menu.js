@@ -444,11 +444,11 @@ function foesSection() {
     const e = ENEMIES[k], where = WORLD.regions.filter(r => [...(r.pool || []), ...(r.boss || []), ...(r.adds ? [r.adds.key] : [])].includes(k)).map(r => r.name);
     const moves = [...new Set([...Object.values(e.moves || {}), ...(e.bars > 1 && BOSS_EVENT_NAME[k] ? [BOSS_EVENT_NAME[k]] : [])])], n = foeBeaten(k);   // a boss's event (src/bosses.js)
     box.innerHTML = '';
-    box.append(h('div', { class: 'pickinfo foepick', style: { '--c': e.boss ? '#c0506a' : '#8b93a6' } },
+    box.append(h('div', { class: 'pickinfo foepick', style: { '--c': e.boss ? 'var(--foe-boss)' : 'var(--foe-plain)' } },
       h('button', { class: 'foepic', 'aria-label': `${e.name}: odpri karto`, onclick: () => openFoeCard(k) }, collPic(k)),
       h('div', { class: 'pdet' },
         h('h2', {}, e.name),
-        h('div', { class: 'ptags' }, e.boss ? h('span', { class: 'rtag', style: { '--tc': '#e8b74a' } }, h('img', { class: 'fxi', src: pxUrl('crown'), alt: '' }), 'glavni nasprotnik') : null,
+        h('div', { class: 'ptags' }, e.boss ? h('span', { class: 'rtag', style: { '--tc': 'var(--stage-gold)' } }, h('img', { class: 'fxi', src: pxUrl('crown'), alt: '' }), 'glavni nasprotnik') : null,
           h('span', { class: 'php' }, pxIcon('heart'), ` ${e.hpBy ? Math.max(...Object.values(e.hpBy)) : e.hp}`),
           e.bars > 1 ? h('span', { class: 'muted' }, `${e.bars} vrstice zdravja`) : null,
           h('span', { class: 'muted' }, `premagan${e.f ? 'a' : ''} ${n}-krat`)),

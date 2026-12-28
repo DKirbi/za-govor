@@ -3,7 +3,7 @@
    title.js sets --w and --art-h (the scene's width, and its height under the status bar), --pw (the painting's), --sat-px (the status bar) and --t (the shared clock). */
 @font-face { font-family: 'ZG Gelasio'; font-weight: 700; font-display: block; src: url(/*__TITLE_FONT__*/) format('woff2'); }
 .sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.title-stage { --w: 100vw; --art-h: 460px; position: relative; overflow: hidden; background: #161628; isolation: isolate; height: 290px;
+.title-stage { --w: 100vw; --art-h: 460px; position: relative; overflow: hidden; background: var(--title-bg); isolation: isolate; height: 290px;
   align-self: flex-start; flex-shrink: 0; }  /* in a centring flex column, title.js places it */
 .title-stage + .mainmenu { position: relative; z-index: 1; padding-top: 0; }
 .ts-painting { position: absolute; top: 0; left: 50%; width: var(--pw, 100%); height: 100%; transform: translateX(-50%); background: center / 100% 100% no-repeat; }
@@ -16,40 +16,40 @@
 
 /* the wordmark and its ribbon, over Triglav. Georgia where the device has it, else Gelasio (the same metrics) */
 .ts-mark { position: absolute; inset: calc(var(--sat-px, 0px) + var(--art-h) * .057) 0 auto; text-align: center; pointer-events: none; user-select: none; -webkit-user-select: none;
-  font-family: Georgia, 'ZG Gelasio', serif; font-weight: 700; }
+  font-family: var(--font-title); font-weight: var(--weight-700); }
 .narrow .ts-mark { top: calc(var(--sat-px, 0px) + var(--art-h) * .11); }
-.ts-logo { font-size: clamp(49px, min(calc(var(--w) * .077), calc(var(--art-h) * .22)), 108px); line-height: .99; letter-spacing: -.043em; white-space: nowrap; color: #ffe4a0;
-  -webkit-text-stroke: .9px #87512c; paint-order: stroke fill; text-shadow: 0 2px #a85e39, 0 4px #643a2a, 0 7px 15px #150f20; }
-.ts-excl { display: inline-block; position: relative; width: .32em; height: .73em; vertical-align: -.015em; filter: drop-shadow(0 2px #8f4c2b) drop-shadow(0 2px #573124); }
-.ts-excl::before { content: ''; position: absolute; inset: .03em .062em .23em; background: #ffe4a0;
+.ts-logo { font-size: clamp(49px, min(calc(var(--w) * .077), calc(var(--art-h) * .22)), 108px); line-height: .99; letter-spacing: -.043em; white-space: nowrap; color: var(--title-logo-ink);
+  -webkit-text-stroke: .9px var(--title-logo-line); paint-order: stroke fill; text-shadow: 0 2px var(--title-logo-edge-text), 0 4px var(--title-logo-edge-text-2), 0 7px 15px var(--title-logo-edge-text-3); }
+.ts-excl { display: inline-block; position: relative; width: .32em; height: .73em; vertical-align: -.015em; filter: drop-shadow(0 2px var(--title-mark-glow)) drop-shadow(0 2px var(--title-mark-glow-2)); }
+.ts-excl::before { content: ''; position: absolute; inset: .03em .062em .23em; background: var(--title-mark-bg);
   clip-path: polygon(5% 0, 95% 0, 100% 20%, 67% 95%, 56% 100%, 43% 100%, 32% 95%, 0 20%); }
-.ts-heart { position: absolute; left: 51%; bottom: 0; width: .225em; height: .2em; transform: translateX(-50%); fill: #aa4030; -webkit-text-stroke: 0; }
+.ts-heart { position: absolute; left: 51%; bottom: 0; width: .225em; height: .2em; transform: translateX(-50%); fill: var(--title-heart-fill); -webkit-text-stroke: 0; }
 .ts-ribbon { position: relative; isolation: isolate; display: inline-block; margin: 12px 8px 0; padding-inline: clamp(19px, calc(var(--w) * .024), 34px);
-  color: #513022; font-size: clamp(12px, min(calc(var(--w) * .0142), calc(var(--art-h) * .043)), 20px); line-height: 1.2; white-space: nowrap; filter: drop-shadow(0 3px 3px #180f1e75); }
+  color: var(--title-ribbon-ink); font-size: clamp(12px, min(calc(var(--w) * .0142), calc(var(--art-h) * .043)), 20px); line-height: 1.2; white-space: nowrap; filter: drop-shadow(0 3px 3px var(--title-ribbon-glow)); }
 .ts-ribbon::before, .ts-ribbon::after { content: ''; position: absolute; z-index: -1; top: 26%; bottom: 1%; width: clamp(28px, calc(var(--w) * .039), 54px);
-  background: linear-gradient(90deg, #c99a63, #b27b48 63%, #815033); box-shadow: inset 0 1px #e4ba80, inset 0 -1px #784527; clip-path: polygon(0 1%, 100% 0, 100% 90%, 0 100%, 27% 51%); }
+  background: linear-gradient(90deg, var(--title-ribbon-bg), var(--title-ribbon-bg-2) 63%, var(--title-ribbon-bg-3)); box-shadow: inset 0 1px var(--title-ribbon-edge), inset 0 -1px var(--title-ribbon-edge-2); clip-path: polygon(0 1%, 100% 0, 100% 90%, 0 100%, 27% 51%); }
 .ts-ribbon::before { left: 0; } .ts-ribbon::after { right: 0; transform: scaleX(-1); }
-.ts-face { position: relative; display: block; padding: 5px clamp(13px, calc(var(--w) * .0145), 24px) 6px; border: 1px solid #e6bd84; border-radius: 17% 17% 10% 10% / 17% 17% 12% 12%;
-  background: linear-gradient(90deg, #c99156 0%, #e8c48a 8%, #f5daa6 36%, #f5daa6 64%, #e8c48a 92%, #c99156 100%);
-  box-shadow: inset 0 2px #fff0c668, inset 0 -2px #a7744248, 0 2px #8e5838; text-shadow: 0 1px #fff0c677; }
-.ts-face::before, .ts-face::after { content: ''; position: absolute; top: 100%; width: clamp(6px, calc(var(--w) * .0075), 12px); height: 6px; background: #704228; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.ts-face { position: relative; display: block; padding: 5px clamp(13px, calc(var(--w) * .0145), 24px) 6px; border: var(--line-thin) solid var(--title-ribbon-face-line); border-radius: 17% 17% 10% 10% / 17% 17% 12% 12%;
+  background: linear-gradient(90deg, var(--title-ribbon-face-bg) 0%, var(--title-ribbon-face-bg-2) 8%, var(--title-ribbon-face-bg-3) 36%, var(--title-ribbon-face-bg-3) 64%, var(--title-ribbon-face-bg-2) 92%, var(--title-ribbon-face-bg) 100%);
+  box-shadow: inset 0 2px var(--title-ribbon-face-edge), inset 0 -2px var(--title-ribbon-face-edge-2), 0 2px var(--title-ribbon-face-edge-3); text-shadow: 0 1px var(--title-ribbon-face-edge-text); }
+.ts-face::before, .ts-face::after { content: ''; position: absolute; top: 100%; width: clamp(6px, calc(var(--w) * .0075), 12px); height: 6px; background: var(--title-ribbon-face-bg-4); clip-path: polygon(0 0, 100% 0, 100% 100%); }
 .ts-face::before { left: 0; } .ts-face::after { right: 0; transform: scaleX(-1); }
 
 /* the fire above the painted logs */
 .ts-fire { position: absolute; left: 50.7%; top: 78.6%; width: 3%; height: 10%; pointer-events: none; }
 .ts-light { position: absolute; width: 440%; height: 125%; left: -220%; bottom: 66%; mix-blend-mode: screen; opacity: .6;
-  background: radial-gradient(ellipse, #ffae453c, #ed743e0c 55%, transparent 72%); }
+  background: radial-gradient(ellipse, var(--title-light-bg), var(--title-light-bg-2) 55%, transparent 72%); }
 .ts-flame { position: absolute; bottom: 100%; left: -50%; width: 100%; height: 100%; overflow: hidden; }
 .ts-flame img { position: absolute; left: 50%; top: 21.3%; height: 100%; max-width: none; transform: translateX(-13.8%); }
 
 /* small lights: placed in % of the painting (embers: of the fire) */
 .ts-p, .ts-mist { position: absolute; pointer-events: none; }
-.ts-p { left: var(--x); top: var(--y); width: var(--size); height: var(--size); border-radius: 50%; opacity: 0; background: #f5dab8; }
-.ts-star { box-shadow: 0 0 5px 1px #ffe2aa7a; }
-.ts-fly { background: #d3cb75; }
-.ts-leaf { height: 2px; border-radius: 0 70%; background: #827847; }
-.ts-ember { top: auto; bottom: 106%; border-radius: 48%; background: #ffd88c; box-shadow: 0 0 4px #f39338; }
-.ts-mist { top: 64%; left: 24%; width: 40%; height: 5%; opacity: .4; background: radial-gradient(ellipse, #e0babb27, transparent 70%); }
+.ts-p { left: var(--x); top: var(--y); width: var(--size); height: var(--size); border-radius: 50%; opacity: 0; background: var(--title-spark-bg); }
+.ts-star { box-shadow: 0 0 5px 1px var(--title-star-edge); }
+.ts-fly { background: var(--title-firefly-bg); }
+.ts-leaf { height: 2px; border-radius: 0 70%; background: var(--title-leaf-bg); }
+.ts-ember { top: auto; bottom: 106%; border-radius: 48%; background: var(--title-ember-bg); box-shadow: 0 0 4px var(--title-ember-edge); }
+.ts-mist { top: 64%; left: 24%; width: 40%; height: 5%; opacity: .4; background: radial-gradient(ellipse, var(--title-mist-bg), transparent 70%); }
 
 /* ---- motion: every delay is offset by the shared clock --t, so a re-render of the start screen keeps the phase */
 .ts-star { animation: tsStar var(--d) ease-in-out infinite; }

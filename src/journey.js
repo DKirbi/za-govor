@@ -397,7 +397,7 @@ function renderTravel() {
   const reg = WORLD.regions[R.ri], T = UI.tv = { objs: [] };
   SCR.innerHTML = '';
   const scene = h('div', { class: 'scene hasbg travel', ref: el => T.scene = el,
-    style: { 'background-image': `linear-gradient(rgba(14,16,26,.2), rgba(14,16,26,.05)), url(${BG[reg.bg]})` } },
+    style: { 'background-image': `linear-gradient(var(--road-veil-top), var(--road-veil-bottom)), url(${BG[reg.bg]})` } },
     h('div', { class: 'road', ref: el => T.road = el, style: { 'background-image': `url(${ART.road})` } }),
     h('div', { class: 'tv-objs', ref: el => T.layer = el }),
     h('div', { class: 'party', ref: el => T.party = el }));
@@ -759,7 +759,7 @@ function renderEnding() {
     sfx('sel', { rate: 1.1 });
   }
   const long = R.long || [];
-  const confetti = h('div', { class: 'confetti', 'aria-hidden': 'true' }, Array.from({ length: 28 }, (_, i) => h('i', { style: { left: (i * 37 % 100) + '%', '--d': (-(i * 0.43) % 6) + 's', '--x': ((i % 5) - 2) * 14 + 'px', '--k': ['#c8463a', '#f6d36a', '#f2ead8', '#4f8a4a', '#4c8ff0'][i % 5] } })));
+  const confetti = h('div', { class: 'confetti', 'aria-hidden': 'true' }, Array.from({ length: 28 }, (_, i) => h('i', { style: { left: (i * 37 % 100) + '%', '--d': (-(i * 0.43) % 6) + 's', '--x': ((i % 5) - 2) * 14 + 'px', '--k': `var(--confetti-${i % 5 + 1})` } })));
   SCR.append(h('div', { class: 'title ending victory' + (demo ? ' demoend' : '') },
     confetti,
     // the demo's heading (Game Director, 6 Dec 2026): data/world.json → demo.end
