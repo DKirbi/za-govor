@@ -5,6 +5,7 @@ Prototype: https://claude.ai/artifact/NTdMnud7X8Um2p38G1fVnb
 This replaces the earlier "three starters and cursed-god bosses" proposal. Everything below is built in the browser prototype unless marked *not built*.
 
 ## Status at a glance
+- **28 Dec — v0.52.0, branch `feat/easier-malcek-ucenjak` (built, Game Director 27–28 Dec):** Malček about half as hard; Učenjak's enemies have less health than Malček's and hit harder; levels ask for XP by Znanje; Knjižni molj unchanged (§4g).
 - **27 Dec — v0.51.2, branch `fix/hero-card-once` (built, Game Director 27 Dec):** a hero's card is shown once, on the meeting screen on the road, not again when they join; the three starters' hero cards are open from the start, so a journey begins without a card.
 - **23 Dec — v0.49.0, branch `feat/skill-origin-stories` (built, Game Director 23 Dec):** every skill card tells where its skill comes from (`docs/characters/skill-origins.md`); *mojstrska karta* is now *karta veščine*.
 - **23 Dec — v0.48.0, branch `feat/codex-card-design` (built, Game Director 23 Dec):** Codex's card design itself, not only his paintings; Veščine paid in diamonds: the points in the corner, a button with one or two diamonds at each skill, what a stopnja changes in a note over the hero's painting; a signature card is not shown at all until its skill is at stopnja 3 (supersedes the gray cards and the text buttons of 22 Dec); the party's relics as cards after them.
@@ -195,7 +196,7 @@ On knjižni molj only a healer's skill or *Mrtva voda* during the battle (or a b
 
 ## 4. Levels, skill points and skills (16 Nov — reviewed-hero testing scope)
 
-- **Levels 1–9.** *Since v0.17.0 (balance E, §4c) every hero levels on their own (since v0.51.0, §4f, at 0, 130, 340, 690, 1220, 1900, 2850, 4200 and 5900 XP; before at 0, 70, 180, 360, 640, 1000, 1500, 2200 and 3100), with **one point of their own** a level; v0.13.0–0.16.0 the party levelled together at 0, 45, 110, 220, 360, 540, 760, 1020 and 1350 XP with three shared points a level (§4b).* Each level adds 8 % health and 4 % attack, a little extra attack for long words (up to +10 % per letter beyond the fourth at level 9), and **heals the hero fully** (v0.11.0). Until v0.12.0 each hero levelled alone at 0, 60, 140, 240, 360, 500, 660, 840 and 1050 XP with one point a level.
+- **Levels 1–9.** *Since v0.17.0 (balance E, §4c) every hero levels on their own (since v0.52.0, §4g, at a curve by Znanje; v0.51.0, §4f, and still on Knjižni molj: 0, 130, 340, 690, 1220, 1900, 2850, 4200 and 5900 XP; before at 0, 70, 180, 360, 640, 1000, 1500, 2200 and 3100), with **one point of their own** a level; v0.13.0–0.16.0 the party levelled together at 0, 45, 110, 220, 360, 540, 760, 1020 and 1350 XP with three shared points a level (§4b).* Each level adds 8 % health and 4 % attack, a little extra attack for long words (up to +10 % per letter beyond the fourth at level 9), and **heals the hero fully** (v0.11.0). Until v0.12.0 each hero levelled alone at 0, 60, 140, 240, 360, 500, 660, 840 and 1050 XP with one point a level.
 - **Skill trigger remains based on the hero's own letters in the submitted word**, not total word length: one, two or three of that hero's letters selects skill 1, 2 or 3. *Since v0.13.0 a reviewed hero fires every skill they know up to that number, each at its own rank (§4b); the rest of this bullet holds for heroes whose reviews are pending.* If the selected skill is not yet known, the strongest known skill below it is used, with +15 % power for every letter beyond the selected skill's threshold. Skill 1 is known from the start.
 - **Reviewed heroes — character-specific skill progression for testing:** skill 2 and skill 3 are learned in order, one skill point each. Every learned skill can then be upgraded through its documented ranks (rank 1 → 2 → 3): one skill point for rank 2, **two for rank 3** (Game Director, 22 Dec 2026). The rank values and effects come from that hero's reviewed character specification. **Do not apply the old generic `RANK_POW`, `RANK_DUR` or `SKILL_UPS` bonuses on top of those values** unless a character specification explicitly says so. The reviewed rank 1–3 definitions are the source of truth for what each skill does at each rank.
 - **Heroes whose character reviews are still pending:** they continue to gain levels and receive the normal health and attack increases above. Their existing attacks remain flat for now: no skill-point upgrades, rank scaling, or additional skill effects. Do not redesign or rebalance their existing attacks as part of this testing pass.
@@ -451,7 +452,8 @@ measured before the gods were evened, 30 Nov, with Učenjak ×0.88 and Knjižni 
 the difficulty rises with the full health of the whole party plus a flat number by region, and the enemies get their
 parts of it; stronger heroes still take bigger chunks, but no battle should be over in a word or two: at least five.
 
-**Built** (`foePool`, `battleScale`, `makeEnemy` in `src/game.js`; `balance.pool` in `data/world.json`):
+**Built** (`foePool`, `battleScale`, `makeEnemy` in `src/game.js`; `balance.pool` in `data/world.json`). *The rule stands; the
+numbers for Malček and Učenjak, and one XP curve for all, are superseded by §4g (28 Dec):*
 
 > health of all enemies of a battle = `party` × the party's full health + `flat[0]` + `flat[1]` × region (Ptuj 0 … Ljubljanica 8)
 
@@ -483,6 +485,43 @@ A Malček journey has about 56 minutes of battle (33 before).
 
 **OPEN — a guaranteed five words.** Health alone cannot promise it: a strong player's long words still end some early
 battles in three or four. A cap (one word takes at most a fifth of a battle's health) would. Not built.
+
+## 4g. Malček and Učenjak easier, harder hits on Učenjak (28 Dec 2026, v0.52.0)
+**Decided by the Game Director (27–28 Dec) — CONFIRMED:** Malček at least 40 % easier than in 0.51; Učenjak at least 20 %
+easier than Malček was in 0.51, with less enemy health than Malček but harder hits; Knjižni molj as it is. From his own
+Malček game: six to nine words took the first škrat only to half its health.
+
+**Built** (`balance.pool` and `balance.levels` in `data/world.json`; `lvXp` in `src/game.js`; the formula of §4f):
+
+| Znanje | party | flat | attack | levels at XP |
+| --- | --- | --- | --- | --- |
+| Malček | 0.5 (1.0) | 10 + 22 a region (34 + 38) | ×0.62 (0.68) | 80 / 210 / 430 / 755 / 1180 / 1770 / 2600 / 3660 |
+| Učenjak | 0.45 (1.05) | 9 + 16 a region (36 + 40) | ×0.9 (0.65) | 70 / 180 / 360 / 640 / 1000 / 1500 / 2200 / 3100 (as before 0.51) |
+| Knjižni molj | 1.2 | 36 + 50 a region | ×0.78 | 130 / 340 / 690 / 1220 / 1900 / 2850 / 4200 / 5900 |
+
+XP is damage dealt, so less enemy health needs a gentler curve. A saved journey keeps its levels. Bosses and gods are
+unchanged; the vile beside Povodni mož follow the pool.
+
+**Simulated**, the first five regions (Ptuj to Trnovski gozd), the three starters equally, one god fought and invited if
+beaten; 300 journeys a row. The player follows the testers' statistics of 6 Dec (two Učenjak journeys, 0.31.0): a word every
+6.8 s, mostly of three or four letters (`tools/sim/plan-first-five.json`). On that build it needs 5.5 words a battle (testers
+5.4) and loses 14 % of the party's health (testers 15 %).
+
+| | finished | health lost a battle | enemy health | seconds a battle | words a battle |
+| --- | --- | --- | --- | --- | --- |
+| Malček 0.51 → **now** | 98 → **100 %** | 14.5 → **7.1 %** | 205 → **102** | 95 → **56** | 9.3 → **6.4** |
+| Učenjak 0.51 → **now** | 74 → **92 %** | 15.2 → **9.1 %** | 213 → **84** | 101 → **49** | 9.3 → **5.9** |
+| Knjižni molj | 19 % | 22.1 % | 241 | 102 | 9.5 |
+
+- A slow player (a word every 10 s; 150 journeys): Malček 55 → 97 %, Učenjak 19 → 39 %.
+- Whole journeys (120): Malček 87 → 99 %, Učenjak 34 → 70 % ±8, Knjižni molj 6 % ±4.
+
+**OPEN**
+1. **Zeleni Jurij's first škrat** still takes about eight words (Krpan 7 → 3, Kurent 8 → 5–6): his first skill deals so little
+   that the zagovor wins the fight whatever the health. His kit needs its own review.
+2. **Učenjak to Knjižni molj is a steep step** (92 → 19 %). With the numbers Učenjak had in 0.51, Knjižni molj would be
+   finished 59 % of the time (150 journeys).
+3. At the testers' pace a Malček journey is almost never lost.
 
 ## 5. Roster — all playable
 | | Hero | Health | What they do | Moves (1 → 3 tiles) |

@@ -53,12 +53,13 @@ function loadSave() {
   // the level they have, starting it afresh on the new curve, and the pool is shared out among them, one by one.
   if (S.run.pxp != null || S.run.pts != null) {
     let pool = S.run.pts || 0;
-    s.heroes.forEach(st => { st.lvl = clamp(st.lvl || 1, 1, MAX_LV); st.xp = LV_XP[st.lvl - 1]; st.pts = st.pts || 0; });
+    s.heroes.forEach(st => { st.lvl = clamp(st.lvl || 1, 1, MAX_LV); st.xp = lvXp()[st.lvl - 1]; st.pts = st.pts || 0; });
     for (let i = 0; pool > 0 && i < 64; i++) { s.heroes[i % s.heroes.length].pts++; pool--; }
     delete S.run.pxp; delete S.run.plvl; delete S.run.pts;
   }
-  // a save from before 0.51.0 (a level took fewer XP): every hero keeps their level, from the start of it on the new curve
-  s.heroes.forEach(st => { st.xp = Math.max(st.xp || 0, LV_XP[clamp(st.lvl || 1, 1, MAX_LV) - 1]); });
+  // a save from another curve (before 0.51.0 a level took fewer XP; before 0.52.0 more on Malček and Učenjak): every hero
+  // keeps their level, their XP held between its start and the next one
+  s.heroes.forEach(st => { const X = lvXp(), l = clamp(st.lvl || 1, 1, MAX_LV); st.xp = Math.max(st.xp || 0, X[l - 1]); if (l < MAX_LV) st.xp = Math.min(st.xp, X[l] - 1); });
   HEROES.length = 0; s.party.forEach(id => HEROES.push(ROSTER[id]));
   S.heroes = s.heroes.map(st => ({ ...st, leveled: false })); S.lastHero = 0; S.meterBonus = 0;
   return true;

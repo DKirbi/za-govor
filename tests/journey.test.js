@@ -162,7 +162,7 @@ run(async () => {
   // a level brings a point; the well offers Veščine
   // balance E: every hero levels on their own, one point of their own a level
   const lv = await page.evaluate(() => { const Z = window.__ZG, st = Z.S.heroes[0], hp0 = st.hp;
-    Z.S.heroes.forEach(h => { h.lvl = 1; h.xp = 0; h.pts = 0; }); Z.gainXp(Z.LV_XP[2], 0);
+    Z.S.heroes.forEach(h => { h.lvl = 1; h.xp = 0; h.pts = 0; }); Z.gainXp(Z.lvXp()[2], 0);
     const out = { lvl: st.lvl, lvls: Z.S.heroes.map(h => h.lvl), pts: Z.S.heroes.map(h => h.pts), xp: st.xp, hp0, hp: st.hp, max: st.maxHp }; st.pts = 2; return out; });   // the rest of this walk spends two
   check(lv.lvl === 3 && lv.lvls.slice(1).every(l => l === 1) && lv.pts[0] === 2 && lv.pts.slice(1).every(p => p === 0), 'experience lifts only the hero who earned it; each new level brings that hero one point of their own', JSON.stringify(lv));
   check(lv.hp0 === 3 && lv.hp === lv.max, 'a new level heals the hero fully', JSON.stringify(lv));

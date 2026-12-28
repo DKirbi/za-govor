@@ -23,6 +23,9 @@
   const quiet = ['sfx', 'chorus', 'floatOn', 'actionNote', 'attackAnim', 'shakeEl', 'replay', 'fitScreen', 'fitSoon', 'cheerParty', 'renderLog', 'renderCoach', 'dartsVolley', 'layoutTravel', 'toast'];
   SIM.quiet = on => quiet.forEach(f => { if (typeof window[f] !== 'function') return; SIM['_' + f] = SIM['_' + f] || window[f]; window[f] = on ? () => {} : SIM['_' + f]; });
   SIM.quiet(true);
+  // pictures are never painted here: their data: addresses (up to hundreds of kB each) took 40 % of a journey's time
+  const setProp = CSSStyleDeclaration.prototype.setProperty;
+  CSSStyleDeclaration.prototype.setProperty = function (k, v, p) { if (typeof v !== 'string' || v.length < 400) setProp.call(this, k, v, p || ''); };
   window.staged = (info, fn) => fn();   // no scenes: only the rules (src/stage.js)
   // where the damage on enemies comes from: heroes' skills, burns and poison, or the rest (zagovor, gifts, the party's blow)
   const DMG = SIM.dmg = { hero: 0, burn: 0, other: 0 };
@@ -53,8 +56,11 @@
     chest: { win: 0.8, part: 0.1 },                 // else the lock jams
     rocks: { 4: 40, 3: 30, 2: 15, 1: 5, 0: 10 },     // rocks a rock-slide word breaks (0: no word in time)
     spikes: { 6: 25, 5: 25, 4: 25, 3: 15, 0: 10 },   // slots a word closes (0: no real word)
-    buy: ['ziva-voda', 'alatir', 'perunova-sekira', 'svarogovo-kladivo', 'mrtva-voda', 'ziva-voda', 'vesnin-venec', 'perunova-medica', 'triglavov-napoj', 'kresna-zerjavica'],
+    buy: ['ziva-voda', 'zeliscni-caj', 'arnikino-mazilo', 'alatir', 'perunova-sekira', 'svarogovo-kladivo', 'mrtva-voda', 'ziva-voda', 'vesnin-venec', 'perunova-medica', 'triglavov-napoj', 'kresna-zerjavica'],
     pray: true, join: true, maxT: 1500, recruit: false, pact: null,
+    until: null,      // index of the last region to play: the journey counts as won at its signpost (4 = Trnovski gozd)
+    shrines: null,    // [regions]: exactly one shrine on the journey, in one of these regions at random (its own gods)
+    remedy: 0.5,      // use a remedy (čaj, mazilo) on a hero below this share of health, on the road and in battle; 0: never
   };
 
   // ---------------------------------------------------------------- skill points: learn the next skill, then the lowest rank
@@ -108,9 +114,22 @@
     C.cur = { e: k, p: 0 };
     cwCheck();
   }
+  // remedies (0.22.0, in battle since 0.34.0): the most hurt hero below `remedy`; the ointment for wounds the tea would not cover
+  function useRemedies(o, J) {
+    const R = S.run; if (!R || !o.remedy) return;
+    for (let g = 0; g < 6; g++) {
+      const k = S.heroes.map((st, i) => i).filter(i => !S.heroes[i].down && S.heroes[i].hp > 0 && S.heroes[i].hp < S.heroes[i].maxHp * o.remedy)
+        .sort((a, b) => S.heroes[a].hp / S.heroes[a].maxHp - S.heroes[b].hp / S.heroes[b].maxHp)[0];
+      if (k == null) return;
+      const st = S.heroes[k], low = st.hp < st.maxHp * 0.3, ids = low ? ['arnikino-mazilo', 'zeliscni-caj'] : ['zeliscni-caj', 'arnikino-mazilo'];
+      const id = ids.find(x => R.bag[x] > 0); if (!id) return;
+      st.hp = Math.min(st.maxHp, st.hp + Math.round(st.maxHp * ITEMS[id].heal)); R.bag[id]--; J.remedies = (J.remedies || 0) + 1;
+    }
+  }
   function fight(stop, o, J, start) {
+    if (!start) useRemedies(o, J);
     if (start) start(); else stopBattle(stop);
-    const b = B, used = new Set(), dt = 0.1, R = S.run, ri = R.ri;
+    const b = B; b.party0 = HEROES.map(x => x.id).join(' '); const used = new Set(), dt = 0.1, R = S.run, ri = R.ri;
     const hp0 = S.partyHp, max0 = S.maxHp, n0 = HEROES.length;
     let next = o.pace * rndIn(0.6, 1.4), cwT = null, t = 0, words = 0, entries = 0;
     const foeHp = b.enemies.reduce((s, e) => s + e.maxHp, 0), maxAll = S.heroes.reduce((s, h) => s + h.maxHp, 0);
@@ -120,16 +139,16 @@
       battleTick(dt);
       if (S.screen !== 'battle' || !B || B.over) continue;
       if (B.cw) { if (cwT == null) cwT = o.pace * o.cw * rndIn(0.6, 1.4); cwT -= dt; if (cwT <= 0) { aim(o); solveEntry(); entries++; cwT = null; } continue; }
-      cwT = null;
+      cwT = null; useRemedies(o, J);
       if (B.meter >= METER_MAX) { aim(o); openFinisher(); continue; }
-      next -= dt; if (next <= 0) { if (playWord(o, used)) words++; next = o.pace * rndIn(0.6, 1.4); }
+      next -= dt; if (next <= 0) { if (!J.battles.length) J.first.push(+(B.enemies.reduce((s, e) => s + Math.max(0, e.hp), 0) / foeHp).toFixed(2)); if (playWord(o, used)) words++; next = o.pace * rndIn(0.6, 1.4); }
     }
     // let the result come (it waits on the game clock)
     for (let i = 0; i < 100 && S.screen === 'battle'; i++) runLater(dt);
     let win;
     if (S.screen === 'result') { win = !!b.won; S.resultEl.remove(); }
     else { win = false; J.stalls++; b.over = true; b.won = false; S.resultNode = b.node; showResult(false); S.resultEl.remove(); }
-    J.battles.push({ ri, kind: stop.kind, n: stop.enemies.length, heroes: n0, win, t: Math.round(t), words, entries, foeHp, maxAll,
+    J.battles.push({ ri, kind: stop.kind, foes: stop.enemies.join(' '), strong: stop.strong != null && stop.strong >= 0, party: b.party0, n: stop.enemies.length, heroes: n0, win, t: Math.round(t), words, entries, foeHp, maxAll,
       drain: max0 ? +((hp0 - (win ? S.partyHp : 0)) / max0).toFixed(3) : 0, hpStart: max0 ? +(hp0 / max0).toFixed(3) : 0 });
     J.snap = { lv: S.heroes.map(st => st.lvl), party: HEROES.map(x => x.id), sk: S.heroes.map(st => st.sk.join('')), gold: R.gold, relics: R.relics.slice() };
     afterResult(win);
@@ -197,8 +216,10 @@
     const starter = o.starter || pick(STARTERS);
     try { localStorage.removeItem('zg-zaveza'); } catch (e) { /* no storage */ }
     if (o.pact) setPactNext(o.pact === 'random' ? pick(GODS) : o.pact);   // this journey brings a pact's god and their rival (src/shrines.js)
-    newRun(starter); go('travel');
-    const J = { know: o.know, pace: o.pace, starter, won: false, lostAt: null, stalls: 0, battles: [], regions: [] };
+    newRun(starter);
+    if (o.shrines) { const i = pick(o.shrines), R0 = S.run; R0.shrines = { [i]: pick(SHRINE_GODS[WORLD.regions[i].id]) }; }   // before any shrine region is entered
+    go('travel');
+    const J = { know: o.know, pace: o.pace, starter, won: false, lostAt: null, stalls: 0, first: [],   /* first: the enemy's health share before each word of the first battle */ battles: [], regions: [] };
     DMG.hero = DMG.burn = DMG.other = 0;
     const last = WORLD.regions.length - 1;
     for (let guard = 0; guard < 400; guard++) {
@@ -224,6 +245,7 @@
       }
       if (!stop) {
         J.regions.push({ ri: R.ri, lv: S.heroes.map(st => st.lvl), xp: S.heroes.map(st => st.xp), sk: S.heroes.map(st => st.sk.join('')), party: HEROES.map(x => x.id), down: S.heroes.filter(st => st.down).length });
+        if (o.until != null && R.ri >= o.until) { J.won = true; break; }
         if (R.ri >= last) break;
         spendAll();   // the signpost (balance E); in balance D points are spent wherever
         enterRegion(R.ri + 1); go('travel'); continue;
