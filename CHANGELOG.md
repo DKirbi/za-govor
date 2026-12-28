@@ -50,6 +50,7 @@ Branch `feat/bigger-figures`, on top of 0.51.5 (0.52.0 is the easier Malček). G
 - **An arrow shows who you attack,** without the dashed frame and the word *izbran*.
 - **New: Nastavitve → Boj.** You choose the opponent (as before), or every word hits one at random. With chance there is no arrow.
 - **Fixed:** the health bar of someone at the back no longer covers whoever stands in front.
+- **Shrines on the road grow too,** so they still stand high above the heroes.
 - Sizes are tokens (`--figure-…` in `src/tokens.css`). New test: `tests/figures.test.js`.
 
 ## 0.51.5 — 28 Dec 2026 · zaprta alfa · Every colour has a name

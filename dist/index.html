@@ -7186,7 +7186,10 @@ function layoutTravel() {
   T.objs.forEach(o => {
     // Keep the plinth on the object baseline and reserve room for the name and god sign.
     if (o.monument) {
-      const size = Math.max(1, Math.min(S.mobile ? 96 : 192, W - anchor - 4, Ht - (S.mobile ? 70 : 78)));
+      // twice a hero, as far as the scene's height allows; on a phone it starts a little nearer to the party, to fit the width
+      const hero = T.scene.querySelector('.party .spr'), near = S.mobile ? 36 : 0;
+      const size = Math.max(1, Math.min(2 * (hero ? hero.offsetHeight : S.mobile ? 48 : 96), W - anchor + near - 4, Ht - (S.mobile ? 66 : 74)));
+      o.el.style.marginLeft = -near + 'px';
       o.monument.style.setProperty('--px', size / 48 + 'px');
     }
     // the oversized Lintvern: at his stop his cut side lies on the scene's right edge
