@@ -3180,7 +3180,8 @@ body.mobile .meet .dk-go { display: none; }   /* a swipe and the small cards go 
   "chance": { "chest": { "malcek": 0.6, "ucenjak": 0.45, "molj": 0.3 }, "traps": [ "trap", "darts" ], "firstChest": true, "well": { "malcek": 0.75, "ucenjak": 0.55, "molj": 0.4 } },
   "checkpoints": { "malcek": [ "peca", "gozd", "predjama" ], "ucenjak": [ "triglav", "piran" ], "molj": [ "gozd" ] },
   "balanceNote": "Balance E (20 Nov 2026), retuned for a party of three on 29 Nov 2026 (v0.27.0), from the road simulations of the real game (tools/sim, docs/progression-design.md §4c and §4e): soft first regions, a road that rises gently from Trnovski gozd to Ljubljansko barje, and the bosses untouched, so that a Malček player at a word every 10 s wins about half of the journeys. pool (Game Director, 23 Dec 2026, v0.51.0, §4f): the health all enemies of a battle have together, by Znanje: party × the full health of the whole party + flat[0] + flat[1] × the region (0 for Ptuj); each enemy gets its part by its own health in ENEMIES. pool.atk: a factor on their attack, since battles last longer. helpers: the share of the pool the vile beside Povodni mož have together. Bosses, gods and the Lintvern's wyverns keep their own numbers. atk: enemy attack by region, in travel order. thirdFrom: from this region on a battle has a third enemy once the party has three or more heroes. single: at most one of these in one battle. strong: from this region on, in this share of battles one enemy is strong (Silni …, Silna …), with more health and harder hits. steep: by Znanje, how much more health the Lintvern's wyverns and how much faster attacks all enemies but the bosses have by the last region, growing region by region. A region's `sizes` fixes how many enemies its battles have, in order. A lost battle at Ptuj never ends the journey. escort (Ljubljanica, Game Director 20 Nov 2026): in the boss battle the vile beside Povodni mož hit weaker (atk ×) and every third move (pattern) heal him for `heal` of his health while they and he stand.",
-  "balance": { "pool": { "malcek": { "party": 1.0, "flat": [ 34, 38 ], "atk": 0.68 }, "ucenjak": { "party": 1.05, "flat": [ 36, 40 ], "atk": 0.65 }, "molj": { "party": 1.2, "flat": [ 36, 50 ], "atk": 0.78 }, "helpers": 0.42 },
+  "balance": { "pool": { "malcek": { "party": 0.5, "flat": [ 10, 22 ], "atk": 0.62 }, "ucenjak": { "party": 0.45, "flat": [ 9, 16 ], "atk": 0.9 }, "molj": { "party": 1.2, "flat": [ 36, 50 ], "atk": 0.78 }, "helpers": 0.42 },
+    "levels": { "malcek": [ 0, 80, 210, 430, 755, 1180, 1770, 2600, 3660 ], "ucenjak": [ 0, 70, 180, 360, 640, 1000, 1500, 2200, 3100 ], "molj": [ 0, 130, 340, 690, 1220, 1900, 2850, 4200, 5900 ] },
     "atk": [ 0.8, 0.7, 0.95, 1.15, 1.15, 1.25, 1.4, 1.6, 2.0, 2.0 ], "thirdFrom": "bled", "single": [ "pesjan" ],
     "strong": { "from": "gozd", "chance": 0.4, "hp": 1.6, "atk": 1.25 }, "steep": { "malcek": [ 0, 0 ], "ucenjak": [ 0, 0 ], "molj": [ 0.35, 0.18 ] } },
   "viaNote": "A region's `via` finishes the line under the travel scene, Na poti … (Game Director, 8 Dec 2026: the road's deck says where the party is going): a preposition and the place in its case, Slovene. PROPOSED wording, waiting for the Game Director's review.",
@@ -3961,6 +3962,9 @@ const HERO_HP = { krpan: 36, jurij: 26, kurent: 30, matjaz: 34, kresnik: 28, era
 // at a region's end (screen "Veščine", src/skills.js), and the skills are only shown there.
 // Curve from the road simulations of 20 Nov (docs/progression-design.md §4c; the simulator: tools/sim/).
 const MAX_LV = 9, LV_XP = [0, 130, 340, 690, 1220, 1900, 2850, 4200, 5900], PTS_PER_LV = 1;
+// XP is damage dealt, so where enemies have less health a level takes fewer XP: the curve of a journey goes by Znanje
+// (28 Dec 2026; data/world.json → balance.levels). LV_XP is the one outside a journey, the same as Knjižni molj's.
+const lvXp = () => (S.run && (WORLD.balance.levels || {})[S.know]) || LV_XP;
 const lvHp = lvl => 1 + 0.08 * (lvl - 1), lvAtk = lvl => 1 + 0.04 * (lvl - 1), lvLong = lvl => 0.0125 * (lvl - 1);
 // reviewed heroes (src/progression.js): Ajdovska deklica gains a little more health per level (TEST: +10 % for +8 %),
 // Kurent never less than +1 a level
@@ -3969,7 +3973,7 @@ const baseHpAt = (id, lvl) => { const b = HERO_HP[id] || 28; return Math.max(b *
 const levelFor = xp => { let l = 1; while (l < MAX_LV && xp >= LV_XP[l]) l++; return l; };
 const heroMaxHp = (id, lvl) => Math.round(baseHpAt(id, lvl) * (has('alatir') ? 1.2 : 1));
 // sk[t]: 0 = skill t+1 not learned yet, 1–3 = its stopnja (rank)
-const heroState = (id, lvl = 1) => ({ id, hp: heroMaxHp(id, lvl), maxHp: heroMaxHp(id, lvl), lvl, xp: LV_XP[lvl - 1], pts: 0, sk: [1, 0, 0], down: false, leveled: false });
+const heroState = (id, lvl = 1) => ({ id, hp: heroMaxHp(id, lvl), maxHp: heroMaxHp(id, lvl), lvl, xp: lvXp()[lvl - 1], pts: 0, sk: [1, 0, 0], down: false, leveled: false });
 // a hero's own unspent skill points on a journey, and whether hero `st` can spend one (a skill to learn or raise)
 const heroPts = st => (S.run && st && st.pts) || 0;
 const canGrow = st => !!(S.run && st && heroPts(st) > 0 && st.sk.some((r, i) => r ? r < MAX_RANK && heroPts(st) >= rankCost(r + 1) : i === 0 || st.sk[i - 1] > 0));
@@ -4076,7 +4080,7 @@ function setLook(v) { LOOK = v === 'svetlo' ? 'svetlo' : 'temno'; try { localSto
 applyLook();
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.51.5", "stage": "zaprta alfa", "commit": ""};
+const BUILD = {"version": "0.52.3", "stage": "zaprta alfa", "commit": ""};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
@@ -4298,7 +4302,7 @@ function renderHeroMoment(arg) {
     top: [arg.crumb ? crumb(arg.crumb, () => arg.next()) : null,
       h('div', { class: 'hm-name' }, h('div', { class: 'kind' }, HM_KIND[kind]), h('h2', {}, ch.name, h('small', {}, ch.sub)),
         hs ? h('div', { class: 'hstat' }, hs.down ? 'Obležal. Obudi ga junak z zdravilno močjo, mrtva voda ali premagan bog; vodnjak ne.' : [`Raven ${hs.lvl} · zdravje ${hs.hp}/${hs.maxHp}`, hs.leveled ? h('b', {}, ' · nova raven: polno zdravje!') : null,
-          hs.lvl < MAX_LV ? ` · do naslednje ravni še ${LV_XP[hs.lvl] - hs.xp} XP` : ' · najvišja raven']) : null),
+          hs.lvl < MAX_LV ? ` · do naslednje ravni še ${lvXp()[hs.lvl] - hs.xp} XP` : ' · najvišja raven']) : null),
       arg.ids.length > 1 ? h('div', { class: 'hm-tabs' }, arg.ids.map((hid, k) => { const c2 = CHARS.find(c => c.id === hid);
         return h('button', { class: 'btn small' + (k === arg.sel ? ' on' : ''), style: { '--c': c2.c }, 'aria-pressed': k === arg.sel ? 'true' : 'false', onclick: () => { arg.sel = k; mountShell(); renderHeroMoment(arg); } }, h('i', { style: { 'background-image': `url(${SPRITES[hid]})` } }), h('span', {}, c2.name)); })) : null, mob ? null : notes],
     // what this moment means (unlocked, room in the party, a freed god) comes first, before the pictures
@@ -4376,8 +4380,7 @@ const OWN_SHARE = [0, 0.3, 0.46, 0.56, 0.62];   // share of coloured tiles by pa
 // has more health and attack.
 // How much health the enemies of a journey's battle have together (Game Director, 23 Dec 2026): a share of the party's
 // full health (every hero's, the fallen too) and a flat number that grows with the region; each enemy gets its part by
-// its kind (a škrat less than a volkodlak). So the road follows the party that walks it, and a battle takes at least
-// about five words (data/world.json → balance.pool, by Znanje; tuned with tools/sim). Bosses and gods keep their own
+// its kind (a škrat less than a volkodlak). So the road follows the party that walks it (data/world.json → balance.pool, by Znanje; tuned with tools/sim). Bosses and gods keep their own
 // health; the helpers beside a boss share `helpers` of the pool. Alatir's extra health does not make enemies tougher.
 const partyFull = () => S.heroes.reduce((a, st) => a + Math.round(baseHpAt(st.id, st.lvl)), 0);
 function foePool() {
@@ -5407,7 +5410,7 @@ function gainXp(n, k, each, noStat) {   // k = hero index; without it the XP is 
 function addXp(i, n) {
   const st = S.heroes[i]; if (!st || n <= 0) return;
   st.xp = (st.xp || 0) + n;
-  while (st.lvl < MAX_LV && st.xp >= LV_XP[st.lvl]) {
+  while (st.lvl < MAX_LV && st.xp >= lvXp()[st.lvl]) {
     st.lvl++; st.leveled = true; st.pts = (st.pts || 0) + PTS_PER_LV;
     // a new level heals fully (16 Nov 2026): more health, and all of it
     const mh = heroMaxHp(HEROES[i].id, st.lvl); st.maxHp = mh; if (!st.down) st.hp = mh;
@@ -9720,7 +9723,7 @@ const NOW_TEXT = {
 const rankText = (id, t, r) => RANK_TEXT[id][t - 1](RK[id][t - 1], r);
 
 // ============================================================ skills: what each one does, stopnje, the Veščine screen
-// Levels and points are in src/game.js (MAX_LV, LV_XP, heroState, firedTier, RANK_POW, RANK_DUR). Here:
+// Levels and points are in src/game.js (MAX_LV, lvXp, heroState, firedTier, RANK_POW, RANK_DUR). Here:
 // - SKILL_TEXT: what each of a hero's three skills always does (skill 1, 2, 3 = a word with 1, 2, 3 of their letters)
 // - SKILL_UPS: the extra effect a skill gains at stopnja 2 and at stopnja 3 (a point each)
 // - skillPanel(): the list of skills with their stopnje, used by the hero screens (read only) and by Veščine
@@ -9781,7 +9784,7 @@ const zaTocke = n => n === 1 ? '1 točko' : `${n} točki`;
 const partyPoints = () => poolPts();
 const TOCKE = ['točka', 'točki', 'točke', 'točk'];   // nForm (src/progression.js): 1 točka, 2 točki, 3 točke, 0 or 5 točk
 // XP still needed for the next level (and its skill point); null at the top level
-const xpToNext = st => st && st.lvl < MAX_LV ? LV_XP[st.lvl] - st.xp : null;
+const xpToNext = st => st && st.lvl < MAX_LV ? lvXp()[st.lvl] - st.xp : null;
 
 // what stopnja r adds to a skill of a hero without a reviewed kit: only the change (Game Director, 20 Nov 2026)
 const upsUntil = (id, t, r) => SKILL_UPS[id][t - 1].split(' ').slice(0, r - 1);
@@ -10380,12 +10383,13 @@ function loadSave() {
   // the level they have, starting it afresh on the new curve, and the pool is shared out among them, one by one.
   if (S.run.pxp != null || S.run.pts != null) {
     let pool = S.run.pts || 0;
-    s.heroes.forEach(st => { st.lvl = clamp(st.lvl || 1, 1, MAX_LV); st.xp = LV_XP[st.lvl - 1]; st.pts = st.pts || 0; });
+    s.heroes.forEach(st => { st.lvl = clamp(st.lvl || 1, 1, MAX_LV); st.xp = lvXp()[st.lvl - 1]; st.pts = st.pts || 0; });
     for (let i = 0; pool > 0 && i < 64; i++) { s.heroes[i % s.heroes.length].pts++; pool--; }
     delete S.run.pxp; delete S.run.plvl; delete S.run.pts;
   }
-  // a save from before 0.51.0 (a level took fewer XP): every hero keeps their level, from the start of it on the new curve
-  s.heroes.forEach(st => { st.xp = Math.max(st.xp || 0, LV_XP[clamp(st.lvl || 1, 1, MAX_LV) - 1]); });
+  // a save from another curve (before 0.51.0 a level took fewer XP; before 0.52.0 more on Malček and Učenjak): every hero
+  // keeps their level, their XP held between its start and the next one
+  s.heroes.forEach(st => { const X = lvXp(), l = clamp(st.lvl || 1, 1, MAX_LV); st.xp = Math.max(st.xp || 0, X[l - 1]); if (l < MAX_LV) st.xp = Math.min(st.xp, X[l] - 1); });
   HEROES.length = 0; s.party.forEach(id => HEROES.push(ROSTER[id]));
   S.heroes = s.heroes.map(st => ({ ...st, leveled: false })); S.lastHero = 0; S.meterBonus = 0;
   return true;
@@ -11094,7 +11098,7 @@ function heroStats(id, st) {
   const inRun = !!(S.run && st && st.sk);
   if (!inRun) return [stat('Zdravje', 'heart', HERO_HP[id] || 28), stat('Vloga', null, roleName(id, heroF(id)))];
   return [stat('Raven', 'crown', st.lvl), stat('Zdravje', 'heart', st.down ? 'obležal' : `${st.hp}/${st.maxHp}`), stat('Napad', 'swords', `+${Math.round((lvAtk(st.lvl) - 1) * 100)} %`),
-    stat('Izkušnje', 'star', st.lvl < MAX_LV ? `${st.xp}/${LV_XP[st.lvl]}` : st.xp)];
+    stat('Izkušnje', 'star', st.lvl < MAX_LV ? `${st.xp}/${lvXp()[st.lvl]}` : st.xp)];
 }
 const storyFace = (icon, kind, name, body, id) => h('div', { class: 'dk-f dk-story' }, h('div', { class: 'dk-text' }, icon, kind ? dkOrn(kind) : null, dkTitle(name), body,
   !id ? null : id === 'krpan' ? dkUse('sign', 'dk-auto') : h('div', { class: 'dk-auto signed', style: { '--fs': Math.min(9, 115 / CHARS.find(c => c.id === id).name.length).toFixed(2) + 'cqw' } }, CHARS.find(c => c.id === id).name)), dkCorners());
@@ -13028,7 +13032,7 @@ function frame(t) {
 requestAnimationFrame(frame);
 
 // test hook for automated checks (harmless in play)
-window.__ZG = { setLook, toast, stageScale, Stage, staged, openFoeCard, openItemCard, itemFound, COLL, folkArt: () => ({ SPRITES, ICONS, ART, fxUrl, pxUrl }), ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, hasSign, openSignCard, rankCost, openHeroCard, openAchCard, achToast, ENC, encHero, achSign, heroDeck, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
+window.__ZG = { lvXp, setLook, toast, stageScale, Stage, staged, openFoeCard, openItemCard, itemFound, COLL, folkArt: () => ({ SPRITES, ICONS, ART, fxUrl, pxUrl }), ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, hasSign, openSignCard, rankCost, openHeroCard, openAchCard, achToast, ENC, encHero, achSign, heroDeck, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
 go('title');
 // The loading screen (#zgload, src/loader.css) has covered the page since its first bytes; the first screen is drawn,
 // so it goes. If it was shown, it fades out; from the browser's cache it has not appeared yet and simply goes.

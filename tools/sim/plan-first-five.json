@@ -1,0 +1,11 @@
+[
+  {"name": "malcek-krpan", "know": "malcek", "pace": 6.8, "n": 100, "bot": {"starter": "krpan", "until": 4, "shrines": [1, 2, 3, 4], "recruit": true, "lens": {"3": 30, "4": 60, "5": 7, "6": 3}}},
+  {"name": "malcek-jurij", "know": "malcek", "pace": 6.8, "n": 100, "bot": {"starter": "jurij", "until": 4, "shrines": [1, 2, 3, 4], "recruit": true, "lens": {"3": 30, "4": 60, "5": 7, "6": 3}}},
+  {"name": "malcek-kurent", "know": "malcek", "pace": 6.8, "n": 100, "bot": {"starter": "kurent", "until": 4, "shrines": [1, 2, 3, 4], "recruit": true, "lens": {"3": 30, "4": 60, "5": 7, "6": 3}}},
+  {"name": "ucenjak-krpan", "know": "ucenjak", "pace": 6.8, "n": 100, "bot": {"starter": "krpan", "until": 4, "shrines": [1, 2, 3, 4], "recruit": true, "lens": {"3": 30, "4": 60, "5": 7, "6": 3}}},
+  {"name": "ucenjak-jurij", "know": "ucenjak", "pace": 6.8, "n": 100, "bot": {"starter": "jurij", "until": 4, "shrines": [1, 2, 3, 4], "recruit": true, "lens": {"3": 30, "4": 60, "5": 7, "6": 3}}},
+  {"name": "ucenjak-kurent", "know": "ucenjak", "pace": 6.8, "n": 100, "bot": {"starter": "kurent", "until": 4, "shrines": [1, 2, 3, 4], "recruit": true, "lens": {"3": 30, "4": 60, "5": 7, "6": 3}}},
+  {"name": "molj-krpan", "know": "molj", "pace": 6.8, "n": 100, "bot": {"starter": "krpan", "until": 4, "shrines": [1, 2, 3, 4], "recruit": true, "lens": {"3": 30, "4": 60, "5": 7, "6": 3}}},
+  {"name": "molj-jurij", "know": "molj", "pace": 6.8, "n": 100, "bot": {"starter": "jurij", "until": 4, "shrines": [1, 2, 3, 4], "recruit": true, "lens": {"3": 30, "4": 60, "5": 7, "6": 3}}},
+  {"name": "molj-kurent", "know": "molj", "pace": 6.8, "n": 100, "bot": {"starter": "kurent", "until": 4, "shrines": [1, 2, 3, 4], "recruit": true, "lens": {"3": 30, "4": 60, "5": 7, "6": 3}}}
+]
