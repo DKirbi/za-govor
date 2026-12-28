@@ -1,6 +1,6 @@
 
 // ============================================================ skills: what each one does, stopnje, the Veščine screen
-// Levels and points are in src/game.js (MAX_LV, LV_XP, heroState, firedTier, RANK_POW, RANK_DUR). Here:
+// Levels and points are in src/game.js (MAX_LV, lvXp, heroState, firedTier, RANK_POW, RANK_DUR). Here:
 // - SKILL_TEXT: what each of a hero's three skills always does (skill 1, 2, 3 = a word with 1, 2, 3 of their letters)
 // - SKILL_UPS: the extra effect a skill gains at stopnja 2 and at stopnja 3 (a point each)
 // - skillPanel(): the list of skills with their stopnje, used by the hero screens (read only) and by Veščine
@@ -61,7 +61,7 @@ const zaTocke = n => n === 1 ? '1 točko' : `${n} točki`;
 const partyPoints = () => poolPts();
 const TOCKE = ['točka', 'točki', 'točke', 'točk'];   // nForm (src/progression.js): 1 točka, 2 točki, 3 točke, 0 or 5 točk
 // XP still needed for the next level (and its skill point); null at the top level
-const xpToNext = st => st && st.lvl < MAX_LV ? LV_XP[st.lvl] - st.xp : null;
+const xpToNext = st => st && st.lvl < MAX_LV ? lvXp()[st.lvl] - st.xp : null;
 
 // what stopnja r adds to a skill of a hero without a reviewed kit: only the change (Game Director, 20 Nov 2026)
 const upsUntil = (id, t, r) => SKILL_UPS[id][t - 1].split(' ').slice(0, r - 1);
