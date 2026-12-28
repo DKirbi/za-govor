@@ -77,17 +77,12 @@ body:not(.mobile) .title.ending { margin-top: 6px; }
 .hero.asleep { filter: grayscale(1) brightness(.75); }
 .foe { --c: var(--foe); cursor: pointer; box-shadow: 0 0 calc(var(--glow, 0) * 26px) calc(var(--glow, 0) * 4px) color-mix(in srgb, var(--scene-foe-glow) calc((var(--glow, 0) * .75) * 100%), transparent); }
 .foe.boss { --c: var(--foe-boss); }
-.foe.target { outline: 2px dashed var(--gold); outline-offset: 4px; }
 .foe.windup { animation: windup .4s ease-in-out infinite alternate; }
 .foe.dead { opacity: .18; filter: grayscale(1); cursor: default; outline: none; box-shadow: none; animation: none; }
 .foe.stunned { filter: saturate(.3); }
 .foewrap { display: grid; justify-items: center; gap: var(--space-4); position: relative; }
-.foewrap .tg { position: absolute; top: -38px; color: var(--gold-ink); font-size: calc(11px * var(--text)); font-weight: var(--weight-700); }
 .hpbar { width: 100%; min-width: 64px; height: 7px; background: var(--track-health); border-radius: var(--radius-xs); overflow: hidden; border: var(--line-thin) solid color-mix(in srgb, var(--shadow) 40%, transparent); }
 .hpbar i { display: block; height: 100%; background: var(--danger); transition: width calc(.25s * var(--motion)); }
-.pips { display: flex; gap: calc(3px * var(--density)); height: 8px; }
-.pips i { width: 7px; height: 7px; border-radius: 50%; background: var(--scene-pips); }
-.pips i.on { background: var(--danger); }
 .partyhp { position: absolute; left: 22px; bottom: 14px; width: 324px; display: grid; grid-template-columns: 1fr auto; gap: var(--space-8); align-items: center; font-size: calc(12px * var(--text)); color: var(--dim); }
 .partyhp .hpbar i { background: var(--good); }
 .partyhp .sh { color: var(--scene-shield-ink); }
@@ -308,7 +303,6 @@ body.mobile .hero { width: 50px; height: 50px; font-size: calc(10.5px * var(--te
 body.mobile .enemies { right: 8px; gap: var(--space-8); bottom: 40px; }
 body.mobile .actor { font-size: calc(10.5px * var(--text)); }
 body.mobile .partyhp { left: 8px; width: 218px; bottom: 12px; font-size: calc(11px * var(--text)); }
-body.mobile .foewrap .tg { top: -34px; }
 body.mobile .wordbar { grid-template-columns: 1fr; padding: calc(8px * var(--density)) calc(10px * var(--density)); min-height: 0; }
 body.mobile .word .lt { width: 26px; height: 30px; font-size: calc(17px * var(--text)); }
 body.mobile .chips { justify-content: flex-start; }
@@ -526,15 +520,11 @@ body.mobile .spirit::before { width: 150px; height: 150px; margin-left: -75px; }
 
 /* ---------- Per-hero health, levels, fallen heroes ---------- */
 .herowrap { display: grid; justify-items: center; gap: calc(3px * var(--density)); position: relative; }
-.herowrap .hpbar { min-width: 0; width: 100%; height: 6px; }
 .herowrap .hpbar i { background: var(--good); }
 .herowrap .hpbar.low i { background: var(--gold); } .herowrap .hpbar.crit i { background: var(--danger); }
-/* the diamond under a hero in battle: the colour of their letters (ownC), so it is plain whose letters are whose */
-.owndia { display: inline-block; width: 8px; height: 8px; margin: 0 5px 0 2px; vertical-align: 1px; transform: rotate(45deg); background: var(--c);
+/* the diamond over a hero in battle: the colour of their letters (ownC), so it is plain whose letters are whose */
+.owndia { display: block; width: var(--dia); height: var(--dia); margin: 2px; transform: rotate(45deg); background: var(--c);
   box-shadow: 0 0 0 1.5px var(--scene-diamond-edge), 0 0 6px color-mix(in srgb, var(--c) 60%, transparent); }
-.herowrap .hpnum { display: flex; gap: var(--space-4); align-items: center; white-space: nowrap; }
-.herowrap .lv { color: var(--gold-ink); font-size: calc(7px * var(--text)); letter-spacing: 1px; }
-.herowrap .lv u { text-decoration: none; opacity: .28; }
 .hero.spr.down .sp { animation: none !important; transform: translateY(20%) rotate(-90deg); filter: grayscale(1) brightness(.62); background-position: 0 0; }
 .hero.spr.down::before { opacity: .25; }
 .herowrap.isdown .hpnum { opacity: .55; }
@@ -546,7 +536,6 @@ body.mobile .spirit::before { width: 150px; height: 150px; margin-left: -75px; }
 .hm .hstat { font-size: calc(13px * var(--text)); color: var(--dim); margin-top: 4px; } .hm .hstat b { color: var(--gold-ink); }
 @media (max-width: 760px) { .spirit.grand { height: 250px; } .spirit.grand .hero.spr { --px: 4px; } }
 body.mobile .spirit.grand { height: 250px; } body.mobile .spirit.grand .hero.spr { --px: 4px; }
-body.mobile .herowrap .hpnum { font-size: calc(9px * var(--text)); gap: var(--space-2); } body.mobile .party { gap: var(--space-8); }
 
 /* knowledge levels: three choice cards, revealed crossword letters */
 .choices.three { grid-template-columns: repeat(3, 1fr); }
@@ -617,7 +606,7 @@ body.mobile .wordbar .chips { min-height: 24px; }
 .foename { font-size: calc(11px * var(--text)); color: var(--dim); font-weight: var(--weight-600); white-space: nowrap; }
 /* HP numbers, rank tags and enemy names sit on the background art itself: a 1 px dark outline keeps them readable on
    snow, sky and water alike (the same classes on the dark panels outside the scene need none) */
-.scene .hpnum, .scene .foename { --ol: var(--scene-outline);
+.scene .hpnum, .scene .foename, .battle .scene .actor > .st > span { --ol: var(--scene-outline);
   text-shadow: 1px 0 var(--ol), -1px 0 var(--ol), 0 1px var(--ol), 0 -1px var(--ol), 1px 1px var(--ol), -1px 1px var(--ol), 1px -1px var(--ol), -1px -1px var(--ol), 0 0 3px color-mix(in srgb, var(--shadow) 60%, transparent); }
 
 .travelwrap { display: grid; gap: var(--space-10); }
@@ -730,7 +719,7 @@ body.mobile .pickinfo .spirit .hero.spr { --px: 3px; }
 @supports (container-type: inline-size) { .pickinfo .spirit { container-type: inline-size; }
   body.mobile .pickinfo .spirit .hero.spr { --px: min(3px, calc(100cqw / var(--art, 48))); } } body.mobile .pickinfo .spirit::before { width: 130px; height: 130px; margin-left: -65px; }
 body.mobile .pdet { gap: var(--space-8); } body.mobile .pdet h2 { font-size: calc(20px * var(--text)); } body.mobile .pchip { font-size: calc(12.5px * var(--text)); padding: calc(3px * var(--density)) calc(8px * var(--density)); } body.mobile .pfx li { font-size: calc(13.5px * var(--text)); }
-body.mobile .gitems { grid-template-columns: 1fr; } body.mobile .foename { font-size: calc(9px * var(--text)); }
+body.mobile .gitems { grid-template-columns: 1fr; }
 body.mobile .regdots i { width: 7px; height: 7px; }
 @media (prefers-reduced-motion: reduce) { .obj.spr.npc .sp { animation: none; } }
 .rock { background-color: transparent; border-color: transparent; background-size: 100% 100%; background-repeat: no-repeat; image-rendering: pixelated; text-shadow: 0 1px 3px var(--shadow), 0 0 2px var(--shadow); }
@@ -1400,7 +1389,6 @@ body.mobile .report .rp-close { min-height: calc(44px * var(--control)); }
 /* a foreground layer stands in front of the heroes and enemies, never in front of the battle UI */
 .scene.pbg > .pbg-l.front { z-index: 1; }
 .scene.pbg > .partyhp, .scene.pbg > .floats { z-index: 2; }
-.scene.pbg .foewrap > :not(.spr) { position: relative; z-index: 2; }   /* an enemy's name, health and pips stay over a front layer */
 .scene.travel.pbg > .pbg-l.front { z-index: 3; }
 /* near trees the party walks past (`passing`, Triglav): only on the road, never over a battle or the gallery; while the
    party stands (a stop, a prompt) they fade back, so they never hide anyone during a choice */
@@ -1585,7 +1573,7 @@ body .ending .endhero .hero.spr { --px: min(4px, calc(92cqw / var(--art, 48))); 
 .endbtns .btn { justify-content: center; min-height: calc(50px * var(--control)); font-size: calc(17px * var(--text)); font-weight: var(--weight-800); }
 
 /* bosses: one segment per health bar, a mark where the next event starts; the event's strip over the wheel (28 Nov 2026) */
-.hpbar.bossbar { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: var(--space-2); background: none; overflow: visible; }
+.hpbar.bossbar { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: var(--space-2); background: none; overflow: visible; }
 .hpbar.bossbar .seg { position: relative; height: 100%; background: var(--boss-seg-bg); border-radius: calc(2px * var(--round)); overflow: visible; }
 .hpbar.bossbar .seg i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--boss-seg-bg-2), var(--boss-seg-bg-3)); border-radius: calc(2px * var(--round)); }
 .hpbar.bossbar .seg.gone { opacity: .35; }
@@ -1604,7 +1592,6 @@ body.mobile .actor.foe .gring { width: 34px; height: 34px; }
 .gring .pg { fill: none; stroke: var(--boss-progress-stroke); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset calc(.25s * var(--motion)) linear; filter: drop-shadow(0 0 2px var(--boss-progress-glow)); }
 .gring b { position: relative; font-size: calc(14px * var(--text)); font-weight: var(--weight-800); line-height: 1; color: var(--boss-ring-ink); font-variant-numeric: tabular-nums; }
 body.mobile .gring b { font-size: calc(12px * var(--text)); }
-.foewrap:has(.gathering) .tg { visibility: hidden; }   /* the ring sits where ▼ izbran would */
 .hpbar.bossbar .seg.open i { background: repeating-linear-gradient(135deg, var(--boss-open-bg) 0 3px, var(--boss-open-bg-2) 3px 6px); box-shadow: 0 0 6px var(--boss-open-edge); }
 .hpbar.bossbar .evmark.live { width: 4px; margin-left: -2px; top: -5px; bottom: -5px; background: var(--boss-live-bg); box-shadow: 0 0 6px 2px var(--gold); }
 @media (prefers-reduced-motion: reduce) { .foe.spr.gathering { animation: none; } }
@@ -1802,29 +1789,93 @@ body.mobile .stage.says > .shrine-art { height: clamp(230px, 36dvh, 280px); }
 .bt-dots i.on { background: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .belt-toasts .note.bt, .belt-toasts .note.bt.out { transform: none; } }
 
-/* ============================================================ formation: three on a side in two columns with depth
-   (renderParty, renderEnemies; Game Director, 6 Dec 2026). --w is the step between columns, --r how much higher the far
-   row stands; the box is sized so the scene keeps its place. Figures overlap by depth (the near one in front); every
-   name and health bar stays over every figure. */
-/* the far row rises less in a short scene (the phone's scene gives way to the word bar), so no head is cut off */
-.battle > .scene { container-type: size; }
-.battle .scene .form3 { --r: clamp(30px, calc(100cqh - 214px), 70px); display: block; width: calc(var(--w) * var(--fx) + var(--bw)); height: calc(var(--r) + var(--bh)); }
-.battle .scene .party.form3 { --w: 100px; --fx: 1.65; --bw: 96px; --bh: 130px; }
-.battle .scene .enemies.form3 { --w: 104px; --fx: 1.8; --bw: 100px; --bh: 150px; }
-.battle .scene .form3 > * { position: absolute; bottom: calc(var(--r) * var(--y)); }
-.battle .scene .party.form3 > * { left: calc(var(--w) * var(--x)); }
-.battle .scene .enemies.form3 > * { right: calc(var(--w) * var(--x)); }
-.form3 > .slot-fn { --x: var(--fx); --y: 0; --z: 3; } .form3 > .slot-ff { --x: 1; --y: 1; --z: 1; } .form3 > .slot-bm { --x: 0; --y: .5; --z: 2; }
+/* ============================================================ figures in a fight (renderParty, renderEnemies)
+   Bigger figures, scattered on both sides (Game Director, 28 Dec 2026, from an A/B test). Over a hero: the diamond in the
+   colour of their letters. Over an opponent: the dots that count down to its attack and, over the chosen one, an arrow.
+   At everyone's feet: a short, thick health bar with the number inside, and an opponent's name. Sizes are tokens
+   (--figure-…); --fpx is the size of one art pixel, held down in a low scene so that no head is cut off. */
+.battle > .scene { container-type: size;
+  --base: 2px; --kh: var(--figure-hero); --kf: var(--figure-foe); --edge: var(--figure-edge); --barw: var(--figure-bar); --barh: var(--figure-bar-height); --num: var(--figure-number); --dia: var(--figure-diamond);
+  --dot: var(--figure-dot); --arrow: var(--figure-arrow); 
+  --foot: clamp(14px, 14cqh, 44px); --stack: 70px; --rmin: 16px; --rmax: 64px; --room: calc(var(--foot) + var(--stack) + var(--rmin)); }   /* foot: what is free under the front row, stack: name, bar, dots and arrow */
+body.mobile .battle > .scene {
+  --base: 1px; --kh: var(--figure-hero-phone); --kf: var(--figure-foe-phone); --edge: var(--figure-edge-phone); --barw: var(--figure-bar-phone); --barh: var(--figure-bar-height-phone); --num: var(--figure-number-phone); --dia: var(--figure-diamond-phone);
+  --dot: var(--figure-dot-phone); --arrow: var(--figure-arrow-phone); 
+  --foot: clamp(10px, 10cqh, 26px); --stack: 61px; --rmin: 12px; --rmax: 44px; }
+.battle .scene .party { --k: var(--kh); left: var(--edge); bottom: var(--foot); gap: 0; }
+.battle .scene .enemies { --k: var(--kf); right: var(--edge); bottom: var(--foot); gap: 0; }
+.battle .scene :is(.party, .enemies) { --fpx: min(calc(var(--base) * var(--k)), calc((100cqh - var(--room)) / 48)); --fig: calc(48 * var(--fpx)); }
+.battle .scene :is(.herowrap, .foewrap) { grid-template-columns: minmax(0, 1fr); width: var(--fig); gap: 3px; }
+.battle .scene :is(.herowrap, .foewrap) > .spr { --px: var(--fpx); }
+.battle .scene .foewrap > .boss.spr { --px: max(calc(var(--fig) * 1.04 / var(--art)), min(var(--fpx), calc((100cqh - var(--room) - 12px) / var(--art)))); }   /* never smaller than the others */
+.battle .scene .foewrap:has(> .boss) { width: calc(64 * var(--fpx)); }
+/* one alone stands a little further in */
+.battle .scene :is(.herowrap, .foewrap):only-child:not(.giantwrap) { margin: 0 12px; }
+
+/* two and three on a side stand scattered, with depth: --w is the step between them, --r how much higher the far row stands.
+   Slots: f/b = front or back column, n/m/f = near, middle or far. The step grows with the figures up to what the scene has room for. */
+.battle .scene :is(.form2, .form3) { display: block; height: calc(var(--fig) + var(--r) + 60px); width: calc(var(--w) * var(--fx) + var(--fig));
+  --r: clamp(var(--rmin), calc(100cqh - var(--fig) - var(--foot) - var(--stack)), var(--rmax));
+  --free: calc(100cqw - 2 * var(--edge) - 48 * var(--base) * (var(--kh) + var(--kf))); --w: min(calc(var(--free) * var(--share) / var(--fx)), calc(var(--fig) * var(--step))); }
+.battle .scene .form3 { --fx: 1.6; --step: .85; } .battle .scene .form2 { --fx: 1; --step: 1.12; }
+.battle .scene .party { --share: .46; } .battle .scene .enemies { --share: .52; } body.mobile .battle .scene .enemies.form3 { --step: 1; }
+.battle .scene :is(.form2, .form3) > * { position: absolute; bottom: calc(var(--r) * var(--y)); }
+.battle .scene .party:is(.form2, .form3) > * { left: calc(var(--w) * var(--x)); }
+.battle .scene .enemies:is(.form2, .form3) > * { right: calc(var(--w) * var(--x)); }
+.form3 > .slot-fn { --x: var(--fx); --y: 0; --z: 3; } .form3 > .slot-ff { --x: .86; --y: 1; --z: 1; } .form3 > .slot-bm { --x: 0; --y: .5; --z: 2; }
 .form3 > .slot-fm { --x: 1.4; --y: .5; --z: 2; } .form3 > .slot-bn { --x: .55; --y: 0; --z: 3; } .form3 > .slot-bf { --x: 0; --y: 1; --z: 1; }
-.battle .scene .form3 > * > .spr { z-index: var(--z); }
-.battle .scene .form3 > * > :not(.spr) { position: relative; z-index: 4; }
+.enemies.form3 > .slot-ff { --x: .93; }   /* opponents carry names: a little more room to the one behind */
+.form2 > .slot-fn { --x: 1; --y: 0; --z: 3; } .form2 > .slot-bf { --x: 0; --y: .85; --z: 1; }
+.battle .scene .form2 > .slot-bf:has(> .boss) { bottom: clamp(5px, calc(100cqh - var(--foot) - var(--stack) - 24px - 64 * var(--fpx)), calc(var(--r) * .42)); }   /* a tall boss at the back keeps his crown in the scene */
+/* what belongs to a figure stands as far back as the figure: someone in front covers the bar of whoever is behind. Only the
+   nearest one's stay over the painted attacks. */
+.battle .scene :is(.herowrap, .foewrap) > .spr { z-index: var(--z, 1); }
+.battle .scene :is(.herowrap, .foewrap) > :not(.spr) { position: relative; z-index: var(--z, 4); }
+.battle .scene :is(.herowrap, .foewrap).slot-fn > :not(.spr) { z-index: 4; }
+
+/* health at the feet: the number stands in the middle of the bar, measured by the digits and not by the line they are on */
+.battle .scene .hpbar { position: relative; box-sizing: border-box; width: max(calc(var(--fig) * var(--barw)), calc(var(--num) * 4.4)); min-width: 0; height: var(--barh); border: 1.5px solid var(--scene-outline); border-radius: calc(var(--barh) / 2); }
+.battle .scene .hpbar.bossbar { width: calc(64 * var(--fpx) * .74); }
+.battle .scene .hpbar.bossbar .seg { border-radius: 0; } .battle .scene .hpbar.bossbar .seg:first-child { border-radius: 99px 0 0 99px; } .battle .scene .hpbar.bossbar .seg:nth-last-child(2) { border-radius: 0 99px 99px 0; }
+.battle .scene .hpbar.bossbar .seg i { border-radius: inherit; }
+.battle .scene .hpbar > .hpnum { position: absolute; inset: 0; margin: auto; height: max-content; text-align: center; text-box: trim-both cap alphabetic; z-index: 1; font-size: calc(var(--num) * var(--text)); font-weight: var(--weight-700); line-height: 1; color: var(--light); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.battle .scene .foename { font-size: calc(max(var(--num), 10.5px) * var(--text)); color: var(--ink); line-height: 1.2; }
+
+/* over an opponent: how many words until it attacks (Mirni način), and the arrow of the chosen one */
+.battle .scene .pips { display: flex; gap: calc(var(--dot) * .4); }
+.battle .scene .pips i { box-sizing: border-box; width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--scene-pips); border: 1.5px solid var(--ink); }
+.battle .scene .pips i.on { background: var(--danger); }
+.battle .scene .foewrap { --low: calc(var(--fig) * var(--head, 0)); } .battle .scene .foewrap > .pips { translate: 0 var(--low); }   /* down to a short figure's head */
+.battle .scene .foewrap:has(> .boss:not(.giant)) > .pips { margin-bottom: 18px; }   /* over the crown */
+.battle .scene .foewrap:has(> .gathering) > :is(.pips, .tg) { visibility: hidden; }   /* the ring counts instead */
+.battle .scene .foewrap > .tg { position: absolute; bottom: calc(100% + 3px - var(--low)); left: 50%; translate: -50% 0; width: var(--arrow); line-height: 0; pointer-events: none; animation: tgbob 1.1s ease-in-out infinite alternate; }
+.tg svg { width: 100%; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.tg .o { stroke: var(--scene-outline); stroke-width: 8; } .tg .i { stroke: var(--gold); stroke-width: 4.5; }
+@keyframes tgbob { to { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .battle .scene .foewrap > .tg { animation: none; } }
+/* badges and status words go over the diamond or the dots, and lift the arrow */
+.battle .scene .actor > .st { color: var(--ink); }
+.battle .scene .herowrap > .actor > .st { bottom: calc(100% + var(--dia) + 9px); }
+.battle .scene .foewrap:has(> .pips) > .actor > .st { bottom: calc(100% + var(--dot) + 6px - var(--low)); }
+.battle .scene .foewrap:has(> .pips):has(> .boss:not(.giant)) > .actor > .st { bottom: calc(100% + var(--dot) + 24px); }
+.battle .scene .foewrap:has(> .actor > .st > :first-child) > .tg { bottom: calc(100% + 21px - var(--low)); }
+.battle .scene .foewrap:has(> .actor > .st > :nth-child(2)) > .tg { bottom: calc(100% + 38px - var(--low)); }
+
 .battle .scene > .floats { z-index: 6; }   /* attack cards and numbers over every name and bar */
-/* on a phone the scene can be 170 px tall: both rows stand lower (the line of notes under the party stays clear) */
-body.mobile .battle .scene .party, body.mobile .battle .scene .enemies { bottom: 26px; }
 body.mobile .battle .scene .partyhp { bottom: 6px; }
-body.mobile .battle .scene .form3 { --r: clamp(22px, calc(100cqh - 146px), 44px); }
-body.mobile .battle .scene .party.form3 { --w: 56px; --bw: 54px; --bh: 74px; }
-body.mobile .battle .scene .enemies.form3 { --w: 60px; --bw: 64px; --bh: 100px; }
+
+/* the road: the same bigger figures for the heroes and for whoever waits there */
+.scene.travel { --base: 2px; --kh: var(--figure-hero); --kf: var(--figure-foe); --room: 120px; }
+body.mobile .scene.travel { --base: 1px; --kh: var(--figure-hero-phone); --kf: var(--figure-foe-phone); --room: 90px; }
+.scene.travel > .party { gap: 0; left: 6px; }
+.scene.travel > .party > .spr { --px: min(calc(var(--base) * var(--kh)), calc((100cqh - var(--room)) / 48)); }
+.scene.travel .tv-foes { gap: 0; }
+.scene.travel .tv-foes > .foe.spr:not(.giant) { --px: min(calc(var(--base) * var(--kf)), calc((100cqh - var(--room)) / 48)); }
+.scene.travel .tv-foes > .foe.spr:not(.giant) + .foe:not(.giant) { margin-left: calc(48 * var(--base) * var(--kf) * -.16); }
+body.mobile .scene.travel .tv-foes { margin-left: -26px; }
+body.mobile .scene.travel .tv-foes > .foe.spr:not(.giant) + .foe:not(.giant) { margin-left: calc(48px * var(--kf) * -.3); }
+body.mobile .scene.travel > .party { left: 0; }
+body.mobile .scene.travel > .party > .spr + .spr { margin-left: calc(48px * var(--kh) * -.2); }
 
 /* attack cards: the skill's name on the plate, the numbers and their badges on the painting (Game Director, 6 Dec 2026) */
 
@@ -1982,17 +2033,21 @@ body.mobile .foe.spr.giant { --px: 1px; }
 .battle .scene .enemies.giants { right: 0; bottom: 8px; width: calc(var(--gh) * 1.5); height: calc(var(--gh) + 40px); }
 body.mobile .battle .scene .enemies.giants { bottom: 26px; }
 .enemies.giants > .foewrap { position: absolute; bottom: 0; }
-.enemies.giants > .giantwrap { right: -18px; z-index: 1; }
+.enemies.giants > .giantwrap { right: -18px; }
+.battle .scene .enemies.giants > .giantwrap { width: auto; grid-template-columns: auto; }
+.battle .scene .enemies.giants > .giantwrap > .hpbar { width: 150px; } body.mobile .battle .scene .enemies.giants > .giantwrap > .hpbar { width: 104px; }
 /* his name and bars stand under his body, clear of the scene's edge and of the wyverns' own */
 .enemies.giants > .giantwrap > :not(.spr) { position: relative; z-index: 4; justify-self: end; margin-right: 30px; }
-.enemies.giants > .giantwrap > .tg { position: absolute; margin: 0; left: 40%; top: 4%; }
-.foe.spr.giant.target { outline: none; }
-.foe.spr.giant.target > .sp { filter: var(--encounter-light, ) drop-shadow(0 0 5px var(--gold)); }
+.enemies.giants > .giantwrap > :is(.tg, .pips) { position: absolute; margin: 0; left: 40%; translate: -50% 0; }
+.enemies.giants > .giantwrap > .pips { top: 24px; } .enemies.giants > .giantwrap > .tg { top: 2px; bottom: auto; }
+/* he towers over everyone: beside him the heroes grow a little less */
+body:not(.mobile) .battle > .scene:has(> .giants) { --kh: min(var(--figure-hero), 1.35); }
+/* his wyverns stand before his paws, the first near, the second far; on a phone, where he leaves little room, they are smaller */
+.battle .scene .enemies.giants { --k: min(var(--kf), 1.35); } body.mobile .battle .scene .enemies.giants { --k: min(var(--kf), 1.1); }
 .enemies.giants > .slot-g0 { right: max(calc(var(--gh) * .88), 172px); z-index: 3; }
-.enemies.giants > .slot-g1 { right: calc(max(calc(var(--gh) * .88), 172px) + 104px); bottom: 34px; z-index: 2; }
-/* a phone has no room beside him: the second wyvern stands before his chest */
-body.mobile .enemies.giants > .slot-g0 { right: calc(max(calc(var(--gh) * .5), 80px) + 68px); }
-body.mobile .enemies.giants > .slot-g1 { right: max(calc(var(--gh) * .5), 80px); bottom: 0; }
+.enemies.giants > .slot-g1 { right: calc(max(calc(var(--gh) * .88), 172px) + var(--fig) * .95); bottom: 34px; z-index: 2; }
+body.mobile .enemies.giants > .slot-g0 { right: calc(max(calc(var(--gh) * .5), 80px) + 56px); }
+body.mobile .enemies.giants > .slot-g1 { right: max(calc(var(--gh) * .5), 80px); bottom: 22px; }
 /* on the road, at his stop */
 .tv-obj .foe.spr.giant { position: absolute; bottom: 0; left: calc(var(--gx, 300px) - var(--gh) * 1.5 + 14px); }
 .tv-obj:has(.giant) .tv-foes > .foe:not(.giant) { position: relative; z-index: 2; }

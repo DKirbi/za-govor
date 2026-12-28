@@ -311,6 +311,8 @@ Object.assign(ENEMIES, {
     pattern: ['attack', 'lock', 'attack'], moves: { attack: 'Ugriz', lock: 'Jamski prah' } },
 });
 const foeArt = e => e.art || e.key;
+// how much of a painting's height is empty over the head: what stands over a short figure comes down to it
+const HEADROOM = { skrat: .18 };
 // the Lintvern in the last battle and at its stop: Codex's oversized painting, cut by the right edge of the scene. The
 // complete dragon stays for his wyverns, the gallery and the pixel art (src/folk.js)
 const foeGiant = key => FOLK && key === 'lintvern';
@@ -993,17 +995,18 @@ const holdsBack = k => !!(B && B.node.challenge && B.node.challenge.own && HEROE
 // both sides fit a phone's scene without a hero standing in an enemy. '2-1': two in front (towards the other side; the
 // nearer one lower, the farther one higher) and one behind them; '1-2': one in front and two behind. The enemies mirror
 // the heroes. Who stands where follows the order (the first in front, nearest); choosing it is for later (OPEN).
-// Slots: f/b = front or back column, n/m/f = near, middle or far in depth. One or two on a side stay in a row.
-const FORMATIONS = { '2-1': ['fn', 'ff', 'bm'], '1-2': ['fm', 'bn', 'bf'] };
+// Slots: f/b = front or back column, n/m/f = near, middle or far in depth. Two on a
+// side stand scattered too, the first in front (28 Dec 2026).
+const FORMATIONS = { '2-1': ['fn', 'ff', 'bm'], '1-2': ['fm', 'bn', 'bf'] }, PAIR = ['fn', 'bf'];
 const FORMATION = { party: '2-1', foes: '2-1' };
 function formSlots(box, n, form) {
-  box.classList.toggle('form3', n === 3);
-  if (n !== 3) return;
-  [...box.children].forEach((el, i) => el.classList.add('slot-' + FORMATIONS[form][i]));
+  box.classList.toggle('form3', n === 3); box.classList.toggle('form2', n === 2);
+  const slots = n === 3 ? FORMATIONS[form] : n === 2 ? PAIR : null;
+  if (slots) [...box.children].forEach((el, i) => el.classList.add('slot-' + slots[i]));
 }
 // beside the oversized Lintvern: he keeps the right edge, his wyverns stand before his paws, the first near, the second far
 function giantSlots(box) {
-  box.classList.remove('form3'); box.classList.add('giants');
+  box.classList.remove('form2', 'form3'); box.classList.add('giants');
   [...box.children].filter(el => !el.classList.contains('giantwrap')).forEach((el, i) => el.classList.add('slot-g' + (i % 2)));
 }
 function renderParty() {
@@ -1014,9 +1017,10 @@ function renderParty() {
     el.title = hr.name; el.append(h('span', { class: 'st' }));
     el.addEventListener('click', () => healTap(i));   // a remedy in hand (src/journey.js, healing by tapping)
     const bar = {};
-    UI.party.append(h('div', { class: 'herowrap' + (st.down ? ' isdown' : ''), ref: w => bar.wrap = w }, el,
-      h('div', { class: 'hpbar', ref: b => bar.bar = b }, h('i', { ref: f => bar.fill = f })),
-      h('span', { class: 'hpnum' }, h('i', { class: 'owndia', style: { '--c': ownC(i) }, title: `${hr.name}: črke te barve` }), h('span', { class: 'lv', title: `Raven ${st.lvl}`, ref: l => bar.lv = l }), h('span', { ref: n => bar.num = n }))));
+    // the level is on the hero's card and in the header, not here (Game Director, 28 Dec 2026)
+    UI.party.append(h('div', { class: 'herowrap' + (st.down ? ' isdown' : ''), ref: w => bar.wrap = w },
+      h('i', { class: 'owndia', style: { '--c': ownC(i) }, title: `${hr.name}: črke te barve` }), el,
+      h('div', { class: 'hpbar', ref: b => bar.bar = b }, h('i', { ref: f => bar.fill = f }), h('span', { class: 'hpnum', ref: n => bar.num = n }))));
     UI.heroBars.push(bar); return el;
   });
   formSlots(UI.party, HEROES.length, FORMATION.party);
@@ -1036,7 +1040,6 @@ function renderPartyHp() {
     const st = S.heroes[i], pct = st.down ? 0 : 100 * st.hp / st.maxHp;
     bar.fill.style.width = pct + '%'; bar.bar.className = 'hpbar' + (pct <= 25 ? ' crit' : pct <= 50 ? ' low' : '');
     bar.num.textContent = st.down ? 'padel' : `${st.hp}/${st.maxHp}`;
-    bar.lv.textContent = 'R' + st.lvl;
   });
   UI.partyhp.innerHTML = '';
   if (B.shield) UI.partyhp.append(h('span', { class: 'sh' }, `ščit družine ${B.shield}`));
@@ -1051,7 +1054,7 @@ function renderEnemies() {
     if (e.hp > 0 && e.charging) statuses.push('zajema sapo');
     if (e.hp > 0 && ((e.burn && e.burn.until > B.time) || e.burnTurns > 0)) statuses.push(e.dot || 'gori');
     if (e.hp > 0) statuses.push(...reviewedStatuses(e));
-    const isT = i === B.target && e.hp > 0;
+    const isT = i === B.target && e.hp > 0 && AIM !== 'nakljucno';
     const since = performance.now() - (e.atkT || -1e9), atk = e.hp > 0 && since < 600, falls = e.fallAt > performance.now();   // falls: beaten or struck, but the blow is still on its way over the stage
     const giant = foeGiant(e.key);
     e.el = h('div', { class: 'actor foe spr' + (giant ? ' giant' : '') + foeTurned(foeArt(e)) + (atk ? (e.atkTier === 3 ? ' atk atk3' : ' atk') : '') + (e.boss ? ' boss' : '') + (e.strong ? ' strong' : '') + (e.charging && e.hp > 0 ? ' charging' : '') + (e.gather && e.hp > 0 ? ' gathering' : '') + (e.hp <= 0 && !falls ? ' dead' : '') + (isT ? ' target' : '') +
@@ -1060,22 +1063,38 @@ function renderEnemies() {
       h('i', { class: 'sp', style: { 'background-image': `url(${foeImage(e.key, foeArt(e))})`, filter: e.tint ? e.tint + ' var(--encounter-light, )' : '', 'animation-delay': atk ? (-since) + 'ms' : (-(i * 400)) + 'ms' } }),
       e.boss && e.hp > 0 ? (e.gather ? gatherRing(e) : bossCrown()) : null,   // a boss wears a floating crown (src/journey.js); gathering strength, a gold ring (src/bosses.js)
       h('span', { class: 'st' }, fxBadges(foeFx(e)), statuses.length ? h('span', {}, statuses.join(' · ')) : null));   // attack up or down: icons (src/effects.js)
+    // Mirni način: the dots over the head fill with every word, and when all are full it attacks
     const pips = S.mode === 'calm' && e.hp > 0 ? (() => {
       const steps = Math.round(1 / e.calmStep), on = Math.round(e.charge / e.calmStep);
-      return h('div', { class: 'pips', title: 'Napade, ko so vse pike polne' }, Array.from({ length: steps }, (_, k) => h('i', { class: k < on ? 'on' : '' })));
+      return h('div', { class: 'pips', role: 'img', 'aria-label': `Do napada: ${steps - on}`, title: 'Vsaka beseda napolni piko. Ko so vse polne, napade.' }, Array.from({ length: steps }, (_, k) => h('i', { class: k < on ? 'on' : '' })));
     })() : null;
-    UI.enemies.append(h('div', { class: 'foewrap' + (giant ? ' giantwrap' : '') }, isT ? h('span', { class: 'tg' }, '▼ izbran') : null, e.el,
-      h('span', { class: 'foename' }, e.name),
-      e.bars > 1 ? bossBar(e, Math.max(44, SPR_SIZE[foeArt(e)] * (S.mobile ? 1 : 2)) + 'px')   // a boss: one segment per health bar (src/bosses.js)
-        : h('div', { class: 'hpbar', style: { width: Math.max(44, SPR_SIZE[foeArt(e)] * (S.mobile ? 1 : 2)) + 'px' } }, h('i', { style: { width: (100 * e.hp / e.maxHp) + '%' } })),
-      h('span', { class: 'hpnum' }, `${e.hp}/${e.maxHp}`),
-      pips));
+    const num = h('span', { class: 'hpnum' }, `${e.hp}/${e.maxHp}`);
+    const bar = e.bars > 1 ? bossBar(e)   // a boss: one segment per health bar (src/bosses.js)
+      : h('div', { class: 'hpbar' }, h('i', { style: { width: (100 * e.hp / e.maxHp) + '%' } }));
+    bar.append(num);
+    UI.enemies.append(h('div', { class: 'foewrap' + (giant ? ' giantwrap' : ''), style: { '--head': HEADROOM[foeArt(e)] || 0 } }, isT ? targetArrow() : null, pips, e.el, h('span', { class: 'foename' }, e.name), bar));
   });
   if (B.enemies.some(e => foeGiant(e.key))) giantSlots(UI.enemies);
   else formSlots(UI.enemies, B.enemies.length, FORMATION.foes);
 }
 const sz = e => S.mobile ? Math.round(e.size * 0.7) : e.size;
+// the arrow over the chosen opponent (28 Dec 2026: instead of a dashed frame and "izbran")
+function targetArrow() {
+  const svg = svgEl('svg', { viewBox: '0 0 24 14', 'aria-hidden': 'true' });
+  svg.append(svgEl('path', { class: 'o', d: 'M3 3 12 11 21 3' }), svgEl('path', { class: 'i', d: 'M3 3 12 11 21 3' }));
+  return h('span', { class: 'tg', role: 'img', 'aria-label': 'Tega nasprotnika napadeš' }, svg);
+}
+// Who a word hits (Nastavitve → Boj; Game Director, 28 Dec 2026): the opponent the player chose, or a random one, picked
+// anew for every word. With chance there is nothing to choose, so there is no arrow either.
+let AIM = (() => { try { return localStorage.getItem('zg-tarca') === 'nakljucno' ? 'nakljucno' : 'izbira'; } catch (e) { return 'izbira'; } })();
+function setAim(v) { AIM = v === 'nakljucno' ? v : 'izbira'; try { localStorage.setItem('zg-tarca', AIM); } catch (e) { /* no storage */ } if (B && UI.enemies) { renderEnemies(); renderSide(); } }
+function aimByChance() {
+  if (!B || AIM !== 'nakljucno') return;
+  const alive = B.enemies.map((e, i) => e.hp > 0 ? i : -1).filter(i => i >= 0);
+  if (alive.length) B.target = pick(alive);
+}
 function setTarget(i) {
+  if (AIM === 'nakljucno') return;
   if (!B || !B.enemies[i] || B.enemies[i].hp <= 0) return;
   B.target = i; renderEnemies();
 }
@@ -1087,6 +1106,7 @@ function cycleTarget(d) {
 }
 function retarget() {
   if (B.enemies[B.target] && B.enemies[B.target].hp > 0) return;
+  aimByChance(); if (B.enemies[B.target] && B.enemies[B.target].hp > 0) return;
   const i = B.enemies.findIndex(e => e.hp > 0); if (i >= 0) B.target = i;
 }
 
@@ -1128,7 +1148,7 @@ function renderSide() {
         keycap('Del'), h('span', {}, 'počisti'), keycap('presledek'), h('span', {}, 'premešaj'), keycap('?'), h('span', {}, 'razkrij črko'),
         keycap('Esc'), h('span', {}, 'premor')]
       : [keycap('Enter'), h('span', {}, 'potrdi'), keycap('Del'), h('span', {}, 'počisti'), keycap('Esc'), h('span', {}, 'premor'),
-        keycap('← →'), h('span', {}, 'izberi nasprotnika')]));
+        ...(AIM === 'nakljucno' ? [] : [keycap('← →'), h('span', {}, 'izberi nasprotnika')])]));
 }
 
 // ------------------------------------------------------------ feedback + log
@@ -1638,6 +1658,7 @@ function resolveWord(w, path) {
     staged({ foe: e, act: 'howl' }, () => actionNote(e.el, { tier: 2, foe: true, name: e.name, move: 'Hrani se s ponovitvijo', value: `napad ${e.atk}` }));
   });
 
+  aimByChance();
   const wn = B.words + 1;   // this word's number (B.words counts it below): a boss's charge opens after its last blow (src/bosses.js)
   acts.forEach((a, n) => { a.n = n; later(() => { if (B && S.battle === B && !B.over) wordBlows(wn, () => heroAct(a, w)); }, n * 220); });
   // the gods' gifts (src/shrines.js) come with every word that fires a third skill
@@ -2586,6 +2607,7 @@ const lvlMult = () => 1 + 0.05 * (S.level - 1);   // balance D: ×1,4 at level 9
 function cwTarget() { if (B.cw && B.cw.kind === 'boss' && B.cw.enemy && B.cw.enemy.hp > 0) return B.cw.enemy; return B.enemies[B.target] && B.enemies[B.target].hp > 0 ? B.enemies[B.target] : B.enemies.find(x => x.hp > 0); }
 const crk = n => n === 1 ? 'črka' : n === 2 ? 'črki' : n <= 4 ? 'črke' : 'črk';
 function cwEntrySolved(e, hidden = 0, aided = false) {
+  aimByChance();
   const C = B.cw, len = e.answer.length, word = UP(e.answer), lv = lvlMult(), pw = aided ? 0.5 : 1;
   if (!e.geslo) noteLongWord(e.answer.toLowerCase());
   if (e.geslo) {
@@ -2632,6 +2654,7 @@ function cwComplete() {
     const fx = FINISHER_FX[C.id], hk = fxHero(fx), hero = HEROES[hk];
     const power = (8 * D.entries.length + letters) * lv * (C.gesloBonus || 1);   // bonus on top of the per-entry hits
     const alive = B.enemies.filter(e => e.hp > 0);
+    aimByChance();
     const t = cwTarget();
     let shown = 0;
     staged({ k: hk, key: hero.id, tier: 3, rank: 3, strike: true, target: t }, () => {
@@ -3128,7 +3151,7 @@ function frame(t) {
 requestAnimationFrame(frame);
 
 // test hook for automated checks (harmless in play)
-window.__ZG = { setLook, toast, stageScale, Stage, staged, openFoeCard, openItemCard, itemFound, COLL, folkArt: () => ({ SPRITES, ICONS, ART, fxUrl, pxUrl }), ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, hasSign, openSignCard, rankCost, openHeroCard, openAchCard, achToast, ENC, encHero, achSign, heroDeck, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
+window.__ZG = { setLook, setAim, get AIM() { return AIM; }, toast, stageScale, Stage, staged, openFoeCard, openItemCard, itemFound, COLL, folkArt: () => ({ SPRITES, ICONS, ART, fxUrl, pxUrl }), ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, hasSign, openSignCard, rankCost, openHeroCard, openAchCard, achToast, ENC, encHero, achSign, heroDeck, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, statBattle, statJourney, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
 go('title');
 // The loading screen (#zgload, src/loader.css) has covered the page since its first bytes; the first screen is drawn,
 // so it goes. If it was shown, it fades out; from the browser's cache it has not appeared yet and simply goes.

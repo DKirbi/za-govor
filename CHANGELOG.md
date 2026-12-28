@@ -36,6 +36,22 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.53.0 — 28 Dec 2026 · zaprta alfa · Bigger figures, scattered opponents, and chance may choose
+
+Branch `feat/bigger-figures`, on top of 0.51.5 (0.52.0 is the easier Malček). Game Director, 28 Dec 2026, from an A/B test.
+
+- **Heroes and opponents are bigger** in a fight and on the road: 1.6 times on a computer, 1.5 times on a phone. In a low window
+  they grow as far as the scene allows.
+- **Two and three opponents stand scattered,** as the heroes do, instead of one beside the other. Two heroes do the same.
+- **Health stands in the middle of a shorter, thicker bar** at everyone's feet. The level (R1) is no longer under a hero; it is on
+  the card and in the header.
+- **Over the heads:** the diamond in the colour of a hero's letters, and the dots that count the words until an opponent attacks
+  in Mirni način.
+- **An arrow shows who you attack,** without the dashed frame and the word *izbran*.
+- **New: Nastavitve → Boj.** You choose the opponent (as before), or every word hits one at random. With chance there is no arrow.
+- **Fixed:** the health bar of someone at the back no longer covers whoever stands in front.
+- Sizes are tokens (`--figure-…` in `src/tokens.css`). New test: `tests/figures.test.js`.
+
 ## 0.51.5 — 28 Dec 2026 · zaprta alfa · Every colour has a name
 
 Branch `feat/design-tokens`, on top of 0.51.4. Nothing looks different.
