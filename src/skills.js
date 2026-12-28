@@ -53,6 +53,13 @@ const canUpgrade = (st, t) => !!st && heroPts(st) > 0 && st.sk[t - 1] > 0 && st.
 function spendPoint(k, t) {
   const st = S.heroes[k]; if (!(canLearn(st, t) || canUpgrade(st, t))) return false;
   st.pts--; st.sk[t - 1]++;
+  if (st.sk[t - 1] === MAX_RANK && achOn()) {
+    const key = skillCardKey(st.id, t);
+    if (BGX.signCards[key] && !ACHP.cards.sign?.[key]) {
+      (ACHP.cards.sign ||= {})[key] = Date.now();
+      achSave();
+    }
+  }
   return true;
 }
 const partyPoints = () => poolPts();

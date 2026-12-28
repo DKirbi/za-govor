@@ -55,7 +55,8 @@ run(async () => {
   await page.keyboard.press('Enter'); await sleep(200); await page.keyboard.press('Enter'); await sleep(200);
   const cards = await page.evaluate(() => ({ open: [...document.querySelectorAll('button.pickcard b')].map(b => b.textContent), locked: document.querySelectorAll('.pickcard.locked').length,
     shades: document.querySelectorAll('.pickcard.locked i.shade').length, names: [...document.querySelectorAll('.pickcard.locked b')].every(b => b.textContent === '???') }));
-  check(cards.open.join() === 'Martin Krpan,Zeleni Jurij,Kurent' && cards.locked === 12 && cards.shades === 12 && cards.names, 'a fresh game offers Krpan, Zeleni Jurij and Kurent; the other twelve are nameless silhouettes', JSON.stringify(cards));
+  const rosterSize = await page.evaluate(() => window.__ZG.CHARS.length);
+  check(cards.open.join() === 'Martin Krpan,Zeleni Jurij,Kurent' && cards.locked === rosterSize - 3 && cards.shades === cards.locked && cards.names, 'a fresh game offers Krpan, Zeleni Jurij and Kurent; the other heroes are nameless silhouettes', JSON.stringify(cards));
   await shot('journey-00-start');
   await page.keyboard.press('Enter'); await sleep(300);
   let s = await state(page);
@@ -212,16 +213,17 @@ run(async () => {
   const shopActs = await page.evaluate(() => { const Z = window.__ZG; return { acts: Z.S.run.prompt.actions.map(a => a.label), glow: !!document.querySelector('.travel .party .hero.spr.glow') }; });
   check(!shopActs.acts.some(l => /Veščine/.test(l)) && !shopActs.glow, 'the pedlar offers no Veščine and nobody glows there, even with a point to spend', JSON.stringify(shopActs));
   await page.evaluate(() => { window.__ZG.S.heroes[0].pts = 0; });
-  await page.keyboard.press('Enter'); await sleep(400);
+  check(await page.$('.pack-shop') && await page.$('.pack-lining'), 'the pedlar opens the shop and bag together on arrival');
   const stock = await page.evaluate(() => { const Z = window.__ZG, st = Z.S.run.stops.find(x => x.kind === 'shop' && !x.done); return st.stock.map(s => Z.ITEMS[s.id].kind); });
   check(stock.length <= 4 && stock.filter(k => k === 'heal').length === 2 && stock.filter(k => k === 'use').length === 1 && stock.filter(k => k === 'relic').length <= 1,
     'the pedlar offers four things at most: two remedies, one potion or poison and a relic (Game Director, 6 Dec 2026)', stock.join());
-  await page.evaluate(() => document.querySelectorAll('.dialog.bag .itemrow .btn').forEach(b => { if (!b.disabled) b.click(); }));
+  const before = await state(page);
+  await page.evaluate(() => document.querySelectorAll('.pack-shop .itemrow .btn').forEach(b => { if (!b.disabled) b.click(); }));
   const once = await page.evaluate(() => [...document.querySelectorAll('.dialog.bag .itemrow')].filter(r => r.classList.contains('sold')).map(r => r.querySelector('.btn').disabled && r.querySelector('.btn').textContent));
   check(once.length >= 1 && once.every(t => t === 'prodano'), 'each thing is sold once: bought, it shows prodano and cannot be bought again', once.join());
   await sleep(200); await shot('journey-05-pedlar');
-  const before = s; s = await state(page);
-  check(s.gold < 300 && s.relics.length > before.relics.length, 'buying spends gold and adds the items', JSON.stringify({ gold: s.gold, relics: s.relics, bag: s.bag }));
+  s = await state(page);
+  check(s.gold < before.gold && s.relics.length === 1 && s.relics.length <= before.relics.length + 1, 'buying spends gold and respects the starter equipment limit', JSON.stringify({ gold: s.gold, relics: s.relics, bag: s.bag }));
   await page.keyboard.press('Escape'); await sleep(300);
 
   // a battle with two enemies; a potion from the bag is used up
@@ -232,7 +234,7 @@ run(async () => {
   check(n1.left === 0 && n1.boost === 3 && n1.foes === 2, 'Perunova medica is drunk by itself when the battle starts', JSON.stringify(n1));
   check(await page.evaluate(() => { const Z = window.__ZG; Z.giveItem('mrtva-voda'); const st = Z.S.heroes[1]; st.down = true; st.hp = 0; Z.autoItems('tick'); return !st.down && st.hp > 0 && !(Z.S.run.bag['mrtva-voda'] > 0); }), 'Mrtva voda raises a fallen hero by itself');
   await page.keyboard.press('3'); await sleep(250);
-  check(await page.evaluate(() => !!document.querySelector('.dialog.bag') && window.__ZG.B.paused && !document.querySelector('.dialog.bag .itemrow .btn')), 'key 3 shows the bag and pauses the battle; nothing in it is used by hand');
+  check(await page.evaluate(() => !!document.querySelector('.dialog.bag') && !window.__ZG.B.paused && !document.querySelector('.dialog.bag .itemrow .btn')), 'key 3 shows the bag while the battle continues');
   await shot('journey-06-bag');
   await page.keyboard.press('Escape'); await sleep(200);
   // skills in battle: the second hero knows only skill 1, so three of their letters still fire it
@@ -506,7 +508,7 @@ run(async () => {
   check(await page.evaluate(() => window.__ZG.PARTY_MAX) === 3, 'a party holds three heroes at most (24 Nov)');
   await page.evaluate(() => { const Z = window.__ZG; Z.S.testMode = false; Z.S.pickIds = null; Z.go('title'); Z.go('newrun'); }); await page.keyboard.press('Enter'); await sleep(200);
   const again = await page.evaluate(() => ({ open: document.querySelectorAll('button.pickcard').length, known: window.__ZG.UNLOCKED.size, locked: document.querySelectorAll('.pickcard.locked').length }));
-  check(again.open === again.known && again.open > 3 && again.open + again.locked === 15, 'the next journey can start with anyone unlocked so far', JSON.stringify(again));
+  check(again.open === again.known && again.open > 3 && again.open + again.locked === rosterSize, 'the next journey can start with anyone unlocked so far', JSON.stringify(again));
   await page.keyboard.press('Escape'); await sleep(150);
 
   // the last region ends with the dragon
@@ -575,7 +577,7 @@ run(async () => {
     return hp0 - Z.B.enemies[0].hp; });
   check(healer > 0, 'Zeleni Jurij alone can hurt an enemy', `−${healer}`);
 
-  // every hero's three skills at stopnja 3 run without errors (15 heroes × 3 skills)
+  // every hero's three skills at stopnja 3 run without errors
   const kits = await page.evaluate(async () => {
     const Z = window.__ZG, ids = Z.CHARS.map(c => c.id), out = [];
     Z.resetRun(); Z.S.mode = 'calm'; Z.newRun('krpan'); Z.S.tutOn = false;
@@ -594,7 +596,7 @@ run(async () => {
     }
     Z.resetRun(); Z.go('title'); return out.length;
   });
-  check(kits === 45, 'all 45 skills (15 heroes × 3), at stopnja 3, were played', String(kits));
+  check(kits === rosterSize * 3, 'all three skills of every hero at stopnja 3 were played', String(kits));
 
   // the dragon at the castle ends the journey
   await page.evaluate(() => { const Z = window.__ZG; Z.S.testMode = true; Z.S.mode = 'real'; Z.newRun('krpan'); Z.go('travel'); for (let i = 0; i < 80 && Z.S.run.ri < Z.WORLD.regions.length - 1; i++) Z.travelAct('skip'); for (let i = 0; i < 10 && (Z.S.run.stops.find(s => !s.passed) || {}).kind !== 'boss'; i++) Z.travelAct('skip'); });

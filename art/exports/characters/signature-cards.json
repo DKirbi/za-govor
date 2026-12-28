@@ -1,0 +1,272 @@
+{
+ "krpan:1": {
+  "alt": "Lipov kij",
+  "source": "art/source/characters/martin-krpan/folk-art/signature/lipov-kij.png",
+  "sourceSha1": "e7929c2be2f85be20dbb1553ca9539ef87e5cea5",
+  "card": "art/exports/characters/martin-krpan/folk-art/signature/lipov-kij.webp"
+ },
+ "krpan:2": {
+  "alt": "Kmečka moč",
+  "source": "art/source/characters/martin-krpan/folk-art/signature/kmecka-moc-sol.png",
+  "sourceSha1": "810deee586e2155efca8b341521d348eece8a088",
+  "card": "art/exports/characters/martin-krpan/folk-art/signature/kmecka-moc-sol.webp"
+ },
+ "krpan:3": {
+  "alt": "Mesarica",
+  "source": "art/source/characters/martin-krpan/folk-art/signature/mesarica.png",
+  "sourceSha1": "511c80f569de34d26f7982a82b584c5439172afd",
+  "card": "art/exports/characters/martin-krpan/folk-art/signature/mesarica.webp"
+ },
+ "jurij:1": {
+  "alt": "Popek",
+  "source": "art/source/characters/zeleni-jurij/folk-art/signature/popek.png",
+  "sourceSha1": "d35198984d361ed2c50de6f8b27f371f1c95f620",
+  "card": "art/exports/characters/zeleni-jurij/folk-art/signature/popek.webp"
+ },
+ "jurij:2": {
+  "alt": "Brstenje",
+  "source": "art/source/characters/zeleni-jurij/folk-art/signature/brstenje.png",
+  "sourceSha1": "4b569eff65e9961bca5c69de09bbc059dbd3eb37",
+  "card": "art/exports/characters/zeleni-jurij/folk-art/signature/brstenje.webp"
+ },
+ "jurij:3": {
+  "alt": "Jurjevo",
+  "source": "art/source/characters/zeleni-jurij/folk-art/signature/jurjevo.png",
+  "sourceSha1": "c7a27b96ce75d0045a6633e5dec9da254714d088",
+  "card": "art/exports/characters/zeleni-jurij/folk-art/signature/jurjevo.webp"
+ },
+ "kurent:1": {
+  "alt": "Ježevka",
+  "source": "art/source/characters/kurent/folk-art/signature/jezevka.png",
+  "sourceSha1": "e56b79a5debc36c8ed3ff65f037674dc789c330a",
+  "card": "art/exports/characters/kurent/folk-art/signature/jezevka.webp"
+ },
+ "kurent:2": {
+  "alt": "Zvonci",
+  "source": "art/source/characters/kurent/folk-art/signature/zvonci.png",
+  "sourceSha1": "3b7c237062589af4adbaf73010d5bd51ab527e4f",
+  "card": "art/exports/characters/kurent/folk-art/signature/zvonci.webp"
+ },
+ "kurent:3": {
+  "alt": "Pregon zime",
+  "source": "art/source/characters/kurent/folk-art/signature/pregon-zime.png",
+  "sourceSha1": "7a62f94fa7d2af50bae1cf1cf56891f5b2995618",
+  "card": "art/exports/characters/kurent/folk-art/signature/pregon-zime.webp"
+ },
+ "matjaz:1": {
+  "alt": "Meč",
+  "source": "art/source/characters/kralj-matjaz/folk-art/signature/mec.png",
+  "sourceSha1": "1096aaa81591ab39b93f087327354f43168245b9",
+  "card": "art/exports/characters/kralj-matjaz/folk-art/signature/mec.webp"
+ },
+ "matjaz:2": {
+  "alt": "Kraljeva vojska",
+  "source": "art/source/characters/kralj-matjaz/folk-art/signature/kraljeva-vojska.png",
+  "sourceSha1": "f20a60e611692cf5452252b4c0631836163e6639",
+  "card": "art/exports/characters/kralj-matjaz/folk-art/signature/kraljeva-vojska.webp"
+ },
+ "matjaz:3": {
+  "alt": "Prebujenje",
+  "source": "art/source/characters/kralj-matjaz/folk-art/signature/prebujenje.png",
+  "sourceSha1": "75eb8fd11a106caa87439280beb7389db8bffd85",
+  "card": "art/exports/characters/kralj-matjaz/folk-art/signature/prebujenje.webp"
+ },
+ "erazem:1": {
+  "alt": "Zamah z mečem",
+  "source": "art/source/characters/erazem-predjamski/folk-art/signature/zamah-z-mecem.png",
+  "sourceSha1": "7f67fbf6fb40448833d250d7d4adec9d2009e35e",
+  "card": "art/exports/characters/erazem-predjamski/folk-art/signature/zamah-z-mecem.webp"
+ },
+ "erazem:2": {
+  "alt": "Češnje",
+  "source": "art/source/characters/erazem-predjamski/folk-art/signature/cesnje.png",
+  "sourceSha1": "c58c27a20c0d81dedb7a6c6a7766bb4b8835c005",
+  "card": "art/exports/characters/erazem-predjamski/folk-art/signature/cesnje.webp"
+ },
+ "erazem:3": {
+  "alt": "Skrivni rov",
+  "source": "art/source/characters/erazem-predjamski/folk-art/signature/skrivni-rov.png",
+  "sourceSha1": "9dfcab9651b237b11a6446c09de52bfcde5c7216",
+  "card": "art/exports/characters/erazem-predjamski/folk-art/signature/skrivni-rov.webp"
+ },
+ "klepec:1": {
+  "alt": "Pastirska palica",
+  "source": "art/source/characters/peter-klepec/folk-art/signature/pastirska-palica.png",
+  "sourceSha1": "ab5e1fdb56d7a4558024a1a513e726528421d850",
+  "card": "art/exports/characters/peter-klepec/folk-art/signature/pastirska-palica.webp"
+ },
+ "klepec:2": {
+  "alt": "Izruvano drevo",
+  "source": "art/source/characters/peter-klepec/folk-art/signature/izruvano-drevo.png",
+  "sourceSha1": "9ca5bc932b0022a63f6a346d6f4bef64298ad51e",
+  "card": "art/exports/characters/peter-klepec/folk-art/signature/izruvano-drevo.webp"
+ },
+ "klepec:3": {
+  "alt": "Vilin dar",
+  "source": "art/source/characters/peter-klepec/folk-art/signature/vilin-dar.png",
+  "sourceSha1": "460aad3f91f94d233ea1cae9389d72711048e14e",
+  "card": "art/exports/characters/peter-klepec/folk-art/signature/vilin-dar.webp"
+ },
+ "vida:1": {
+  "alt": "Hrepenenje",
+  "source": "art/source/characters/lepa-vida/folk-art/signature/hrepenenje.png",
+  "sourceSha1": "9ef82abcea27625375d0c6eeebfc244a3bf6a84a",
+  "card": "art/exports/characters/lepa-vida/folk-art/signature/hrepenenje.webp"
+ },
+ "vida:2": {
+  "alt": "Morska pena",
+  "source": "art/source/characters/lepa-vida/folk-art/signature/morska-pena.png",
+  "sourceSha1": "867a75b1ca4185cc7d4776bdbf21e1bd48b40535",
+  "card": "art/exports/characters/lepa-vida/folk-art/signature/morska-pena.webp"
+ },
+ "vida:3": {
+  "alt": "Pesem z obale",
+  "source": "art/source/characters/lepa-vida/folk-art/signature/pesem-z-obale.png",
+  "sourceSha1": "2eb7f9192267a75ae51c19dd34d4a57d0df7b5f4",
+  "card": "art/exports/characters/lepa-vida/folk-art/signature/pesem-z-obale.webp"
+ },
+ "ajda:1": {
+  "alt": "Metanje skal",
+  "source": "art/source/characters/ajdovska-deklica/folk-art/signature/metanje-skal.png",
+  "sourceSha1": "79e549f51c8e3e919694579bff6c77f825f7291f",
+  "card": "art/exports/characters/ajdovska-deklica/folk-art/signature/metanje-skal.webp"
+ },
+ "ajda:2": {
+  "alt": "Varstvo popotnikov",
+  "source": "art/source/characters/ajdovska-deklica/folk-art/signature/varstvo-popotnikov.png",
+  "sourceSha1": "074fa3fd8d1f8cb0c40bffe06bffe7d956a82e0a",
+  "card": "art/exports/characters/ajdovska-deklica/folk-art/signature/varstvo-popotnikov.webp"
+ },
+ "ajda:3": {
+  "alt": "Okamnitev",
+  "source": "art/source/characters/ajdovska-deklica/folk-art/signature/okamnitev.png",
+  "sourceSha1": "1b0631650de58575d49973ee246f640827c87018",
+  "card": "art/exports/characters/ajdovska-deklica/folk-art/signature/okamnitev.webp"
+ },
+ "kresnik:1": {
+  "alt": "Ognjeni meč",
+  "source": "art/source/characters/kresnik/folk-art/signature/ognjeni-mec.png",
+  "sourceSha1": "faedadf7fcec011ed35ada947df43c1f116e4811",
+  "card": "art/exports/characters/kresnik/folk-art/signature/ognjeni-mec.webp"
+ },
+ "kresnik:2": {
+  "alt": "Kresna strela",
+  "source": "art/source/characters/kresnik/folk-art/signature/kresna-strela.png",
+  "sourceSha1": "0a5ad9dd42af790bffeac45204f657803bf8a99a",
+  "card": "art/exports/characters/kresnik/folk-art/signature/kresna-strela.webp"
+ },
+ "kresnik:3": {
+  "alt": "Kresna moč",
+  "source": "art/source/characters/kresnik/folk-art/signature/kresna-moc.png",
+  "sourceSha1": "03ca1c65192d5908edf47e0d96db9e5887066e27",
+  "card": "art/exports/characters/kresnik/folk-art/signature/kresna-moc.webp"
+ },
+ "perun:1": {
+  "alt": "Blisk",
+  "source": "art/source/characters/perun/folk-art/signature/blisk.png",
+  "sourceSha1": "7d6704760e7a5d9afa8e815dc1b51eb893dbd572",
+  "card": "art/exports/characters/perun/folk-art/signature/blisk.webp"
+ },
+ "perun:2": {
+  "alt": "Grom",
+  "source": "art/source/characters/perun/folk-art/signature/grom.png",
+  "sourceSha1": "f592f42004e11d12d2a91ce5eee7cd6062ce950c",
+  "card": "art/exports/characters/perun/folk-art/signature/grom.webp"
+ },
+ "perun:3": {
+  "alt": "Nevihta",
+  "source": "art/source/characters/perun/folk-art/signature/nevihta.png",
+  "sourceSha1": "a9547287d06125c41411b9e88f291db5fe51c000",
+  "card": "art/exports/characters/perun/folk-art/signature/nevihta.webp"
+ },
+ "svarog:1": {
+  "alt": "Kladivo",
+  "source": "art/source/characters/svarog/folk-art/signature/kladivo.png",
+  "sourceSha1": "622c703cd9aeb263a4889e2c788e62b313399a1a",
+  "card": "art/exports/characters/svarog/folk-art/signature/kladivo.webp"
+ },
+ "svarog:2": {
+  "alt": "Kovani ščit",
+  "source": "art/source/characters/svarog/folk-art/signature/kovani-scit.png",
+  "sourceSha1": "a334bc9e8a4b8231bc13a80bad470bd8447e66a8",
+  "card": "art/exports/characters/svarog/folk-art/signature/kovani-scit.webp"
+ },
+ "svarog:3": {
+  "alt": "Nebeška kovačnica",
+  "source": "art/source/characters/svarog/folk-art/signature/nebeska-kovacnica.png",
+  "sourceSha1": "14c787abf8526a9a3ebd5a5347d7f449c370ef5e",
+  "card": "art/exports/characters/svarog/folk-art/signature/nebeska-kovacnica.webp"
+ },
+ "mokos:1": {
+  "alt": "Kapljica",
+  "source": "art/source/characters/mokos/folk-art/signature/kapljica.png",
+  "sourceSha1": "022e03460c43ffe7ba5716ccd187e8755cafdc76",
+  "card": "art/exports/characters/mokos/folk-art/signature/kapljica.webp"
+ },
+ "mokos:2": {
+  "alt": "Vir",
+  "source": "art/source/characters/mokos/folk-art/signature/vir.png",
+  "sourceSha1": "649ebadc60138932823d11b62e41e96b7a8760c4",
+  "card": "art/exports/characters/mokos/folk-art/signature/vir.webp"
+ },
+ "mokos:3": {
+  "alt": "Materina roka",
+  "source": "art/source/characters/mokos/folk-art/signature/materina-roka.png",
+  "sourceSha1": "780fd7cb3b23e5f7e98a28aedf3489ebcd5000ca",
+  "card": "art/exports/characters/mokos/folk-art/signature/materina-roka.webp"
+ },
+ "veles:1": {
+  "alt": "Kačji pik",
+  "source": "art/source/characters/veles/folk-art/signature/kacji-pik.png",
+  "sourceSha1": "77f03a6ea0b4268f910c32a4eae892a52e359831",
+  "card": "art/exports/characters/veles/folk-art/signature/kacji-pik.webp"
+ },
+ "veles:2": {
+  "alt": "Medvedja šapa",
+  "source": "art/source/characters/veles/folk-art/signature/medvedja-sapa.png",
+  "sourceSha1": "aca2e70bae004834d16ccdf76b00debd452a789e",
+  "card": "art/exports/characters/veles/folk-art/signature/medvedja-sapa.webp"
+ },
+ "veles:3": {
+  "alt": "Korenine sveta",
+  "source": "art/source/characters/veles/folk-art/signature/korenine-sveta.png",
+  "sourceSha1": "35ad5ca9d887f75466b56442095ea475bb107bdb",
+  "card": "art/exports/characters/veles/folk-art/signature/korenine-sveta.webp"
+ },
+ "dazbog:1": {
+  "alt": "Žarek",
+  "source": "art/source/characters/dazbog/folk-art/signature/zarek.png",
+  "sourceSha1": "798999bfdc987e85721540e8e731f35b925696d0",
+  "card": "art/exports/characters/dazbog/folk-art/signature/zarek.webp"
+ },
+ "dazbog:2": {
+  "alt": "Jutranja zarja",
+  "source": "art/source/characters/dazbog/folk-art/signature/jutranja-zarja.png",
+  "sourceSha1": "b5b152966aeb31615a84ab15ee5d400982fdca6f",
+  "card": "art/exports/characters/dazbog/folk-art/signature/jutranja-zarja.webp"
+ },
+ "dazbog:3": {
+  "alt": "Sončni voz",
+  "source": "art/source/characters/dazbog/folk-art/signature/soncni-voz.png",
+  "sourceSha1": "aeeeaa04e820750cf02d9a5542e1ac5416831364",
+  "card": "art/exports/characters/dazbog/folk-art/signature/soncni-voz.webp"
+ },
+ "stribog:1": {
+  "alt": "Sapica",
+  "source": "art/source/characters/stribog/folk-art/signature/sapica.png",
+  "sourceSha1": "54502eaa367e2c7b60c3afb10f654ea1fd4a4109",
+  "card": "art/exports/characters/stribog/folk-art/signature/sapica.webp"
+ },
+ "stribog:2": {
+  "alt": "Burja",
+  "source": "art/source/characters/stribog/folk-art/signature/burja.png",
+  "sourceSha1": "3a72550e43f8439508d78b48a7f9a3c1e6c04c6b",
+  "card": "art/exports/characters/stribog/folk-art/signature/burja.webp"
+ },
+ "stribog:3": {
+  "alt": "Vihar",
+  "source": "art/source/characters/stribog/folk-art/signature/vihar.png",
+  "sourceSha1": "7a18f7ed4012c56bceb5c690ff4753175e16ba44",
+  "card": "art/exports/characters/stribog/folk-art/signature/vihar.webp"
+ }
+}

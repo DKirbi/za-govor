@@ -30,9 +30,9 @@ try {
   if (raw) { const s = JSON.parse(raw); if (saveFits(s)) SAVED = s; else { localStorage.removeItem(SAVE_KEY); SAVE_DROPPED = true; } }
 } catch (e) { /* no storage, or a broken save: start without one */ }
 
-function writeSave() {
+function writeSave(reason = 'battle') {
   const R = S.run; if (!R) return false;
-  const s = { v: SAVE_V, t: Date.now(), build: BUILD.version, region: WORLD.regions[R.ri].id,
+  const s = { v: SAVE_V, t: Date.now(), build: BUILD.version, region: WORLD.regions[R.ri].id, reason,
     know: S.know, mode: S.mode, suggest: S.suggest, testMode: !!S.testMode,
     party: HEROES.map(x => x.id), heroes: S.heroes.map(st => ({ ...st, leveled: false })),
     run: JSON.parse(JSON.stringify({ ...R, prompt: null, walking: false, over: false })) };
@@ -45,6 +45,7 @@ function loadSave() {
   const s = SAVED; if (!s) return false;
   S.know = s.know; S.mode = s.mode; S.suggest = !!s.suggest; S.testMode = !!s.testMode;
   S.run = JSON.parse(JSON.stringify(s.run));
+  restoreInventory(S.run);
   if (!S.run.wellAt) S.run.wellAt = planWells();   // a save from 0.10.0: wells did not stand by chance yet
   migratePrayers(S.run);   // a save from before 24 Nov: one prayer, three shrines (src/shrines.js)
   // a save from before 0.17.0 (balance E): one event slot per region, a chest or a trap; regions already planned keep their stops
@@ -76,6 +77,7 @@ function nextCheckpoint() {
 }
 // what Izhod says: where the game last saved this journey
 function saveLine() {
+  if (SAVED?.reason === 'shop' && S.run && SAVED.run.starter === S.run.starter) return `Napredek je shranjen pri krošnjarju – ${regionName(SAVED.region)}.`;
   if (SAVED && S.run && SAVED.run.starter === S.run.starter) return `Napredek je shranjen po zadnji zmagi – ${regionName(SAVED.region)}.`;
   const nx = nextCheckpoint();
   return 'Napredek še ni shranjen' + (nx ? ` – prvo shranjevanje: ${nx}.` : '.');

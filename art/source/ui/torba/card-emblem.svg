@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 40" fill="none" stroke="#783716" stroke-linecap="round" stroke-linejoin="round">
+  <title>Vezene karte</title>
+  <g stroke-width="2.8">
+    <path d="M5 32h33q3 0 4-3l7-21"/>
+    <path d="M3 37h39q3 0 4-3l7-20"/>
+    <path d="M14 3h29l-8 24H6z"/>
+  </g>
+  <g transform="translate(24.5 15) skewX(-17)" stroke-width="3">
+    <path d="M0-7V7M-7 0H7M-5-5 5 5M-5 5 5-5"/>
+  </g>
+</svg>

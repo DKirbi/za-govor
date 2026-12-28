@@ -7,7 +7,7 @@ The demo is the same game with EDITION.demo set (src/game.js): its road goes to 
 8 Dec 2026 the final region, so the whole road; Bled before), it keeps its own browser storage, and it carries only the
 background packs a demo player can see (the default pack of each region on its road, plus live A/B variants).
 
-Inputs:  src/index.src.html (template), src/game.css + src/title.css,
+Inputs:  src/index.src.html (template), src/game.css + src/title.css + src/cards.css + src/inventory-tokens.css + src/inventory.css,
          src/loader.css + src/art-loader.json (the loading screen in the page's first bytes, art from tools/art_loader.py;
            its heroes, kažipot and wordmark are taken from src/game.js, src/art-extra.js and src/art-title.js),
          src/game.js (battles, crosswords, events) with generated/added parts spliced in:
@@ -36,6 +36,10 @@ Inputs:  src/index.src.html (template), src/game.css + src/title.css,
            with the layer PNGs it lists (art/exports/...), inlined as base64 — a pack is left out until all are committed
          art/exports/characters/skill-cards.json (Codex's painted skill cards, tools/art_skill_cards.py), inlined the same way
          art/exports/characters/character-cards.json (folk narrative character cards, tools/art_character_cards.py), inlined the same way
+         art/manifests/torba.json and art/exports/ui/torba/ (travel packs and card sleeves), inlined as base64
+         art/exports/characters/signature-cards.json and art/exports/collection-cards.json (painted cards)
+         art/exports/characters/hero-covers.json, data/deck.json and art/exports/ui/cards (portrait decks)
+         art/exports/objects/folk-art/gameplay (the painted items, coin and pedlar)
 Output:  dist/index.html — open it in any modern browser, no server needed.
 """
 import base64, hashlib, json, pathlib, struct, subprocess, sys
@@ -244,6 +248,59 @@ bgdata['cards'] = cards; bgnotes += cardnotes
 character_art, character_art_notes = character_cards()
 bgdata['characterCards'] = character_art; bgnotes += character_art_notes
 template = read('src/index.src.html')
+
+
+def inventory_picture(path):
+    raw = (root / path).read_bytes()
+    assert webp_info(raw, path)[2], f'{path}: expected a transparent WebP'
+    return 'data:image/webp;base64,' + base64.b64encode(raw).decode('ascii')
+
+
+def collection_paintings(index):
+    cards = {}
+    for key, entry in json.loads(read(index)).items():
+        raw = (root / entry['card']).read_bytes()
+        width, height, _ = webp_info(raw, entry['card'])
+        cards[key] = {'w': width, 'h': height, 'src': 'data:image/webp;base64,' + base64.b64encode(raw).decode('ascii')}
+    return cards
+
+
+bgdata['signCards'] = collection_paintings('art/exports/characters/signature-cards.json')
+bgdata['covers'] = collection_paintings('art/exports/characters/hero-covers.json')
+
+
+def deck_ui():
+    def svg(rel):
+        raw = (root / 'art/exports/ui/cards' / (rel + '.svg')).read_bytes()
+        return 'data:image/svg+xml;base64,' + base64.b64encode(raw).decode('ascii')
+    heroes = json.loads(read('data/deck.json'))['heroes']
+    assert set(heroes) == set(bgdata['covers']), 'deck and hero covers must list the same characters'
+    for hero in heroes.values():
+        for skill in hero['skills']:
+            skill['icon'] = svg(f"skills/{hero['slug']}/{skill['icon']}")
+    return {'heroes': heroes, 'level': {k: svg('levels/' + k) for k in ('empty', 'next', 'rank-1', 'rank-2', 'rank-3')}}
+
+
+bgdata['deck'] = deck_ui()
+collection = json.loads(read('data/collection.json'))
+collection['art'] = collection_paintings('art/exports/collection-cards.json')
+assert set(collection['art']) == set(collection['items']) | set(collection['foes'])
+bgdata['collection'] = collection
+pack_manifest = json.loads(read('art/manifests/torba.json'))
+packs = [{} for _ in range(4)]
+for sprite in pack_manifest['exports']:
+    tier, state = sprite['tier'], sprite['state']
+    assert 1 <= tier <= len(packs) and state not in packs[tier - 1], f'Invalid or duplicate Torba sprite: {sprite["file"]}'
+    packs[tier - 1][state] = inventory_picture(sprite['file'])
+assert all(set(pack) == {'closed', 'inside', 'cards'} for pack in packs), 'Incomplete Torba artwork'
+emblem = (root / pack_manifest['emblem']['file']).read_bytes()
+pack_art = {'packs': packs, 'emblem': 'data:image/svg+xml;base64,' + base64.b64encode(emblem).decode('ascii')}
+pack_art['clasp'] = 'data:audio/mpeg;base64,' + base64.b64encode((root / pack_manifest['audio']['file']).read_bytes()).decode('ascii')
+objects = 'art/exports/objects/folk-art/gameplay'
+item_ids = [it['id'] for it in json.loads(read('data/world.json'))['items']]
+pack_art['items'] = {key: inventory_picture(f'{objects}/{key}.webp') for key in item_ids}
+for key in ('krosnjar', 'zlatnik'):
+    pack_art[key] = inventory_picture(f'{objects}/{key}.webp')
 data = {'/*__LEX__*/': base64.b64encode((root / 'data/lexicon.bin').read_bytes()).decode('ascii'),
         '/*__CLUES__*/': read('data/clues.json'), '/*__WORLD__*/': read('data/world.json'), '/*__WORDS__*/': read('data/words.json'), '/*__MEANINGS__*/': read('data/meanings.json'),
         '/*__BGS__*/': json.dumps(bgdata, ensure_ascii=False, separators=(',', ':')),
@@ -253,9 +310,11 @@ for name, text in data.items():
 
 js = read('src/game.js')
 for mark, rels in (('/*__LEXICON__*/', ['src/lexicon.js']), ('/*__ART_EXTRA__*/', ['src/art-extra.js', 'src/art-title.js']),
-                   ('/*__JOURNEY__*/', ['src/journey.js', 'src/backgrounds.js', 'src/playtest.js', 'src/mobile.js', 'src/credits.js', 'src/report.js', 'src/stats.js', 'src/menu.js', 'src/effects.js', 'src/progression.js', 'src/skills.js', 'src/shrines.js', 'src/save.js', 'src/achievements.js', 'src/wheel.js', 'src/bosses.js', 'src/title.js'])):
+                   ('/*__JOURNEY__*/', ['src/journey.js', 'src/inventory.js', 'src/backgrounds.js', 'src/playtest.js', 'src/mobile.js', 'src/credits.js', 'src/report.js', 'src/stats.js', 'src/menu.js', 'src/effects.js', 'src/progression.js', 'src/skills.js', 'src/shrines.js', 'src/save.js', 'src/achievements.js', 'src/foil.js', 'src/cards.js', 'src/collection.js', 'src/wheel.js', 'src/bosses.js', 'src/title.js'])):
     assert js.count(mark) == 1, f'{mark} must appear exactly once in src/game.js'
     js = js.replace(mark, ''.join(read(rel) for rel in rels))
+assert js.count('/*__TORBA__*/') == 1, '/*__TORBA__*/ must appear exactly once in the bundled JS'
+js = js.replace('/*__TORBA__*/ {}', json.dumps(pack_art))
 
 # The version shown in the game (start screen, O igri, missing-word reports): package.json is the one source.
 # "version" follows semantic versioning (see CHANGELOG.md); "config.stage" is the release stage players see.
@@ -302,7 +361,8 @@ def loader_css():
     return css
 
 
-out = template.replace('/*__LOADER_CSS__*/', loader_css()).replace('/*__CSS__*/', read('src/game.css') + read('src/title.css'))
+styles = ('game', 'title', 'cards', 'inventory-tokens', 'inventory')
+out = template.replace('/*__LOADER_CSS__*/', loader_css()).replace('/*__CSS__*/', '\n'.join(read(f'src/{name}.css') for name in styles))
 for mark, text in data.items():
     out = out.replace(mark, text)
 out = out.replace('/*__JS__*/', js)

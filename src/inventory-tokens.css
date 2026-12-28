@@ -1,0 +1,72 @@
+/* Torba skin. Tier numbers are zero based. Artwork, fabric and the two live grids
+   are independent. Changing a token here never changes an item's footprint. */
+.pack-overlay {
+  --brass: #d7a75c;
+  --cream: #ffebbf;
+  --pack-count: #e7bd7d;
+  --pack-potion-cell: max(25px, 7.8cqw);
+  --pack-gear-cell: max(25px, 7.6cqw);
+  --pack-gap: .55cqw;
+  --pack-radius: 6px;
+  --pack-line: 1px;
+  --pack-divider: #dea86580;
+  --pack-border: #b38453;
+  --pack-mesh-border: #ce9b61;
+  --pack-empty: #0c0705ae;
+  --pack-filled: #3a251888;
+  --pack-mesh: #100906b0;
+  --pack-equipped: #49301f7a;
+  --pack-equipped-border: #c49357;
+  --pack-well-shadow: inset 0 2px 7px #000b;
+  --pack-highlight: #ffda86;
+  --pack-selected: #70491e9e;
+  --pack-glow: inset 0 0 7px #efad5266, 0 0 5px #efad5244;
+  --pack-allowed: #ffda8660;
+  --pack-blocked: #a7262677;
+  --pack-blocked-border: #ed655b;
+  --pack-item-shadow: drop-shadow(0 2px 3px #000);
+  --pack-owner-bg: #1d1410;
+  --pack-owner-ink: #fff3d4;
+  --pack-ghost-size: 46px;
+  --pack-drop-blur: 2px;
+  --pack-drop-opacity: .64;
+}
+
+/* Flap coordinates are percentages of each unpadded closed sprite. */
+.pack-exterior { --mark-color: #692607; --mark-opacity: .85; --mark-light: #ffd483b8; }
+.pack-exterior.tier-0 { --mark-x: 78.8%; --mark-y: 55.4%; --mark-w: 7.8%; --mark-color: #8e451d; }
+.pack-exterior.tier-1 { --mark-x: 82.4%; --mark-y: 40.1%; --mark-w: 8%; }
+.pack-exterior.tier-2 { --mark-x: 83.6%; --mark-y: 31%; --mark-w: 7.5%; }
+.pack-exterior.tier-3 { --mark-x: 82.3%; --mark-y: 32.5%; --mark-w: 7.6%; --mark-color: #f0b955; --mark-light: #50170b; }
+
+/* Registration of the overhead shell, pocket and lining. --fabric accepts any CSS
+   background, including a texture. Keep the token on the corresponding tier. */
+.pack-lining {
+  --pack-width: 97%;
+  --left: 14%; --right: 18%; --head: 47%; --hinge: 85.3%; --paper: 87.3%;
+  --well-top: 44.2%; --well-bottom: 19%; --pouch-center: 91%;
+  --fabric-inset: 44% 15% 16% 12%;
+  --fabric: radial-gradient(ellipse, #63271054, #190a0499);
+  --fabric-opacity: .84;
+  --fabric-radius: 12% / 19%;
+}
+.pack-lining.tier-0 {
+  --pack-width: 67%; --left: 21%; --right: 16%; --head: 54%; --hinge: 87.5%;
+  --paper: 89.7%; --well-bottom: 21%; --pouch-center: 93%;
+  --fabric-inset: 40% 14% 17% 20%;
+  --fabric: repeating-linear-gradient(45deg, #edc39408 0 1px, transparent 1px 3px), #55392154;
+}
+.pack-lining.tier-1 {
+  --pack-width: 78%; --left: 17%; --right: 19%; --head: 51%; --hinge: 84%;
+  --paper: 86%; --well-bottom: 21%; --pouch-center: 90.5%;
+  --fabric-inset: 39% 16% 17% 15%;
+  --fabric: radial-gradient(ellipse, #69331c54, #170a0699);
+}
+.pack-lining.tier-2 {
+  --pack-width: 88%; --hinge: 86%; --paper: 88%; --pouch-center: 91.2%;
+  --fabric-inset: 43% 15% 15% 12%;
+  --fabric: radial-gradient(ellipse, #59201759, #19060480);
+}
+@container (max-width: 450px) {
+  .pack-lining.tier-0 { --pack-width: 71%; }
+}

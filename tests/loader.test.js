@@ -76,11 +76,12 @@ run(async () => {
     await page.close(); srv.close();
 
     // ---------------------------------------------------------------- an error while the game starts: the screen goes
-    ({ srv, url } = await serve(4e6, s => s.replace("\ngo('title');\n", "\nthrow new Error('a test: the game fails to start');\n")));
+    ({ srv, url } = await serve(4e6, s => s.replace(/^go\('title'\);\r?$/m, "throw new Error('a test: the game fails to start');")));
     page = await browser.newPage(); await page.setViewport({ width: 1280, height: 800 });
-    page.goto(url).catch(() => {});
-    await page.waitForFunction(() => document.readyState === 'complete', { timeout: 60000 }); await sleep(300);
-    check(!(await look(page)).there, 'an error while the game starts takes the loading screen away (the page is not left covered)');
+    let injected = false;
+    page.on('pageerror', e => { if (e.message.includes('a test: the game fails to start')) injected = true; });
+    await page.goto(url, { timeout: 60000 });
+    check(injected && !(await look(page)).there, 'an error while the game starts takes the loading screen away (the page is not left covered)');
     await page.close(); srv.close();
   } finally { await browser.close(); }
   return {};

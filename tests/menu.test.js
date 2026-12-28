@@ -168,7 +168,7 @@ run(async () => {
   await page.click('#tab-junaki'); await sleep(150);
   const hr = await page.evaluate(() => ({ open: document.querySelectorAll('.herogrid:not(.foegrid) button.pickcard').length, locked: document.querySelectorAll('.herogrid:not(.foegrid) .pickcard.locked').length,
     shown: [...document.querySelectorAll('.heroes [role=tabpanel]')].filter(p => !p.hidden).map(p => p.id).join() }));
-  check(hr.open + hr.locked === 15 && hr.open >= 3 && hr.shown === 'tp-junaki', 'the Junaki tab lists all fifteen heroes (met ones open)', JSON.stringify(hr));
+  check(hr.open + hr.locked === await page.evaluate(() => window.__ZG.CHARS.length) && hr.open >= 3 && hr.shown === 'tp-junaki', 'the Junaki tab lists the full roster (met heroes open)', JSON.stringify(hr));
   await page.keyboard.press('ArrowRight'); await sleep(150);
   const fo = await page.evaluate(() => { const Z = window.__ZG; return { tab: document.activeElement.id, shown: [...document.querySelectorAll('.heroes [role=tabpanel]')].filter(p => !p.hidden).map(p => p.id).join(),
     cards: document.querySelectorAll('.foegrid .pickcard').length, all: Object.keys(Z.ENEMIES).length, open: document.querySelectorAll('.foegrid button.pickcard').length,

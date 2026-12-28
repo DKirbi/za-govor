@@ -769,7 +769,18 @@ body.mobile .wordbar .chips { min-height: 24px; }
 .tv-hero.empty { justify-content: center; color: var(--faint); border-style: dashed; font-size: 12px; min-height: 54px; }
 .godtag { font-size: 10px; font-weight: 700; color: #1d1608; background: #b98af0; border-radius: 99px; padding: 0 6px; margin-left: 5px; }
 .tv-gear { display: flex; gap: 10px; align-items: center; }
-.tv-gear .relics { display: flex; gap: 2px; } .tv-gear .relics .icon { width: 24px; height: 24px; }
+.tv-gear .relics { display: flex; flex-wrap: wrap; gap: 2px; } .tv-gear .relics .icon { width: 24px; height: 24px; }
+.tv-gear .relics button { background: transparent; padding: 3px; border: 0; cursor: pointer; }
+.tv-gear .relics button:hover { filter: brightness(1.25); }
+.tv-bag { display: grid; flex: none; justify-items: center; gap: 2px; min-width: 64px; margin-inline-start: auto;
+  padding: 2px 3px; border: 0; border-radius: 8px; background: transparent; color: var(--gold); cursor: pointer; }
+.tv-bag-art { position: relative; display: block; }
+.tv-bag-art .pack-exterior { height: 57px; filter: drop-shadow(0 3px 3px #0009); }
+.tv-bag-count { position: absolute; bottom: 1px; right: -7px; min-width: 20px; padding: 0 4px; border: 1px solid #986734;
+  border-radius: 99px; background: #302013; color: #ffe0a2; font-size: 11px; font-weight: 700; line-height: 18px; }
+.tv-bag-label { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; }
+.tv-bag:hover .pack-exterior, .tv-bag:focus-visible .pack-exterior { filter: brightness(1.16) drop-shadow(0 3px 4px #000b); }
+.tv-bag:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 .dialog.bag { width: min(600px, 94vw); max-height: 90vh; overflow: auto; }
 .dialog.bag h2 { display: flex; justify-content: space-between; align-items: center; }
@@ -831,6 +842,7 @@ body.mobile .pick h1.pick-h { font-size: 24px; }
 body.mobile .obj.spr { --px: 1px; } body.mobile .obj.spr.big { --px: 2px; }
 body.mobile .tv-obj { bottom: 40px; } body.mobile .tv-obj .cap { font-size: 10px; padding: 0 6px; }
 body.mobile .tv-status { grid-template-columns: 1fr; } body.mobile .tv-heroes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.mobile .tv-bag-art .pack-exterior { height: 47px; }
 body.mobile .tv-hero > i { width: 32px; height: 32px; }
 body.mobile .tv-prompt { position: sticky; bottom: 0; z-index: 3; }
 body.mobile .pickgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } body.mobile .pickcard i { width: 48px; height: 48px; }

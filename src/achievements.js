@@ -211,8 +211,7 @@ function encSkill(id, tier) {
 }
 function encPush(x) {
   ENC.push(x);
-  if (G.card) return;   // a card is up or waiting: this one follows it
-  G.card = true; dropFocus(); applyHeld();
+  if (G.card || ENC.length > 1) return;   // a card is up or waiting: this one follows it
   encNext();
 }
 // the next card; another window first (the bag, the pause, a puzzle intro, the exit question): try again shortly
@@ -221,6 +220,7 @@ function encNext() {
   const x = ENC[0];
   if (!x) { G.card = false; applyHeld(); if (S.screen === 'battle' && B && !B.over) refocusPuzzle(true); fitSoon(); return; }
   if (S.bagEl || S.exitEl || G.paused || G.tut) { setTimeout(encNext, 300); return; }
+  if (!G.card) { G.card = true; dropFocus(); applyHeld(); }
   ENC.shift();
   const opt = { reveal: true, beat: x.kind === 'skill' && S.screen === 'battle' ? ENC_BEAT : 0, onClose: encNext };
   let shown;

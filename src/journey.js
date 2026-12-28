@@ -46,6 +46,7 @@ Object.assign(LORE, {
 const itemIcon = id => h('i', { class: 'icon', style: { 'background-image': `url(${ICONS[id]})` } });
 // a still sprite for things on the road; frame 1 is the second state (open chest, drawn bucket)
 function objEl(id, frame = 0, cls = '') {
+  if (id === 'krosnjar') cls += ' pedlar';
   return h('div', { class: 'actor spr obj ' + cls, style: { '--art': SPR_SIZE[id] } },
     h('i', { class: 'sp', style: { 'background-image': `url(${SPRITES[id]})`, 'background-position': frame ? '100% 0' : '0 0' } }));
 }
@@ -54,24 +55,6 @@ function objEl(id, frame = 0, cls = '') {
 const SHOP_MAX = 4, SHOP_HEALS = 2, BATTLE_GOLD = 1, BOSS_GOLD = 5;
 const itemTag = it => it.kind === 'relic' ? 'predmet' : it.kind === 'heal' ? 'zdravilo' : it.poison ? 'strup' : 'napoj';
 function gainGold(n) { const g = Math.round(n * (has('velesov-rog') ? 1.5 : 1)); if (S.run) S.run.gold += g; return g; }
-function giveItem(id) {
-  const R = S.run, it = ITEMS[id]; if (!R || !it) return;
-  if (it.kind === 'relic') {
-    if (R.relics.includes(id)) return;
-    R.relics.push(id);
-    if (id === 'alatir') S.heroes.forEach(st => { const mh = heroMaxHp(st.id, st.lvl); if (!st.down) st.hp += mh - st.maxHp; st.maxHp = mh; });
-  } else R.bag[id] = (R.bag[id] || 0) + 1;
-}
-// a random item the party does not own yet (relics are never doubled)
-function randomItem(kind) {
-  const R = S.run; if (!R) return null;
-  const k = kind || (Math.random() < 0.4 ? 'relic' : 'use');
-  const pool = WORLD.items.filter(it => (it.kind === k || (k === 'use' && it.kind === 'heal')) && !R.relics.includes(it.id));   // a remedy counts as a potion
-  return pool.length ? pick(pool) : pick(WORLD.items.filter(it => it.kind === 'use'));
-}
-// can this item be used by hand right now? (Živa voda is drunk automatically in battle)
-const bagCount = () => S.run ? Object.values(S.run.bag).reduce((a, n) => a + n, 0) : 0;
-
 // ------------------------------------------------------------ potions and poisons work by themselves
 // What a potion does. `arg` is a hero index or an enemy, chosen by the trigger in autoItems.
 // Returns a line of text, or null when it would change nothing (then it is not spent).
@@ -101,7 +84,7 @@ function autoItems(when) {
   const spend = (id, arg) => {
     if (!(R.bag[id] > 0)) return false;
     const msg = applyItem(id, arg); if (!msg) return false;
-    R.bag[id]--; used.push(id); sfx(ITEMS[id].poison ? 'venom' : 'heal', { vol: .7 });
+    removePotion(id); used.push(id); sfx(ITEMS[id].poison ? 'venom' : 'heal', { vol: .7 });
     if (inB) { log(msg); fb(msg, 'ok'); if (UI.party) floatOn(typeof arg === 'number' && UI.heroEls[arg] ? UI.heroEls[arg] : arg && arg.el ? arg.el : UI.party, ITEMS[id].name, ITEMS[id].poison ? 'burn' : 'heal'); }
     else R.lastAuto = msg;
     return true;
@@ -125,41 +108,6 @@ function autoItems(when) {
   }
   if (used.length && inB) { renderParty(); renderEnemies(); renderSide(); renderPartyHp(); if (!B.cw) renderPuzzle(); }
   return used;
-}
-
-// The bag only shows what the party carries: relics work all the time, potions wait for their moment.
-function openBag() {
-  const R = S.run; if (!R || S.bagEl) return;
-  const inB = !!B && S.screen === 'battle' && !B.over;
-  if (inB && B.cw) return;
-  const was = inB ? B.paused : false; if (inB) B.paused = true;
-  const close = () => { ov.remove(); S.bagEl = null; S.overlayKey = null; if (inB && B) B.paused = was; };
-  const held = Object.keys(R.bag).filter(id => R.bag[id] > 0), uses = held.filter(id => ITEMS[id].kind !== 'heal'), heals = held.filter(id => ITEMS[id].kind === 'heal');
-  const row = (id, n) => h('div', { class: 'itemrow' }, itemIcon(id), h('div', {}, h('b', {}, ITEMS[id].name, n > 1 ? ` ×${n}` : ''), h('span', {}, ITEMS[id].text)));
-  // a remedy (Game Director, 27 Nov 2026; 6 Dec 2026: on the road and in battle): Uporabi closes the bag and the remedy
-  // hovers over the scene until a hero is tapped (healAimStart)
-  const healList = h('div', { class: 'itemlist' });
-  const paintHeals = () => {
-    healList.innerHTML = '';
-    Object.keys(R.bag).filter(id => R.bag[id] > 0 && ITEMS[id].kind === 'heal').forEach(id => {
-      const it = ITEMS[id], need = S.heroes.some(st => !st.down && st.hp < st.maxHp);
-      healList.append(h('div', { class: 'itemrow heal' }, itemIcon(id),
-        h('div', {}, h('b', {}, it.name, R.bag[id] > 1 ? ` ×${R.bag[id]}` : ''), h('span', {}, it.text)),
-        h('button', { class: 'btn small', disabled: !need, title: !need ? 'Vsi junaki so zdravi.' : '',
-          onclick: () => { close(); healAimStart(id); } }, need ? 'Uporabi' : 'vsi zdravi')));
-    });
-  };
-  paintHeals();
-  const ov = h('div', { class: 'overlay', onclick: e => { if (e.target === ov) close(); } }, h('div', { class: 'dialog bag' },
-    h('h2', {}, 'Torba', h('span', { class: 'goldtag' }, h('i', { class: 'coin' }), R.gold)),
-    heals.length ? [h('h4', {}, 'Zdravila (izberi zdravilo, nato tapni junaka)'), healList] : null,
-    h('h4', {}, 'Napoji in strupi (junaki jih uporabijo sami)'),
-    uses.length ? h('div', { class: 'itemlist' }, uses.map(id => row(id, R.bag[id]))) : h('p', { class: 'muted' }, heals.length ? 'Napojev in strupov ni.' : 'Torba je prazna. Napoje, strupe in zdravila prodaja krošnjar, nekaj jih je tudi v skrinjah.'),
-    h('h4', {}, 'Predmeti (delujejo ves čas)'),
-    R.relics.length ? h('div', { class: 'itemlist' }, R.relics.map(id => row(id, 1))) : h('p', { class: 'muted' }, 'Še nobenega predmeta.'),
-    h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: close }, 'Zapri ', h('kbd', {}, 'Esc')))));
-  document.body.append(ov); S.bagEl = ov;
-  S.overlayKey = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); close(); } };
 }
 
 // ------------------------------------------------------------ choosing the first hero
@@ -261,7 +209,7 @@ function planEvents(know = S.know) {
 }
 function planChests(know) { return planEvents(know).map((k, i) => k === 'chest' ? i : -1).filter(i => i >= 0); }
 function newRun(starterId) {
-  S.run = { ri: 0, x: 0, endX: 0, stops: [], gold: S.testMode ? 200 : 20, relics: [], bag: {}, rozaUsed: false, jurijUsed: false,
+  S.run = { ri: 0, x: 0, endX: 0, stops: [], ...newInventory(), rozaUsed: false, jurijUsed: false,
     battles: 0, words: 0, firstBattle: true, met: [starterId], walking: false, prompt: null, starter: starterId, heroAt: null,
     shrines: null, prayers: [], giftUntil: {}, gifts: [], t0: Date.now() };   // levels and skill points are each hero's own (balance E)
   S.run.heroAt = planHeroes(); S.run.shrines = planShrines(starterId); S.run.eventAt = planEvents(); S.run.wellAt = planWells();
@@ -374,7 +322,7 @@ function enterRegion(i) {
     else if (kind === 'shop') {   // at most SHOP_MAX things, each sold once: two remedies, a potion or poison, and a relic
       // (Game Director, 6 Dec 2026: more remedies, fewer things that work by themselves; was one remedy and two potions)
       const heal = shuffle(WORLD.items.filter(it => it.kind === 'heal')).slice(0, SHOP_HEALS);
-      const relics = shuffle(WORLD.items.filter(it => it.kind === 'relic' && !R.relics.includes(it.id))).slice(0, 1);
+      const relics = shuffle(WORLD.items.filter(it => it.kind === 'relic' && fitsPack(it, PACKS[R.pack]) && !R.relics.includes(it.id))).slice(0, 1);
       const uses = shuffle(WORLD.items.filter(it => it.kind === 'use')).slice(0, SHOP_MAX - heal.length - relics.length);
       stop.stock = heal.concat(uses, relics).map(it => ({ id: it.id, sold: false }));
     }
@@ -461,6 +409,7 @@ function renderTravelPanel() {
       h('button', { class: 'btn primary', onclick: () => travelAct('go') }, R.walking ? 'Postoj ' : 'Naprej ▶ ', h('kbd', {}, '→')),
       S.testMode ? h('button', { class: 'btn', onclick: () => travelAct('skip') }, 'Preskoči postajo') : null,
       S.testMode && R.ri < roadEnd() ? h('button', { class: 'btn', onclick: () => { enterRegion(R.ri + 1); go('travel'); } }, 'Naslednja pokrajina') : null));
+  const count = bagCount();
   T.status.append(
     h('div', { class: 'tv-heroes' }, HEROES.map((hr, k) => { const st = S.heroes[k], pct = st.down ? 0 : 100 * st.hp / st.maxHp;
       return h('div', { class: 'tv-hero' + (st.down ? ' isdown' : ''), style: { '--c': hr.c }, onclick: () => healTap(k) },
@@ -471,8 +420,13 @@ function renderTravelPanel() {
       Array.from({ length: Math.max(0, PARTY_MAX - HEROES.length) }, () => h('div', { class: 'tv-hero empty' }, 'prosto mesto'))),
     h('div', { class: 'tv-gear' },
       h('span', { class: 'goldtag', title: 'Zlatniki' }, h('i', { class: 'coin' }), R.gold),
-      h('span', { class: 'relics' }, R.relics.map(id => h('span', { title: `${ITEMS[id].name}: ${ITEMS[id].text}` }, itemIcon(id)))),
-      h('button', { class: 'btn small', onclick: openBag }, `Torba (${Object.values(R.bag).reduce((a, n) => a + n, 0)}) `, h('kbd', {}, 'T'))));
+      h('span', { class: 'relics' }, R.relics.map(id => h('button', { type: 'button', title: `${ITEMS[id].name}: ${ITEMS[id].text}`,
+        'aria-label': ITEMS[id].name, onclick: () => openBag(null, id) }, itemIcon(id)))),
+      h('button', { class: 'tv-bag', type: 'button', 'aria-label': `Torba (${count})`, 'aria-keyshortcuts': 'T', onclick: () => openBag() },
+        h('span', { class: 'tv-bag-art', 'aria-hidden': 'true' },
+          packExterior(),
+          h('span', { class: 'tv-bag-count' }, count)),
+        h('span', { class: 'tv-bag-label' }, 'Torba', h('kbd', { 'aria-hidden': 'true' }, 'T')))));
   if (S.healAim) paintHealAim();
 }
 
@@ -496,7 +450,10 @@ function travelTick(dt) {
     R.x = Math.min(target, R.x + TV_SPEED * dt);
     if (R.x >= target && !n && godWaits()) { godArrives(); return; }   // after a prayer: the god, before the signpost (src/shrines.js)
     if (R.x >= target && !n && rivalWaits()) { rivalArrives(); return; }   // a pact's journey: the rival god, Spopad bogov
-    if (R.x >= target) { R.walking = false; R.prompt = promptFor(n); sfx('sel', { rate: .7 }); renderTravelPanel(); }
+    if (R.x >= target) {
+      R.walking = false; R.prompt = promptFor(n); sfx('sel', { rate: .7 }); renderTravelPanel();
+      if (n && n.kind === 'shop') openShop(n);
+    }
   }
   layoutTravel();
 }
@@ -568,6 +525,7 @@ function travelAct(what) {
   if (what === 'go') { R.walking = !R.walking; audioUnlock(); renderTravelPanel(); }
 }
 function travelKey(e) {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target instanceof Element && e.target.closest('.tv-gear button')) return;
   if (e.key === 'Enter' || e.key === 'ArrowRight' || e.key === ' ' || e.key === 'd') { e.preventDefault(); if (e.repeat) return; travelAct('go'); }
   else if (e.key === 'Escape') { e.preventDefault(); travelAct('alt'); }
   else if (e.key === 't' || e.key === 'T') { e.preventDefault(); openBag(); }
@@ -603,9 +561,9 @@ function meetHero(stop, ids) {
 // S.healAim = { id, k }: the remedy and the hero picked (k null until one is).
 const healCtx = () => S.screen === 'battle' && B && !B.over ? 'battle' : S.screen === 'travel' && UI.tv ? 'travel' : null;
 const healable = k => { const st = S.heroes[k]; return !!st && !st.down && st.hp < st.maxHp; };
-function healAimStart(id) {
+function healAimStart(id, slot) {
   if (!healCtx() || !(S.run && S.run.bag[id] > 0)) return;
-  S.healAim = { id, k: null }; sfx('sel', { rate: 1.2 });
+  S.healAim = { id, slot, k: null }; sfx('sel', { rate: 1.2 });
   if (healCtx() === 'travel') renderTravelPanel(); else paintHealAim();
 }
 function healAimStop() { if (!S.healAim) return; S.healAim = null; paintHealAim(); if (healCtx() === 'travel') renderTravelPanel(); }
@@ -621,7 +579,7 @@ function healConfirm() {
   const k = A.k, st = S.heroes[k], it = ITEMS[A.id];
   if (!healable(k) || !(R.bag[A.id] > 0)) return healAimStop();
   const got = Math.min(st.maxHp - st.hp, Math.round(st.maxHp * (it.heal || 0.4)));
-  st.hp += got; R.bag[A.id]--; S.healAim = null; sfx('heal', { vol: .7 });
+  st.hp += got; removePotion(A.id, A.slot); S.healAim = null; sfx('heal', { vol: .7 });
   if (healCtx() === 'battle') { log(`${HEROES[k].name}: ${it.name}, +${got} zdravja.`); renderPartyHp(); renderSide(); floatOn(UI.heroEls[k], `+${got}`, 'heal'); paintHealAim(); }
   else { renderTravelPanel(); paintHealAim(); const el = healHeroEls()[k]; if (el) { healArrows(el); healFloat(el, `+${got}`); } }
 }
@@ -672,27 +630,6 @@ function healFloat(el, text) {
   const r = el.getBoundingClientRect();
   const f = h('div', { class: 'healnum', style: { left: (r.left + r.width / 2) + 'px', top: (r.top + 4) + 'px' } }, text);
   document.body.append(f); setTimeout(() => f.remove(), 1100);
-}
-
-function openShop(stop) {
-  const R = S.run; if (S.bagEl) return;
-  const close = () => { ov.remove(); S.bagEl = null; S.overlayKey = null; stop.passed = true; stop.done = true; R.prompt = null; go('travel'); };
-  const list = h('div', { class: 'itemlist' }), goldEl = h('span', { class: 'goldtag' });
-  const paint = () => {
-    goldEl.innerHTML = ''; goldEl.append(h('i', { class: 'coin' }), R.gold); list.innerHTML = '';
-    stop.stock.forEach(s => { const it = ITEMS[s.id], can = !s.sold && R.gold >= it.price;
-      list.append(h('div', { class: 'itemrow' + (s.sold ? ' sold' : '') }, itemIcon(s.id),
-        h('div', {}, h('b', {}, it.name, h('em', {}, itemTag(it))), h('span', {}, it.text)),
-        h('button', { class: 'btn small', disabled: !can, onclick: () => { R.gold -= it.price; giveItem(s.id); s.sold = true; sfx('ok'); paint(); } },
-          s.sold ? 'prodano' : h('span', { class: 'price' }, h('i', { class: 'coin' }), it.price)))); });
-  };
-  const ov = h('div', { class: 'overlay' }, h('div', { class: 'dialog bag' },
-    h('h2', {}, 'Krošnjar', goldEl),
-    h('div', { class: 'shophead' }, objEl('krosnjar', 1, 'npc'), h('p', { class: 'muted' }, '»Suha roba, mokra roba! Napoj za žejo, strup za nasprotnika, pa kaj starega iz časov bogov.«')),
-    list,
-    h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: close }, 'Hvala, grem naprej ', h('kbd', {}, 'Esc')))));
-  paint(); document.body.append(ov); S.bagEl = ov;
-  S.overlayKey = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
 }
 
 // ------------------------------------------------------------ the end of the road

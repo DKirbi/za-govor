@@ -1,0 +1,230 @@
+{
+ "skrat": {
+  "alt": "Škrat",
+  "source": "art/source/creatures/skrat/folk-art/skills/ugriz/skill-card-concept.png",
+  "sourceSha1": "27182548d650260ee3e4367242af1cdd620527f2",
+  "card": "art/exports/creatures/skrat/folk-art/collection.webp"
+ },
+ "vesca": {
+  "alt": "Vešča",
+  "source": "art/source/creatures/vesca/folk-art/skills/zli-pogled/skill-card-concept.png",
+  "sourceSha1": "cc5b172a40432fe0c559e01755bee29aa8da62e6",
+  "card": "art/exports/creatures/vesca/folk-art/collection.webp"
+ },
+ "perkmandeljc": {
+  "alt": "Perkmandeljc",
+  "source": "art/source/creatures/perkmandeljc/folk-art/skills/kramp/skill-card-concept.png",
+  "sourceSha1": "34add6583f738710eb50b3dbed94ca347d3ae464",
+  "card": "art/exports/creatures/perkmandeljc/folk-art/collection.webp"
+ },
+ "pesjan": {
+  "alt": "Pesjan",
+  "source": "art/source/creatures/pesjan/folk-art/skills/lov/skill-card-concept.png",
+  "sourceSha1": "13c22d4a15e475c666f1d7589a135746d42875a3",
+  "card": "art/exports/creatures/pesjan/folk-art/collection.webp"
+ },
+ "vila": {
+  "alt": "Vodna vila",
+  "source": "art/source/creatures/vodna-vila/folk-art/skills/val/skill-card-concept.png",
+  "sourceSha1": "166a3fd1e7bf4e9e554a6bdeed43c8858ea09c8a",
+  "card": "art/exports/creatures/vila/folk-art/collection.webp"
+ },
+ "mora": {
+  "alt": "Mora",
+  "source": "art/source/creatures/mora/folk-art/skills/dusenje/skill-card-concept.png",
+  "sourceSha1": "d25f135195b1c5560910200cc48511030b96ced7",
+  "card": "art/exports/creatures/mora/folk-art/collection.webp"
+ },
+ "volkodlak": {
+  "alt": "Volkodlak",
+  "source": "art/source/creatures/volkodlak/folk-art/skills/zobje/skill-card-concept.png",
+  "sourceSha1": "14e4d6e8acf0facd1fcc53c263061f11214bd053",
+  "card": "art/exports/creatures/volkodlak/folk-art/collection.webp"
+ },
+ "mladic": {
+  "alt": "Zmajev mladič",
+  "source": "art/source/creatures/zmajev-mladic/folk-art/skills/jamski-prah/skill-card-concept.png",
+  "sourceSha1": "b19170812319fb69327c9dff2e0f84c57edb6a37",
+  "card": "art/exports/creatures/mladic/folk-art/collection.webp"
+ },
+ "povodni": {
+  "alt": "Povodni mož",
+  "source": "art/source/creatures/povodni-moz/folk-art/skills/vrtinec/skill-card-concept.png",
+  "sourceSha1": "bcad2e894204de9a770f33fd1deb7011c1297533",
+  "card": "art/exports/creatures/povodni/folk-art/collection.webp"
+ },
+ "lintvern": {
+  "alt": "Lintvern",
+  "source": "art/source/creatures/lintvern/folk-art/skills/ognjeni-dih/skill-card-concept.png",
+  "sourceSha1": "011db8338fe9d2bb9ecc493ee7aca228a4cf5bfe",
+  "card": "art/exports/creatures/lintvern/folk-art/collection.webp"
+ },
+ "zmajcek": {
+  "alt": "Zmajček",
+  "source": "art/source/creatures/zmajcek/folk-art/skills/iskre/skill-card-concept.png",
+  "sourceSha1": "b7755bec92ff0eb755d7204366e15c873dfcc87e",
+  "card": "art/exports/creatures/zmajcek/folk-art/collection.webp"
+ },
+ "jaga-baba": {
+  "alt": "Jaga baba",
+  "source": "art/source/creatures/jaga-baba/folk-art/skills/sunek-s-tolkacem/skill-card-concept.png",
+  "sourceSha1": "ee8fec3a3d95c2ec43cd5d9f386c0ff094f6f3b8",
+  "card": "art/exports/creatures/jaga-baba/folk-art/collection.webp"
+ },
+ "crni-pes": {
+  "alt": "Črni pes",
+  "source": "art/source/creatures/crni-pes/folk-art/skills/skok-iz-megle/skill-card-concept.png",
+  "sourceSha1": "02622e9058324fe60155d30b9d5186c44c270832",
+  "card": "art/exports/creatures/crni-pes/folk-art/collection.webp"
+ },
+ "perunova-sekira": {
+  "alt": "Perunova sekira",
+  "source": "art/source/items/perunova-sekira/folk-art/collection.png",
+  "sourceSha1": "31eebc7807dfe8d0932756c7629279dde2856c31",
+  "card": "art/exports/items/perunova-sekira/folk-art/collection.webp"
+ },
+ "svarogovo-kladivo": {
+  "alt": "Svarogovo kladivo",
+  "source": "art/source/items/svarogovo-kladivo/folk-art/collection.png",
+  "sourceSha1": "296e3b9580f7aa61d8571a79d22f67b4ac836a80",
+  "card": "art/exports/items/svarogovo-kladivo/folk-art/collection.webp"
+ },
+ "velesov-rog": {
+  "alt": "Velesov rog",
+  "source": "art/source/items/velesov-rog/folk-art/collection.png",
+  "sourceSha1": "5dbaff10f114e16eec7eafa8177b1588bb7a8b41",
+  "card": "art/exports/items/velesov-rog/folk-art/collection.webp"
+ },
+ "mokosino-vreteno": {
+  "alt": "Mokošino vreteno",
+  "source": "art/source/items/mokosino-vreteno/folk-art/collection.png",
+  "sourceSha1": "18e64ffe82f9e9c8ecb5071e0cb901b71883423f",
+  "card": "art/exports/items/mokosino-vreteno/folk-art/collection.webp"
+ },
+ "stribogova-piscal": {
+  "alt": "Stribogova piščal",
+  "source": "art/source/items/stribogova-piscal/folk-art/collection.png",
+  "sourceSha1": "50c5ae748fdf44734783f7f846a0ce611c9c6da0",
+  "card": "art/exports/items/stribogova-piscal/folk-art/collection.webp"
+ },
+ "dazbogov-kolut": {
+  "alt": "Dažbogov kolut",
+  "source": "art/source/items/dazbogov-kolut/folk-art/collection.png",
+  "sourceSha1": "91266e29414b68a577a5f73c092a0fa448e651d6",
+  "card": "art/exports/items/dazbogov-kolut/folk-art/collection.webp"
+ },
+ "zlatorogova-roza": {
+  "alt": "Zlatorogova roža",
+  "source": "art/source/items/zlatorogova-roza/folk-art/collection.png",
+  "sourceSha1": "669916be5ef94b620471741e7f7504fdc0ade5f1",
+  "card": "art/exports/items/zlatorogova-roza/folk-art/collection.webp"
+ },
+ "alatir": {
+  "alt": "Kamen Alatir",
+  "source": "art/source/items/alatir/folk-art/collection.png",
+  "sourceSha1": "847c6135082d9764e4f3cf22103ea69d348fb60b",
+  "card": "art/exports/items/alatir/folk-art/collection.webp"
+ },
+ "kurentov-zvonec": {
+  "alt": "Kurentov zvonec",
+  "source": "art/source/items/kurentov-zvonec/folk-art/collection.png",
+  "sourceSha1": "28680248c5e017e4973b6d1691dd8520ff3bb2f1",
+  "card": "art/exports/items/kurentov-zvonec/folk-art/collection.webp"
+ },
+ "krpanova-sol": {
+  "alt": "Krpanova sol",
+  "source": "art/source/items/krpanova-sol/folk-art/collection.png",
+  "sourceSha1": "a1b06a3dc7a6bc5dd61630c11903f65c68bd45fe",
+  "card": "art/exports/items/krpanova-sol/folk-art/collection.webp"
+ },
+ "idrijska-cipka": {
+  "alt": "Idrijska čipka",
+  "source": "art/source/items/idrijska-cipka/folk-art/collection.png",
+  "sourceSha1": "412ce077c33356bca240b699744a06a69d6d92b1",
+  "card": "art/exports/items/idrijska-cipka/folk-art/collection.webp"
+ },
+ "praprotno-seme": {
+  "alt": "Praprotno seme",
+  "source": "art/source/items/praprotno-seme/folk-art/collection.png",
+  "sourceSha1": "0f5b15642848b9a090e407e603dfab88be088e6b",
+  "card": "art/exports/items/praprotno-seme/folk-art/collection.webp"
+ },
+ "pisanica": {
+  "alt": "Belokranjska pisanica",
+  "source": "art/source/items/pisanica/folk-art/collection.png",
+  "sourceSha1": "0195638c05cb29d2fed6fce8c50f0ae4b906c1f6",
+  "card": "art/exports/items/pisanica/folk-art/collection.webp"
+ },
+ "ziva-voda": {
+  "alt": "Živa voda",
+  "source": "art/source/items/ziva-voda/folk-art/collection.png",
+  "sourceSha1": "499a01d86598ad672316d3dfca10d22777d3a7e4",
+  "card": "art/exports/items/ziva-voda/folk-art/collection.webp"
+ },
+ "mrtva-voda": {
+  "alt": "Mrtva voda",
+  "source": "art/source/items/mrtva-voda/folk-art/collection.png",
+  "sourceSha1": "2c61c596801e3d400dfcd503422f398fbde685bc",
+  "card": "art/exports/items/mrtva-voda/folk-art/collection.webp"
+ },
+ "perunova-medica": {
+  "alt": "Perunova medica",
+  "source": "art/source/items/perunova-medica/folk-art/collection.png",
+  "sourceSha1": "c74ce9a81209e9ad530cd4a2335b6bb059996569",
+  "card": "art/exports/items/perunova-medica/folk-art/collection.webp"
+ },
+ "triglavov-napoj": {
+  "alt": "Triglavov napoj",
+  "source": "art/source/items/triglavov-napoj/folk-art/collection.png",
+  "sourceSha1": "caa7c0bdabffa6520ba99741b3f8a6d39d51ed31",
+  "card": "art/exports/items/triglavov-napoj/folk-art/collection.webp"
+ },
+ "vesnin-venec": {
+  "alt": "Vesnin venec",
+  "source": "art/source/items/vesnin-venec/folk-art/collection.png",
+  "sourceSha1": "097d87ec2e767fea351f57269b2ddb8e4499adfd",
+  "card": "art/exports/items/vesnin-venec/folk-art/collection.webp"
+ },
+ "rusalkina-solza": {
+  "alt": "Rusalkina solza",
+  "source": "art/source/items/rusalkina-solza/folk-art/collection.png",
+  "sourceSha1": "c9152af2335468a019e3ad1d253c5cea69aa177c",
+  "card": "art/exports/items/rusalkina-solza/folk-art/collection.webp"
+ },
+ "velesov-strup": {
+  "alt": "Velesov strup",
+  "source": "art/source/items/velesov-strup/folk-art/collection.png",
+  "sourceSha1": "47a64cbfe6b300714ce2106fd5d9d0eb45e8eedb",
+  "card": "art/exports/items/velesov-strup/folk-art/collection.webp"
+ },
+ "volcja-jagoda": {
+  "alt": "Volčja jagoda",
+  "source": "art/source/items/volcja-jagoda/folk-art/collection.png",
+  "sourceSha1": "b3dd93113499fc4b961e7e042a74017c1417ef50",
+  "card": "art/exports/items/volcja-jagoda/folk-art/collection.webp"
+ },
+ "morin-prah": {
+  "alt": "Morin prah",
+  "source": "art/source/items/morin-prah/folk-art/collection.png",
+  "sourceSha1": "409352520c0fc645ed3591206ecc49d8cbaf9106",
+  "card": "art/exports/items/morin-prah/folk-art/collection.webp"
+ },
+ "kresna-zerjavica": {
+  "alt": "Kresna žerjavica",
+  "source": "art/source/items/kresna-zerjavica/folk-art/collection.png",
+  "sourceSha1": "f45562822c0864b0a0e3c3242b2c55c98d8f5789",
+  "card": "art/exports/items/kresna-zerjavica/folk-art/collection.webp"
+ },
+ "zeliscni-caj": {
+  "alt": "Zeliščni čaj",
+  "source": "art/source/items/zeliscni-caj/folk-art/collection.png",
+  "sourceSha1": "0d468733b2fecdd0f562379ac72f3f809614017c",
+  "card": "art/exports/items/zeliscni-caj/folk-art/collection.webp"
+ },
+ "arnikino-mazilo": {
+  "alt": "Arnikino mazilo",
+  "source": "art/source/items/arnikino-mazilo/folk-art/collection.png",
+  "sourceSha1": "b2499cfd2c632554c6a87bb0e0d0808a496f2c28",
+  "card": "art/exports/items/arnikino-mazilo/folk-art/collection.webp"
+ }
+}
