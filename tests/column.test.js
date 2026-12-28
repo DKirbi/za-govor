@@ -98,6 +98,15 @@ run(async () => {
     const o = Object.fromEntries(['--bg', '--bg2', '--panel', '--panel2', '--ink', '--dim', '--faint', '--gold-ink', '--good-ink', '--danger'].map(v => [v, get(v)])); probe.remove(); return o; });
   const low = []; for (const f of ['--ink', '--dim', '--faint', '--gold-ink', '--good-ink', '--danger']) for (const b of ['--bg', '--bg2', '--panel', '--panel2']) { const r = ratio(tk[f], tk[b]); if (r < 4.5) low.push(`${f} on ${b} ${r.toFixed(1)}`); }
   check(!low.length, 'every text colour of the light mode reads on every ground of it (4.5 : 1)', low.join(', '));
+  // the crossword and the letter wheel: an outline on the crossword's own cells only, gold on the cell you are on and on the main word
+  const cells = await page.evaluate(() => { const Z = window.__ZG, sh = e => e ? getComputedStyle(e).boxShadow : null, all = q => [...new Set([...document.querySelectorAll(q)].map(sh))];
+    const look = pref => { Z.setWheelPref(pref); Z.go('battle', Z.NODES[2]); Z.openCrossword('finisher', 'perun');
+      const o = { voids: document.querySelectorAll('.cwgrid .cell.void').length, empty: all('.cwgrid .cell.void'), plain: all('.cwgrid .cell:not(.void):not(.cur):not(.main)'), cur: sh(document.querySelector('.cwgrid .cell.cur')), main: all('.cwgrid .cell.main:not(.ok)') };
+      Z.closeCrossword(); return o; };
+    const o = { cross: look('klasika'), wheel: look('kolo') }; Z.setWheelPref('kolo'); return o; });
+  const thin = 'rgb(178, 150, 92) 0px 0px 0px 1px inset', gold = 'rgb(221, 166, 52) 0px 0px 0px ';
+  check([cells.cross, cells.wheel].every(c => c.voids > 0 && c.empty.join() === 'none' && c.plain.join() === thin) && cells.cross.cur === gold + '3px' && cells.wheel.main.join() === gold + '2px inset',
+    'Svetli prikaz: no boxes around the space between the words, gold on the current cell and the main word', JSON.stringify(cells));
   await page.evaluate(() => window.__ZG.setLook('temno'));
   check(await page.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(18, 19, 24)', 'and back to the dark one');
 

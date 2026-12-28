@@ -36,6 +36,15 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.51.3 — 28 Dec 2026 · zaprta alfa · Crosswords in Svetli prikaz keep their shape
+
+Branch `fix/light-crossword-cells`.
+
+- **Fixed:** in Svetli prikaz, crosswords and the letter wheel's grid no longer draw boxes around the empty space between the
+  words, so the shape of the crossword is visible again.
+- **Fixed:** in Svetli prikaz, the cell you are on has its gold ring again, and so does the main word of a zagovor. The same rule
+  painted over both.
+
 ## 0.51.2 — 27 Dec 2026 · zaprta alfa · A hero's card once, at the meeting
 
 Branch `fix/hero-card-once`. Game Director, 27 Dec 2026, from a playtest.

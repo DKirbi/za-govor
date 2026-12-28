@@ -2105,5 +2105,6 @@ body.mobile .winfo:has(> .props:not([style*="none"])) { height: 36px; }   /* pro
 [data-videz='svetlo'] :is(.cwhead, .whead) .k.lock { color: #fff; }
 [data-videz='svetlo'] .wshuffle { background: var(--panel2); }
 [data-videz='svetlo'] .ach.secret .ach-icon:not(.page.heroes *) { background: #d9c89f; }
-[data-videz='svetlo'] .cell:not(.black):not(.empty) { box-shadow: inset 0 0 0 1px #b2965c; }
+/* only the crossword's own cells get an outline; :where keeps the rule weaker than the gold ring of the cell you are on and of the main word */
+:where([data-videz='svetlo']) .cell:where(:not(.void)) { box-shadow: inset 0 0 0 1px #b2965c; }
 [data-videz='svetlo'] .pausebanner { color: #f8eed8; }
