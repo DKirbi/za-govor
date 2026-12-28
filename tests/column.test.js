@@ -107,6 +107,12 @@ run(async () => {
   const thin = 'rgb(178, 150, 92) 0px 0px 0px 1px inset', gold = 'rgb(221, 166, 52) 0px 0px 0px ';
   check([cells.cross, cells.wheel].every(c => c.voids > 0 && c.empty.join() === 'none' && c.plain.join() === thin) && cells.cross.cur === gold + '3px' && cells.wheel.main.join() === gold + '2px inset',
     'Svetli prikaz: no boxes around the space between the words, gold on the current cell and the main word', JSON.stringify(cells));
+  // a fight in the light look: the numbers over the heads keep their own colours, and a phone's ? has no bar behind it
+  const nums = await page.evaluate(() => { const o = {}, Z = window.__ZG; Z.go('battle', Z.NODES[2]);
+    for (const look of ['temno', 'svetlo']) { Z.setLook(look); o[look] = ['dmg', 'crit', 'heal', 'burn', 'info'].map(c => { const e = document.createElement('div'); e.className = 'float ' + c; document.querySelector('.scene').append(e); const v = getComputedStyle(e).color; e.remove(); return v; }).join(); }
+    Z.setLayout(true); Z.go('battle', Z.NODES[2]); const tip = document.querySelector('.scene > .coach-tip'); o.tip = tip && getComputedStyle(tip).backgroundColor; Z.setLayout(false); return o; });
+  check(nums.temno === nums.svetlo && new Set(nums.svetlo.split('rgb')).size > 4, 'Svetli prikaz: damage red, healing green, a critical hit gold, as in the dark one', JSON.stringify(nums));
+  check(nums.tip === 'rgba(0, 0, 0, 0)', 'Svetli prikaz on a phone: nothing is painted behind the ? over the scene', String(nums.tip));
   await page.evaluate(() => window.__ZG.setLook('temno'));
   check(await page.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(18, 19, 24)', 'and back to the dark one');
 

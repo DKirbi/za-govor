@@ -36,6 +36,13 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.51.4 — 28 Dec 2026 · zaprta alfa · Fights in Svetli prikaz
+
+Branch `fix/light-fights`, on top of 0.51.3.
+
+- **Fixed:** in Svetli prikaz, damage, healing, burning and critical hits have their own colours again. All numbers were cream.
+- **Fixed:** in Svetli prikaz on a phone, an empty pale bar no longer covers the top of the scene, and the open ? stays readable.
+
 ## 0.51.3 — 28 Dec 2026 · zaprta alfa · Crosswords in Svetli prikaz keep their shape
 
 Branch `fix/light-crossword-cells`.
