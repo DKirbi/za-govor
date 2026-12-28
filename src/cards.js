@@ -80,7 +80,7 @@ function heroStats(id, st) {
   const inRun = !!(S.run && st && st.sk);
   if (!inRun) return [stat('Zdravje', 'heart', HERO_HP[id] || 28), stat('Vloga', null, roleName(id, heroF(id)))];
   return [stat('Raven', 'crown', st.lvl), stat('Zdravje', 'heart', st.down ? 'obležal' : `${st.hp}/${st.maxHp}`), stat('Napad', 'swords', `+${Math.round((lvAtk(st.lvl) - 1) * 100)} %`),
-    stat('Izkušnje', 'star', st.lvl < MAX_LV ? `${st.xp}/${LV_XP[st.lvl]}` : st.xp)];
+    stat('Izkušnje', 'star', st.lvl < MAX_LV ? `${st.xp}/${lvXp()[st.lvl]}` : st.xp)];
 }
 const storyFace = (icon, kind, name, body, id) => h('div', { class: 'dk-f dk-story' }, h('div', { class: 'dk-text' }, icon, kind ? dkOrn(kind) : null, dkTitle(name), body,
   !id ? null : id === 'krpan' ? dkUse('sign', 'dk-auto') : h('div', { class: 'dk-auto signed', style: { '--fs': Math.min(9, 115 / CHARS.find(c => c.id === id).name.length).toFixed(2) + 'cqw' } }, CHARS.find(c => c.id === id).name)), dkCorners());
