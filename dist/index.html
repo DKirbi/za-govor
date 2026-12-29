@@ -2177,7 +2177,8 @@ body.mobile .winfo:has(> .props:not([style*="none"])) { height: 36px; }   /* pro
 [data-videz='svetlo'] :is(.cwhead, .whead) .k.lock { color: #fff; }
 [data-videz='svetlo'] .wshuffle { background: var(--panel2); }
 [data-videz='svetlo'] .ach.secret .ach-icon:not(.page.heroes *) { background: #d9c89f; }
-[data-videz='svetlo'] .cell:not(.black):not(.empty) { box-shadow: inset 0 0 0 1px #b2965c; }
+/* only the crossword's own cells get an outline; :where keeps the rule weaker than the gold ring of the cell you are on and of the main word */
+:where([data-videz='svetlo']) .cell:where(:not(.void)) { box-shadow: inset 0 0 0 1px #b2965c; }
 [data-videz='svetlo'] .pausebanner { color: #f8eed8; }
 
 /* ---------- Title scene: "Za govor!" over a painted dusk landscape (src/title.js; Codex's menu redesign, PR #83) ----------
@@ -3518,7 +3519,7 @@ function setLook(v) { LOOK = v === 'svetlo' ? 'svetlo' : 'temno'; try { localSto
 applyLook();
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.52.0", "stage": "zaprta alfa", "commit": ""};
+const BUILD = {"version": "0.52.1", "stage": "zaprta alfa", "commit": ""};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
