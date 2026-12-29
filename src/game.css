@@ -2071,7 +2071,10 @@ body.mobile .winfo:has(> .props:not([style*="none"])) { height: 36px; }   /* pro
 :root[data-videz='svetlo'] :is(.scene, .title-stage, .spirit, .shrine-art, .lanes, .dk-face, .colltile, .gfx, .healnum, .healfx, .float, .actcard,
   .page.heroes, .hm.cards-only, .hm.train, body.mobile .hm.meet, .hm-body) {
   --bg: #121318; --bg2: #191b22; --panel: #20232c; --panel2: #272b36; --line: #333847; --ink: #efe9dc; --dim: #a7a194; --faint: #6f6c66;
-  --gold: #e8b74a; --gold-ink: #e8b74a; --danger: #ff6b6b; --good: #5fd38d; --good-ink: #5fd38d; --water: #4fb3d9; --tile: #2b2f3b; --tile-ink: #fff; color: #efe9dc; }
+  --gold: #e8b74a; --gold-ink: #e8b74a; --danger: #ff6b6b; --good: #5fd38d; --good-ink: #5fd38d; --water: #4fb3d9; --tile: #2b2f3b; --tile-ink: #fff; }
+/* and their light text. :where, so a colour of their own wins: damage red, healing green, a critical hit gold */
+:where(:root[data-videz='svetlo']) :where(.scene, .title-stage, .spirit, .shrine-art, .lanes, .dk-face, .colltile, .gfx, .healnum, .healfx, .float, .actcard,
+  .page.heroes, .hm.cards-only, .hm.train, body.mobile .hm.meet, .hm-body) { color: #efe9dc; }
 :root[data-videz='svetlo'] { color-scheme: light; }
 :root[data-videz='svetlo'] .title-stage.title-stage { --bg: #e8d9ba; }   /* the painting fades into the page */
 [data-videz='svetlo'] :is(.meter, .timer):not(.page.heroes *, .hm-body *) { background: #cbb78c; }
@@ -2079,9 +2082,10 @@ body.mobile .winfo:has(> .props:not([style*="none"])) { height: 36px; }   /* pro
 [data-videz='svetlo'] .tile.own { background: color-mix(in srgb, var(--c) 34%, var(--tile)); border-color: color-mix(in srgb, var(--c) 85%, #5a3a12); }
 [data-videz='svetlo'] .tile.locked { background: repeating-linear-gradient(45deg, #cfbe99 0 6px, #c3b088 6px 12px); color: #7d6b4c; }
 [data-videz='svetlo'] .tile.flood { background: repeating-linear-gradient(45deg, #a9cbd6 0 6px, #96bccb 6px 12px); color: #3c6a7c; }
-[data-videz='svetlo'] :is(.coach, .tut-time.calm) { color: #23406f; background: #d9dfe3; border-color: #a9b6c6; }
+/* not .coach-tip: on a phone that is only the see-through holder of the ? over the scene */
+[data-videz='svetlo'] :is(.coach:not(.coach-tip), .tut-time.calm) { color: #23406f; background: #d9dfe3; border-color: #a9b6c6; }
 [data-videz='svetlo'] .tut-time { color: #7c1e18; background: #f0d2c0; border-color: #d3a08c; }
-[data-videz='svetlo'] :is(.clue.cur, .curclue, body.mobile .curclue, .coach-btn[aria-expanded="true"]) { background: #f3d99b; }
+[data-videz='svetlo'] :is(.clue.cur, .curclue, body.mobile .curclue) { background: #f3d99b; }
 [data-videz='svetlo'] :is(.cluelist .clue > b, .cwtab) { background: #f3e2b8; }
 [data-videz='svetlo'] :is(.cluelist .clue.cur > b, .cwtab.on) { background: var(--gold); }
 [data-videz='svetlo'] :is(.cluelist .clue.ok > b, .cwtab.ok) { background: #d3e5c8; color: #22643a; }
