@@ -43,7 +43,8 @@ Branch `feat/player-stats`. Game Director, 29 Dec 2026: a random player id and a
 - **Statistics (opt-in) now tell players apart:** a random id made when the player agrees, and an optional nickname (*Vzdevek*) on
   *Nova pot* and in *Nastavitve*. No e-mail. Switching it off forgets both. Whoever said yes before is asked again, since the old text had no id.
 - **A row when a battle begins** (`začetek`), so an abandoned battle can be seen.
-- **Word times:** the median, the slowest word and the count and median by word length, beside the average.
+- **The seconds of every single word,** with its length and whether something helped (a hint, a suggestion, a word laid in a row), on
+  every Znanje; also in crosswords, chests, rock slides and spikes. So long and short words can be compared, with and without help.
 - **Crosswords, chests, rock slides and spikes** each send how they ended and how long they took.
 - The words played are still never sent. Same Google Form; the Sheet's tab *Statistika* splits the rows into columns.
 

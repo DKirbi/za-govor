@@ -219,7 +219,18 @@ run(async () => {
     'its end sends one row (zmaga · Ptuj · battle, Opomba statistika); sent rows are not kept', JSON.stringify(row));
   check(new RegExp(`^igralec=${nick.id} · vzdevek=Živa x1 absi · `).test(meta) && /pot=[a-z0-9]{3,} · znanje=\w+ · tempo=mirni · naprava=namizje · v=[\d.]+/.test(meta) && /raven=1\/1 · tocke=0\/0/.test(meta) && /junaki=krpan\(\d+\) kurent\(\d+\)/.test(meta)
     && /sovrazniki=\S/.test(meta) && /besede=1 · s\/besedo=1[2-4]\.\d/.test(meta) && /zdravje=100→\d+%/.test(meta) && /padli=0\/2/.test(meta), 'the row has Znanje, pace, device, version, party, enemies, words and seconds per word on the mesh', meta);
-  check(new RegExp(`mediana=1[2-4]\\.\\ds · najpocasnejsa=1[2-4]\\.\\ds · dolzine=${word.length}:1 · mediane=${word.length}:1[2-4]`).test(meta), 'and the median, the slowest and the lengths of the words', meta);
+  check(new RegExp(`predlogi=(da|ne) · mediana=1[2-4]\\.\\ds · najpocasnejsa=1[2-4]\\.\\ds · casi=${word.length}x1[2-4]\\.\\d[npv]* · `).test(meta), 'and the seconds of the word with its length', meta);
+  // every word its own seconds and what helped, on every Znanje
+  const timed = await ev(page, () => ['malcek', 'ucenjak', 'molj'].map(know => { const Z = window.__ZG; Z.S.know = know; Z.S.suggest = false; Z.newRun('krpan'); Z.stopBattle(Z.S.run.stops.find(s => s.kind === 'battle')); Z.closeTut && Z.closeTut();
+    const B = Z.B, out = []; B.starters = []; B.enemies.forEach(e => { e.charge = -99; e.hp = e.maxHp = 9999; });
+    const play = (sec, len, prep) => { const w = [...Z.allWords().keys()].find(x => x.length === len) || [...Z.allWords().keys()][0]; B.meshT = (B.meshT || 0) + sec; B.path = Z.findPath(w); if (prep) prep(w); out.push(w.length); Z.resolveWord(w, B.path.slice()); };
+    play(6.2, 3); play(11.4, 5); play(4, 4, w => { B.hint = { w, p: [] }; }); play(3, 4, w => { B.propsShown = new Set([w]); }); play(2, 3, w => { B.starters = [{ w, path: B.path.slice() }]; });
+    const m = Z.statBattle(true).meta; return { know, sent: (/znanje=(\w+)/.exec(m) || [])[1], pred: (/predlogi=(\w+)/.exec(m) || [])[1], casi: (/casi=([^·]*?) ·/.exec(m) || [])[1], want: [`${out[0]}x6.2`, `${out[1]}x11.4`, `${out[2]}x4.0n`, `${out[3]}x3.0p`, `${out[4]}x2.0v`].join(' ') }; }));
+  check(timed.every(x => x.sent === x.know && x.pred === 'ne' && x.casi === x.want), 'every word has its own seconds, length and help (n hint, p suggestion, v laid in a row) on every Znanje', JSON.stringify(timed));
+  const shown = await ev(page, () => { const Z = window.__ZG; Z.S.know = 'malcek'; Z.S.suggest = true; Z.newRun('krpan'); Z.stopBattle(Z.S.run.stops.find(s => s.kind === 'battle')); Z.closeTut && Z.closeTut(); const B = Z.B; B.starters = [];
+    B.path = Z.findPath([...Z.allWords().keys()].find(x => x.length === 5)).slice(0, 1); Z.renderProposals(); const seen = [...(B.propsShown || [])]; const w = seen[0]; B.path = Z.findPath(w); Z.resolveWord(w, B.path.slice());
+    Z.useHint(); const taken = B.hintTaken; Z.S.suggest = false; const m = Z.statBattle(true).meta; return { n: seen.length, taken, pred: /predlogi=da/.test(m), casi: (/casi=([^·]*?) ·/.exec(m) || [])[1] }; });
+  check(shown.n > 0 && shown.taken && shown.pred && /^\dx[\d.]+p$/.test(shown.casi), 'a word the suggestions showed is marked p, and the row says they were on', JSON.stringify(shown));
   check(!row.posted.some(p => Object.values(p).some(v => String(v).split(/[ ·=:]+/).includes(word))) && !Object.values(r0).some(v => String(v).includes(word)), 'none of the words played are sent', word);
   // crosswords: one row each, with how it ended; the time does not count what came before it
   const cross = await ev(page, () => { const Z = window.__ZG, out = []; Z.newRun('krpan'); Z.stopBattle(Z.S.run.stops.find(s => s.kind === 'battle')); Z.closeTut && Z.closeTut(); const B = Z.B;
@@ -230,13 +241,18 @@ run(async () => {
   const cw = cross.filter(x => x.startsWith('križanka')), has4 = (i, re) => re.test(cw[i] || '');
   check(cw.length === 4 && has4(0, /vrsta=zagovor · nacin=(kolo|klasika) · izid=rešena · cas=23s · resene=\d+\/\d+ · pomoc=0/) && has4(1, /vrsta=zaseda .*izid=preskočena · cas=5s/) && has4(2, /izid=čas · cas=30s · omejitev=30s/) && has4(3, /izid=konec-boja · cas=4s/),
     'every crossword sends one row: solved, skipped, out of time or cut off by the end of the battle', JSON.stringify(cw));
+  const entries = await ev(page, () => { const Z = window.__ZG; Z.newRun('krpan'); Z.stopBattle(Z.S.run.stops.find(s => s.kind === 'battle')); Z.closeTut && Z.closeTut(); const B = Z.B; B.enemies.forEach(e => { e.hp = e.maxHp = 99999; });
+    B.time = 50; Z.openCrossword('finisher', 'perun'); const C = B.cw, L = C.D.entries.map(e => e.answer.length); if (C.D.style !== 'wheel') return null;
+    B.time += 7.5; Z.wheelSolve(0); const e1 = C.D.entries[1]; C.revealed.add(e1.row + ',' + e1.col); C.locked.delete(e1.row + ',' + e1.col); B.time += 12; Z.wheelSolve(1); Z.statCross(C, 'preklicana');
+    return { got: (/casi=(.*)$/.exec(Z.STATS[Z.STATS.length - 1].meta) || [])[1], want: `${L[0]}x7.5 ${L[1]}x12.0r` }; });
+  check(entries && entries.got === entries.want, 'a crossword sends the seconds of each of its words too (r: letters were revealed)', JSON.stringify(entries));
   const evs = await ev(page, () => { const Z = window.__ZG, stop = { stop: { kind: 'chest' } }, W = k => ({ node: stop, done: true, ...k });
-    return [W({ kind: 'chest', win: true, time: 28, timeMax: 40 }), W({ kind: 'chest', win: false, partial: { w: 'x' }, time: 10, timeMax: 40 }), W({ kind: 'chest', win: false, time: -0.1, timeMax: 40 }),
+    return [W({ kind: 'chest', win: true, time: 28, timeMax: 40, word: 'oblak', clue: true }), W({ kind: 'chest', win: false, partial: { w: 'x' }, time: 10, timeMax: 40 }), W({ kind: 'chest', win: false, time: -0.1, timeMax: 40 }),
       W({ kind: 'trap', time: 9, fall: 22, broken: 2, rocks: [1, 2, 3, 4], word: 'x', dmg: 8 }), W({ kind: 'trap', time: 23, fall: 22, broken: 0, rocks: [1, 2, 3, 4], word: '', dmg: 32 }),
-      W({ kind: 'darts', time: 15, timeMax: 35, stopped: 6, cols: [1, 2, 3, 4, 5, 6], dmg: 2 }), W({ kind: 'darts', time: 15, timeMax: 35, stopped: 0, cols: [1, 2, 3, 4, 5, 6], dmg: 18 }), W({ kind: 'chest', done: false, time: 1, timeMax: 40 })]
-      .map(E => { const r = Z.statEvent(E); return r && `${r.w} ${r.where.split(' · ')[1]} ${r.meta.split(' · ').filter(x => /^(izid|cas|omejitev|skoda)=/.test(x)).join(' ')}`; }); });
-  check(evs.join('|') === ['dogodek skrinja izid=rešen cas=12s omejitev=40s', 'dogodek skrinja izid=delno cas=30s omejitev=40s', 'dogodek skrinja izid=čas cas=40s omejitev=40s', 'dogodek plaz izid=delno cas=9s omejitev=22s skoda=8',
-    'dogodek plaz izid=čas cas=23s omejitev=22s skoda=32', 'dogodek konice izid=rešen cas=20s omejitev=35s skoda=2', 'dogodek konice izid=zgrešen cas=20s omejitev=35s skoda=18', ''].join('|'), 'chests, rock slides and spikes send how they ended and how long they took', JSON.stringify(evs));
+      W({ kind: 'darts', time: 15, timeMax: 35, stopped: 6, cols: [1, 2, 3, 4, 5, 6], dmg: 2, word: 'skrita', word2: 'jagoda' }), W({ kind: 'darts', time: 15, timeMax: 35, stopped: 0, cols: [1, 2, 3, 4, 5, 6], dmg: 18 }), W({ kind: 'chest', done: false, time: 1, timeMax: 40 })]
+      .map(E => { const r = Z.statEvent(E); return r && `${r.w} ${r.where.split(' · ')[1]} ${r.meta.split(' · ').filter(x => /^(izid|cas|omejitev|skoda|casi)=/.test(x)).join(' ')}`; }); });
+  check(evs.join('|') === ['dogodek skrinja izid=rešen cas=12s omejitev=40s casi=5x12.0o', 'dogodek skrinja izid=delno cas=30s omejitev=40s', 'dogodek skrinja izid=čas cas=40s omejitev=40s', 'dogodek plaz izid=delno cas=9s omejitev=22s skoda=8 casi=1x9.0',
+    'dogodek plaz izid=čas cas=23s omejitev=22s skoda=32', 'dogodek konice izid=rešen cas=20s omejitev=35s skoda=2 casi=6x20.0', 'dogodek konice izid=zgrešen cas=20s omejitev=35s skoda=18', ''].join('|'), 'chests, rock slides and spikes send how they ended and how long they took', JSON.stringify(evs));
   const chest = await ev(page, () => { const Z = window.__ZG, n = Z.STATS.length; Z.go('chest', { stop: { kind: 'chest' } }); Z.S.ev.done = true; Z.S.ev.win = false; Z.S.ev.time = 0; Z.finishEvent(); return Z.STATS.slice(n).map(r => r.w); });
   check(chest.join() === 'dogodek', 'leaving a finished chest sends its row', chest.join());
   await ev(page, () => { window.__ZG.STATS.length = 0; window.fetch = async (url, o) => { window.__posted.push({ url, body: String(o && o.body) }); return {}; }; });

@@ -57,16 +57,27 @@ function statStart() {
   if (!statCounts()) return null;
   return queueStat('začetek', statWhere(battleKind()), statBase().concat([`boj=${battleId()}`, `sovrazniki=${foeNames()}`, `zdravje=${pct(S.partyHp, S.maxHp)}%`]).join(' · '));
 }
-// a word on the mesh: its length and the seconds since the last one (the word itself is not kept)
-function statWord(len) {
-  const t = B.meshT || 0;
-  (B.wordTimes || (B.wordTimes = [])).push({ len, sec: t - (B.wordT || 0) }); B.wordT = t;
+// Every word's own time (Game Director, 29 Dec 2026: "the actual seconds for each word, so we can compare longer words").
+// casi=5x11.4 3x6.2n …: letters x seconds, in the order played, then what helped (nothing when the player found it alone):
+//   n namig (the hinted word, or a hint taken while looking), p predlog (the word stood among the suggestions under the
+//   mesh), v vrstica (a whole word laid in a row at the start), r razkrite črke (crossword), o opis (a chest's clue)
+// The word itself is not kept.
+const timeList = T => T && T.length ? [`casi=${T.map(x => `${x.len}x${x.sec.toFixed(1)}${x.help}`).join(' ')}`] : [];
+// a word on the mesh, called before its hint is cleared: the seconds since the last one, crosswords and pauses left out
+function statWord(w, path) {
+  const t = B.meshT || 0, base = x => LEMMA.get(x) || x, at = path.join();
+  const help = (B.hintTaken || (B.hint && base(B.hint.w) === base(w)) ? 'n' : '') + (B.propsShown && B.propsShown.has(w) ? 'p' : '')
+    + ((B.starters || []).some(x => x.path.join() === at && x.w === w) ? 'v' : '');
+  (B.wordTimes || (B.wordTimes = [])).push({ len: w.length, sec: t - (B.wordT || 0), help });
+  B.wordT = t; B.hintTaken = false; B.propsShown = null;
+}
+// a crossword's word: the seconds since the last one, or since it opened
+function statEntry(C, len, aided) {
+  (C.wordTimes || (C.wordTimes = [])).push({ len, sec: B.time - (C.wordT != null ? C.wordT : C.openedAt || 0), help: aided ? 'r' : '' }); C.wordT = B.time;
 }
 function wordTimes() {
-  const W = B.wordTimes || []; if (!W.length) return [];
-  const by = len => W.filter(x => x.len === len).map(x => x.sec), lens = [...new Set(W.map(x => x.len))].sort((a, b) => a - b);
-  return [`mediana=${median(W.map(x => x.sec)).toFixed(1)}s`, `najpocasnejsa=${Math.max(...W.map(x => x.sec)).toFixed(1)}s`,
-    `dolzine=${lens.map(l => `${l}:${by(l).length}`).join(' ')}`, `mediane=${lens.map(l => `${l}:${median(by(l)).toFixed(1)}`).join(' ')}`];
+  const S0 = (B.wordTimes || []).map(x => x.sec);
+  return [`predlogi=${B.propsOn ? 'da' : 'ne'}`, ...(S0.length ? [`mediana=${median(S0).toFixed(1)}s`, `najpocasnejsa=${Math.max(...S0).toFixed(1)}s`] : []), ...timeList(B.wordTimes)];
 }
 // a crossword closes: rešena, čas (it ran out), preskočena, preklicana, prekinjena (by an enemy) or konec-boja
 const CW_KIND = { finisher: 'zagovor', lock: 'zaklepanje', ambush: 'zaseda', boss: 'preizkušnja' };
@@ -75,7 +86,7 @@ function statCross(C, how) {
   C.counted = true;
   return queueStat('križanka', statWhere(battleKind()), statBase().concat([`boj=${battleId()}`, `vrsta=${CW_KIND[C.kind] || C.kind}`, `nacin=${C.D.style === 'wheel' ? 'kolo' : 'klasika'}`,
     `izid=${how}`, `cas=${Math.round(B.time - (C.openedAt || 0))}s`, ...(isFinite(C.timerMax) ? [`omejitev=${Math.round(C.timerMax)}s`] : []),
-    `resene=${C.solved.size}/${C.D.entries.length}`, `pomoc=${C.revealed.size}`]).join(' · '));
+    `resene=${C.solved.size}/${C.D.entries.length}`, `pomoc=${C.revealed.size}`, ...timeList(C.wordTimes)]).join(' · '));
 }
 // a chest, a rock slide or the spikes: rešen, delno, čas (nothing sent in time) or zgrešen
 function statEvent(E) {
@@ -84,8 +95,9 @@ function statEvent(E) {
   const part = E.kind === 'chest' ? !!E.partial : E.kind === 'trap' ? E.broken > 0 : E.stopped > 0;
   const sent = E.kind === 'chest' ? E.win || E.partial : E.kind === 'trap' ? !!E.word : E.time > 0;
   const max = E.kind === 'trap' ? E.fall : E.timeMax, sec = E.kind === 'trap' ? E.time : max - Math.max(0, E.time);
+  const word = E.kind === 'darts' ? E.word2 : E.word;   // the word played (on the spikes E.word is the hidden one)
   return queueStat('dogodek', statWhere({ chest: 'skrinja', trap: 'plaz', darts: 'konice' }[E.kind]), statBase().concat([
-    `izid=${all ? 'rešen' : part ? 'delno' : sent ? 'zgrešen' : 'čas'}`, `cas=${Math.round(sec)}s`, `omejitev=${Math.round(max)}s`, ...(E.dmg ? [`skoda=${E.dmg}`] : [])]).join(' · '));
+    `izid=${all ? 'rešen' : part ? 'delno' : sent ? 'zgrešen' : 'čas'}`, `cas=${Math.round(sec)}s`, `omejitev=${Math.round(max)}s`, ...(E.dmg ? [`skoda=${E.dmg}`] : []), ...(word ? timeList([{ len: word.length, sec, help: E.clue ? 'o' : '' }]) : [])]).join(' · '));
 }
 // one row when a journey battle ends
 function statBattle(win) {
@@ -132,7 +144,7 @@ function flushStats() {
 }
 setTimeout(() => { if (statsOn() && STATS.some(r => !r.sent)) flushStats(); }, 3500);
 
-const STAT_TEXT = 'Razvijalec dobi podatke o bojih, križankah, skrinjah in pasteh: pokrajino, nasprotnike, izid, čas, število in dolžino besed, uporabljeno pomoč, junake z ravnmi in veščinami, zdravje, Znanje, tempo, vrsto naprave ter različico igre in ozadja. Dodana je naključna oznaka igralca, po kateri vidi, katere igre so tvoje, in vzdevek, če ga vpišeš. Podatki se shranijo v njegovi Googlovi preglednici. Besed, ki jih sestaviš, igra pri tem ne pošilja, tudi za e-pošto te ne vpraša.';
+const STAT_TEXT = 'Razvijalec dobi podatke o bojih, križankah, skrinjah in pasteh: pokrajino, nasprotnike, izid, trajanje, število besed, dolžino vsake in čas zanjo, uporabljeno pomoč, junake z ravnmi in veščinami, zdravje, Znanje, tempo, vrsto naprave ter različico igre in ozadja. Dodana je naključna oznaka igralca, po kateri vidi, katere igre so tvoje, in vzdevek, če ga vpišeš. Podatki se shranijo v njegovi Googlovi preglednici. Besed, ki jih sestaviš, igra pri tem ne pošilja, tudi za e-pošto te ne vpraša.';
 // the optional nickname, under the switch in Nastavitve and on Nova pot's card after a yes
 function nickField() {
   const keep = e => { const v = setNick(e.target.value); if (e.type === 'change') e.target.value = v; };

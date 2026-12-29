@@ -291,10 +291,12 @@ Ptuj has **four battles, 1, 1, 2 and 2 enemies**, so the party is level 3 with s
 | --- | --- | --- |
 | every row | | `igralec` (random player id), `vzdevek` (optional nickname), `pot` (one journey), Znanje, pace, device, version, levels, unspent points, heroes with skill ranks, background variants |
 | začetek | a journey battle begins | `boj` (one battle), enemies (strong ones `*`), health. **A `boj` with no zmaga or poraz was abandoned** (or the game was closed) |
-| zmaga / poraz | it ends | duration, seconds on the mesh, words, average / median / slowest seconds per word, count and median by word length, crosswords solved, health, the fallen, what was left of the enemies, second chances used |
+| zmaga / poraz | it ends | duration, seconds on the mesh, words, average / median / slowest seconds per word, whether suggestions were on (`predlogi`), **`casi`: every word's own seconds**, crosswords solved, health, the fallen, what was left of the enemies, second chances used |
 | križanka | a crossword closes | kind, wheel or typed, `izid` (rešena, čas, preskočena, preklicana, prekinjena, konec-boja), seconds, words solved, letters revealed |
 | dogodek | a chest, rock slide or spikes is left | `izid` (rešen, delno, zgrešen, čas), seconds, limit, damage |
 | pot-rešena / pot-končana | the journey ends | battles, words, minutes |
+
+**`casi=5x11.4 3x6.2n`** is one entry per word, in order: letters `x` seconds, then what helped: `n` namig, `p` predlog, `v` a word laid in a row at the start, `r` revealed letters (crossword), `o` a chest's clue; no letter = found alone. Mesh times count from the previous word (the first from the battle's start), without crosswords and pauses. Also on `križanka` and `dogodek` rows. The Sheet's tab *Besede* has one row per word and *Hitrost* the medians by length and Znanje. For balancing, compare words with no help and `predlogi=ne`.
 
 None of the words played are sent and no e-mail is asked for. The id is made on a yes and forgotten when the switch goes off; a yes from before 0.54.0 is asked again. Rows wait on the device while offline (at most 600); saying no drops them. **This is data collection, and the id and nickname make it data about a player: declare it in Google Play's Data safety form, Apple's privacy label and the privacy policy** (§11.9, `docs/platform-roadmap.md`).
 

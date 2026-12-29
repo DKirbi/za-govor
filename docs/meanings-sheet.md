@@ -27,6 +27,10 @@ key of *Podatki*. One formula in A2 fills it from "Form Responses 1", so nothing
 needs its name in the header row and the formula's range (`E1:AN1`) widened. To delete a player's rows, delete them in "Form Responses 1"
 by their `igralec`.
 
+Two tabs are filled from *Statistika*: **Besede**, one row per word played with its letters, seconds and what helped (never the word), and
+**Hitrost**, the count and median seconds by word length and Znanje on the letter mesh, words found alone and words with help apart. The
+yellow cells on *Hitrost* filter by pace, player and version. Rows from before 0.54.0 have no times per word, so they do not show there.
+
 ## One-time setup
 
 1. **A Google service account** (the workflow's own Google identity).
