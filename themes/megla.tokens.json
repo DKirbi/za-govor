@@ -1,0 +1,33 @@
+{
+  "$description": "Megla: a theme on top of Temni prikaz",
+  "$extensions": {
+    "si.zagovor.themer": {
+      "name": "Megla",
+      "base": "temno",
+      "target": "theme",
+      "k": {},
+      "s": {
+        "ink": "#4a4a4a"
+      },
+      "r": {},
+      "g": {},
+      "f": {}
+    }
+  },
+  "color": {
+    "ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2902,
+          0.2902,
+          0.2902
+        ],
+        "alpha": 1,
+        "hex": "#4a4a4a"
+      },
+      "$description": "Body text and headings on bg, bg2, panel and panel2. Also the focus ring on choice cards and pill tabs."
+    }
+  }
+}
