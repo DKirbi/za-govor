@@ -36,6 +36,19 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.55.0 — 29 Dec 2026 · zaprta alfa · Themes from the themer, straight into the game
+
+Branch `feat/theme-pipeline`. Guides: `docs/theming.md`, `docs/accessibility.md`.
+
+- **The themer has its own address,** https://dkirbi.github.io/za-govor/themer/, and runs the real game: 28 screens, always today's
+  build, and *Play* to try a theme while playing.
+- **Create pull request, from the themer.** It sends the theme as one JSON file (`themes/<name>.tokens.json`). A new workflow checks
+  it, builds the game with it and writes the result on the pull request. New values for Temni or Svetli prikaz go into `src/tokens.css`.
+- **Nastavitve → Zaslon offers the themes** the game has beside the two looks. None ships yet.
+- **WCAG 2.2:** one list of rules (`themes/wcag.json`) for the themer and the workflow. A new theme must pass levels A and AA for
+  everything a theme decides; the themer repairs contrast with one press. `docs/accessibility.md` lists all 55 criteria.
+- New: `tools/theme.py`, `tests/themes.test.js`, `tests/themer.test.js`.
+
 ## 0.54.0 — 29 Dec 2026 · zaprta alfa · Play statistics that show who plays and where they stop
 
 Branch `feat/player-stats`. Game Director, 29 Dec 2026: a random player id and an optional nickname, in the same Sheet as the word meanings.
