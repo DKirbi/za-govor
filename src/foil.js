@@ -180,22 +180,22 @@ const foilPlates = (() => {
       disc(237,126,7)+'M208 59Q235 63 254 54Q272 44 309 56Q284 53 257 66Q222 72 208 59 M221 74Q252 92 278 70Q304 56 320 72Q303 68 287 79C265 99 233 93 221 74 M219 90Q252 110 292 91L312 98Q293 96 278 105Q256 114 219 90 M2 287Q24 251 52 274Q68 291 102 292Q68 298 50 284Q25 267 2 287Z','aqua')
   };
 })();
-const FOIL_TINT = { gold: ['#ffb222', '#ffde6e', '#fff6c1'], silver: ['#86c6ff', '#deedff', '#b3f6ff'], pearl: ['#ffd498', '#fff4d5', '#aed8ff'],
-  leaf: ['#8ddb47', '#def876', '#ffe285'], fire: ['#ff5b12', '#ffad26', '#ffeb7b'], aqua: ['#449dff', '#78f7ff', '#f0f8ff'], rose: ['#ff707c', '#ffc29b', '#ffd881'] };
+const FOIL_TINT = { gold: ['var(--foil-gold-1)', 'var(--foil-gold-2)', 'var(--foil-gold-3)'], silver: ['var(--foil-silver-1)', 'var(--foil-silver-2)', 'var(--foil-silver-3)'], pearl: ['var(--foil-pearl-1)', 'var(--foil-pearl-2)', 'var(--foil-pearl-3)'],
+  leaf: ['var(--foil-leaf-1)', 'var(--foil-leaf-2)', 'var(--foil-leaf-3)'], fire: ['var(--foil-fire-1)', 'var(--foil-fire-2)', 'var(--foil-fire-3)'], aqua: ['var(--foil-aqua-1)', 'var(--foil-aqua-2)', 'var(--foil-aqua-3)'], rose: ['var(--foil-rose-1)', 'var(--foil-rose-2)', 'var(--foil-rose-3)'] };
 let FOIL_N = 0;   // the same card can be on the page twice (the deck and the full-screen card): every copy has its own ids
 function foilEl(id, t) {
   const P = foilPlates[id + t]; if (!P) return null;
   const n = ++FOIL_N, [dark, mid, edge] = FOIL_TINT[P.tint];
-  const stops = [[0, dark, 0], [.2, dark, .25], [.39, mid, .62], [.46, edge, .96], [.49, '#fff', 1], [.53, '#fffde5', .97], [.56, edge, .56], [.63, mid, .22], [.72, edge, .47], [1, dark, 0]]
+  const stops = [[0, dark, 0], [.2, dark, .25], [.39, mid, .62], [.46, edge, .96], [.49, 'var(--light)', 1], [.53, 'var(--foil-glint-1)', .97], [.56, edge, .56], [.63, mid, .22], [.72, edge, .47], [1, dark, 0]]
     .map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('');
   const grad = (k, x, y) => `<linearGradient id="foil-${k}${n}" gradientUnits="userSpaceOnUse" x1="${-x}" y1="${-y}" x2="${x}" y2="${y}" gradientTransform="translate(-999 0)">${stops}</linearGradient>`;
   const pins = [[P.x, P.y], ...(id + t === 'krpan2' ? [[274, 151]] : [])];   // the second sack glints too
   const box = h('span', { class: 'foil', 'aria-hidden': 'true' });
   // slice from the top, as the painting under it (object-fit: cover, object-position: top)
   box.innerHTML = `<svg viewBox="0 0 320 480" preserveAspectRatio="xMidYMin slice"><defs>${grad('a', 49, 14)}${grad('b', 64, 19)}</defs>
-    <path d="${P.face}" fill="${mid}" opacity=".115"/><path d="${P.inlay}" fill="#ffce6b" opacity=".065"/>
+    <path d="${P.face}" fill="${mid}" opacity=".115"/><path d="${P.inlay}" fill="var(--foil-glint-2)" opacity=".065"/>
     <path class="fa" d="${P.face}" fill="url(#foil-a${n})"/><path class="fb" d="${P.inlay}" fill="url(#foil-b${n})" opacity=".72"/>
-    ${pins.map(([x, y]) => `<g class="pin" opacity="0" data-at="${x + y * 14 / 49}" transform="translate(${x} ${y})"><path fill="#fff" d="M0-15Q1-1 11 0Q1 1 0 15Q-1 1-11 0Q-1-1 0-15"/></g>`).join('')}</svg>`;
+    ${pins.map(([x, y]) => `<g class="pin" opacity="0" data-at="${x + y * 14 / 49}" transform="translate(${x} ${y})"><path fill="var(--light)" d="M0-15Q1-1 11 0Q1 1 0 15Q-1 1-11 0Q-1-1 0-15"/></g>`).join('')}</svg>`;
   return box;
 }
 // One light for the page: it runs only while a signature card's front is on screen, and stops by itself.

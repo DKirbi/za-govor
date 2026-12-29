@@ -165,8 +165,8 @@ run(async () => {
   check(form.party && form.foes && form.hs.join() === 'fn,ff,bm' && form.fs.join() === 'fn,ff,bm' && form.apart && form.nearLower && form.backBehind,
     'formation on a phone: two in front (the first nearer and lower) and one behind on each side, and the heroes never stand in the enemies', JSON.stringify(form));
   const two = await ev(() => { const Z = window.__ZG; Z.go('battle', { id: 'ptuj', bg: Z.WORLD.regions[0].bg, title: 'Ptuj', sub: '', battle: { enemies: ['mora', 'skrat'], scale: null, tips: [] } }); Z.B.paused = true;
-    return { foes: document.querySelector('.enemies').classList.contains('form3'), party: document.querySelector('.party').classList.contains('form3') }; });
-  check(!two.foes && two.party, 'two enemies still stand in a row; three heroes stand in the formation', JSON.stringify(two));
+    return { foes: document.querySelector('.enemies').classList.contains('form3'), pair: document.querySelector('.enemies').classList.contains('form2'), party: document.querySelector('.party').classList.contains('form3') }; });
+  check(!two.foes && two.pair && two.party, 'two enemies stand scattered too, as a pair; three heroes stand in the formation', JSON.stringify(two));
   // no attack cards (Game Director, 23 Dec 2026): over the actor floats only what the damage and healing numbers leave out
   const note = await ev(() => { const F = UI.floats, say = o => { F.innerHTML = ''; actionNote(UI.heroEls[0], { tier: 2, art: 'krpan', ...o }); return [...F.children].map(f => f.textContent + '|' + f.querySelectorAll('img.fxi').length); };
     return { bonus: say({ move: 'Kraljeva vojska', value: '{atk+} +3 vsem' }), numbers: say({ move: 'Mesarica', value: '−12 · +5 zdravja · ščit +4' }), name: say({ foe: true, move: 'Uspavanka' }), block: say({ foe: true, move: 'Ugriz', value: 'ščit ujame' }), cards: document.querySelectorAll('.battle .card').length }; });

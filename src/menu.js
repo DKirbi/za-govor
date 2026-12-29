@@ -205,7 +205,7 @@ const CONTROLS_DESK = [
   ['Na poti', [[['→', 'Enter'], 'hodi naprej ali sprejmi, kar ponuja postaja'], [['Esc'], 'druga izbira na postaji'], [['T'], 'torba']]],
   ['Mreža črk', [[['a–ž'], 'tipkaj besedo; pot po sosednjih črkah se poišče sama'], ['miška', 'vleci čez sosednje črke ali klikaj eno za drugo; ponoven klik na zadnjo črko pošlje besedo, na prvo pa jo počisti'],
     [['Enter'], 'pošlji besedo'], [['Backspace', 'Del'], 'briši črko · počisti besedo'], [['presledek'], 'izreci zagovor, ko je poln'],
-    [['←', '→'], 'izberi nasprotnika, ki ga napadeš'], [['1', '2', '3'], 'namig · premešaj mrežo · torba']]],
+    [['←', '→'], 'izberi nasprotnika, ki ga napadeš (če ni v Nastavitvah izbran naključni)'], [['1', '2', '3'], 'namig · premešaj mrežo · torba']]],
   ['Kolo črk', [[['a–ž'], 'izberi črko na kolesu'], ['miška', 'vleci čez črke in spusti ali klikaj eno za drugo; ponoven klik na zadnjo črko (ali Pošlji) pošlje besedo, na prvo pa jo počisti'], [['Enter'], 'pošlji besedo'],
     [['Backspace'], 'briši zadnjo črko'], [['presledek'], 'premešaj kolo'], [['?'], 'razkrij črko (število je omejeno)']]],
   ['Klasična križanka', [[['a–ž'], 'vpiši odgovor'], [['Tab', 'Enter'], 'naslednja beseda (Shift + Tab: prejšnja)'], [['←', '↑', '↓', '→'], 'premik po mreži'],
@@ -369,6 +369,14 @@ function renderSettings() {
           ['oboje', 'Oboje', 'Kolo črk in klasična križanka se izmenjujeta, najprej kolo.']].map(([v, label, hint]) =>
           h('label', { class: 'toggle' }, h('input', { type: 'radio', name: 'set-kolo', class: 'set-kolo', value: v, checked: wheelPref() === v, onchange: () => setWheelPref(v) }),
             h('span', {}, label, h('small', {}, hint)))))),
+    // who a word hits (src/game.js, AIM; Game Director, 28 Dec 2026)
+    h('section', {}, h('h2', { id: 'set-tarca' }, 'Boj'),
+      h('p', { class: 'muted sec-lead', id: 'set-tarca-lead' }, 'Kadar je nasprotnikov več, koga napadeš z besedo?'),
+      h('div', { role: 'radiogroup', 'aria-labelledby': 'set-tarca', 'aria-describedby': 'set-tarca-lead' },
+        ...[['izbira', 'Nasprotnika izbereš ti (privzeto)', (S.mobile ? 'Tapni ga na bojišču.' : 'Klikni ga ali ga izberi s tipkama ← in →.') + ' Puščica nad glavo kaže, koga napadeš.'],
+          ['nakljucno', 'Naključni nasprotnik', 'Vsaka beseda zadene enega po naključju. Puščice ni.']].map(([v, label, hint]) =>
+          h('label', { class: 'toggle' }, h('input', { type: 'radio', name: 'set-tarca', class: 'set-tarca', value: v, checked: AIM === v, onchange: () => setAim(v) }),
+            h('span', {}, label, h('small', {}, hint)))))),
     statsSection(),
     h('section', {}, h('h2', { id: 'set-videz' }, 'Zaslon'),
       h('div', { role: 'radiogroup', 'aria-labelledby': 'set-videz' },
@@ -444,11 +452,11 @@ function foesSection() {
     const e = ENEMIES[k], where = WORLD.regions.filter(r => [...(r.pool || []), ...(r.boss || []), ...(r.adds ? [r.adds.key] : [])].includes(k)).map(r => r.name);
     const moves = [...new Set([...Object.values(e.moves || {}), ...(e.bars > 1 && BOSS_EVENT_NAME[k] ? [BOSS_EVENT_NAME[k]] : [])])], n = foeBeaten(k);   // a boss's event (src/bosses.js)
     box.innerHTML = '';
-    box.append(h('div', { class: 'pickinfo foepick', style: { '--c': e.boss ? '#c0506a' : '#8b93a6' } },
+    box.append(h('div', { class: 'pickinfo foepick', style: { '--c': e.boss ? 'var(--foe-boss)' : 'var(--foe-plain)' } },
       h('button', { class: 'foepic', 'aria-label': `${e.name}: odpri karto`, onclick: () => openFoeCard(k) }, collPic(k)),
       h('div', { class: 'pdet' },
         h('h2', {}, e.name),
-        h('div', { class: 'ptags' }, e.boss ? h('span', { class: 'rtag', style: { '--tc': '#e8b74a' } }, h('img', { class: 'fxi', src: pxUrl('crown'), alt: '' }), 'glavni nasprotnik') : null,
+        h('div', { class: 'ptags' }, e.boss ? h('span', { class: 'rtag', style: { '--tc': 'var(--stage-gold)' } }, h('img', { class: 'fxi', src: pxUrl('crown'), alt: '' }), 'glavni nasprotnik') : null,
           h('span', { class: 'php' }, pxIcon('heart'), ` ${e.hpBy ? Math.max(...Object.values(e.hpBy)) : e.hp}`),
           e.bars > 1 ? h('span', { class: 'muted' }, `${e.bars} vrstice zdravja`) : null,
           h('span', { class: 'muted' }, `premagan${e.f ? 'a' : ''} ${n}-krat`)),

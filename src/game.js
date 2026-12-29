@@ -79,30 +79,30 @@ const CHARS = [
     note: 'Rogovi, medvedji kožuh, palica s kačo in zelene oči. Perunov večni nasprotnik, zato je zemeljski in temen, kjer je Perun nebesen in svetel. Najmočnejši med vsemi: večja postava, najtrši udarci. Zaigraš ga lahko šele po koncu zgodbe.' },
 ];
 CHARS.push(
-  { id: 'krpan', name: 'Martin Krpan', c: '#c59a62', sub: 'silak z Vrha · močan, počasen udar', moves: ['Lipov kij', 'Kmečka moč', 'Mesarica'], words: ['SOL', 'KOBILA', 'BRDAVS'], vals: ['−10', '−8 · dvakrat', '−10 · krvavi 2 s'], extra: 'rana krvavi',
+  { id: 'krpan', name: 'Martin Krpan', c: 'var(--krpan)', sub: 'silak z Vrha · močan, počasen udar', moves: ['Lipov kij', 'Kmečka moč', 'Mesarica'], words: ['SOL', 'KOBILA', 'BRDAVS'], vals: ['−10', '−8 · dvakrat', '−10 · krvavi 2 s'], extra: 'rana krvavi',
     note: 'Širok klobuk, brki, telovnik, na hrbtu vreča soli, v roki lipov kij. Na srednji karti dvigne kobilico s ceste, na največji premaga Brdavsa.' },
-  { id: 'jurij', name: 'Zeleni Jurij', c: '#4fae5a', sub: 'znanilec pomladi · zdravi malo in pogosto', moves: ['Popek', 'Brstenje', 'Jurjevo'], words: ['LIST', 'BREZA', 'POMLAD'], vals: ['+4 zdravja', '+10 zdravja', '+22 zdravja'], extra: 'odklene vse črke',
+  { id: 'jurij', name: 'Zeleni Jurij', c: 'var(--jurij)', sub: 'znanilec pomladi · zdravi malo in pogosto', moves: ['Popek', 'Brstenje', 'Jurjevo'], words: ['LIST', 'BREZA', 'POMLAD'], vals: ['+4 zdravja', '+10 zdravja', '+22 zdravja'], extra: 'odklene vse črke',
     note: 'Od glave do kolen oblečen v brezovo zelenje s cvetjem, v roki brezova veja. Na največji karti prijezdi na belem konju.' },
-  { id: 'kurent', name: 'Kurent', c: '#d9cfae', sub: 'preganjalec zime · zamik in hrup', moves: ['Ježevka', 'Zvonci', 'Pregon zime'], words: ['ZVON', 'MASKA', 'PUST'], vals: ['−4 · zamik 2 s', '−3 · udarec −3', '−4 vsem · zamik 3 s'], extra: 'vsi nasprotniki zamudijo napad',
+  { id: 'kurent', name: 'Kurent', c: 'var(--kurent)', sub: 'preganjalec zime · zamik in hrup', moves: ['Ježevka', 'Zvonci', 'Pregon zime'], words: ['ZVON', 'MASKA', 'PUST'], vals: ['−4 · zamik 2 s', '−3 · udarec −3', '−4 vsem · zamik 3 s'], extra: 'vsi nasprotniki zamudijo napad',
     note: 'Ovčji kožuh, usnjena maska z dolgim rdečim jezikom, rogovi s trakovi, zvonci za pasom in ježevka. Na največji karti kurenti preženejo zimo.' },
-  { id: 'matjaz', name: 'Kralj Matjaž', c: '#d84a5a', sub: 'speči kralj · ščit in vojska', moves: ['Meč', 'Kraljeva vojska', 'Prebujenje'], words: ['MEČ', 'KRONA', 'KRALJ'], vals: ['−6', 'naslednji napad +3', '+3 zdravja · ščit 3'], extra: 'padli vstanejo',
+  { id: 'matjaz', name: 'Kralj Matjaž', c: 'var(--matjaz)', sub: 'speči kralj · ščit in vojska', moves: ['Meč', 'Kraljeva vojska', 'Prebujenje'], words: ['MEČ', 'KRONA', 'KRALJ'], vals: ['−6', 'naslednji napad +3', '+3 zdravja · ščit 3'], extra: 'padli vstanejo',
     note: 'Krona, dolga siva brada, rdeč plašč s hermelinom, meč. Na največji karti se prebudi pod Peco: brada je ovita okrog mize, krokarji letijo, lipa ozeleni.' },
-  { id: 'dazbog', name: 'Dažbog', c: '#f2b632', sub: 'sonce, ki daje · luč in moč', moves: ['Žarek', 'Jutranja zarja', 'Sončni voz'], words: ['DAN', 'ZARJA', 'SONCE'], vals: ['−7', '−16 · moč +', '−35'], extra: 'naslednja beseda šteje dvojno',
+  { id: 'dazbog', name: 'Dažbog', c: 'var(--dazbog)', sub: 'sonce, ki daje · luč in moč', moves: ['Žarek', 'Jutranja zarja', 'Sončni voz'], words: ['DAN', 'ZARJA', 'SONCE'], vals: ['−7', '−16 · moč +', '−35'], extra: 'naslednja beseda šteje dvojno',
     note: 'Sončni kolut za glavo, bela halja z zlatom, kopje s soncem. Na največji karti se pelje s sončnim vozom nad oblaki.' },
-  { id: 'stribog', name: 'Stribog', c: '#8fb3d6', sub: 'ded vetrov · zadene vse', moves: ['Sapica', 'Burja', 'Vihar'], words: ['PIH', 'VETER', 'BURJA'], vals: ['−4 vsem', '−9 vsem', '−20 vsem'], extra: 'premeša mrežo črk',
+  { id: 'stribog', name: 'Stribog', c: 'var(--stribog)', sub: 'ded vetrov · zadene vse', moves: ['Sapica', 'Burja', 'Vihar'], words: ['PIH', 'VETER', 'BURJA'], vals: ['−4 vsem', '−9 vsem', '−20 vsem'], extra: 'premeša mrežo črk',
     note: 'Dolgi beli lasje in brada, ki ju nosi veter, sinji plašč, rog. Burja na karti upogiba bore in nalaga kamne na strehe; vihar prevrača jadrnico.' });
 CHARS.push(
-  { id: 'erazem', name: 'Erazem Predjamski', c: '#c0465a', sub: 'vitez iz Predjame · meč, češnje, izmik', moves: ['Zamah z mečem', 'Češnje', 'Skrivni rov'], words: ['GRAD', 'VITEZ', 'OBLEGA'], vals: ['−7', '−5 · sosedom +1', 'izmik'], extra: 'naslednji napad nanj zgreši',
+  { id: 'erazem', name: 'Erazem Predjamski', c: 'var(--erazem)', sub: 'vitez iz Predjame · meč, češnje, izmik', moves: ['Zamah z mečem', 'Češnje', 'Skrivni rov'], words: ['GRAD', 'VITEZ', 'OBLEGA'], vals: ['−7', '−5 · sosedom +1', 'izmik'], extra: 'naslednji napad nanj zgreši',
     note: 'Odprta čelada z rdečo perjanico, brki, oklep z rdečo suknjo in ščit. Ob napadu zamahne z mečem in na oblegovalce letijo sveže češnje, kakor pripoveduje izročilo.' },
-  { id: 'klepec', name: 'Peter Klepec', c: '#b8a04a', sub: 'pastir iz Osilnice · moč, ki raste', moves: ['Pastirska palica', 'Izruvano drevo', 'Vilin dar'], words: ['PAŠA', 'DREVO', 'OSILNICA'], vals: ['−6', '−15', '−30 · moč +'], extra: 'vsak Vilin dar ga okrepi do konca bitke',
+  { id: 'klepec', name: 'Peter Klepec', c: 'var(--klepec)', sub: 'pastir iz Osilnice · moč, ki raste', moves: ['Pastirska palica', 'Izruvano drevo', 'Vilin dar'], words: ['PAŠA', 'DREVO', 'OSILNICA'], vals: ['−6', '−15', '−30 · moč +'], extra: 'vsak Vilin dar ga okrepi do konca bitke',
     note: 'Slamnik, svetli lasje, bela srajca, telovnik, bos. V roki drži izruvano drevo; ob napadu zamahne z njim in listje leti.' },
-  { id: 'vida', name: 'Lepa Vida', c: '#5fa8d9', sub: 'pesem z obale · slabi nasprotnike', moves: ['Hrepenenje', 'Morska pena', 'Pesem z obale'], words: ['MORJE', 'OBALA', 'HREPENI'], vals: ['−5', '−12 · napad −1', '−24'], extra: 'vsi nasprotniki napadajo šibkeje',
+  { id: 'vida', name: 'Lepa Vida', c: 'var(--vida)', sub: 'pesem z obale · slabi nasprotnike', moves: ['Hrepenenje', 'Morska pena', 'Pesem z obale'], words: ['MORJE', 'OBALA', 'HREPENI'], vals: ['−5', '−12 · napad −1', '−24'], extra: 'vsi nasprotniki napadajo šibkeje',
     note: 'Dolgi temni lasje z rdečim trakom, bela bluza, modro krilo, v roki perilo. Ob napadu dvigne roko in iz morja se dvigne pena.' },
-  { id: 'ajda', name: 'Ajdovska deklica', c: '#9fb0be', sub: 'okamnela velikanka s Prisanka · varuhinja', moves: ['Metanje skal', 'Varstvo popotnikov', 'Okamnitev'], words: ['GORA', 'SKALA', 'PRISANK'], vals: ['−6', 'prestreže napad', 'okamni nasprotnika'], extra: 'nasprotnik izpusti napad',
+  { id: 'ajda', name: 'Ajdovska deklica', c: 'var(--ajda)', sub: 'okamnela velikanka s Prisanka · varuhinja', moves: ['Metanje skal', 'Varstvo popotnikov', 'Okamnitev'], words: ['GORA', 'SKALA', 'PRISANK'], vals: ['−6', 'prestreže napad', 'okamni nasprotnika'], extra: 'nasprotnik izpusti napad',
     note: 'Večja od drugih, s svetlo kito in planiko v laseh. Ena roka, lice in rob krila so že iz skale; ob napadu udari s kamnito pestjo.' });
 // Folk heroes can start a journey and join on the road; gods are stronger, and only one god may travel with the party.
 const CHAR_ST = { krpan: 'junak', jurij: 'junak', kurent: 'junak', kresnik: 'junak', matjaz: 'junak', erazem: 'junak', klepec: 'junak', vida: 'junak', ajda: 'junak', mokos: 'bog', svarog: 'bog', stribog: 'bog', dazbog: 'bog', perun: 'bog', veles: 'bog' };
-const ST_LABEL = { junak: ['ljudski junak', '#7fd08a'], bog: ['bog · le eden na pot', '#b98af0'] };
+const ST_LABEL = { junak: ['ljudski junak', 'var(--kind-hero)'], bog: ['bog · le eden na pot', 'var(--kind-god)'] };
 CHARS.sort((a, b) => ['junak', 'bog'].indexOf(CHAR_ST[a.id]) - ['junak', 'bog'].indexOf(CHAR_ST[b.id]));
 const isGod = id => CHAR_ST[id] === 'bog';
 const BG_INFO = [['ptuj', 'Ptuj — grad nad zasneženim mestom'], ['peca', 'Peca — votlina kralja Matjaža'], ['triglav', 'Triglav — tri glave nad macesni'], ['bled', 'Bled — otok s cerkvico in grad na pečini'], ['gozd', 'Trnovski gozd — polna luna, oči med debli'], ['piran', 'Piranske soline — sončni zahod nad morjem'], ['predjama', 'Predjamski grad — grad v skalni steni'], ['barje', 'Barje — jutranja megla in kolišča'], ['ljubljanica', 'Ljubljanica — tromostovje, hiše, grad v daljavi'], ['grad', 'Ljubljanski grad — obzidje ob sončnem zahodu']];
@@ -229,11 +229,11 @@ const ROSTER = Object.fromEntries(CHARS.map(ch => [ch.id, { id: ch.id, name: ch.
 // one role per character (masculine and feminine name) and the special effects in a few plain words, each with an
 // icon (pxIcon, src/effects.js). Effects describe what the hero's skills do today, not the numbers.
 const ROLES = {
-  napad:   { m: 'Napadalec', f: 'Napadalka', icon: 'sword', col: '#e8835f' },    // damage
-  obramba: { m: 'Branilec', f: 'Branilka', icon: 'shield', col: '#7fb0e6' },      // protects the party, takes the blows
-  zdravje: { m: 'Zdravilec', f: 'Zdravilka', icon: 'heal', col: '#6cc46f' },      // heals
-  podpora: { m: 'Podpornik', f: 'Podpornica', icon: 'banner', col: '#e8b74a' },   // makes the party stronger
-  ovira:   { m: 'Oviralec', f: 'Oviralka', icon: 'delay', col: '#b98af0' },       // slows and weakens enemies
+  napad:   { m: 'Napadalec', f: 'Napadalka', icon: 'sword', col: 'var(--role-attack)' },    // damage
+  obramba: { m: 'Branilec', f: 'Branilka', icon: 'shield', col: 'var(--role-guard)' },      // protects the party, takes the blows
+  zdravje: { m: 'Zdravilec', f: 'Zdravilka', icon: 'heal', col: 'var(--role-heal)' },      // heals
+  podpora: { m: 'Podpornik', f: 'Podpornica', icon: 'banner', col: 'var(--role-support)' },   // makes the party stronger
+  ovira:   { m: 'Oviralec', f: 'Oviralka', icon: 'delay', col: 'var(--role-hinder)' },       // slows and weakens enemies
 };
 const PLAYSTYLE = {
   krpan:   { role: 'napad', fx: [['bleed', 'nasprotnik krvavi']] },
@@ -263,7 +263,7 @@ const CLASSIC = ['perun', 'svarog', 'mokos', 'kresnik'];   // the four used by t
 // stands under each hero in battle (renderParty).
 // '1 zlatnik', '2 zlatnika', '3 zlatniki', '5 zlatnikov' (Slovene dual and plural; a battle now pays 1, 27 Nov 2026)
 const zlat = n => { const m = Math.abs(n) % 100; return `${n} ${m === 1 ? 'zlatnik' : m === 2 ? 'zlatnika' : m === 3 || m === 4 ? 'zlatniki' : 'zlatnikov'}`; };
-const SLOT_C = ['#e5534b', '#5bb84a', '#4c8ff0', '#b07be8'];
+const SLOT_C = ['var(--party-1)', 'var(--party-2)', 'var(--party-3)', 'var(--party-4)'];   // src/tokens.css
 const ownC = k => SLOT_C[((k % SLOT_C.length) + SLOT_C.length) % SLOT_C.length];
 const HEROES = [];   // the current party (on a journey up to PARTY_MAX, src/journey.js; the practice four), in battle order; S.heroes holds their health and level
 
@@ -311,6 +311,8 @@ Object.assign(ENEMIES, {
     pattern: ['attack', 'lock', 'attack'], moves: { attack: 'Ugriz', lock: 'Jamski prah' } },
 });
 const foeArt = e => e.art || e.key;
+// how much of a painting's height is empty over the head: what stands over a short figure comes down to it
+const HEADROOM = { skrat: .18 };
 // the Lintvern in the last battle and at its stop: Codex's oversized painting, cut by the right edge of the scene. The
 // complete dragon stays for his wyverns, the gallery and the pixel art (src/folk.js)
 const foeGiant = key => FOLK && key === 'lintvern';
@@ -558,7 +560,7 @@ const letterEq = (tile, typed) => tile === typed;
 let LOOK = (() => { try { return localStorage.getItem('zg-videz') === 'svetlo' ? 'svetlo' : 'temno'; } catch (e) { return 'temno'; } })();
 function applyLook() {
   if (LOOK === 'svetlo') document.documentElement.dataset.videz = 'svetlo'; else delete document.documentElement.dataset.videz;
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = LOOK === 'svetlo' ? '#e8d9ba' : '#121318';
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();   // the phone's own bars take the page's colour
 }
 function setLook(v) { LOOK = v === 'svetlo' ? 'svetlo' : 'temno'; try { localStorage.setItem('zg-videz', LOOK); } catch (e) { /* no storage */ } applyLook(); }
 applyLook();
@@ -804,7 +806,7 @@ function renderHeroMoment(arg) {
 function renderGallery() {
   const wrap = h('div', { class: 'gallery' },
     crumb('Nazaj na junake', () => go('heroes')),
-    h('h1', { class: 'logo page-h1', tabindex: '-1', style: { 'font-size': '30px' } }, 'Liki in karte'),
+    h('h1', { class: 'logo page-h1', tabindex: '-1', style: { 'font-size': 'calc(30px * var(--text))' } }, 'Liki in karte'),
     h('p', { class: 'lead' }, 'Piksel sličice so narisane na mreži 48 × 48 (šefa 64 × 64) z dvema sličicama: mirovanje in napad. Napad je namenoma preprost, kot na prvih ročnih konzolah: lik skoči naprej, tarča utripne.'));
   const frames = (id, cursed) => h('div', { class: 'gframes' },
     cursed ? h('figure', {}, h('div', { class: 'fr cursed', style: { 'background-image': `url(${SPRITES[id]})` } }), 'zaklet (šef)') : null,
@@ -816,7 +818,7 @@ function renderGallery() {
   wrap.append(h('h2', {}, 'Junaki'));
   CHARS.forEach(ch => {
     const ctx = {};
-    const hero = spriteEl(ch.id, ch.c), dummy = spriteEl('dummy', '#8a8f6a');
+    const hero = spriteEl(ch.id, ch.c), dummy = spriteEl('dummy', 'var(--gallery-dummy)');
     const stage = h('div', { class: 'scene gstage', ref: el => ctx.scene = el },
       h('div', { class: 'party' }, hero), h('div', { class: 'enemies' }, dummy));
     const play = tier => {
@@ -835,8 +837,8 @@ function renderGallery() {
   });
   wrap.append(h('h2', {}, 'Nasprotniki'));
   FOE_CHARS.forEach(ch => {
-    const ctx = {}, c = '#c0506a';
-    const foe = spriteEl(ch.id, c, 'flip'), dummy = spriteEl('dummy', '#8a8f6a');
+    const ctx = {}, c = 'var(--foe-boss)';
+    const foe = spriteEl(ch.id, c, 'flip'), dummy = spriteEl('dummy', 'var(--gallery-dummy)');
     const stage = h('div', { class: 'scene gstage', ref: el => ctx.scene = el },
       h('div', { class: 'party' }, dummy), h('div', { class: 'enemies' }, foe));
     const play = ([move, tier, value, extra]) => {
@@ -953,7 +955,7 @@ function buildBattleDom() {
     h('div', { class: 'bhead' },
       h('div', { class: 't' }, B.node.title, h('small', {}, B.node.sub)),
       h('div', { class: 'meta', ref: el => UI.meta = el }), pauseBtn()),
-    h('div', { class: 'scene' + (nodeBg(B.node) ? ' hasbg' : ''), style: nodeBg(B.node) ? { 'background-image': `linear-gradient(rgba(14,16,26,.36), rgba(14,16,26,.16)), url(${BG[nodeBg(B.node)]})` } : {}, ref: el => UI.scene = el },
+    h('div', { class: 'scene' + (nodeBg(B.node) ? ' hasbg' : ''), style: nodeBg(B.node) ? { 'background-image': `linear-gradient(var(--scene-veil-top), var(--scene-veil-bottom)), url(${BG[nodeBg(B.node)]})` } : {}, ref: el => UI.scene = el },
       S.mobile ? coach : null,   // first, so actors, the target marker and cards paint over it
       h('div', { class: 'party', ref: el => UI.party = el }),
       h('div', { class: 'partyhp', ref: el => UI.partyhp = el }),
@@ -996,17 +998,18 @@ const holdsBack = k => !!(B && B.node.challenge && B.node.challenge.own && HEROE
 // both sides fit a phone's scene without a hero standing in an enemy. '2-1': two in front (towards the other side; the
 // nearer one lower, the farther one higher) and one behind them; '1-2': one in front and two behind. The enemies mirror
 // the heroes. Who stands where follows the order (the first in front, nearest); choosing it is for later (OPEN).
-// Slots: f/b = front or back column, n/m/f = near, middle or far in depth. One or two on a side stay in a row.
-const FORMATIONS = { '2-1': ['fn', 'ff', 'bm'], '1-2': ['fm', 'bn', 'bf'] };
+// Slots: f/b = front or back column, n/m/f = near, middle or far in depth. Two on a
+// side stand scattered too, the first in front (28 Dec 2026).
+const FORMATIONS = { '2-1': ['fn', 'ff', 'bm'], '1-2': ['fm', 'bn', 'bf'] }, PAIR = ['fn', 'bf'];
 const FORMATION = { party: '2-1', foes: '2-1' };
 function formSlots(box, n, form) {
-  box.classList.toggle('form3', n === 3);
-  if (n !== 3) return;
-  [...box.children].forEach((el, i) => el.classList.add('slot-' + FORMATIONS[form][i]));
+  box.classList.toggle('form3', n === 3); box.classList.toggle('form2', n === 2);
+  const slots = n === 3 ? FORMATIONS[form] : n === 2 ? PAIR : null;
+  if (slots) [...box.children].forEach((el, i) => el.classList.add('slot-' + slots[i]));
 }
 // beside the oversized Lintvern: he keeps the right edge, his wyverns stand before his paws, the first near, the second far
 function giantSlots(box) {
-  box.classList.remove('form3'); box.classList.add('giants');
+  box.classList.remove('form2', 'form3'); box.classList.add('giants');
   [...box.children].filter(el => !el.classList.contains('giantwrap')).forEach((el, i) => el.classList.add('slot-g' + (i % 2)));
 }
 function renderParty() {
@@ -1017,9 +1020,10 @@ function renderParty() {
     el.title = hr.name; el.append(h('span', { class: 'st' }));
     el.addEventListener('click', () => healTap(i));   // a remedy in hand (src/journey.js, healing by tapping)
     const bar = {};
-    UI.party.append(h('div', { class: 'herowrap' + (st.down ? ' isdown' : ''), ref: w => bar.wrap = w }, el,
-      h('div', { class: 'hpbar', ref: b => bar.bar = b }, h('i', { ref: f => bar.fill = f })),
-      h('span', { class: 'hpnum' }, h('i', { class: 'owndia', style: { '--c': ownC(i) }, title: `${hr.name}: črke te barve` }), h('span', { class: 'lv', title: `Raven ${st.lvl}`, ref: l => bar.lv = l }), h('span', { ref: n => bar.num = n }))));
+    // the level is on the hero's card and in the header, not here (Game Director, 28 Dec 2026)
+    UI.party.append(h('div', { class: 'herowrap' + (st.down ? ' isdown' : ''), ref: w => bar.wrap = w },
+      h('i', { class: 'owndia', style: { '--c': ownC(i) }, title: `${hr.name}: črke te barve` }), el,
+      h('div', { class: 'hpbar', ref: b => bar.bar = b }, h('i', { ref: f => bar.fill = f }), h('span', { class: 'hpnum', ref: n => bar.num = n }))));
     UI.heroBars.push(bar); return el;
   });
   formSlots(UI.party, HEROES.length, FORMATION.party);
@@ -1039,7 +1043,6 @@ function renderPartyHp() {
     const st = S.heroes[i], pct = st.down ? 0 : 100 * st.hp / st.maxHp;
     bar.fill.style.width = pct + '%'; bar.bar.className = 'hpbar' + (pct <= 25 ? ' crit' : pct <= 50 ? ' low' : '');
     bar.num.textContent = st.down ? 'padel' : `${st.hp}/${st.maxHp}`;
-    bar.lv.textContent = 'R' + st.lvl;
   });
   UI.partyhp.innerHTML = '';
   if (B.shield) UI.partyhp.append(h('span', { class: 'sh' }, `ščit družine ${B.shield}`));
@@ -1054,7 +1057,7 @@ function renderEnemies() {
     if (e.hp > 0 && e.charging) statuses.push('zajema sapo');
     if (e.hp > 0 && ((e.burn && e.burn.until > B.time) || e.burnTurns > 0)) statuses.push(e.dot || 'gori');
     if (e.hp > 0) statuses.push(...reviewedStatuses(e));
-    const isT = i === B.target && e.hp > 0;
+    const isT = i === B.target && e.hp > 0 && AIM !== 'nakljucno';
     const since = performance.now() - (e.atkT || -1e9), atk = e.hp > 0 && since < 600, falls = e.fallAt > performance.now();   // falls: beaten or struck, but the blow is still on its way over the stage
     const giant = foeGiant(e.key);
     e.el = h('div', { class: 'actor foe spr' + (giant ? ' giant' : '') + foeTurned(foeArt(e)) + (atk ? (e.atkTier === 3 ? ' atk atk3' : ' atk') : '') + (e.boss ? ' boss' : '') + (e.strong ? ' strong' : '') + (e.charging && e.hp > 0 ? ' charging' : '') + (e.gather && e.hp > 0 ? ' gathering' : '') + (e.hp <= 0 && !falls ? ' dead' : '') + (isT ? ' target' : '') +
@@ -1063,22 +1066,38 @@ function renderEnemies() {
       h('i', { class: 'sp', style: { 'background-image': `url(${foeImage(e.key, foeArt(e))})`, filter: e.tint ? e.tint + ' var(--encounter-light, )' : '', 'animation-delay': atk ? (-since) + 'ms' : (-(i * 400)) + 'ms' } }),
       e.boss && e.hp > 0 ? (e.gather ? gatherRing(e) : bossCrown()) : null,   // a boss wears a floating crown (src/journey.js); gathering strength, a gold ring (src/bosses.js)
       h('span', { class: 'st' }, fxBadges(foeFx(e)), statuses.length ? h('span', {}, statuses.join(' · ')) : null));   // attack up or down: icons (src/effects.js)
+    // Mirni način: the dots over the head fill with every word, and when all are full it attacks
     const pips = S.mode === 'calm' && e.hp > 0 ? (() => {
       const steps = Math.round(1 / e.calmStep), on = Math.round(e.charge / e.calmStep);
-      return h('div', { class: 'pips', title: 'Napade, ko so vse pike polne' }, Array.from({ length: steps }, (_, k) => h('i', { class: k < on ? 'on' : '' })));
+      return h('div', { class: 'pips', role: 'img', 'aria-label': `Do napada: ${steps - on}`, title: 'Vsaka beseda napolni piko. Ko so vse polne, napade.' }, Array.from({ length: steps }, (_, k) => h('i', { class: k < on ? 'on' : '' })));
     })() : null;
-    UI.enemies.append(h('div', { class: 'foewrap' + (giant ? ' giantwrap' : '') }, isT ? h('span', { class: 'tg' }, '▼ izbran') : null, e.el,
-      h('span', { class: 'foename' }, e.name),
-      e.bars > 1 ? bossBar(e, Math.max(44, SPR_SIZE[foeArt(e)] * (S.mobile ? 1 : 2)) + 'px')   // a boss: one segment per health bar (src/bosses.js)
-        : h('div', { class: 'hpbar', style: { width: Math.max(44, SPR_SIZE[foeArt(e)] * (S.mobile ? 1 : 2)) + 'px' } }, h('i', { style: { width: (100 * e.hp / e.maxHp) + '%' } })),
-      h('span', { class: 'hpnum' }, `${e.hp}/${e.maxHp}`),
-      pips));
+    const num = h('span', { class: 'hpnum' }, `${e.hp}/${e.maxHp}`);
+    const bar = e.bars > 1 ? bossBar(e)   // a boss: one segment per health bar (src/bosses.js)
+      : h('div', { class: 'hpbar' }, h('i', { style: { width: (100 * e.hp / e.maxHp) + '%' } }));
+    bar.append(num);
+    UI.enemies.append(h('div', { class: 'foewrap' + (giant ? ' giantwrap' : ''), style: { '--head': HEADROOM[foeArt(e)] || 0 } }, isT ? targetArrow() : null, pips, e.el, h('span', { class: 'foename' }, e.name), bar));
   });
   if (B.enemies.some(e => foeGiant(e.key))) giantSlots(UI.enemies);
   else formSlots(UI.enemies, B.enemies.length, FORMATION.foes);
 }
 const sz = e => S.mobile ? Math.round(e.size * 0.7) : e.size;
+// the arrow over the chosen opponent (28 Dec 2026: instead of a dashed frame and "izbran")
+function targetArrow() {
+  const svg = svgEl('svg', { viewBox: '0 0 24 14', 'aria-hidden': 'true' });
+  svg.append(svgEl('path', { class: 'o', d: 'M3 3 12 11 21 3' }), svgEl('path', { class: 'i', d: 'M3 3 12 11 21 3' }));
+  return h('span', { class: 'tg', role: 'img', 'aria-label': 'Tega nasprotnika napadeš' }, svg);
+}
+// Who a word hits (Nastavitve → Boj; Game Director, 28 Dec 2026): the opponent the player chose, or a random one, picked
+// anew for every word. With chance there is nothing to choose, so there is no arrow either.
+let AIM = (() => { try { return localStorage.getItem('zg-tarca') === 'nakljucno' ? 'nakljucno' : 'izbira'; } catch (e) { return 'izbira'; } })();
+function setAim(v) { AIM = v === 'nakljucno' ? v : 'izbira'; try { localStorage.setItem('zg-tarca', AIM); } catch (e) { /* no storage */ } if (B && UI.enemies) { renderEnemies(); renderSide(); } }
+function aimByChance() {
+  if (!B || AIM !== 'nakljucno') return;
+  const alive = B.enemies.map((e, i) => e.hp > 0 ? i : -1).filter(i => i >= 0);
+  if (alive.length) B.target = pick(alive);
+}
 function setTarget(i) {
+  if (AIM === 'nakljucno') return;
   if (!B || !B.enemies[i] || B.enemies[i].hp <= 0) return;
   B.target = i; renderEnemies();
 }
@@ -1090,6 +1109,7 @@ function cycleTarget(d) {
 }
 function retarget() {
   if (B.enemies[B.target] && B.enemies[B.target].hp > 0) return;
+  aimByChance(); if (B.enemies[B.target] && B.enemies[B.target].hp > 0) return;
   const i = B.enemies.findIndex(e => e.hp > 0); if (i >= 0) B.target = i;
 }
 
@@ -1113,7 +1133,7 @@ function renderSide() {
     h('div', { class: 'box' },
       h('h4', {}, 'Zagovor'),
       h('div', { class: 'meter' + (full ? ' full' : '') }, h('i', { style: { width: (100 * B.meter / METER_MAX) + '%' } })),
-      h('div', { class: 'muted', style: { 'font-size': '12px', 'margin-bottom': '6px' } },
+      h('div', { class: 'muted', style: { 'font-size': 'calc(12px * var(--text))', 'margin-bottom': '6px' } },
         full ? 'Pripravljen! Reši križanko za mogočen udarec.' : `Polni se z besedami: ${Math.floor(B.meter)}/${METER_MAX} črk`),
       h('button', { class: 'btn' + (full ? ' primary' : ''), disabled: !full || !!B.cw, onclick: openFinisher, style: { width: '100%' } },
         'Izreci zagovor ', keycap('presledek'))),
@@ -1131,7 +1151,7 @@ function renderSide() {
         keycap('Del'), h('span', {}, 'počisti'), keycap('presledek'), h('span', {}, 'premešaj'), keycap('?'), h('span', {}, 'razkrij črko'),
         keycap('Esc'), h('span', {}, 'premor')]
       : [keycap('Enter'), h('span', {}, 'potrdi'), keycap('Del'), h('span', {}, 'počisti'), keycap('Esc'), h('span', {}, 'premor'),
-        keycap('← →'), h('span', {}, 'izberi nasprotnika')]));
+        ...(AIM === 'nakljucno' ? [] : [keycap('← →'), h('span', {}, 'izberi nasprotnika')])]));
 }
 
 // ------------------------------------------------------------ feedback + log
@@ -1377,7 +1397,7 @@ function renderSelection() {
   if (B.path.length > 1) {
     const size = UI.tiles[0].offsetWidth, gap = 6;
     const pts = B.path.map(i => { const [r, c] = rc(i); return `${c * (size + gap) + size / 2},${r * (size + gap) + size / 2}`; }).join(' ');
-    svg.append(svgEl('polyline', { points: pts, fill: 'none', stroke: valid ? '#5fd38d' : '#efe9dc', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.55 }));
+    svg.append(svgEl('polyline', { points: pts, fill: 'none', stroke: valid ? 'var(--path-valid)' : 'var(--path)', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.55 }));
   }
   renderWord();
 }
@@ -1645,6 +1665,7 @@ function resolveWord(w, path) {
     staged({ foe: e, act: 'howl' }, () => actionNote(e.el, { tier: 2, foe: true, name: e.name, move: 'Hrani se s ponovitvijo', value: `napad ${e.atk}` }));
   });
 
+  aimByChance();
   const wn = B.words + 1;   // this word's number (B.words counts it below): a boss's charge opens after its last blow (src/bosses.js)
   acts.forEach((a, n) => { a.n = n; later(() => { if (B && S.battle === B && !B.over) wordBlows(wn, () => heroAct(a, w)); }, n * 220); });
   // the gods' gifts (src/shrines.js) come with every word that fires a third skill
@@ -2593,6 +2614,7 @@ const lvlMult = () => 1 + 0.05 * (S.level - 1);   // balance D: ×1,4 at level 9
 function cwTarget() { if (B.cw && B.cw.kind === 'boss' && B.cw.enemy && B.cw.enemy.hp > 0) return B.cw.enemy; return B.enemies[B.target] && B.enemies[B.target].hp > 0 ? B.enemies[B.target] : B.enemies.find(x => x.hp > 0); }
 const crk = n => n === 1 ? 'črka' : n === 2 ? 'črki' : n <= 4 ? 'črke' : 'črk';
 function cwEntrySolved(e, hidden = 0, aided = false) {
+  aimByChance();
   const C = B.cw, len = e.answer.length, word = UP(e.answer), lv = lvlMult(), pw = aided ? 0.5 : 1;
   statEntry(C, len, aided);
   if (!e.geslo) noteLongWord(e.answer.toLowerCase());
@@ -2640,6 +2662,7 @@ function cwComplete() {
     const fx = FINISHER_FX[C.id], hk = fxHero(fx), hero = HEROES[hk];
     const power = (8 * D.entries.length + letters) * lv * (C.gesloBonus || 1);   // bonus on top of the per-entry hits
     const alive = B.enemies.filter(e => e.hp > 0);
+    aimByChance();
     const t = cwTarget();
     let shown = 0;
     staged({ k: hk, key: hero.id, tier: 3, rank: 3, strike: true, target: t }, () => {
@@ -2994,7 +3017,7 @@ function renderTrap() {
           onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); trapSubmit(); } } }),
         h('button', { class: 'btn primary send ready', onclick: () => { trapSubmit(); if (UI.trapInput && !S.mobile) UI.trapInput.focus(); } }, 'Pošlji ', keycap('Enter'))),
       h('div', { class: 'fb', ref: el => UI.trapFb = el, style: { 'margin-top': '6px' } }),
-      h('div', { class: 'muted', ref: el => UI.trapStat = el, style: { 'font-size': '12.5px', 'margin-top': '4px' } }),
+      h('div', { class: 'muted', ref: el => UI.trapStat = el, style: { 'font-size': 'calc(12.5px * var(--text))', 'margin-top': '4px' } }),
       h('div', { ref: el => UI.trapEnd = el }))));
   UI.trapKb = null;
   if (S.mobile && !E.done) SCR.firstChild.append(UI.trapKb = trapKeyboard());
@@ -3138,7 +3161,7 @@ function frame(t) {
 requestAnimationFrame(frame);
 
 // test hook for automated checks (harmless in play)
-window.__ZG = { lvXp, setLook, toast, stageScale, Stage, staged, openFoeCard, openItemCard, itemFound, COLL, folkArt: () => ({ SPRITES, ICONS, ART, fxUrl, pxUrl }), ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, hasSign, openSignCard, rankCost, openHeroCard, openAchCard, achToast, ENC, encHero, achSign, heroDeck, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, cwComplete, cwFail, finishEvent, resolveWord, renderProposals, wheelSolve, statBattle, statStart, statCross, statEvent, statJourney, setNick, get PLAYER() { return PLAYER; }, get NICK() { return NICK; }, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
+window.__ZG = { lvXp, setLook, setAim, get AIM() { return AIM; }, toast, stageScale, Stage, staged, openFoeCard, openItemCard, itemFound, COLL, folkArt: () => ({ SPRITES, ICONS, ART, fxUrl, pxUrl }), ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, hasSign, openSignCard, rankCost, openHeroCard, openAchCard, achToast, ENC, encHero, achSign, heroDeck, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, cwComplete, cwFail, finishEvent, resolveWord, renderProposals, wheelSolve, statBattle, statStart, statCross, statEvent, statJourney, setNick, get PLAYER() { return PLAYER; }, get NICK() { return NICK; }, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
 go('title');
 // The loading screen (#zgload, src/loader.css) has covered the page since its first bytes; the first screen is drawn,
 // so it goes. If it was shown, it fades out; from the browser's cache it has not appeared yet and simply goes.

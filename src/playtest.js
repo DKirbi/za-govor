@@ -102,7 +102,7 @@ function figMesh() {
   const L = 'kvoreadlsitm', path = [1, 2, 6, 5], size = 40, gap = 5, own = ROSTER.krpan;
   const pts = path.map(i => `${(i % 4) * (size + gap) + size / 2},${Math.floor(i / 4) * (size + gap) + size / 2}`).join(' ');
   const svg = svgEl('svg', { class: 'pathsvg' });
-  svg.append(svgEl('polyline', { points: pts, fill: 'none', stroke: '#5fd38d', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.6 }));
+  svg.append(svgEl('polyline', { points: pts, fill: 'none', stroke: 'var(--path-valid)', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.6 }));
   return [
     h('div', { class: 'meshwrap' },
       h('div', { class: 'mesh' }, [...L].map((ch, i) => h('div', { class: 'tile' + (path.includes(i) ? ' sel valid' : '') + (i === 6 || i === 8 ? ' own' : ''), style: { '--c': ownC(0) } },
@@ -122,7 +122,7 @@ function figCross() {
     h('div', { class: 'curclue' }, h('b', { class: 'num' }, '1'), 'Brenči in nadleguje (4)'),
     h('div', { class: 'tut-key' },
       h('i', { style: { background: 'var(--good)' } }), h('span', {}, 'prava beseda: napad se sproži'),
-      h('i', { style: { background: '#16171c', border: '1px solid var(--line)' } }), h('span', {}, 'vpisano, a še ni prav: nič se ne zgodi'))];
+      h('i', { style: { background: 'var(--cell-typed)', border: '1px solid var(--line)' } }), h('span', {}, 'vpisano, a še ni prav: nič se ne zgodi'))];
 }
 function figWheel() {
   // VESEL is found (green), LEV is being dragged on the wheel

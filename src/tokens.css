@@ -1,0 +1,671 @@
+/* ============================================================ Design tokens: every colour, size and font of the interface
+   One place to change the look. Temni prikaz first, then what Svetli prikaz changes (Nastavitve → Zaslon), then the painted
+   scenes and the cards, which keep the dark values whatever the look. build.py puts this file before the other styles.
+   A new theme: a block :root[data-tema='ime'] with the tokens it changes, on top of either look. tests/tokens.test.js
+   checks that the other stylesheets hold no fixed colour and that every token they read is here. */
+:root {
+  color-scheme: dark;
+
+  /* Ground */
+  --bg: #121318;   /* Page background. */
+  --bg2: #191b22;   /* Recessed surface: notes, tags, unselected ticks, tutorial figures. */
+  --panel: #20232c;   /* Raised surface: panels, dialogs, choice cards, word bar. */
+  --panel2: #272b36;   /* Default button fill, keyboard keys, letter boxes in the word bar. */
+  --line: #333847;   /* Hairline borders on panels, buttons and choices. Decorative, under 3:1 against the surfaces in both themes. */
+  --scrim: rgba(8, 9, 12, .72);   /* Behind dialogs. */
+  --shadow: #000;   /* Every black shadow and outline, at the strength each place needs. */
+  --light: #fff;   /* Every white shine and highlight, at the strength each place needs. */
+  --dot-empty: #3a3e4b;   /* Region dots not reached yet. */
+  --toast-shadow: rgba(0, 0, 0, .5);   /* Shadow under a notification. */
+  --edge-shadow: rgba(0, 0, 0, .9);   /* Shadow where content scrolls under a bar. */
+  --scrim-pause: rgba(8, 9, 12, .78);   /* Behind the pause menu. */
+  --scrim-intro: rgba(8, 9, 12, .8);   /* Behind a puzzle intro. */
+
+  /* Text */
+  --ink: #efe9dc;   /* Body text and headings on bg, bg2, panel and panel2. Also the focus ring on choice cards and pill tabs. */
+  --dim: #a7a194;   /* Secondary text on bg, bg2 and panel. */
+  --faint: #6f6c66;   /* Placeholders and unknown items. Fails 4.5:1 as text in Temni prikaz; keep it for non-essential marks. */
+  --menu-sub: #b39a62;   /* Second line of a main menu item. */
+  --faint-phone: #8d897f;   /* Faint text on a phone. */
+  --dim-phone: #b3ad9f;   /* Secondary text on a phone in Temni prikaz. */
+  --dim-contrast: #cfc9bb;   /* Stands in for dim when the device asks for more contrast. */
+  --faint-contrast: #a9a498;   /* Stands in for faint when the device asks for more contrast. */
+  --line-contrast: #5a6074;   /* Stands in for line when the device asks for more contrast. */
+  --tint-ink: #2b1f12;   /* In Svetli prikaz, names in a hero's colour are mixed toward this so they stay readable. */
+
+  /* Accent */
+  --gold: #e8b74a;   /* The brand fill: primary buttons, selection borders, meters, most focus rings. Text on it is on-gold. */
+  --gold-ink: #e8b74a;   /* Gold as text: menu items, section labels, numbers. Never use gold for text in Svetli prikaz. */
+  --on-gold: #1d1608;   /* Text on gold. */
+  --focus: var(--gold);   /* Ring around the control you reached with the keyboard. */
+
+  /* Signals */
+  --good: #5fd38d;   /* Success fill: the ready send button, solved cells, health. Text on it is on-good. */
+  --good-ink: #5fd38d;   /* Success as text. */
+  --danger: #ff6b6b;   /* Health lost, timers, wrong answers. Used both as fill and as text. */
+  --water: #4fb3d9;   /* Ambush label and flood effects. */
+  --on-good: #0d2417;   /* Text on good. */
+  --on-danger: #2a0b0b;   /* Text on the danger label. */
+  --track: #0f1015;   /* Empty part of a meter or timer. */
+  --track-health: #0f1015;   /* Empty part of a health bar. Stays dark in both themes, because it sits on the painted scene. */
+  --info-bg: #1d2740;   /* Hint strip background. */
+  --info-ink: #cfe0ff;   /* Text on info-bg. */
+  --ask-line: #8fb3ff;   /* Border of the ask-for-help buttons. */
+  --ask-ink: #b9cff7;   /* Text of the ask-for-help buttons. */
+  --warn-bg: #2c1f22;   /* Time-limit warning, background. */
+  --warn-line: #5a3338;   /* Time-limit warning, border. */
+  --warn-ink: #ffc9c9;   /* Time-limit warning, text. */
+  --info-line: #33466e;   /* Border of a hint strip. */
+  --up-ink: #a9f0a1;   /* An effect that makes someone stronger. */
+  --down-ink: #ffa094;   /* An effect that makes someone weaker. */
+  --danger-soft: #ffb4b4;   /* The confirm button that deletes progress. */
+  --danger-ink: #f08a7a;   /* Bad news as text. */
+  --meter-shine: #ffd98a;   /* Bright end of a full meter. */
+  --ready-glow: #5fd38d55;   /* Glow of the send button when the word is valid. */
+
+  /* Letters */
+  --tile: #2b2f3b;   /* Letter tile fill. */
+  --tile-ink: #fff;   /* Letter on a tile. */
+  --tile-line: #ffffff10;   /* Border of a neutral letter tile. */
+  --tile-locked-a: #24262e;   /* Locked tile, first stripe. */
+  --tile-locked-b: #1a1c22;   /* Locked tile, second stripe. */
+  --tile-locked-ink: #5d606b;   /* Letter on a locked tile. Low contrast on purpose: it cannot be played. */
+  --tile-flood-a: #1f4152;   /* Flooded tile, first stripe. */
+  --tile-flood-b: #173341;   /* Flooded tile, second stripe. */
+  --tile-flood-ink: #5d8ea3;   /* Letter on a flooded tile. */
+  --party-1: #e5534b;   /* Letters of the first hero in the party. Set in game.js as SLOT_C. */
+  --party-2: #5bb84a;   /* Letters of the second hero. SLOT_C in game.js. */
+  --party-3: #4c8ff0;   /* Letters of the third hero. SLOT_C in game.js. */
+  --party-4: #b07be8;   /* Letters of a fourth hero. SLOT_C in game.js. */
+  --scorch-bg: rgba(255, 120, 30, .55);   /* Scorch, background. */
+  --scorch-bg-2: #3a2018;   /* Scorch, background 2. */
+  --scorch-bg-3: #251410;   /* Scorch, background 3. */
+  --scorch-line: #c8642a;   /* Scorch, border. */
+  --scorch-ink: #ffd2a8;   /* Scorch, text. */
+  --scorch-edge: rgba(255, 110, 30, .55);   /* Scorch, edge or glow. */
+  --scorch-bg-4: #ff8a3a;   /* Scorch, background 4. */
+  --tile-own-shade: #5a3a12;   /* Darkens a hero tile's border in Svetli prikaz. */
+  --path: #efe9dc;   /* Line through the chosen letters. */
+  --path-valid: #5fd38d;   /* Line through the letters of a valid word. */
+
+  /* Keycaps */
+  --key: #f7efdc;   /* Keycap face: light on the dark screen, dark on the light one. */
+  --key-side: #b9a77f;   /* Keycap edge. */
+  --key-ink: #2a2117;   /* Text on a keycap. */
+
+  /* Crossword */
+  --paper: #efe6d1;   /* Crossword cell. The same in both themes. */
+  --paper-ink: #2a2117;   /* Letter in a crossword cell. */
+  --mark: #3a3220;   /* Highlight behind the current clue. */
+  --clue-tab: #2b2416;   /* Clue number tab. */
+  --clue-tab-line: #a98535;   /* Border of a clue number tab. */
+  --clue-ok: #16261d;   /* Number tab of a solved clue. */
+  --clue-ok-line: #3d8a5c;   /* Border of a solved clue tab. */
+  --cell-active: #f7e3a6;   /* Cells of the current word. */
+  --cell-typed: #16171c;   /* A cell with a letter that is not confirmed. */
+  --cell-typed-ink: #f3eee2;   /* Letter in a cell-typed cell. */
+  --crossword-ambush-ink: #08202b;   /* Crossword ambush, text. */
+  --crossword-cell-ink: #7a6a52;   /* Crossword cell, text. */
+  --crossword-cell-ok-bg: #cfe8d3;   /* Crossword cell ok, background. */
+  --crossword-cell-ok-ink: #1d5b33;   /* Crossword cell ok, text. */
+  --crossword-cell-bad-bg: #f5c4c4;   /* Crossword cell bad, background. */
+  --crossword-clue-ok-strike: #5fd38d88;   /* Crossword clue ok, strike. */
+  --crossword-cell-typed-ink: #8d8a83;   /* Crossword cell typed, text. */
+  --crossword-sw-typed-line: #555;   /* Crossword sw typed, border. */
+  --crossword-typed-revealed-bg: #22324c;   /* Crossword typed revealed, background. */
+  --crossword-typed-revealed-ink: #d6e4ff;   /* Crossword typed revealed, text. */
+  --crossword-cell-typed-ring: #4a4f60;   /* Crossword cell typed, ring. */
+  --crossword-cell-given-bg: #efe4c8;   /* Crossword cell given, background. */
+  --crossword-cell-given-ink: #6d5a3c;   /* Crossword cell given, text. */
+  --crossword-cell-revealed-bg: #f2d9a8;   /* Crossword cell revealed, background. */
+  --crossword-cell-revealed-ink: #8a5a18;   /* Crossword cell revealed, text. */
+  --clue-ok-ink: #22643a;   /* Number of a solved clue in Svetli prikaz. */
+  --cell-outline: #b2965c;   /* Outline of a crossword cell in Svetli prikaz. */
+  --crossword-flash-edge: #5fd38d;   /* Crossword flash, edge or glow. */
+  --crossword-flash-edge-2: #5fd38d00;   /* Crossword flash, edge or glow 2. */
+  --crossword-keyword-bg: #eccb73;   /* Crossword keyword, background. */
+
+  /* Letter wheel */
+  --wheel-bg: #2a2c36;   /* Wheel, background. */
+  --wheel-bg-2: #1a1b22;   /* Wheel, background 2. */
+  --wheel-line: #3a3320;   /* Wheel, border. */
+  --wheel-edge: #14151a;   /* Wheel, edge or glow. */
+  --wheel-letter-edge: #b9a47e;   /* Wheel letter, edge or glow. */
+  --wheel-letter-on-ink: #2a1d08;   /* Wheel letter on, text. */
+  --wheel-letter-on-edge: #f6d36a55;   /* Wheel letter on, edge or glow. */
+  --wheel-shuffle-bg: #22232b;   /* Wheel shuffle, background. */
+  --wheel-drop: #6b542c44;   /* Shadow under the letter wheel in Svetli prikaz. */
+
+  /* Heroes */
+  --perun: #5b8cff;   /* Perun, thunder. A hero colour, passed to components as --c. */
+  --svarog: #ff7b4a;   /* Svarog, the smith. Hero colour. */
+  --mokos: #43c483;   /* Mokoš, healing. Hero colour. */
+  --kresnik: #f3c33c;   /* Kresnik, fire. Hero colour. */
+  --veles: #35b8a4;   /* Veles, venom. Hero colour.css line 424. */
+  --krpan: #c59a62;   /* Martin Krpan: border, name and glow. */
+  --jurij: #4fae5a;   /* Zeleni Jurij: border, name and glow. */
+  --kurent: #d9cfae;   /* Kurent: border, name and glow. */
+  --matjaz: #d84a5a;   /* Kralj Matjaž: border, name and glow. */
+  --dazbog: #f2b632;   /* Dažbog: border, name and glow. */
+  --stribog: #8fb3d6;   /* Stribog: border, name and glow. */
+  --erazem: #c0465a;   /* Erazem Predjamski: border, name and glow. */
+  --klepec: #b8a04a;   /* Peter Klepec: border, name and glow. */
+  --vida: #5fa8d9;   /* Lepa Vida: border, name and glow. */
+  --ajda: #9fb0be;   /* Ajdovska deklica: border, name and glow. */
+  --role-attack: #e8835f;   /* Role tag of a hero who attacks. */
+  --role-guard: #7fb0e6;   /* Role tag of a hero who protects the party. */
+  --role-heal: #6cc46f;   /* Role tag of a hero who heals. */
+  --role-support: #e8b74a;   /* Role tag of a hero who makes the party stronger. */
+  --role-hinder: #b98af0;   /* Role tag of a hero who slows and weakens. */
+  --kind-hero: #7fd08a;   /* Tag: folk hero. */
+  --kind-god: #b98af0;   /* Tag: god. */
+
+  /* Painted scenes */
+  --foe: #b45a6e;   /* An opponent: tint and glow behind it. */
+  --scene-outline: #120f16;   /* Dark outline around names and numbers on a scene. */
+  --figure-light: #ffefb9;   /* Light edge around figures in a fight. */
+  --figure-shade: #251728d9;   /* Dark edge around figures in a fight. */
+  --scene-bg: #1c2233;   /* Scene, background. */
+  --scene-bg-2: #1a1e2b;   /* Scene, background 2. */
+  --scene-bg-3: #232634;   /* Scene, background 3. */
+  --scene-bg-4: #1d2029;   /* Scene, background 4. */
+  --scene-foe-glow: #ff5a5a;   /* Scene foe, edge or glow. */
+  --scene-cap-bg: rgba(14, 16, 26, .72);   /* Scene cap, background. */
+  --scene-strong-glow: #ffd36b;   /* Scene strong, glow. */
+  --scene-charging-glow: #ff8c28;   /* Scene charging, glow. */
+  --scene-shade: rgb(29 30 55 / 7%);   /* Scene encounter shade, background. */
+  --scene-shade-2: rgb(29 30 55 / 28%);   /* Scene encounter shade, background 2. */
+  --stage-ink: #efe9dc;   /* Text on a painted scene or among the cards. */
+  --pause-ink: #f8eed8;   /* Pause banner text in Svetli prikaz. */
+  --scene-shield-ink: #9fc3ff;   /* Scene shield, text. */
+  --scene-strike-glow: #ff4646;   /* Scene strike, glow. */
+  --scene-ground-shadow: #241527bf;   /* Scene ground shadow. */
+  --scene-ground-shadow-2: #27192d94;   /* Scene ground shadow 2. */
+  --scene-ground-shadow-3: #28173045;   /* Scene ground shadow 3. */
+  --scene-pips: #1b1d26;   /* A dot over an opponent that is still empty. */
+  --scene-diamond-edge: #0b0c10;   /* Scene diamond, edge or glow. */
+  --scene-pause-bg: rgba(10, 11, 15, .7);   /* Scene pause, background. */
+  --stage-bg: #121318;   /* bg, on a painted scene or among the cards, whatever the theme. */
+  --stage-bg2: #191b22;   /* bg2, on a painted scene or among the cards, whatever the theme. */
+  --stage-panel: #20232c;   /* panel, on a painted scene or among the cards, whatever the theme. */
+  --stage-panel2: #272b36;   /* panel2, on a painted scene or among the cards, whatever the theme. */
+  --stage-line: #333847;   /* line, on a painted scene or among the cards, whatever the theme. */
+  --stage-dim: #a7a194;   /* dim, on a painted scene or among the cards, whatever the theme. */
+  --stage-faint: #6f6c66;   /* faint, on a painted scene or among the cards, whatever the theme. */
+  --stage-gold: #e8b74a;   /* gold, on a painted scene or among the cards, whatever the theme. */
+  --stage-gold-ink: #e8b74a;   /* gold-ink, on a painted scene or among the cards, whatever the theme. */
+  --stage-danger: #ff6b6b;   /* danger, on a painted scene or among the cards, whatever the theme. */
+  --stage-good: #5fd38d;   /* good, on a painted scene or among the cards, whatever the theme. */
+  --stage-good-ink: #5fd38d;   /* good-ink, on a painted scene or among the cards, whatever the theme. */
+  --stage-water: #4fb3d9;   /* water, on a painted scene or among the cards, whatever the theme. */
+  --stage-tile: #2b2f3b;   /* tile, on a painted scene or among the cards, whatever the theme. */
+  --stage-tile-ink: #fff;   /* tile-ink, on a painted scene or among the cards, whatever the theme. */
+  --scene-veil-top: rgba(14,16,26,.36);   /* Dark veil over a fight's old single picture, top. */
+  --scene-veil-bottom: rgba(14,16,26,.16);   /* The same veil, bottom. */
+  --road-veil-top: rgba(14,16,26,.2);   /* Dark veil over the road's old single picture, top. */
+  --road-veil-bottom: rgba(14,16,26,.05);   /* The same veil, bottom. */
+  --scene-secret: #2a2a33;   /* Medal of a secret achievement on the night ground. */
+
+  /* Fight numbers */
+  --float-dmg-ink: #ff8c8c;   /* Float dmg, text. */
+  --float-burn-ink: #ffa45c;   /* Float burn, text. */
+  --float-info-ink: #9fc3ff;   /* Float info, text. */
+
+  /* Boss */
+  --foe-boss: #c0506a;   /* Foe boss. */
+  --boss-crown-glow: #f6d36a99;   /* Boss crown, glow. */
+  --boss-line: #c0506a88;   /* Boss, border. */
+  --boss-seg-bg: #2a1414;   /* Boss seg, background. */
+  --boss-seg-bg-2: #d8504a;   /* Boss seg, background 2. */
+  --boss-seg-bg-3: #f08a5a;   /* Boss seg, background 3. */
+  --boss-evmark-edge: #f6d36a;   /* Boss evmark, edge or glow. */
+  --boss-gathering-glow: rgba(232, 183, 74, .85);   /* Boss gathering, glow. */
+  --boss-gathering-glow-2: #ffe7a0;   /* Boss gathering, glow 2. */
+  --boss-back-fill: rgba(18, 19, 24, .82);   /* Boss back, fill. */
+  --boss-track-stroke: rgba(232, 183, 74, .25);   /* Boss track, stroke. */
+  --boss-progress-stroke: #f2c45a;   /* Boss progress, stroke. */
+  --boss-progress-glow: #f6d36a;   /* Boss progress, glow. */
+  --boss-open-bg: #f4c463;   /* Boss open, background. */
+  --boss-open-bg-2: #e0874f;   /* Boss open, background 2. */
+  --boss-open-edge: #e8b74aaa;   /* Boss open, edge or glow. */
+  --boss-live-bg: #fff0b8;   /* Boss live, background. */
+  --boss-strip-line: #c0506a66;   /* Boss strip, border. */
+  --boss-bg: #1c1418;   /* Boss strip, background. */
+  --boss-track: #2a2c36;   /* Empty part of the bars in the boss strip. */
+  --boss-figure-glow: rgba(232, 183, 74, .8);   /* Boss figure, glow. */
+  --boss-ring-ink: #f8e6b0;   /* Boss ring, text. */
+
+  /* Hints */
+  --hint-button-bg: rgba(22, 30, 52, .92);   /* The ? button on a phone. */
+  --hint-button-line: #34466e;   /* Hint button, border. */
+  --hint-button-open-bg: #2a2413;   /* Hint button open, background. */
+  --hint-button-edge: rgba(22, 30, 52, .92);   /* Hint button, edge or glow. */
+  --hint-bubble-bg: rgba(22, 30, 52, .96);   /* The bubble that opens from the ? button. */
+
+  /* Healing */
+  --heal-ha-icon-bg: rgba(140, 230, 120, .45);   /* Heal ha icon, background. */
+  --heal-ha-icon-bg-2: rgba(140, 230, 120, 0);   /* Heal ha icon, background 2. */
+  --heal-ha-icon-glow: rgba(150, 240, 130, .8);   /* Heal ha icon, glow. */
+  --heal-pick-glow: rgba(110, 220, 100, .95);   /* Heal pick, glow. */
+  --heal-pick-glow-2: #c8ffb8;   /* Heal pick, glow 2. */
+  --heal-able-line: #6fd36a;   /* Heal able, border. */
+  --heal-able-edge: #6fd36a;   /* Heal able, edge or glow. */
+  --heal-pick-line: #a9f0a1;   /* Heal pick, border. */
+  --heal-pick-edge: rgba(110, 220, 100, .5);   /* Heal pick, edge or glow. */
+  --heal-pick-edge-2: #a9f0a1;   /* Heal pick, edge or glow 2. */
+  --heal-bg: #3f8f3a;   /* Heal, background. */
+  --heal-ink: #f2ffee;   /* Heal, text. */
+  --heal-fx-bg: #a9f0a1;   /* Heal fx, background. */
+  --heal-fx-bg-2: #45b457;   /* Heal fx, background 2. */
+  --heal-fx-glow: #120d16;   /* Heal fx, glow. */
+  --heal-num-ink: #9fe68f;   /* Heal num, text. */
+  --heal-pulse-glow: rgba(150, 240, 130, .6);   /* Heal pulse, glow. */
+  --heal-pulse-glow-2: rgba(110, 220, 100, .85);   /* Heal pulse, glow 2. */
+
+  /* Speech */
+  --speech-line: #2a1a12;   /* Speech, border. */
+
+  /* Gods and shrines */
+  --shrine-bg: #171b29;   /* Shrine, background. */
+  --shrine-bg-2: #1d2130;   /* Shrine, background 2. */
+  --shrine-godtag-bg: #b98af0;   /* Shrine godtag, background. */
+  --shrine-figure-glow: rgba(255, 226, 140, .75);   /* Shrine figure, glow. */
+  --shrine-glow-line: rgba(255, 238, 176, .95);   /* Shrine glow, border. */
+  --shrine-glow-edge: rgba(255, 220, 120, .85);   /* Shrine glow, edge or glow. */
+  --shrine-glow-edge-2: rgba(255, 220, 120, .55);   /* Shrine glow, edge or glow 2. */
+  --shrine-bg-3: #131724;   /* Shrine, background 3. */
+  --shrine-big-glow: #ffe8a0;   /* Shrine big, glow. */
+  --shrine-mote-bg: #ffe8a0;   /* Shrine mote, background. */
+  --shrine-figure-glow-2: rgba(255, 236, 160, .95);   /* Shrine figure, glow 2. */
+  --shrine-figure-glow-3: rgba(255, 214, 110, .55);   /* Shrine figure, glow 3. */
+  --shrine-icon-ink: #1b130c;   /* Shrine icon, text. */
+  --shrine-duel-edge: rgba(255, 214, 110, .5);   /* Shrine duel, edge or glow. */
+  --shrine-holy-glow: rgba(255, 236, 160, .95);   /* Close glow around a god in a fight. */
+  --shrine-holy-glow-2: rgba(255, 214, 110, .6);   /* Wide glow around a god in a fight. */
+
+  /* Rock slide */
+  --rocks-field: #1c2233;   /* Rocks lanes, background. */
+  --rocks-field-2: #232634;   /* Rocks lanes, background 2. */
+  --rocks-ground-bg: #2e3240;   /* Rocks ground, background. */
+  --rocks-ground-line: #474c5c;   /* Rocks ground, border. */
+  --rocks-bg: #6b6f7d;   /* Rocks rock, background. */
+  --rocks-line: #9a9eab;   /* Rocks rock, border. */
+
+  /* Dart trap */
+  --dart-bg: #c9a878;   /* Dart, background. */
+  --dart-bg-2: #d5dde3;   /* Dart, background 2. */
+  --dart-edge: #cf3a40;   /* Dart, edge or glow. */
+
+  /* Endings */
+  --victory-logo-bg: #fff3c2;   /* Victory logo, background. */
+  --victory-logo-bg-2: #f6d36a;   /* Victory logo, background 2. */
+  --victory-logo-bg-3: #c98a1c;   /* Victory logo, background 3. */
+  --victory-logo-glow: #5a3a10;   /* Victory logo, glow. */
+  --victory-logo-glow-2: #f6d36a55;   /* Victory logo, glow 2. */
+  --confetti-1: #c8463a;   /* Confetti at the end of a journey, colour 1. */
+  --confetti-2: #f6d36a;   /* Confetti at the end of a journey, colour 2. */
+  --confetti-3: #f2ead8;   /* Confetti at the end of a journey, colour 3. */
+  --confetti-4: #4f8a4a;   /* Confetti at the end of a journey, colour 4. */
+  --confetti-5: #4c8ff0;   /* Confetti at the end of a journey, colour 5. */
+
+  /* Achievements */
+  --tier-bronze: #a8743a;   /* Bronze achievement. */
+  --tier-silver: #b9c2cc;   /* Silver achievement. */
+  --tier-gold: #e2b84a;   /* Gold achievement. */
+  --achievement-secret: #2a2a33;   /* Medal of a secret achievement. */
+  --achievement-sure-line: #c55;   /* Achievement sure, border. */
+  --achievement-icon-ink: #1b130c;   /* Achievement icon, text. */
+
+  /* Cards */
+  --card-red: #83291f;   /* Brick red of a card: headings and frame lines. */
+  --card-frame-ink: #461e11;   /* Card frame, text. */
+  --card-frame-bg: #fff1ce;   /* Card frame, background. */
+  --card-frame-bg-2: #f4d293;   /* Card frame, background 2. */
+  --card-frame-bg-3: #c88a44;   /* Card frame, background 3. */
+  --card-frame-edge: #351507;   /* Card frame, edge or glow. */
+  --card-frame-edge-2: #02070db0;   /* Card frame, edge or glow 2. */
+  --card-frame-edge-3: #ffd08a5c;   /* Card frame, edge or glow 3. */
+  --card-frame-edge-4: #542314;   /* Card frame, edge or glow 4. */
+  --card-frame-edge-5: #ffdf8f;   /* Card frame, edge or glow 5. */
+  --card-frame-edge-6: #883020;   /* Card frame, edge or glow 6. */
+  --card-frame-edge-7: #532012;   /* Card frame, edge or glow 7. */
+  --card-frame-edge-8: #f3bb64;   /* Card frame, edge or glow 8. */
+  --card-frame-edge-9: #672b16;   /* Card frame, edge or glow 9. */
+  --card-frame-edge-10: #3f1e0e52;   /* Card frame, edge or glow 10. */
+  --card-frame-bg-4: #74301806;   /* Card frame, background 4. */
+  --card-ornament-ink: #873621;   /* Card ornament, text. */
+  --card-sheen-bg: #fff6d262;   /* Card sheen, background. */
+  --card-sheen-bg-2: #ffbb6930;   /* Card sheen, background 2. */
+  --card-sheen-bg-3: #fffde345;   /* Card sheen, background 3. */
+  --card-sheen-bg-4: #c2e9ff21;   /* Card sheen, background 4. */
+  --card-picture-bg: #96552e;   /* Card picture, background. */
+  --card-god-ink: #dcc0ff;   /* Card god, text. */
+  --card-god-ink-2: #ffda8b;   /* Card god, text 2. */
+  --card-plate-ink: #fff0c4;   /* Card plate, text. */
+  --card-plate-edge-text: #581b10;   /* Card plate, text edge. */
+  --card-plate-bg: #6e1d16;   /* Card plate, background. */
+  --card-plate-bg-2: #aa3323;   /* Card plate, background 2. */
+  --card-plate-bg-3: #962519;   /* Card plate, background 3. */
+  --card-plate-bg-4: #68190f;   /* Card plate, background 4. */
+  --card-plate-edge: #5e210f;   /* Card plate, edge or glow. */
+  --card-plate-edge-2: #ffce74;   /* Card plate, edge or glow 2. */
+  --card-plate-edge-3: #711f16;   /* Card plate, edge or glow 3. */
+  --card-plate-edge-4: #d79146;   /* Card plate, edge or glow 4. */
+  --card-plate-edge-5: #732e1244;   /* Card plate, edge or glow 5. */
+  --card-stats-line: #b47948aa;   /* Card stats, border. */
+  --card-icon-ink: #9e4b21;   /* Card icon, text. */
+  --card-skill-line: #a369375e;   /* Card skill, border. */
+  --card-row-ink: #963820;   /* Card row, text. */
+  --card-note-bg: #fff4d5;   /* Card note, background. */
+  --card-note-bg-2: #f1cc8c;   /* Card note, background 2. */
+  --card-rule-line: #a3693780;   /* Card then, border. */
+  --card-text-bg: #eec681;   /* Card text, background. */
+  --card-effect-ink: #3a170c;   /* Card effect, text. */
+  --card-lore-ink: #6b3a22;   /* Card lore, text. */
+  --card-letters-ink: #7a4a2c;   /* Card letters, text. */
+  --card-dots-edge: rgba(39,29,21,.4);   /* Card dots, edge or glow. */
+  --card-moves-line: #955f3c73;   /* Card moves, border. */
+  --card-heart: #b63428;   /* Heart on a card. */
+  --card-heart-line: #81291d;   /* Heart, outline. */
+  --card-star: #e69f2f;   /* Star and crown on a card. */
+  --card-star-line: #8a491a;   /* Star and crown, outline. */
+  --card-flower-ground: #632221;   /* Corner flower, ground. */
+  --card-flower-ring: #edb956;   /* Corner flower, ring. */
+  --card-flower: #e55433;   /* Corner flower, petals. */
+  --card-flower-line: #ffdc82;   /* Corner flower, petal edge. */
+  --card-symbol-1: #ffe793;   /* A small symbol on a card. */
+  --card-symbol-2: #682b13;   /* A small symbol on a card. */
+
+  /* Skill cards */
+  --skillcard-bg: #8e5220;   /* Skillcard, background. */
+  --skillcard-bg-2: #fff7af;   /* Skillcard, background 2. */
+  --skillcard-bg-3: #cb8625;   /* Skillcard, background 3. */
+  --skillcard-bg-4: #fff5b4;   /* Skillcard, background 4. */
+  --skillcard-bg-5: #9c5815;   /* Skillcard, background 5. */
+  --skillcard-bg-6: #ffda71;   /* Skillcard, background 6. */
+  --skillcard-bg-7: #ffc567;   /* Skillcard, background 7. */
+  --skillcard-edge: #0306099c;   /* Skillcard, edge or glow. */
+  --skillcard-edge-2: #ffbc5170;   /* Skillcard, edge or glow 2. */
+  --skillcard-edge-3: #592d11;   /* Skillcard, edge or glow 3. */
+  --skillcard-edge-4: #ffd574;   /* Skillcard, edge or glow 4. */
+  --skillcard-edge-5: #62360f;   /* Skillcard, edge or glow 5. */
+  --skillcard-edge-6: #2e160b70;   /* Skillcard, edge or glow 6. */
+  --skillcard-vine-ink: #ffd880;   /* Skillcard vine, text. */
+  --skillcard-vine-glow: #583013;   /* Skillcard vine, glow. */
+  --skillcard-plate-line: #ebc46a;   /* Skillcard plate, border. */
+  --skillcard-plate-ink: #fff3d4;   /* Skillcard plate, text. */
+  --skillcard-plate-bg: #fff2be18;   /* Skillcard plate, background. */
+  --skillcard-title-ink: #ffdf8a;   /* Skillcard title, text. */
+  --skillcard-plate-ink-2: #ffe49e;   /* Skillcard plate, text 2. */
+  --skillcard-seal-line: #612f13;   /* Skillcard seal, border. */
+  --skillcard-seal-bg: #fff4c4;   /* Skillcard seal, background. */
+  --skillcard-seal-bg-2: #f7d58a;   /* Skillcard seal, background 2. */
+  --skillcard-seal-bg-3: #ad651d;   /* Skillcard seal, background 3. */
+  --skillcard-seal-edge: #ffd478;   /* Skillcard seal, edge or glow. */
+  --skillcard-seal-edge-2: #603413;   /* Skillcard seal, edge or glow 2. */
+  --skillcard-seal-edge-3: #351909bb;   /* Skillcard seal, edge or glow 3. */
+  --skillcard-ground-1: #143e33;   /* Plate of a hero's first skill card. */
+  --skillcard-ground-2: #713022;   /* Plate of a hero's second skill card. */
+  --skillcard-ground-3: #14274c;   /* Plate of a hero's third skill card. */
+
+  /* Card shine */
+  --foil-gold-1: #ffb222;   /* Shine on a skill card, gold: shadow. */
+  --foil-gold-2: #ffde6e;   /* Shine on a skill card, gold: body. */
+  --foil-gold-3: #fff6c1;   /* Shine on a skill card, gold: bright edge. */
+  --foil-silver-1: #86c6ff;   /* Shine on a skill card, silver: shadow. */
+  --foil-silver-2: #deedff;   /* Shine on a skill card, silver: body. */
+  --foil-silver-3: #b3f6ff;   /* Shine on a skill card, silver: bright edge. */
+  --foil-pearl-1: #ffd498;   /* Shine on a skill card, pearl: shadow. */
+  --foil-pearl-2: #fff4d5;   /* Shine on a skill card, pearl: body. */
+  --foil-pearl-3: #aed8ff;   /* Shine on a skill card, pearl: bright edge. */
+  --foil-leaf-1: #8ddb47;   /* Shine on a skill card, leaf: shadow. */
+  --foil-leaf-2: #def876;   /* Shine on a skill card, leaf: body. */
+  --foil-leaf-3: #ffe285;   /* Shine on a skill card, leaf: bright edge. */
+  --foil-fire-1: #ff5b12;   /* Shine on a skill card, fire: shadow. */
+  --foil-fire-2: #ffad26;   /* Shine on a skill card, fire: body. */
+  --foil-fire-3: #ffeb7b;   /* Shine on a skill card, fire: bright edge. */
+  --foil-aqua-1: #449dff;   /* Shine on a skill card, aqua: shadow. */
+  --foil-aqua-2: #78f7ff;   /* Shine on a skill card, aqua: body. */
+  --foil-aqua-3: #f0f8ff;   /* Shine on a skill card, aqua: bright edge. */
+  --foil-rose-1: #ff707c;   /* Shine on a skill card, rose: shadow. */
+  --foil-rose-2: #ffc29b;   /* Shine on a skill card, rose: body. */
+  --foil-rose-3: #ffd881;   /* Shine on a skill card, rose: bright edge. */
+  --foil-glint-1: #fffde5;   /* Glint inside the shine. */
+  --foil-glint-2: #ffce6b;   /* Glint inside the shine. */
+
+  /* Collection */
+  --collection-foe: #562840;   /* Plate of an opponent in the collection. */
+  --collection-relic: #72431c;   /* Plate of an item that always works in the collection. */
+  --collection-heal: #35572d;   /* Plate of a remedy in the collection. */
+  --collection-use: #17594d;   /* Plate of an item used once in the collection. */
+  --collection-poison: #492c5a;   /* Plate of a poison in the collection. */
+  --collection-tile-line: #b98c48;   /* Collection colltile, border. */
+  --collection-tile-bg: #2c4050;   /* Collection colltile, background. */
+  --collection-tile-bg-2: #0a1726;   /* Collection colltile, background 2. */
+  --collection-tile-line-2: #dcac5d;   /* Collection colltile, border 2. */
+  --collection-tile-ink: #efc674;   /* Collection colltile, text. */
+  --collection-tile-locked-line: #56677a;   /* Collection colltile locked, border. */
+  --collection-tile-locked-bg: #25394b;   /* Collection colltile locked, background. */
+  --collection-tile-locked-bg-2: #101f2f;   /* Collection colltile locked, background 2. */
+  --collection-tile-locked-ink: #b4bfc9;   /* Collection colltile locked, text. */
+  --collection-tile-locked-bg-3: #1b2c3c;   /* Collection colltile locked, background 3. */
+  --collection-tile-locked-ink-2: #7f92a3;   /* Collection colltile locked, text 2. */
+  --collection-picture-on-line: #ffe19b;   /* Collection picture on, border. */
+  --collection-picture-on-edge: #ffcf6e;   /* Collection picture on, edge or glow. */
+  --collection-picture-on-edge-2: #ffad4266;   /* Collection picture on, edge or glow 2. */
+  --collection-signs-line: #ac7236;   /* Collection pc signs, border. */
+  --collection-signs-bg: #ffe2a8;   /* Collection pc signs, background. */
+  --foe-plain: #8b93a6;   /* An ordinary opponent in the collection. */
+
+  /* Coins */
+  --coin-bg: #fff3b0;   /* Coin, background. */
+  --coin-bg-2: #a8761c;   /* Coin, background 2. */
+  --coin-line: #5a3a12;   /* Coin, border. */
+  --coin-line-2: #824011;   /* Coin, border 2. */
+  --coin-bg-3: #ffdb62;   /* Coin, background 3. */
+  --coin-bg-4: #ce7413;   /* Coin, background 4. */
+  --coin-bg-5: #ffcf46;   /* Coin, background 5. */
+  --coin-bg-6: #eb9223;   /* Coin, background 6. */
+  --coin-edge: #7d4117;   /* Coin, edge or glow. */
+
+  /* Deck */
+  --focus-card: #65cbe4;   /* Focus ring on gilded card controls, always over the night scene. */
+  --card-line: #bd9757;   /* Gilded border on card screens. */
+  --card-ink: #ffedc5;   /* Text on gilded controls. */
+  --card-top: #1a3041f5;   /* Gilded button, top of the fill. */
+  --card-bottom: #0b1829f5;   /* Gilded button, bottom of the fill. */
+  --card-night: #071420;   /* Ground behind the card screens, under the night painting. */
+  --deck-crumbs-bg: #07142000;   /* Deck crumbs, background. */
+  --deck-tabs-bg: #0b1b2bee;   /* Deck tabs, background. */
+  --deck-tab-line: #af8d51;   /* Deck tab, border. */
+  --deck-tab-bg: #14283a;   /* Deck tab, background. */
+  --deck-tab-line-2: #ffe9a4;   /* Deck tab, border 2. */
+  --deck-tab-edge: #eeba5e;   /* Deck tab, edge or glow. */
+  --deck-tab-edge-2: #fcae42a8;   /* Deck tab, edge or glow 2. */
+  --deck-sep-bg: #dcb06300;   /* Deck sep, background. */
+  --deck-sep-bg-2: #ffd98a;   /* Deck sep, background 2. */
+  --deck-points-edge: #0a1623;   /* Deck points, edge or glow. */
+  --deck-points-edge-2: #ce9c5340;   /* Deck points, edge or glow 2. */
+  --deck-points-edge-3: #020711aa;   /* Deck points, edge or glow 3. */
+  --deck-points-on-line: #ffdc81;   /* Deck points on, border. */
+  --deck-points-on-edge: #ce9c5380;   /* Deck points on, edge or glow. */
+  --deck-points-on-edge-2: #58c98a66;   /* Deck points on, edge or glow 2. */
+  --deck-icon-ink: #f2ca78;   /* Deck icon, text. */
+  --deck-buy-line: #b08a56;   /* Deck buy, border. */
+  --deck-buy-bg: #f6dfae;   /* Deck buy, background. */
+  --deck-buy-ink: #82351b;   /* Deck buy, text. */
+  --deck-buy-on-line: #1f4a34;   /* Deck buy on, border. */
+  --deck-buy-on-bg: #fff3c4;   /* Deck buy on, background. */
+  --deck-buy-on-bg-2: #f0bd55;   /* Deck buy on, background 2. */
+  --deck-buy-on-edge: #8a5a1c;   /* Deck buy on, edge or glow. */
+  --deck-buy-on-edge-2: #6b3a1255;   /* Deck buy on, edge or glow 2. */
+  --deck-buy-on-bg-3: #fffbe2;   /* Deck buy on, background 3. */
+  --deck-buy-on-bg-4: #ffd074;   /* Deck buy on, background 4. */
+  --deck-go-bg: #a2521812;   /* Deck go, background. */
+  --deck-hero-bg: #0f2030ee;   /* Deck cards only, background. */
+
+  /* Card reveal */
+  --reveal-key-bg: #f6edd6;   /* Reveal key, background. */
+  --reveal-key-line: #6e5420;   /* Reveal key, border. */
+  --reveal-icon-ink: #1b130c;   /* Reveal icon, text. */
+  --reveal-front-line: #d3a33a;   /* Reveal front, border. */
+  --reveal-front-edge: rgba(239,190,64,.55);   /* Reveal front, edge or glow. */
+  --reveal-front-edge-2: #fff0b0;   /* Reveal front, edge or glow 2. */
+  --reveal-flash-bg: rgba(255,246,214,.95);   /* Reveal flash, background. */
+  --reveal-flash-bg-2: rgba(255,214,110,.55);   /* Reveal flash, background 2. */
+  --reveal-flash-bg-3: rgba(255,190,60,.18);   /* Reveal flash, background 3. */
+  --reveal-art-bg: #e8dfd0;   /* Reveal art, background. */
+  --reveal-pulse-edge: rgba(240,200,90,.8);   /* Reveal pulse, edge or glow. */
+  --reveal-pulse-edge-2: rgba(240,190,70,.55);   /* Reveal pulse, edge or glow 2. */
+  --reveal-bg: rgba(8,8,12,.93);   /* Ground behind a card shown full screen. */
+  --reveal-picture-bg: rgba(8,8,12,.95);   /* Ground behind a picture shown full screen. */
+
+  /* Sources */
+  --sources-link-line: #87462055;   /* Sources source, border. */
+  --sources-link-ring: #175568;   /* Sources source, ring. */
+  --sources-line: #e8b866;   /* Sources, border. */
+  --sources-bg: #fff4d5;   /* Sources, background. */
+  --sources-bg-2: #f4d293;   /* Sources, background 2. */
+  --sources-ink: #461e11;   /* Sources, text. */
+  --sources-bg-3: #070e1bc9;   /* Sources, background 3. */
+  --sources-ink-2: #143e33;   /* Sources, text 2. */
+
+  /* Gallery */
+  --gallery-frame-bg: #1a1e2b;   /* Gallery frame, background. */
+  --gallery-board-edge: #1c110b;   /* Gallery skill, edge or glow. */
+  --gallery-cursed-line: #7a3ab8;   /* Gallery cursed, border. */
+  --gallery-cursed-edge: rgba(140, 60, 220, .55);   /* Gallery cursed, edge or glow. */
+  --gallery-dummy: #8a8f6a;   /* The practice figure in the gallery. */
+
+  /* Title */
+  --title-bg: #161628;   /* Title, background. */
+  --title-logo-ink: #ffe4a0;   /* Title logo, text. */
+  --title-logo-line: #87512c;   /* Title logo, border. */
+  --title-logo-edge-text: #a85e39;   /* Title logo, text edge. */
+  --title-logo-edge-text-2: #643a2a;   /* Title logo, text edge 2. */
+  --title-logo-edge-text-3: #150f20;   /* Title logo, text edge 3. */
+  --title-mark-glow: #8f4c2b;   /* Title mark, glow. */
+  --title-mark-glow-2: #573124;   /* Title mark, glow 2. */
+  --title-mark-bg: #ffe4a0;   /* Title mark, background. */
+  --title-heart-fill: #aa4030;   /* Title heart, fill. */
+  --title-ribbon-ink: #513022;   /* Title ribbon, text. */
+  --title-ribbon-glow: #180f1e75;   /* Title ribbon, glow. */
+  --title-ribbon-bg: #c99a63;   /* Title ribbon, background. */
+  --title-ribbon-bg-2: #b27b48;   /* Title ribbon, background 2. */
+  --title-ribbon-bg-3: #815033;   /* Title ribbon, background 3. */
+  --title-ribbon-edge: #e4ba80;   /* Title ribbon, edge or glow. */
+  --title-ribbon-edge-2: #784527;   /* Title ribbon, edge or glow 2. */
+  --title-ribbon-face-line: #e6bd84;   /* Title ribbon face, border. */
+  --title-ribbon-face-bg: #c99156;   /* Title ribbon face, background. */
+  --title-ribbon-face-bg-2: #e8c48a;   /* Title ribbon face, background 2. */
+  --title-ribbon-face-bg-3: #f5daa6;   /* Title ribbon face, background 3. */
+  --title-ribbon-face-edge: #fff0c668;   /* Title ribbon face, edge or glow. */
+  --title-ribbon-face-edge-2: #a7744248;   /* Title ribbon face, edge or glow 2. */
+  --title-ribbon-face-edge-3: #8e5838;   /* Title ribbon face, edge or glow 3. */
+  --title-ribbon-face-edge-text: #fff0c677;   /* Title ribbon face, text edge. */
+  --title-ribbon-face-bg-4: #704228;   /* Title ribbon face, background 4. */
+  --title-light-bg: #ffae453c;   /* Title light, background. */
+  --title-light-bg-2: #ed743e0c;   /* Title light, background 2. */
+  --title-spark-bg: #f5dab8;   /* Title spark, background. */
+  --title-star-edge: #ffe2aa7a;   /* Title star, edge or glow. */
+  --title-firefly-bg: #d3cb75;   /* Title firefly, background. */
+  --title-leaf-bg: #827847;   /* Title leaf, background. */
+  --title-ember-bg: #ffd88c;   /* Title ember, background. */
+  --title-ember-edge: #f39338;   /* Title ember, edge or glow. */
+  --title-mist-bg: #e0babb27;   /* Title mist, background. */
+
+  /* Loading screen */
+  --loader-bg: #121318;   /* Loader zgl, background. */
+  --loader-ink: #a7a194;   /* Loader zgl, text. */
+  --loader-rule: #e8b74a;   /* Loader zgl rule, background. */
+  --loader-rule-2: #ff7b4a;   /* Loader zgl rule, background 2. */
+  --page: var(--bg);   /* The page's own ground, also inside a painted scene. */
+
+  /* Corners */
+  --round: 1;   /* All corners together: 0 is square, 2 is twice as round. */
+  --radius-xs: calc(4px * var(--round));   /* Crossword cells, clue tabs. */
+  --radius-sm: calc(6px * var(--round));   /* Letters in the word bar, hints. */
+  --radius-md: calc(8px * var(--round));   /* Buttons and letter tiles. */
+  --radius: calc(10px * var(--round));   /* Panels, choice cards, the scene. */
+  --radius-lg: calc(14px * var(--round));   /* Dialogs. */
+  --radius-pill: 99px;   /* Chips, badges, pill tabs. */
+
+  /* Space */
+  --density: 1;   /* All gaps and padding together. */
+  --space-2: calc(2px * var(--density));   /* Dots. */
+  --space-4: calc(4px * var(--density));   /* Keyboard keys. */
+  --space-6: calc(6px * var(--density));   /* Letters and chips. */
+  --space-8: calc(8px * var(--density));   /* Buttons in a row. */
+  --space-10: calc(10px * var(--density));   /* Panels. */
+  --space-12: calc(12px * var(--density));   /* Choice cards. */
+  --space-16: calc(16px * var(--density));   /* Page sections. */
+  --space-18: calc(18px * var(--density));   /* Clues beside the grid. */
+
+  /* Lines */
+  --line-thin: 1px;   /* Panels, buttons, rows. */
+  --line-strong: 2px;   /* Selection, letter tiles. */
+
+  /* Controls */
+  --control: 1;   /* Height of buttons and rows. Keep it at 1 or more on phones: 44 px is the smallest comfortable target. */
+  --tile-size: 56px;   /* Letter tile, where the script does not fit it to the screen. */
+  --cell: 38px;   /* Crossword cell. */
+
+  /* Figures in a fight. The -phone values are for a phone, the others for a computer. */
+  --figure-hero: 1.6;   /* Heroes: 1 is one art pixel on two screen pixels (one on a phone). */
+  --figure-hero-phone: 1.5;   /* Heroes on a phone. */
+  --figure-foe: 1.6;   /* Opponents. */
+  --figure-foe-phone: 1.5;   /* Opponents on a phone. */
+  --figure-edge: 52px;   /* How far both sides stand from the edge of the scene. */
+  --figure-edge-phone: 2px;   /* The same on a phone. */
+  --figure-bar: .7;   /* Width of a health bar, as a part of its figure. */
+  --figure-bar-phone: .76;   /* The same on a phone. */
+  --figure-bar-height: 20px;   /* Thickness of a health bar: the number stands inside it. */
+  --figure-bar-height-phone: 17px;   /* The same on a phone. */
+  --figure-number: 12.5px;   /* The number in a health bar. */
+  --figure-number-phone: 10.5px;   /* The same on a phone. */
+  --figure-diamond: 13px;   /* The diamond over a hero: the colour of their letters. */
+  --figure-diamond-phone: 10px;   /* The same on a phone. */
+  --figure-dot: 9px;   /* The dots over an opponent: words until its attack. */
+  --figure-dot-phone: 7px;   /* The same on a phone. */
+  --figure-arrow: 26px;   /* The arrow over the chosen opponent. */
+  --figure-arrow-phone: 18px;   /* The same on a phone. */
+
+  /* Motion */
+  --motion: 1;   /* Length of transitions; 0 switches them off. */
+
+  /* Text sizes and fonts */
+  --text: 1;   /* All text of the interface together. Cards size their own text. */
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;   /* The interface. */
+  --font-key: system-ui, -apple-system, "Segoe UI", sans-serif;   /* Keycaps. */
+  --font-label: system-ui, sans-serif;   /* Small labels and numbers in scenes. */
+  --font-head: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "ZG Gelasio", serif;   /* Names of characters and card titles. */
+  --font-story: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;   /* Stories on cards and speech. */
+  --font-title: Georgia, 'ZG Gelasio', serif;   /* Subtitle on the title screen. */
+  --weight-400: 400;   /* Plain text. */
+  --weight-500: 500;   /* Quiet emphasis. */
+  --weight-600: 600;   /* Labels. */
+  --weight-700: 700;   /* Buttons and titles. */
+  --weight-800: 800;   /* Letters, numbers and headings. */
+}
+
+/* Svetli prikaz: sepia paper. Bright but not white, so it goes with the gold; letters and keycaps turn round. */
+:root[data-videz='svetlo'] {
+  color-scheme: light;
+  /* Ground */ --bg: #e8d9ba; --bg2: #dfcea9; --panel: #f3e8cf; --panel2: #eadbb9; --line: #c3ad80; --dot-empty: #bda97d; --toast-shadow: rgba(80, 55, 20, .35); --edge-shadow: rgba(80, 55, 20, .7);
+  /* Text */ --ink: #2b1f12; --dim: #5e4c34; --faint: #5f4e34; --menu-sub: #6b4f1c;
+  /* Accent */ --gold: #dda634; --gold-ink: #7a4d06;
+  /* Signals */ --good: #57ad72; --good-ink: #22643a; --danger: #a8281f; --water: #2b84a8; --on-danger: #fff; --track: #cbb78c; --info-bg: #d9dfe3; --info-ink: #23406f; --ask-ink: #23508f; --warn-bg: #f0d2c0; --warn-line: #d3a08c; --warn-ink: #7c1e18; --info-line: #a9b6c6; --up-ink: #2c6a26; --down-ink: #a03225; --danger-ink: #a03225;
+  /* Letters */ --tile: #fbf3e0; --tile-ink: #24180c; --tile-line: #cdb88d; --tile-locked-a: #cfbe99; --tile-locked-b: #c3b088; --tile-locked-ink: #7d6b4c; --tile-flood-a: #a9cbd6; --tile-flood-b: #96bccb; --tile-flood-ink: #3c6a7c;
+  /* Keycaps */ --key: #3a2e22; --key-side: #1c150e; --key-ink: #f8eed8;
+  /* Crossword */ --mark: #f3d99b; --clue-tab: #f3e2b8; --clue-ok: #d3e5c8;
+  /* Letter wheel */ --wheel-bg: #fbf3e0; --wheel-bg-2: #ead9b3; --wheel-line: #b9974f; --wheel-edge: #dfcca2;
+  /* Boss */ --boss-bg: #f0d9c8; --boss-track: #bda97d;
+  /* Achievements */ --achievement-secret: #d9c89f;
+  /* Loading screen */ --loader-bg: #e8d9ba; --loader-ink: #655239;
+}
+
+/* Painted scenes, the cards and the night behind them keep the dark look, so their light texts stay readable. */
+:root:is([data-videz='svetlo'], [data-tema]) :is(.scene, .title-stage, .spirit, .shrine-art, .lanes, .dk-face, .colltile, .gfx, .healnum, .healfx, .float, .actcard, 
+  .page.heroes, .hm.cards-only, .hm.train, body.mobile .hm.meet, .hm-body) {
+  --bg: var(--stage-bg); --bg2: var(--stage-bg2); --panel: var(--stage-panel); --panel2: var(--stage-panel2); --line: var(--stage-line); --ink: var(--stage-ink); --dim: var(--stage-dim); --faint: var(--stage-faint); --gold: var(--stage-gold); --gold-ink: var(--stage-gold-ink); --danger: var(--stage-danger); --good: var(--stage-good); --good-ink: var(--stage-good-ink); --water: var(--stage-water); --tile: var(--stage-tile); --tile-ink: var(--stage-tile-ink);
+  --track: var(--track-health); --achievement-secret: var(--scene-secret); --focus: var(--gold); }

@@ -397,7 +397,7 @@ function renderTravel() {
   const reg = WORLD.regions[R.ri], T = UI.tv = { objs: [] };
   SCR.innerHTML = '';
   const scene = h('div', { class: 'scene hasbg travel', ref: el => T.scene = el,
-    style: { 'background-image': `linear-gradient(rgba(14,16,26,.2), rgba(14,16,26,.05)), url(${BG[reg.bg]})` } },
+    style: { 'background-image': `linear-gradient(var(--road-veil-top), var(--road-veil-bottom)), url(${BG[reg.bg]})` } },
     h('div', { class: 'road', ref: el => T.road = el, style: { 'background-image': `url(${ART.road})` } }),
     h('div', { class: 'tv-objs', ref: el => T.layer = el }),
     h('div', { class: 'party', ref: el => T.party = el }));
@@ -492,7 +492,10 @@ function layoutTravel() {
   T.objs.forEach(o => {
     // Keep the plinth on the object baseline and reserve room for the name and god sign.
     if (o.monument) {
-      const size = Math.max(1, Math.min(S.mobile ? 96 : 192, W - anchor - 4, Ht - (S.mobile ? 70 : 78)));
+      // twice a hero, as far as the scene's height allows; on a phone it starts a little nearer to the party, to fit the width
+      const hero = T.scene.querySelector('.party .spr'), near = S.mobile ? 36 : 0;
+      const size = Math.max(1, Math.min(2 * (hero ? hero.offsetHeight : S.mobile ? 48 : 96), W - anchor + near - 4, Ht - (S.mobile ? 66 : 74)));
+      o.el.style.marginLeft = -near + 'px';
       o.monument.style.setProperty('--px', size / 48 + 'px');
     }
     // the oversized Lintvern: at his stop his cut side lies on the scene's right edge
@@ -759,7 +762,7 @@ function renderEnding() {
     sfx('sel', { rate: 1.1 });
   }
   const long = R.long || [];
-  const confetti = h('div', { class: 'confetti', 'aria-hidden': 'true' }, Array.from({ length: 28 }, (_, i) => h('i', { style: { left: (i * 37 % 100) + '%', '--d': (-(i * 0.43) % 6) + 's', '--x': ((i % 5) - 2) * 14 + 'px', '--k': ['#c8463a', '#f6d36a', '#f2ead8', '#4f8a4a', '#4c8ff0'][i % 5] } })));
+  const confetti = h('div', { class: 'confetti', 'aria-hidden': 'true' }, Array.from({ length: 28 }, (_, i) => h('i', { style: { left: (i * 37 % 100) + '%', '--d': (-(i * 0.43) % 6) + 's', '--x': ((i % 5) - 2) * 14 + 'px', '--k': `var(--confetti-${i % 5 + 1})` } })));
   SCR.append(h('div', { class: 'title ending victory' + (demo ? ' demoend' : '') },
     confetti,
     // the demo's heading (Game Director, 6 Dec 2026): data/world.json → demo.end

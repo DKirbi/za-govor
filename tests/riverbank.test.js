@@ -31,7 +31,7 @@ run(async () => {
           filter:getComputedStyle(lane).filter};
       });
       check(q.wallClearance>10 && q.label>=0 && q.right>=0 && q.filter==='none' &&
-        (id==='chest' ? q.ratio<1 : Math.abs(q.ratio-2)<.01), layout+' '+id, JSON.stringify(q));
+        (id==='chest' ? q.ratio<1 : q.ratio>(phone?1.95:1.35) && q.ratio<2.01), layout+' '+id, JSON.stringify(q));
     }
     // Sample the painted spans where they cross the wall as well as both ends of each deck.
     const geometry=await page.evaluate(async ()=>{

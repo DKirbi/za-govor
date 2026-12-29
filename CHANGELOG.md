@@ -48,6 +48,50 @@ Branch `feat/player-stats`. Game Director, 29 Dec 2026: a random player id and a
 - **Crosswords, chests, rock slides and spikes** each send how they ended and how long they took.
 - The words played are still never sent. Same Google Form; the Sheet's tab *Statistika* splits the rows into columns.
 
+## 0.53.0 — 28 Dec 2026 · zaprta alfa · Bigger figures, scattered opponents, and chance may choose
+
+Branch `feat/bigger-figures`, on top of 0.52.3. Game Director, 28 Dec 2026, from an A/B test.
+
+- **Heroes and opponents are bigger** in a fight and on the road: 1.6 times on a computer, 1.5 times on a phone. In a low window
+  they grow as far as the scene allows.
+- **Two and three opponents stand scattered,** as the heroes do, instead of one beside the other. Two heroes do the same.
+- **Health stands in the middle of a shorter, thicker bar** at everyone's feet. The level (R1) is no longer under a hero; it is on
+  the card and in the header.
+- **Over the heads:** the diamond in the colour of a hero's letters, and the dots that count the words until an opponent attacks
+  in Mirni način.
+- **An arrow shows who you attack,** without the dashed frame and the word *izbran*.
+- **New: Nastavitve → Boj.** You choose the opponent (as before), or every word hits one at random. With chance there is no arrow.
+- **Fixed:** the health bar of someone at the back no longer covers whoever stands in front.
+- **Shrines on the road grow too,** so they still stand high above the heroes.
+- Sizes are tokens (`--figure-…` in `src/tokens.css`). New test: `tests/figures.test.js`.
+
+## 0.52.3 — 28 Dec 2026 · zaprta alfa · Every colour has a name
+
+Branch `feat/design-tokens`, on top of 0.52.2. Nothing looks different.
+
+- **Every colour, font, size and gap of the interface now lives in `src/tokens.css`:** 512 colours, each with a value for Temni
+  and Svetli prikaz, and 34 sizes and fonts. The other stylesheets and the interface scripts only use the names.
+- **The game can wear a theme.** `data-tema="ime"` on the page switches one on, on top of either prikaz. No theme ships yet and
+  there is no setting for it.
+- **Not included:** paintings, sprites, the small effect icons and the battle animations keep their own colours.
+- **New test, `tests/tokens.test.js`:** fails when a colour is typed outside `tokens.css`, or a name is missing or unused.
+
+## 0.52.2 — 28 Dec 2026 · zaprta alfa · Fights in Svetli prikaz
+
+Branch `fix/light-fights`, on top of 0.52.1.
+
+- **Fixed:** in Svetli prikaz, damage, healing, burning and critical hits have their own colours again. All numbers were cream.
+- **Fixed:** in Svetli prikaz on a phone, an empty pale bar no longer covers the top of the scene, and the open ? stays readable.
+
+## 0.52.1 — 28 Dec 2026 · zaprta alfa · Crosswords in Svetli prikaz keep their shape
+
+Branch `fix/light-crossword-cells`.
+
+- **Fixed:** in Svetli prikaz, crosswords and the letter wheel's grid no longer draw boxes around the empty space between the
+  words, so the shape of the crossword is visible again.
+- **Fixed:** in Svetli prikaz, the cell you are on has its gold ring again, and so does the main word of a zagovor. The same rule
+  painted over both.
+
 ## 0.52.0 — 28 Dec 2026 · zaprta alfa · An easier Malček, and an Učenjak that hits hard
 
 Branch `feat/easier-malcek-ucenjak`. Game Director, 27–28 Dec 2026. Numbers: `docs/progression-design.md` §4g.

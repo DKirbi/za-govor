@@ -187,9 +187,9 @@ function bossEventDone(C, won) {
 }
 // the health bar of a boss: one segment per bar, a mark where the next event starts. It drains as one bar, from the
 // right: the first bar to fall is the rightmost, the full ones stay on the left (Game Director, 28 Nov 2026)
-function bossBar(e, width) {
+function bossBar(e) {
   const n = e.bars, size = barSize(e);
-  return h('div', { class: 'hpbar bossbar', style: { width, '--n': n } }, Array.from({ length: n }, (_, p) => {
+  return h('div', { class: 'hpbar bossbar', style: { '--n': n } }, Array.from({ length: n }, (_, p) => {
     const j = n - 1 - p, low = e.maxHp - (j + 1) * size, fill = clamp((e.hp - low) / size, 0, 1);   // p: place from the left, j: the bar
     const open = e.gather && e.gather.i === j;   // the part of the bar the charge leaves open: striped
     return h('span', { class: 'seg' + (fill <= 0 ? ' gone' : '') + (open ? ' open' : ''), 'data-bar': j }, h('i', { style: { width: (100 * fill) + '%' } }),
