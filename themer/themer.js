@@ -35,7 +35,7 @@ const from = id => { const p = PRESETS[id]; return { preset: id, base: p.base, k
 const GROUPS = [...new Set(COLOURS.map(t => t.group))];
 const FONTS = { 'font-ui': 'Interface', 'font-head': 'Names and card titles', 'font-story': 'Stories and speech', 'font-label': 'Numbers in scenes' };
 const STACKS = { '': 'As in the game', 'system-ui, sans-serif': 'System', 'Georgia, serif': 'Georgia', '"Palatino Linotype", Palatino, serif': 'Palatino', '"Trebuchet MS", sans-serif': 'Trebuchet', 'Verdana, sans-serif': 'Verdana', '"Avenir Next", Avenir, "Segoe UI", sans-serif': 'Avenir', '"ZG Gelasio", Georgia, serif': 'Gelasio (bold only)', 'ui-monospace, Menlo, Consolas, monospace': 'Monospace', 'ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif': 'Rounded' };
-let st = from('temno'), past = [], next = [], tab = 'themes', screen = 'battle', phone = innerWidth < 760, pick = null, compare = false, playing = false, play = null, sending = false, mine = {}, query = '', fmt = 'json';
+let st = from('temno'), past = [], next = [], tab = 'themes', screen = 'battle', phone = matchMedia('(max-width: 759px)').matches, pick = null, compare = false, playing = false, play = null, sending = false, mine = {}, query = '', fmt = 'json';
 try { mine = JSON.parse(localStorage.getItem('zg-themes') || '{}'); const l = JSON.parse(localStorage.getItem('zg-themer') || 'null'); if (l) { st = { g: {}, f: {}, target: 'theme', ...l.st }; screen = l.screen; phone = l.phone; } } catch (e) {}
 
 const knob = id => st.k[id] ?? KNOBS.find(k => k.id === id).def;
@@ -64,7 +64,7 @@ const vars = () => { const b = from(st.base), o = {}; for (const { n, same } of 
 let queued = 0;
 const push = () => { if (queued || !play) return; queued = requestAnimationFrame(() => { queued = 0; const on = touched() && !compare; play.dress(st.base, on ? vars() : {}); }); };
 const size = () => phone ? [390, 844] : [1100, 960];
-function fit() { const [w, h] = size(), v = $('#view'), room = v.clientWidth - (innerWidth < 760 ? 16 : 28), z = Math.min(phone ? 1.15 : 1, room / w); const f = $('#fr'); f.style.cssText = `width:${w}px;height:${h}px;transform:scale(${z})`; $('#fit').style.cssText = `width:${w * z}px;height:${h * z}px`; }
+function fit() { const [w, h] = size(), v = $('#view'), room = v.clientWidth - (matchMedia('(max-width: 759px)').matches ? 16 : 28), z = Math.min(phone ? 1.15 : 1, room / w); const f = $('#fr'); f.style.cssText = `width:${w}px;height:${h}px;transform:scale(${z})`; $('#fit').style.cssText = `width:${w * z}px;height:${h * z}px`; }
 function show() {
   $('#scr').value = screen; $('#dp').setAttribute('aria-pressed', phone); $('#dc').setAttribute('aria-pressed', !phone); fit(); keep(); mode(false); if (!play) return;
   void $('#fr').offsetWidth; if (!play.screens[screen]) screen = 'battle'; $('#fr').title = 'Game screen: ' + play.screens[screen].name;
