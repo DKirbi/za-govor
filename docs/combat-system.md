@@ -76,16 +76,23 @@ where is OPEN.
 
 - On a phone three heroes and three enemies in one row did not fit: the third hero stood in the first enemy. Now **three
   on a side stand in two columns with depth**: **two in front** (towards the other side; the nearer one lower, the
-  farther one higher) **and one behind**, at middle depth. The enemies mirror the heroes. One or two on a side still
-  stand in a row.
+  farther one higher) **and one behind**, at middle depth. The enemies mirror the heroes. Two on a side stand
+  scattered as well, one in front and one behind (28 Dec 2026); one alone stands a little in from the edge.
 - The other formation, **one in front and two behind**, is built (`FORMATIONS['1-2']`) but not used yet.
 - **The order decides the place:** the party's first hero (the starter) stands in front, nearest; the second in front,
   farther; the third behind. Enemies the same, by their place in the battle. Choosing or shuffling the places is for
   later (Game Director: "we can think of shuffling them later"). The visual front has no effect on the rules yet (e.g.
   Svarog's hammer still falls on the first living hero, who now also stands in front).
-- Figures overlap by depth (the nearer one is drawn over the others); every name and health bar stays on top. The far
+- Figures overlap by depth (the nearer one is drawn over the others). Since 28 Dec 2026 a name and a health bar stand as
+  far back as their figure, so nobody's bar covers someone in front; the places leave every number in view. The far
   row rises less in a short scene (a phone's scene shrinks to 170 px when the word bar grows), so no head or status line
   is cut off.
+
+- **Bigger figures (Game Director, 28 Dec 2026, from an A/B test):** 1.6 times on a computer, 1.5 times on a phone
+  (`--figure-…` in `src/tokens.css`), less in a low scene. Health and its number share one bar at the feet, the level is
+  not shown in the scene, the diamond and the dots until an attack (Mirni način) stand over the heads.
+- **Who a word hits:** the opponent under the arrow, chosen with a tap or `←` `→`. *Nastavitve → Boj → Naključni nasprotnik*
+  picks a random living one for every word, solved crossword row and zagovor (`aimByChance` in `src/game.js`); then there is no arrow.
 
 ## 3c. No cards over a battle (Game Director, 23 Dec 2026)
 

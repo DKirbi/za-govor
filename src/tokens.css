@@ -182,7 +182,7 @@
   --scene-ground-shadow: #241527bf;   /* Scene ground shadow. */
   --scene-ground-shadow-2: #27192d94;   /* Scene ground shadow 2. */
   --scene-ground-shadow-3: #28173045;   /* Scene ground shadow 3. */
-  --scene-pips: #3a3e4b;   /* Scene pips. */
+  --scene-pips: #1b1d26;   /* A dot over an opponent that is still empty. */
   --scene-diamond-edge: #0b0c10;   /* Scene diamond, edge or glow. */
   --scene-pause-bg: rgba(10, 11, 15, .7);   /* Scene pause, background. */
   --stage-bg: #121318;   /* bg, on a painted scene or among the cards, whatever the theme. */
@@ -609,6 +609,26 @@
   --control: 1;   /* Height of buttons and rows. Keep it at 1 or more on phones: 44 px is the smallest comfortable target. */
   --tile-size: 56px;   /* Letter tile, where the script does not fit it to the screen. */
   --cell: 38px;   /* Crossword cell. */
+
+  /* Figures in a fight. The -phone values are for a phone, the others for a computer. */
+  --figure-hero: 1.6;   /* Heroes: 1 is one art pixel on two screen pixels (one on a phone). */
+  --figure-hero-phone: 1.5;   /* Heroes on a phone. */
+  --figure-foe: 1.6;   /* Opponents. */
+  --figure-foe-phone: 1.5;   /* Opponents on a phone. */
+  --figure-edge: 52px;   /* How far both sides stand from the edge of the scene. */
+  --figure-edge-phone: 2px;   /* The same on a phone. */
+  --figure-bar: .7;   /* Width of a health bar, as a part of its figure. */
+  --figure-bar-phone: .76;   /* The same on a phone. */
+  --figure-bar-height: 20px;   /* Thickness of a health bar: the number stands inside it. */
+  --figure-bar-height-phone: 17px;   /* The same on a phone. */
+  --figure-number: 12.5px;   /* The number in a health bar. */
+  --figure-number-phone: 10.5px;   /* The same on a phone. */
+  --figure-diamond: 13px;   /* The diamond over a hero: the colour of their letters. */
+  --figure-diamond-phone: 10px;   /* The same on a phone. */
+  --figure-dot: 9px;   /* The dots over an opponent: words until its attack. */
+  --figure-dot-phone: 7px;   /* The same on a phone. */
+  --figure-arrow: 26px;   /* The arrow over the chosen opponent. */
+  --figure-arrow-phone: 18px;   /* The same on a phone. */
 
   /* Motion */
   --motion: 1;   /* Length of transitions; 0 switches them off. */
