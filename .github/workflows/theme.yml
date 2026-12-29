@@ -1,0 +1,120 @@
+# From the themer to the game (docs/theming.md): checks a theme sent as a pull request, builds the game with it on the
+# same branch, and writes the WCAG result as a comment. Nothing reaches main until the pull request is merged by hand.
+#
+# The themer (https://dkirbi.github.io/za-govor/themer/) sends one file, themes/<name>.tokens.json. Two names are special:
+# themes/temno.tokens.json and themes/svetlo.tokens.json hold new values for a look, and this workflow writes them into
+# src/tokens.css and removes the file, so the design system stays in one place.
+# It starts when a branch theme/… of this repository gets a theme file. (Not on pull_request: the build pushed at the end
+# would then leave a second run on the pull request, waiting for an approval nobody has to give.) Pushes made with the
+# workflow's own token start no new run, so it cannot go round in circles.
+name: Theme
+
+on:
+  push:
+    branches: ['theme/**']
+    paths: ['themes/*.tokens.json']
+
+permissions:
+  contents: write          # the built game goes to the same branch
+  pull-requests: write     # the comment with the result
+  statuses: write          # the green or red mark on the last commit
+
+concurrency:
+  group: theme-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  theme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Find the pull request
+        run: |
+          set -euo pipefail
+          # the themer opens it a moment after it sends the file
+          for i in 1 2 3 4 5 6; do
+            pr=$(gh pr list --head "$BRANCH" --state open --json number,baseRefName --jq '.[0] | select(.) | "\(.number) \(.baseRefName)"')
+            [ -n "$pr" ] && break
+            sleep 5
+          done
+          echo "PR=${pr%% *}" >> "$GITHUB_ENV"
+          base=${pr#* }; echo "BASE=${base:-main}" >> "$GITHUB_ENV"
+          echo "Pull request: ${pr:-none yet}"
+
+      - name: Check the theme
+        id: check
+        run: |
+          set -uo pipefail
+          git fetch -q --depth=1 origin "$BASE:refs/remotes/origin/$BASE"
+          mapfile -t files < <(git diff --name-only --diff-filter=d "origin/$BASE" HEAD -- 'themes/*.tokens.json')
+          if [ "${#files[@]}" -eq 0 ]; then echo "found=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "found=true" >> "$GITHUB_OUTPUT"
+          looks=()
+          for f in "${files[@]}"; do case "$f" in themes/temno.tokens.json|themes/svetlo.tokens.json) looks+=("$f");; esac; done
+          # a look sent again starts from main's values, not from the ones written here last time
+          if [ "${#looks[@]}" -gt 0 ]; then git checkout -q "origin/$BASE" -- src/tokens.css; fi
+          code=0; python3 tools/theme.py check "${files[@]}" --report "$RUNNER_TEMP/report.md" || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" -ne 0 ] && grep -q '^### The file cannot be used' "$RUNNER_TEMP/report.md"; then echo "sound=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "sound=true" >> "$GITHUB_OUTPUT"
+          for f in "${looks[@]}"; do python3 tools/theme.py apply "$f" > /dev/null || true; git rm -q -f "$f"; done
+          git diff --quiet HEAD -- src/tokens.css && echo "changed no token of a look" || echo "src/tokens.css has the new values"
+
+      - name: Build the game with it
+        if: steps.check.outputs.sound == 'true'
+        run: python3 build.py
+
+      - name: Test it
+        id: test
+        if: steps.check.outputs.sound == 'true'
+        continue-on-error: true
+        run: |
+          npm ci --no-audit --no-fund --loglevel=error
+          node tests/tokens.test.js
+          node tests/themes.test.js
+
+      - name: Put the build on the branch
+        if: steps.check.outputs.sound == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A src/tokens.css themes dist/index.html
+          if git diff --cached --quiet; then echo "Nothing to add."; else
+            git commit -q -m "Build with the theme"
+            git push -q origin "HEAD:$BRANCH"
+          fi
+
+      - name: Write the result
+        if: always() && steps.check.outputs.found == 'true'
+        env:
+          CODE: ${{ steps.check.outputs.code }}
+          SOUND: ${{ steps.check.outputs.sound }}
+          TESTS: ${{ steps.test.outcome }}
+        run: |
+          set -euo pipefail
+          {
+            echo '<!-- theme-check -->'
+            cat "$RUNNER_TEMP/report.md"
+            if [ "$SOUND" = true ]; then
+              if [ "$TESTS" = success ]; then echo "The game on this branch is built with it and the theme tests pass."; else echo "**The theme tests did not pass**: see [the run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."; fi
+            fi
+          } > "$RUNNER_TEMP/comment.md"
+          sha=$(git rev-parse HEAD)
+          if [ "$CODE" = 0 ] && [ "$TESTS" = success ]; then state=success; text="WCAG 2.2 AA passes, the game is built with it"; elif [ "$CODE" != 0 ]; then state=failure; text="The theme does not pass; the comment says what to fix"; else state=failure; text="The theme tests did not pass"; fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$sha" -f state="$state" -f context="Theme" -f description="$text" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+          if [ -z "$PR" ]; then echo "No open pull request, so no comment."; else
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate --jq '.[] | select(.body | startswith("<!-- theme-check -->")) | .id' | head -1)
+          if [ -n "$id" ]; then gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$RUNNER_TEMP/comment.md" > /dev/null
+          else gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@"$RUNNER_TEMP/comment.md" > /dev/null; fi
+          fi
+          if [ "$CODE" != 0 ]; then echo "::error::The theme does not pass. The comment on the pull request says what to fix."; exit 1; fi
+          if [ "$TESTS" != success ]; then echo "::error::The theme tests did not pass."; exit 1; fi

@@ -1,0 +1,37 @@
+{
+  "$comment": "WCAG 2.2 for themes: what tools/theme.py and the themer check. contrast: [text or mark, its ground, (what is behind a see-through ground), name]; '@30' lays the colour at 30 %. apart: two colours that must not look the same to a colour-blind player. size: [token, what 1 is in px, name]. only: a token that one look alone uses. must: a new theme is not merged without it (level A and AA); the others are recommendations.",
+  "source": "https://www.w3.org/TR/WCAG22/",
+  "only": { "dim-phone": "temno" },
+  "rules": [
+    { "id": "text", "name": "Text", "sc": "1.4.3", "level": "AA", "must": true, "kind": "contrast", "min": 4.5, "why": "Every word and number needs 4.5:1 against what is behind it.",
+      "pairs": [
+        ["ink", "bg", "Text on the page"], ["ink", "bg2", "Text on a recessed surface"], ["ink", "panel", "Text on a panel"], ["ink", "panel2", "Text on a button"],
+        ["dim", "bg", "Secondary text on the page"], ["dim", "bg2", "Secondary text on a recessed surface"], ["dim", "panel", "Secondary text on a panel"], ["dim", "panel2", "Secondary text on a button"],
+        ["faint", "bg", "Faint text on the page"], ["faint", "panel", "Faint text on a panel"], ["faint-phone", "panel", "Faint text on a phone"], ["dim-phone", "panel", "Secondary text on a phone"],
+        ["menu-sub", "bg", "Second line in the menu"], ["gold-ink", "bg", "Gold text on the page"], ["gold-ink", "panel", "Gold text on a panel"], ["on-gold", "gold", "Main button"],
+        ["good-ink", "panel", "Success text"], ["on-good", "good", "Text on success"], ["danger", "panel", "Danger text"], ["on-danger", "danger", "Text on danger"], ["danger-ink", "panel", "Bad news"],
+        ["info-ink", "info-bg", "Hint"], ["warn-ink", "warn-bg", "Warning"], ["ask-ink", "panel", "Ask for help"], ["up-ink", "panel", "Stronger"], ["down-ink", "panel", "Weaker"],
+        ["tile-ink", "tile", "Letter on a tile"], ["tile-ink", "party-1@30", "tile", "Letter of the first hero"], ["tile-ink", "party-2@30", "tile", "Letter of the second hero"], ["tile-ink", "party-3@30", "tile", "Letter of the third hero"],
+        ["key-ink", "key", "Keycap"], ["paper-ink", "paper", "Letter in a crossword cell"], ["cell-typed-ink", "cell-typed", "Typed letter"],
+        ["party-1", "panel", "First hero's colour as text"], ["party-2", "panel", "Second hero's colour as text"], ["party-3", "panel", "Third hero's colour as text"],
+        ["heal-ink", "heal-bg", "Healing button"], ["loader-ink", "loader-bg", "Loading screen"],
+        ["stage-ink", "stage-panel", "Text on a painting"], ["stage-dim", "stage-panel", "Secondary text on a painting"], ["stage-gold-ink", "stage-panel", "Gold text on a painting"], ["stage-danger", "stage-panel", "Danger on a painting"],
+        ["card-ink", "card-night", "Text on the night"], ["card-frame-ink", "card-note-bg", "Text on a card"], ["card-effect-ink", "card-note-bg", "Effect on a card"], ["card-lore-ink", "card-note-bg", "Story on a card"], ["card-plate-ink", "card-plate-bg-2", "Name on a card"],
+        ["skillcard-title-ink", "skillcard-ground-1", "Name on a skill card"], ["collection-foe", "card-note-bg", "Opponent's kind on a card"], ["collection-tile-ink", "collection-tile-bg", "Name in the collection"], ["sources-ink", "sources-bg", "Sources"]
+      ] },
+    { "id": "focus", "name": "Keyboard focus", "sc": "2.4.7, 1.4.11", "level": "AA", "must": true, "kind": "contrast", "min": 3, "why": "The ring that shows where the keyboard is needs 3:1 against everything it can lie on.",
+      "pairs": [["focus", "bg", "Focus ring on the page"], ["focus", "bg2", "Focus ring on a recessed surface"], ["focus", "panel", "Focus ring on a panel"], ["focus", "panel2", "Focus ring on a button"], ["focus-card", "card-night", "Focus ring on the cards"], ["ink", "panel", "Ring around a chosen card"]] },
+    { "id": "marks", "name": "Bars and marks", "sc": "1.4.11", "level": "AA", "must": true, "kind": "contrast", "min": 3, "why": "A shape that carries meaning needs 3:1 against its ground.",
+      "pairs": [["stage-good", "track-health", "Health bar"], ["stage-gold", "track-health", "Low health"], ["stage-danger", "track-health", "Opponent's health"], ["stage-danger", "scene-pips", "Dots until an attack"], ["key", "panel", "Keycap on a panel"], ["clue-ok-line", "clue-ok", "Solved clue"]] },
+    { "id": "target", "name": "Size of buttons", "sc": "2.5.8", "level": "AA", "must": true, "kind": "size", "min": 24, "why": "Anything you tap is at least 24 by 24 px.",
+      "tokens": [["control", 40, "Smallest button on a phone"]] },
+    { "id": "text-aaa", "name": "Text, better", "sc": "1.4.6", "level": "AAA", "must": false, "kind": "contrast", "min": 7, "why": "7:1 for the text people read most.",
+      "pairs": [["ink", "bg", "Text on the page"], ["ink", "panel", "Text on a panel"], ["dim", "bg", "Secondary text on the page"], ["dim", "panel", "Secondary text on a panel"], ["tile-ink", "tile", "Letter on a tile"], ["paper-ink", "paper", "Letter in a crossword cell"]] },
+    { "id": "meters", "name": "Meters and choices", "sc": "1.4.11", "level": "AA", "must": false, "kind": "contrast", "min": 3, "why": "3:1 is better here too. Not required, because a number, a word or a tick says the same.",
+      "pairs": [["good", "track", "Full part of a meter"], ["danger", "track", "Timer running out"], ["gold", "panel", "Border of what is chosen"], ["mark", "panel", "Current clue"]] },
+    { "id": "blind", "name": "Colour blindness", "sc": "1.4.1", "level": "A", "must": false, "kind": "apart", "min": 8, "why": "Colours that mean different things should still differ with red, green or blue colour blindness. A recommendation, because the game never says anything with colour alone.",
+      "pairs": [["party-1", "party-2", "First and second hero"], ["party-1", "party-3", "First and third hero"], ["party-2", "party-3", "Second and third hero"], ["good", "danger", "Success and danger"]] },
+    { "id": "target-aaa", "name": "Size of buttons, better", "sc": "2.5.5", "level": "AAA", "must": false, "kind": "size", "min": 44, "why": "44 by 44 px is comfortable for a thumb.",
+      "tokens": [["control", 40, "Smallest button on a phone"], ["control", 48, "Main buttons on a phone"]] }
+  ]
+}

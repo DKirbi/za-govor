@@ -1,6 +1,8 @@
 # Builds the PC demo (python3 build.py --demo: the road set in data/world.json → demo.last, now the whole road) and
 # publishes it on GitHub Pages:
 #   https://dkirbi.github.io/za-govor/
+# and beside it the themer, which runs this same build (themer/, docs/theming.md):
+#   https://dkirbi.github.io/za-govor/themer/
 # The built page goes to the `gh-pages` branch as one fresh commit each time (the branch holds nothing else, so its
 # history never grows with 8–15 MB builds). One-time setup in the repository: Settings → Pages → Build and deployment →
 # Source: "Deploy from a branch", branch `gh-pages`, folder `/ (root)`.
@@ -35,6 +37,7 @@ jobs:
         run: |
           mkdir site
           cp dist-demo/index.html site/index.html
+          python3 tools/theme.py site site/themer dist-demo/index.html   # the themer around this build
           touch site/.nojekyll             # a plain static page: no Jekyll run on GitHub's side
           cd site
           git init -q -b gh-pages

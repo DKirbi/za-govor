@@ -576,6 +576,8 @@ CHROME_PATH=/path/to/chrome npm test      # if Chrome isn't found automatically
 | File | What it checks |
 | --- | --- |
 | `tests/tokens.test.js` | Design tokens: no colour typed outside `src/tokens.css`, every token defined once, read somewhere and existing; Svetli prikaz changes only tokens that exist |
+| `tests/themes.test.js` | Themes: a file from the themer becomes styles, a bad one is refused, WCAG is counted right and the same in the themer and in `tools/theme.py`, new values for a look go into `src/tokens.css`, *Nastavitve → Zaslon* puts a theme on |
+| `tests/themer.test.js` | The themer: every screen opens, a tap finds its tokens, *Fix all* repairs contrast, *Create pull request* sends the right thing to GitHub (played by the test) |
 | `tests/figures.test.js` | Figures in a fight on a computer, in a low window, on a phone and on a small one: bigger, scattered, inside the scene, the number in the middle of its bar, diamonds and dots over the heads, one arrow over the chosen opponent; *Nastavitve → Boj*: the player chooses, or chance does |
 | `tests/crossword-generator.test.js` | 4,200 generated crosswords on all three levels: no letter clashes or stray letters, connected grids, everything fits 9×9, only that level's clue banks, short words in enemy crosswords, the gold column spells the keyword |
 | `tests/levels.test.js` | Each knowledge level: chosen on *Nova pot* and saved when the journey starts, hints and proposals, word count and coaching tips, shortest word, crossword bank, letter counts, revealed letters (and half power), mouse clicks reaching the crossword |
@@ -647,10 +649,13 @@ za-govor/
 │   ├── cards.css             # the cards: Codex's design (cards.js, collection.js)
 │   ├── tokens.css            # every colour, font, size and gap of the interface; start here to restyle the game
 │   └── game.css              # styles, desktop and phone layouts
+├── themes/                   # themes made in the themer (*.tokens.json) and the WCAG rules they must pass (docs/theming.md)
+├── themer/                   # the themer: a page around the running game; published at /za-govor/themer/
 ├── android/                  # Capacitor 8 Android project (npm run android:open)
 ├── capacitor.config.json     # app id, name, webDir: dist
 ├── .github/workflows/        # android-apk.yml: debug APK on every push; meanings.yml: meanings from the Sheet, weekly;
-│                             # pages-demo.yml: the PC demo on GitHub Pages; mac-dmg.yml: the macOS test build (.dmg)
+│                             # theme.yml: checks and builds a theme sent from the themer;
+│                             # pages-demo.yml: the PC demo and the themer on GitHub Pages; mac-dmg.yml: the macOS test build (.dmg)
 ├── desktop/                  # the desktop test build: Electron window around the game, electron-builder config
 ├── data/
 │   ├── lexicon.bin           # word list: 1.48 million forms, each with its base form, packed (tools/lexicon.py)

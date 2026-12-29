@@ -380,8 +380,9 @@ function renderSettings() {
     statsSection(),
     h('section', {}, h('h2', { id: 'set-videz' }, 'Zaslon'),
       h('div', { role: 'radiogroup', 'aria-labelledby': 'set-videz' },
-        ...[['temno', 'Temni prikaz (privzeto)', 'Temno ozadje, svetle tipke.'], ['svetlo', 'Svetli prikaz', 'Topel sepijast papir namesto teme, temne tipke.']].map(([v, label, hint]) =>
-          h('label', { class: 'toggle' }, h('input', { type: 'radio', name: 'set-videz', class: 'set-videz', value: v, checked: LOOK === v, onchange: () => setLook(v) }),
+        ...[['temno', 'Temni prikaz (privzeto)', 'Temno ozadje, svetle tipke.'], ['svetlo', 'Svetli prikaz', 'Topel sepijast papir namesto teme, temne tipke.'],
+          ...THEMES.map(t => [t.id, t.name, `Tema na ${t.base === 'svetlo' ? 'svetlem' : 'temnem'} prikazu.`])].map(([v, label, hint]) =>
+          h('label', { class: 'toggle' }, h('input', { type: 'radio', name: 'set-videz', class: 'set-videz', value: v, checked: (THEME ? THEME.id : LOOK) === v, onchange: () => setLook(v) }),
             h('span', {}, label, h('small', {}, hint))))),
       S.mobile ? null : h('label', { class: 'toggle' },
         h('input', { type: 'checkbox', class: 'set-fs', checked: isFs(), onchange: e => {

@@ -557,12 +557,22 @@ const letterEq = (tile, typed) => tile === typed;
 
 // Temni or Svetli prikaz (Nastavitve → Zaslon; Game Director, 23 Dec 2026): the light one is sepia paper, src/game.css.
 // The page's head sets a stored one before the first paint (src/index.src.html).
-let LOOK = (() => { try { return localStorage.getItem('zg-videz') === 'svetlo' ? 'svetlo' : 'temno'; } catch (e) { return 'temno'; } })();
+// A theme (themes/*.tokens.json, made in the themer, docs/theming.md) changes some tokens on top of one of the two.
+const THEMES = /*__THEMES__*/ [];   // filled in by build.py: { id, name, base }
+const kept = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+let THEME = THEMES.find(t => t.id === kept('zg-tema', '')) || null, LOOK = (THEME ? THEME.base : kept('zg-videz', 'temno')) === 'svetlo' ? 'svetlo' : 'temno';
 function applyLook() {
-  if (LOOK === 'svetlo') document.documentElement.dataset.videz = 'svetlo'; else delete document.documentElement.dataset.videz;
+  const d = document.documentElement.dataset;
+  if (LOOK === 'svetlo') d.videz = 'svetlo'; else delete d.videz;
+  if (THEME) d.tema = THEME.id; else delete d.tema;
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();   // the phone's own bars take the page's colour
 }
-function setLook(v) { LOOK = v === 'svetlo' ? 'svetlo' : 'temno'; try { localStorage.setItem('zg-videz', LOOK); } catch (e) { /* no storage */ } applyLook(); }
+// 'temno', 'svetlo' or the id of a theme
+function setLook(v) {
+  THEME = THEMES.find(t => t.id === v) || null; LOOK = (THEME ? THEME.base : v) === 'svetlo' ? 'svetlo' : 'temno';
+  try { localStorage.setItem('zg-videz', LOOK); if (THEME) localStorage.setItem('zg-tema', THEME.id); else localStorage.removeItem('zg-tema'); } catch (e) { /* no storage */ }
+  applyLook();
+}
 applyLook();
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).

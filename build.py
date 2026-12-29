@@ -48,6 +48,8 @@ Inputs:  src/index.src.html (template), src/tokens.css (every colour, size and f
 Output:  dist/index.html — open it in any modern browser, no server needed.
 """
 import base64, hashlib, json, pathlib, struct, subprocess, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'tools'))
+import theme   # tools/theme.py: the themes of themes/*.tokens.json
 
 root = pathlib.Path(__file__).parent
 read = lambda rel: (root / rel).read_text(encoding='utf-8')
@@ -307,6 +309,9 @@ if DEMO:
     demo_bg_keys()   # checks demo.last
     js = js.replace("/*__EDITION__*/ { demo: false }", json.dumps({'demo': True}))
 
+assert js.count('/*__THEMES__*/ []') == 1, '/*__THEMES__*/ [] must appear exactly once in src/game.js'
+js = js.replace('/*__THEMES__*/ []', json.dumps(theme.names(), ensure_ascii=False))
+
 # The loading screen (src/loader.css, #zgload in the template): its own road art, and the game's sprites for the party,
 # the kažipot, read from the generated JS files so it always shows the current art; the painted wordmark is a picture
 # of the start screen's (tools/title_wordmark.js).
@@ -343,7 +348,8 @@ cards_css = cards_css.replace('/*__NIGHT__*/', 'data:image/webp;base64,' + base6
 
 # The tokens (src/tokens.css) come first: the loading screen in the page's first bytes reads them too
 assert template.count('/*__TOKENS_CSS__*/') == 1, '/*__TOKENS_CSS__*/ must appear exactly once in src/index.src.html'
-out = template.replace('/*__TOKENS_CSS__*/', read('src/tokens.css')).replace('/*__LOADER_CSS__*/', loader_css()).replace('/*__CSS__*/', read('src/game.css') + title_css + cards_css)
+# and right after them the themes made in the themer (themes/*.tokens.json, tools/theme.py, docs/theming.md)
+out = template.replace('/*__TOKENS_CSS__*/', read('src/tokens.css') + theme.css()).replace('/*__LOADER_CSS__*/', loader_css()).replace('/*__CSS__*/', read('src/game.css') + title_css + cards_css)
 for mark, text in data.items():
     out = out.replace(mark, text)
 out = out.replace('/*__JS__*/', js)

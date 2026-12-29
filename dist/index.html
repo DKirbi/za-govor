@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121318">
 <title>Za govor! — besedna igra s slovanskimi bogovi</title>
-<script>try { if (localStorage.getItem('zg-videz') === 'svetlo') document.documentElement.dataset.videz = 'svetlo'; } catch (e) {}</script>
+<script>try { if (localStorage.getItem('zg-videz') === 'svetlo') document.documentElement.dataset.videz = 'svetlo'; const t = localStorage.getItem('zg-tema'); if (t) document.documentElement.dataset.tema = t; } catch (e) {}</script>
 <style>/* ============================================================ Design tokens: every colour, size and font of the interface
    One place to change the look. Temni prikaz first, then what Svetli prikaz changes (Nastavitve → Zaslon), then the painted
    scenes and the cards, which keep the dark values whatever the look. build.py puts this file before the other styles.
@@ -4207,16 +4207,26 @@ const letterEq = (tile, typed) => tile === typed;
 
 // Temni or Svetli prikaz (Nastavitve → Zaslon; Game Director, 23 Dec 2026): the light one is sepia paper, src/game.css.
 // The page's head sets a stored one before the first paint (src/index.src.html).
-let LOOK = (() => { try { return localStorage.getItem('zg-videz') === 'svetlo' ? 'svetlo' : 'temno'; } catch (e) { return 'temno'; } })();
+// A theme (themes/*.tokens.json, made in the themer, docs/theming.md) changes some tokens on top of one of the two.
+const THEMES = [];   // filled in by build.py: { id, name, base }
+const kept = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+let THEME = THEMES.find(t => t.id === kept('zg-tema', '')) || null, LOOK = (THEME ? THEME.base : kept('zg-videz', 'temno')) === 'svetlo' ? 'svetlo' : 'temno';
 function applyLook() {
-  if (LOOK === 'svetlo') document.documentElement.dataset.videz = 'svetlo'; else delete document.documentElement.dataset.videz;
+  const d = document.documentElement.dataset;
+  if (LOOK === 'svetlo') d.videz = 'svetlo'; else delete d.videz;
+  if (THEME) d.tema = THEME.id; else delete d.tema;
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();   // the phone's own bars take the page's colour
 }
-function setLook(v) { LOOK = v === 'svetlo' ? 'svetlo' : 'temno'; try { localStorage.setItem('zg-videz', LOOK); } catch (e) { /* no storage */ } applyLook(); }
+// 'temno', 'svetlo' or the id of a theme
+function setLook(v) {
+  THEME = THEMES.find(t => t.id === v) || null; LOOK = (THEME ? THEME.base : v) === 'svetlo' ? 'svetlo' : 'temno';
+  try { localStorage.setItem('zg-videz', LOOK); if (THEME) localStorage.setItem('zg-tema', THEME.id); else localStorage.removeItem('zg-tema'); } catch (e) { /* no storage */ }
+  applyLook();
+}
 applyLook();
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.54.0", "stage": "zaprta alfa", "commit": ""};
+const BUILD = {"version": "0.55.0", "stage": "zaprta alfa", "commit": ""};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
@@ -9276,8 +9286,9 @@ function renderSettings() {
     statsSection(),
     h('section', {}, h('h2', { id: 'set-videz' }, 'Zaslon'),
       h('div', { role: 'radiogroup', 'aria-labelledby': 'set-videz' },
-        ...[['temno', 'Temni prikaz (privzeto)', 'Temno ozadje, svetle tipke.'], ['svetlo', 'Svetli prikaz', 'Topel sepijast papir namesto teme, temne tipke.']].map(([v, label, hint]) =>
-          h('label', { class: 'toggle' }, h('input', { type: 'radio', name: 'set-videz', class: 'set-videz', value: v, checked: LOOK === v, onchange: () => setLook(v) }),
+        ...[['temno', 'Temni prikaz (privzeto)', 'Temno ozadje, svetle tipke.'], ['svetlo', 'Svetli prikaz', 'Topel sepijast papir namesto teme, temne tipke.'],
+          ...THEMES.map(t => [t.id, t.name, `Tema na ${t.base === 'svetlo' ? 'svetlem' : 'temnem'} prikazu.`])].map(([v, label, hint]) =>
+          h('label', { class: 'toggle' }, h('input', { type: 'radio', name: 'set-videz', class: 'set-videz', value: v, checked: (THEME ? THEME.id : LOOK) === v, onchange: () => setLook(v) }),
             h('span', {}, label, h('small', {}, hint))))),
       S.mobile ? null : h('label', { class: 'toggle' },
         h('input', { type: 'checkbox', class: 'set-fs', checked: isFs(), onchange: e => {
