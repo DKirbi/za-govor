@@ -677,6 +677,9 @@
   .page.heroes, .hm.cards-only, .hm.train, body.mobile .hm.meet, .hm-body) {
   --bg: var(--stage-bg); --bg2: var(--stage-bg2); --panel: var(--stage-panel); --panel2: var(--stage-panel2); --line: var(--stage-line); --ink: var(--stage-ink); --dim: var(--stage-dim); --faint: var(--stage-faint); --gold: var(--stage-gold); --gold-ink: var(--stage-gold-ink); --danger: var(--stage-danger); --good: var(--stage-good); --good-ink: var(--stage-good-ink); --water: var(--stage-water); --tile: var(--stage-tile); --tile-ink: var(--stage-tile-ink);
   --track: var(--track-health); --achievement-secret: var(--scene-secret); --focus: var(--gold); }
+
+/* Soline (themes/soline.tokens.json) */
+:root[data-tema='soline'] { --bg: #dae9ef; --bg2: #ccdfe6; --panel: #ebf7fc; --panel2: #daebf2; --line: #a9bfc8; --dot-empty: #a5bac3; --ink: #11252c; --dim: #3a545e; --faint: #3c5560; --menu-sub: #714b27; --faint-phone: #667175; --dim-phone: #a0b1b8; --gold: #ec9c50; --gold-ink: #7c4b18; --focus: #b5690e; --track: #b3c8d1; --meter-shine: #ffd5b2; --tile: #ffffff; --tile-ink: #0a1e25; --tile-line: #b5cad3; --tile-locked-a: #bcced6; --tile-locked-b: #adc1c9; --party-1: #cc3b36; --party-2: #1e8100; --party-3: #2c6ecc; --key: #2b3235; --key-side: #131719; --mark: #ffd2ab; --clue-tab: #ffdcbf; --clue-tab-line: #b77c46; --cell-active: #ffddc0; --crossword-keyword-bg: #ffc088; --wheel-bg: #ffffff; --wheel-bg-2: #d7eaf2; --wheel-line: #8cadbb; --wheel-edge: #c9dde6; --wheel-shuffle-bg: #292d2f; --boss-track: #a5bac3; --heal-bg: #2c7528; --loader-bg: #dae9ef; --loader-ink: #415a64; --loader-rule: #faab62; --round: 1.8; --density: 1.05; }
 </style>
 <style>/* ---------- Loading screen (markup: src/index.src.html #zgload) ----------
    The whole game is one page of about 13 MB (the PC demo) that starts only when the last byte has arrived. This screen
@@ -4208,7 +4211,7 @@ const letterEq = (tile, typed) => tile === typed;
 // Temni or Svetli prikaz (Nastavitve → Zaslon; Game Director, 23 Dec 2026): the light one is sepia paper, src/game.css.
 // The page's head sets a stored one before the first paint (src/index.src.html).
 // A theme (themes/*.tokens.json, made in the themer, docs/theming.md) changes some tokens on top of one of the two.
-const THEMES = [];   // filled in by build.py: { id, name, base }
+const THEMES = [{"id": "soline", "name": "Soline", "base": "svetlo"}];   // filled in by build.py: { id, name, base }
 const kept = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
 let THEME = THEMES.find(t => t.id === kept('zg-tema', '')) || null, LOOK = (THEME ? THEME.base : kept('zg-videz', 'temno')) === 'svetlo' ? 'svetlo' : 'temno';
 function applyLook() {
@@ -4226,7 +4229,7 @@ function setLook(v) {
 applyLook();
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.55.0", "stage": "zaprta alfa", "commit": ""};
+const BUILD = {"version": "0.55.0", "stage": "zaprta alfa", "commit": "553af0e"};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
