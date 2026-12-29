@@ -39,10 +39,14 @@ run(async () => {
 
   const code = f => spawnSync(PY, ['tools/theme.py', 'check', f], { cwd: ROOT, encoding: 'utf8' });
   const dim = code(put('bleda.tokens.json', file({ color: { ink: colour('#3a3f4c') } }))); check(dim.status === 1 && /does not pass/.test(dim.stdout) && /Text on the page/.test(dim.stdout), 'a theme with text that cannot be read does not pass, and the report says which');
-  const keepLook = JSON.parse(py(`t = theme.read_theme(${JSON.stringify(put('svetlo.tokens.json', file({ color: { gold: colour('#c98f1e') } }, { base: 'svetlo', target: 'look', name: 'Svetli prikaz' })))})\nprint(json.dumps([sum(r['stops'] for r in theme.judge(t)), sum(r['must'] and not r['ok'] for r in theme.judge(t))]))`));
-  check(keepLook[0] === 0 && keepLook[1] > 0, 'an old fault of a look may stay while something else in it changes', keepLook.join(' of '));
-  const worse = JSON.parse(py(`t = theme.read_theme(${JSON.stringify(put('svetlo.tokens.json', file({ color: { focus: colour('#e8d9ba') } }, { base: 'svetlo', target: 'look', name: 'Svetli prikaz' })))})\nprint(json.dumps([r['what'] for r in theme.judge(t) if r['stops']]))`));
-  check(worse.length > 0, 'but it may not get worse', worse.join(', '));
+  // a look with a fault made for this test (the real looks may have none left): its focus ring is the colour of the page
+  const lookFile = put('svetlo.tokens.json', file({ color: { water: colour('#2b84a9') } }, { base: 'svetlo', target: 'look', name: 'Svetli prikaz' })), ring = hex => `
+known = theme.tokens(); known['focus'].pop('same', None); known['focus']['svetlo'] = known['bg']['svetlo']
+t = theme.read_theme(${JSON.stringify(lookFile)}); t['colours'] = ${hex ? `{'focus': '${hex}'}` : "{'water': '#2b84a9'}"}
+print(json.dumps([[r['what'], r['stops'], r['value']] for r in theme.judge(t, known) if r['rule'] == 'focus' and 'card' not in r['what']]))`;
+  const kept = JSON.parse(py(ring())), worse = JSON.parse(py(ring(known.panel.svetlo))), fixed = JSON.parse(py(ring('#5a3a00')));
+  check(kept.length === 4 && kept.some(r => r[2] < 3) && kept.every(r => !r[1]), 'an old fault of a look may stay while something else in it changes', kept.map(r => r[2].toFixed(1)).join(' '));
+  check(worse.some(r => r[1]) && fixed.every(r => !r[1] && r[2] >= 3), 'but it may not get worse, and it can be repaired', worse.filter(r => r[1]).map(r => r[0]).join(', '));
 
   // new values for a look go into src/tokens.css (a copy of it here)
   const copy = path.join(tmp, 'repo'); for (const f of ['tools/theme.py', 'src/tokens.css', 'themes/wcag.json']) { fs.mkdirSync(path.dirname(path.join(copy, f)), { recursive: true }); fs.copyFileSync(path.join(ROOT, f), path.join(copy, f)); }

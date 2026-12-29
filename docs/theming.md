@@ -10,7 +10,7 @@ The themer is a page that runs the real game and changes its design tokens live:
 2. *WCAG* shows what is hard to read. *Fix all* repairs it by moving lightness only.
 3. *Publish* → **Create pull request**. The themer makes a branch `theme/<name>-<date>`, adds one JSON file and opens the
    pull request. Sending the theme again updates the same pull request.
-4. The **Theme** workflow checks the file, builds the game with it on that branch and writes the result as a comment.
+4. The **Theme** workflow (it watches every branch `theme/…`) checks the file, builds the game with it on that branch and writes the result as a comment.
 5. Merge. The demo and the themer are republished, and players find the theme in *Nastavitve → Zaslon*.
 
 *Publish* asks what you are making:
@@ -30,7 +30,7 @@ expires after 90 days.
 
 - It stays in the browser tab, or in the browser if you tick *Remember it*. It is sent only to `api.github.com`.
 - The page runs only its own scripts and may talk only to GitHub (a Content-Security-Policy, written by `tools/theme.py site`).
-- Without a token: *Download* the JSON and add it to `themes/` on a branch by hand. The workflow does the same work.
+- Without a token: *Download* the JSON, add it to `themes/` on a branch called `theme/<name>` and open the pull request by hand. The workflow does the same work.
 - To cancel it: GitHub → Settings → Developer settings → Fine-grained tokens.
 
 The themer on claude.ai may not talk to GitHub. Its *Go on in the GitHub themer* opens this page with your theme in it.
