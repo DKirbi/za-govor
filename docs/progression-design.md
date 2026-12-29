@@ -285,7 +285,7 @@ Ptuj has **four battles, 1, 1, 2 and 2 enemies**, so the party is level 3 with s
 
 **Measured (D, 300 journeys each; the targets are the share of journeys won at a word pace):** Učenjak 54 % at a word every 8 s (target about half), Knjižni molj 42 % at 6 s (target 35–45 %), Malček 72 % at 10 s (target about 85 %). What still ends Malček journeys at 10–12 s is the solo battles at Ptuj (a lone Zeleni Jurij deals 2–3 a word) and the Lintvern; the Ptuj rule above came after these runs, so Malček should now do better than measured. The model leaves out potions, relics and gods' gifts, so real win rates on Učenjak and Knjižni molj should be higher.
 
-**Play statistics (opt-in, `src/stats.js`; players, crosswords and events since 0.53.0, CONFIRMED by the Game Director 29 Dec 2026).** Off until the player agrees, once on *Nova pot* (a card under the options, not a dialog) and any time in *Nastavitve → Pomoč pri uravnoteženju*. Rows go to the word-report Google Form with *Opomba* `statistika`; the Sheet's tab *Statistika* splits them into columns.
+**Play statistics (opt-in, `src/stats.js`; players, crosswords and events since 0.54.0, CONFIRMED by the Game Director 29 Dec 2026).** Off until the player agrees, once on *Nova pot* (a card under the options, not a dialog) and any time in *Nastavitve → Pomoč pri uravnoteženju*. Rows go to the word-report Google Form with *Opomba* `statistika`; the Sheet's tab *Statistika* splits them into columns.
 
 | Beseda | When | What it adds |
 | --- | --- | --- |
@@ -296,7 +296,7 @@ Ptuj has **four battles, 1, 1, 2 and 2 enemies**, so the party is level 3 with s
 | dogodek | a chest, rock slide or spikes is left | `izid` (rešen, delno, zgrešen, čas), seconds, limit, damage |
 | pot-rešena / pot-končana | the journey ends | battles, words, minutes |
 
-None of the words played are sent and no e-mail is asked for. The id is made on a yes and forgotten when the switch goes off; a yes from before 0.53.0 is asked again. Rows wait on the device while offline (at most 600); saying no drops them. **This is data collection, and the id and nickname make it data about a player: declare it in Google Play's Data safety form, Apple's privacy label and the privacy policy** (§11.9, `docs/platform-roadmap.md`).
+None of the words played are sent and no e-mail is asked for. The id is made on a yes and forgotten when the switch goes off; a yes from before 0.54.0 is asked again. Rows wait on the device while offline (at most 600); saying no drops them. **This is data collection, and the id and nickname make it data about a player: declare it in Google Play's Data safety form, Apple's privacy label and the privacy policy** (§11.9, `docs/platform-roadmap.md`).
 
 **Still open:** the review of monsters and gods; Lepa Vida's review (on `main` as a document, not in the game; Martin Krpan's is in the game since 18 Nov); the character specifications still hold the old Kurent and Kresnik numbers (§4a).
 

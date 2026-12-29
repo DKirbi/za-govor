@@ -36,7 +36,7 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
-## 0.53.0 — 29 Dec 2026 · zaprta alfa · Play statistics that show who plays and where they stop
+## 0.54.0 — 29 Dec 2026 · zaprta alfa · Play statistics that show who plays and where they stop
 
 Branch `feat/player-stats`. Game Director, 29 Dec 2026: a random player id and an optional nickname, in the same Sheet as the word meanings.
 

@@ -1,4 +1,4 @@
-// ============================================================ play statistics for balancing (opt-in, 0.13.0; players and puzzles 0.53.0)
+// ============================================================ play statistics for balancing (opt-in, 0.13.0; players and puzzles 0.54.0)
 // A player who agrees sends a row when a journey battle starts and ends, for every crossword and every chest or trap,
 // and when a journey ends, so the balance simulations (docs/progression-design.md §4b) can be checked against real play.
 // Off until the player says yes: once on Nova pot (a small card, never a dialog in the way) and any time in Nastavitve.
@@ -14,7 +14,7 @@
 // declared in the stores' privacy forms and the privacy policy (docs/platform-roadmap.md).
 const ST_OK = 'zg-stats-ok', ST_Q = 'zg-stats', ST_ID = 'zg-player', ST_NICK = 'zg-nick', ST_MAX = 600;
 const STATS = loadList(ST_Q);   // [{ w, where, meta, t, sent }]
-// '2' = yes to the text below. '1' was a yes to the one before 0.53.0, which had no player id, so those players are asked again.
+// '2' = yes to the text below. '1' was a yes to the one before 0.54.0, which had no player id, so those players are asked again.
 let STATS_OK = (() => { try { const v = localStorage.getItem(ST_OK); return v === '2' ? true : v === '0' ? false : null; } catch (e) { return null; } })();
 const stGet = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 const stPut = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* no storage: kept for this visit */ } };

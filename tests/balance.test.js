@@ -252,7 +252,7 @@ run(async () => {
   check(!off.id && !off.nick && off.kept === null && !off.field, 'and forgets the player id and the nickname', JSON.stringify(off));
   await ev(page, () => { localStorage.setItem('zg-stats-ok', '1'); }); await page.reload(); await page.waitForFunction(() => !!window.__ZG);
   const again = await ev(page, () => { const Z = window.__ZG; Z.go('newrun'); return { ok: Z.STATS_OK, card: !!document.querySelector('.stat-ask') }; });
-  check(again.ok === null && again.card, 'a yes from before 0.53.0, which had no player id, is asked again', JSON.stringify(again));
+  check(again.ok === null && again.card, 'a yes from before 0.54.0, which had no player id, is asked again', JSON.stringify(again));
   await ev(page, () => { localStorage.removeItem('zg-stats-ok'); });
 
   check(!errors.length, 'no page errors', errors.join(' | '));
