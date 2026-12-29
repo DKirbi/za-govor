@@ -79,30 +79,30 @@ const CHARS = [
     note: 'Rogovi, medvedji kožuh, palica s kačo in zelene oči. Perunov večni nasprotnik, zato je zemeljski in temen, kjer je Perun nebesen in svetel. Najmočnejši med vsemi: večja postava, najtrši udarci. Zaigraš ga lahko šele po koncu zgodbe.' },
 ];
 CHARS.push(
-  { id: 'krpan', name: 'Martin Krpan', c: '#c59a62', sub: 'silak z Vrha · močan, počasen udar', moves: ['Lipov kij', 'Kmečka moč', 'Mesarica'], words: ['SOL', 'KOBILA', 'BRDAVS'], vals: ['−10', '−8 · dvakrat', '−10 · krvavi 2 s'], extra: 'rana krvavi',
+  { id: 'krpan', name: 'Martin Krpan', c: 'var(--krpan)', sub: 'silak z Vrha · močan, počasen udar', moves: ['Lipov kij', 'Kmečka moč', 'Mesarica'], words: ['SOL', 'KOBILA', 'BRDAVS'], vals: ['−10', '−8 · dvakrat', '−10 · krvavi 2 s'], extra: 'rana krvavi',
     note: 'Širok klobuk, brki, telovnik, na hrbtu vreča soli, v roki lipov kij. Na srednji karti dvigne kobilico s ceste, na največji premaga Brdavsa.' },
-  { id: 'jurij', name: 'Zeleni Jurij', c: '#4fae5a', sub: 'znanilec pomladi · zdravi malo in pogosto', moves: ['Popek', 'Brstenje', 'Jurjevo'], words: ['LIST', 'BREZA', 'POMLAD'], vals: ['+4 zdravja', '+10 zdravja', '+22 zdravja'], extra: 'odklene vse črke',
+  { id: 'jurij', name: 'Zeleni Jurij', c: 'var(--jurij)', sub: 'znanilec pomladi · zdravi malo in pogosto', moves: ['Popek', 'Brstenje', 'Jurjevo'], words: ['LIST', 'BREZA', 'POMLAD'], vals: ['+4 zdravja', '+10 zdravja', '+22 zdravja'], extra: 'odklene vse črke',
     note: 'Od glave do kolen oblečen v brezovo zelenje s cvetjem, v roki brezova veja. Na največji karti prijezdi na belem konju.' },
-  { id: 'kurent', name: 'Kurent', c: '#d9cfae', sub: 'preganjalec zime · zamik in hrup', moves: ['Ježevka', 'Zvonci', 'Pregon zime'], words: ['ZVON', 'MASKA', 'PUST'], vals: ['−4 · zamik 2 s', '−3 · udarec −3', '−4 vsem · zamik 3 s'], extra: 'vsi nasprotniki zamudijo napad',
+  { id: 'kurent', name: 'Kurent', c: 'var(--kurent)', sub: 'preganjalec zime · zamik in hrup', moves: ['Ježevka', 'Zvonci', 'Pregon zime'], words: ['ZVON', 'MASKA', 'PUST'], vals: ['−4 · zamik 2 s', '−3 · udarec −3', '−4 vsem · zamik 3 s'], extra: 'vsi nasprotniki zamudijo napad',
     note: 'Ovčji kožuh, usnjena maska z dolgim rdečim jezikom, rogovi s trakovi, zvonci za pasom in ježevka. Na največji karti kurenti preženejo zimo.' },
-  { id: 'matjaz', name: 'Kralj Matjaž', c: '#d84a5a', sub: 'speči kralj · ščit in vojska', moves: ['Meč', 'Kraljeva vojska', 'Prebujenje'], words: ['MEČ', 'KRONA', 'KRALJ'], vals: ['−6', 'naslednji napad +3', '+3 zdravja · ščit 3'], extra: 'padli vstanejo',
+  { id: 'matjaz', name: 'Kralj Matjaž', c: 'var(--matjaz)', sub: 'speči kralj · ščit in vojska', moves: ['Meč', 'Kraljeva vojska', 'Prebujenje'], words: ['MEČ', 'KRONA', 'KRALJ'], vals: ['−6', 'naslednji napad +3', '+3 zdravja · ščit 3'], extra: 'padli vstanejo',
     note: 'Krona, dolga siva brada, rdeč plašč s hermelinom, meč. Na največji karti se prebudi pod Peco: brada je ovita okrog mize, krokarji letijo, lipa ozeleni.' },
-  { id: 'dazbog', name: 'Dažbog', c: '#f2b632', sub: 'sonce, ki daje · luč in moč', moves: ['Žarek', 'Jutranja zarja', 'Sončni voz'], words: ['DAN', 'ZARJA', 'SONCE'], vals: ['−7', '−16 · moč +', '−35'], extra: 'naslednja beseda šteje dvojno',
+  { id: 'dazbog', name: 'Dažbog', c: 'var(--dazbog)', sub: 'sonce, ki daje · luč in moč', moves: ['Žarek', 'Jutranja zarja', 'Sončni voz'], words: ['DAN', 'ZARJA', 'SONCE'], vals: ['−7', '−16 · moč +', '−35'], extra: 'naslednja beseda šteje dvojno',
     note: 'Sončni kolut za glavo, bela halja z zlatom, kopje s soncem. Na največji karti se pelje s sončnim vozom nad oblaki.' },
-  { id: 'stribog', name: 'Stribog', c: '#8fb3d6', sub: 'ded vetrov · zadene vse', moves: ['Sapica', 'Burja', 'Vihar'], words: ['PIH', 'VETER', 'BURJA'], vals: ['−4 vsem', '−9 vsem', '−20 vsem'], extra: 'premeša mrežo črk',
+  { id: 'stribog', name: 'Stribog', c: 'var(--stribog)', sub: 'ded vetrov · zadene vse', moves: ['Sapica', 'Burja', 'Vihar'], words: ['PIH', 'VETER', 'BURJA'], vals: ['−4 vsem', '−9 vsem', '−20 vsem'], extra: 'premeša mrežo črk',
     note: 'Dolgi beli lasje in brada, ki ju nosi veter, sinji plašč, rog. Burja na karti upogiba bore in nalaga kamne na strehe; vihar prevrača jadrnico.' });
 CHARS.push(
-  { id: 'erazem', name: 'Erazem Predjamski', c: '#c0465a', sub: 'vitez iz Predjame · meč, češnje, izmik', moves: ['Zamah z mečem', 'Češnje', 'Skrivni rov'], words: ['GRAD', 'VITEZ', 'OBLEGA'], vals: ['−7', '−5 · sosedom +1', 'izmik'], extra: 'naslednji napad nanj zgreši',
+  { id: 'erazem', name: 'Erazem Predjamski', c: 'var(--erazem)', sub: 'vitez iz Predjame · meč, češnje, izmik', moves: ['Zamah z mečem', 'Češnje', 'Skrivni rov'], words: ['GRAD', 'VITEZ', 'OBLEGA'], vals: ['−7', '−5 · sosedom +1', 'izmik'], extra: 'naslednji napad nanj zgreši',
     note: 'Odprta čelada z rdečo perjanico, brki, oklep z rdečo suknjo in ščit. Ob napadu zamahne z mečem in na oblegovalce letijo sveže češnje, kakor pripoveduje izročilo.' },
-  { id: 'klepec', name: 'Peter Klepec', c: '#b8a04a', sub: 'pastir iz Osilnice · moč, ki raste', moves: ['Pastirska palica', 'Izruvano drevo', 'Vilin dar'], words: ['PAŠA', 'DREVO', 'OSILNICA'], vals: ['−6', '−15', '−30 · moč +'], extra: 'vsak Vilin dar ga okrepi do konca bitke',
+  { id: 'klepec', name: 'Peter Klepec', c: 'var(--klepec)', sub: 'pastir iz Osilnice · moč, ki raste', moves: ['Pastirska palica', 'Izruvano drevo', 'Vilin dar'], words: ['PAŠA', 'DREVO', 'OSILNICA'], vals: ['−6', '−15', '−30 · moč +'], extra: 'vsak Vilin dar ga okrepi do konca bitke',
     note: 'Slamnik, svetli lasje, bela srajca, telovnik, bos. V roki drži izruvano drevo; ob napadu zamahne z njim in listje leti.' },
-  { id: 'vida', name: 'Lepa Vida', c: '#5fa8d9', sub: 'pesem z obale · slabi nasprotnike', moves: ['Hrepenenje', 'Morska pena', 'Pesem z obale'], words: ['MORJE', 'OBALA', 'HREPENI'], vals: ['−5', '−12 · napad −1', '−24'], extra: 'vsi nasprotniki napadajo šibkeje',
+  { id: 'vida', name: 'Lepa Vida', c: 'var(--vida)', sub: 'pesem z obale · slabi nasprotnike', moves: ['Hrepenenje', 'Morska pena', 'Pesem z obale'], words: ['MORJE', 'OBALA', 'HREPENI'], vals: ['−5', '−12 · napad −1', '−24'], extra: 'vsi nasprotniki napadajo šibkeje',
     note: 'Dolgi temni lasje z rdečim trakom, bela bluza, modro krilo, v roki perilo. Ob napadu dvigne roko in iz morja se dvigne pena.' },
-  { id: 'ajda', name: 'Ajdovska deklica', c: '#9fb0be', sub: 'okamnela velikanka s Prisanka · varuhinja', moves: ['Metanje skal', 'Varstvo popotnikov', 'Okamnitev'], words: ['GORA', 'SKALA', 'PRISANK'], vals: ['−6', 'prestreže napad', 'okamni nasprotnika'], extra: 'nasprotnik izpusti napad',
+  { id: 'ajda', name: 'Ajdovska deklica', c: 'var(--ajda)', sub: 'okamnela velikanka s Prisanka · varuhinja', moves: ['Metanje skal', 'Varstvo popotnikov', 'Okamnitev'], words: ['GORA', 'SKALA', 'PRISANK'], vals: ['−6', 'prestreže napad', 'okamni nasprotnika'], extra: 'nasprotnik izpusti napad',
     note: 'Večja od drugih, s svetlo kito in planiko v laseh. Ena roka, lice in rob krila so že iz skale; ob napadu udari s kamnito pestjo.' });
 // Folk heroes can start a journey and join on the road; gods are stronger, and only one god may travel with the party.
 const CHAR_ST = { krpan: 'junak', jurij: 'junak', kurent: 'junak', kresnik: 'junak', matjaz: 'junak', erazem: 'junak', klepec: 'junak', vida: 'junak', ajda: 'junak', mokos: 'bog', svarog: 'bog', stribog: 'bog', dazbog: 'bog', perun: 'bog', veles: 'bog' };
-const ST_LABEL = { junak: ['ljudski junak', '#7fd08a'], bog: ['bog · le eden na pot', '#b98af0'] };
+const ST_LABEL = { junak: ['ljudski junak', 'var(--kind-hero)'], bog: ['bog · le eden na pot', 'var(--kind-god)'] };
 CHARS.sort((a, b) => ['junak', 'bog'].indexOf(CHAR_ST[a.id]) - ['junak', 'bog'].indexOf(CHAR_ST[b.id]));
 const isGod = id => CHAR_ST[id] === 'bog';
 const BG_INFO = [['ptuj', 'Ptuj — grad nad zasneženim mestom'], ['peca', 'Peca — votlina kralja Matjaža'], ['triglav', 'Triglav — tri glave nad macesni'], ['bled', 'Bled — otok s cerkvico in grad na pečini'], ['gozd', 'Trnovski gozd — polna luna, oči med debli'], ['piran', 'Piranske soline — sončni zahod nad morjem'], ['predjama', 'Predjamski grad — grad v skalni steni'], ['barje', 'Barje — jutranja megla in kolišča'], ['ljubljanica', 'Ljubljanica — tromostovje, hiše, grad v daljavi'], ['grad', 'Ljubljanski grad — obzidje ob sončnem zahodu']];
@@ -229,11 +229,11 @@ const ROSTER = Object.fromEntries(CHARS.map(ch => [ch.id, { id: ch.id, name: ch.
 // one role per character (masculine and feminine name) and the special effects in a few plain words, each with an
 // icon (pxIcon, src/effects.js). Effects describe what the hero's skills do today, not the numbers.
 const ROLES = {
-  napad:   { m: 'Napadalec', f: 'Napadalka', icon: 'sword', col: '#e8835f' },    // damage
-  obramba: { m: 'Branilec', f: 'Branilka', icon: 'shield', col: '#7fb0e6' },      // protects the party, takes the blows
-  zdravje: { m: 'Zdravilec', f: 'Zdravilka', icon: 'heal', col: '#6cc46f' },      // heals
-  podpora: { m: 'Podpornik', f: 'Podpornica', icon: 'banner', col: '#e8b74a' },   // makes the party stronger
-  ovira:   { m: 'Oviralec', f: 'Oviralka', icon: 'delay', col: '#b98af0' },       // slows and weakens enemies
+  napad:   { m: 'Napadalec', f: 'Napadalka', icon: 'sword', col: 'var(--role-attack)' },    // damage
+  obramba: { m: 'Branilec', f: 'Branilka', icon: 'shield', col: 'var(--role-guard)' },      // protects the party, takes the blows
+  zdravje: { m: 'Zdravilec', f: 'Zdravilka', icon: 'heal', col: 'var(--role-heal)' },      // heals
+  podpora: { m: 'Podpornik', f: 'Podpornica', icon: 'banner', col: 'var(--role-support)' },   // makes the party stronger
+  ovira:   { m: 'Oviralec', f: 'Oviralka', icon: 'delay', col: 'var(--role-hinder)' },       // slows and weakens enemies
 };
 const PLAYSTYLE = {
   krpan:   { role: 'napad', fx: [['bleed', 'nasprotnik krvavi']] },
@@ -263,7 +263,7 @@ const CLASSIC = ['perun', 'svarog', 'mokos', 'kresnik'];   // the four used by t
 // stands under each hero in battle (renderParty).
 // '1 zlatnik', '2 zlatnika', '3 zlatniki', '5 zlatnikov' (Slovene dual and plural; a battle now pays 1, 27 Nov 2026)
 const zlat = n => { const m = Math.abs(n) % 100; return `${n} ${m === 1 ? 'zlatnik' : m === 2 ? 'zlatnika' : m === 3 || m === 4 ? 'zlatniki' : 'zlatnikov'}`; };
-const SLOT_C = ['#e5534b', '#5bb84a', '#4c8ff0', '#b07be8'];
+const SLOT_C = ['var(--party-1)', 'var(--party-2)', 'var(--party-3)', 'var(--party-4)'];   // src/tokens.css
 const ownC = k => SLOT_C[((k % SLOT_C.length) + SLOT_C.length) % SLOT_C.length];
 const HEROES = [];   // the current party (on a journey up to PARTY_MAX, src/journey.js; the practice four), in battle order; S.heroes holds their health and level
 
@@ -558,7 +558,7 @@ const letterEq = (tile, typed) => tile === typed;
 let LOOK = (() => { try { return localStorage.getItem('zg-videz') === 'svetlo' ? 'svetlo' : 'temno'; } catch (e) { return 'temno'; } })();
 function applyLook() {
   if (LOOK === 'svetlo') document.documentElement.dataset.videz = 'svetlo'; else delete document.documentElement.dataset.videz;
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = LOOK === 'svetlo' ? '#e8d9ba' : '#121318';
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();   // the phone's own bars take the page's colour
 }
 function setLook(v) { LOOK = v === 'svetlo' ? 'svetlo' : 'temno'; try { localStorage.setItem('zg-videz', LOOK); } catch (e) { /* no storage */ } applyLook(); }
 applyLook();
@@ -804,7 +804,7 @@ function renderHeroMoment(arg) {
 function renderGallery() {
   const wrap = h('div', { class: 'gallery' },
     crumb('Nazaj na junake', () => go('heroes')),
-    h('h1', { class: 'logo page-h1', tabindex: '-1', style: { 'font-size': '30px' } }, 'Liki in karte'),
+    h('h1', { class: 'logo page-h1', tabindex: '-1', style: { 'font-size': 'calc(30px * var(--text))' } }, 'Liki in karte'),
     h('p', { class: 'lead' }, 'Piksel sličice so narisane na mreži 48 × 48 (šefa 64 × 64) z dvema sličicama: mirovanje in napad. Napad je namenoma preprost, kot na prvih ročnih konzolah: lik skoči naprej, tarča utripne.'));
   const frames = (id, cursed) => h('div', { class: 'gframes' },
     cursed ? h('figure', {}, h('div', { class: 'fr cursed', style: { 'background-image': `url(${SPRITES[id]})` } }), 'zaklet (šef)') : null,
@@ -816,7 +816,7 @@ function renderGallery() {
   wrap.append(h('h2', {}, 'Junaki'));
   CHARS.forEach(ch => {
     const ctx = {};
-    const hero = spriteEl(ch.id, ch.c), dummy = spriteEl('dummy', '#8a8f6a');
+    const hero = spriteEl(ch.id, ch.c), dummy = spriteEl('dummy', 'var(--gallery-dummy)');
     const stage = h('div', { class: 'scene gstage', ref: el => ctx.scene = el },
       h('div', { class: 'party' }, hero), h('div', { class: 'enemies' }, dummy));
     const play = tier => {
@@ -835,8 +835,8 @@ function renderGallery() {
   });
   wrap.append(h('h2', {}, 'Nasprotniki'));
   FOE_CHARS.forEach(ch => {
-    const ctx = {}, c = '#c0506a';
-    const foe = spriteEl(ch.id, c, 'flip'), dummy = spriteEl('dummy', '#8a8f6a');
+    const ctx = {}, c = 'var(--foe-boss)';
+    const foe = spriteEl(ch.id, c, 'flip'), dummy = spriteEl('dummy', 'var(--gallery-dummy)');
     const stage = h('div', { class: 'scene gstage', ref: el => ctx.scene = el },
       h('div', { class: 'party' }, dummy), h('div', { class: 'enemies' }, foe));
     const play = ([move, tier, value, extra]) => {
@@ -952,7 +952,7 @@ function buildBattleDom() {
     h('div', { class: 'bhead' },
       h('div', { class: 't' }, B.node.title, h('small', {}, B.node.sub)),
       h('div', { class: 'meta', ref: el => UI.meta = el }), pauseBtn()),
-    h('div', { class: 'scene' + (nodeBg(B.node) ? ' hasbg' : ''), style: nodeBg(B.node) ? { 'background-image': `linear-gradient(rgba(14,16,26,.36), rgba(14,16,26,.16)), url(${BG[nodeBg(B.node)]})` } : {}, ref: el => UI.scene = el },
+    h('div', { class: 'scene' + (nodeBg(B.node) ? ' hasbg' : ''), style: nodeBg(B.node) ? { 'background-image': `linear-gradient(var(--scene-veil-top), var(--scene-veil-bottom)), url(${BG[nodeBg(B.node)]})` } : {}, ref: el => UI.scene = el },
       S.mobile ? coach : null,   // first, so actors, the target marker and cards paint over it
       h('div', { class: 'party', ref: el => UI.party = el }),
       h('div', { class: 'partyhp', ref: el => UI.partyhp = el }),
@@ -1112,7 +1112,7 @@ function renderSide() {
     h('div', { class: 'box' },
       h('h4', {}, 'Zagovor'),
       h('div', { class: 'meter' + (full ? ' full' : '') }, h('i', { style: { width: (100 * B.meter / METER_MAX) + '%' } })),
-      h('div', { class: 'muted', style: { 'font-size': '12px', 'margin-bottom': '6px' } },
+      h('div', { class: 'muted', style: { 'font-size': 'calc(12px * var(--text))', 'margin-bottom': '6px' } },
         full ? 'Pripravljen! Reši križanko za mogočen udarec.' : `Polni se z besedami: ${Math.floor(B.meter)}/${METER_MAX} črk`),
       h('button', { class: 'btn' + (full ? ' primary' : ''), disabled: !full || !!B.cw, onclick: openFinisher, style: { width: '100%' } },
         'Izreci zagovor ', keycap('presledek'))),
@@ -1376,7 +1376,7 @@ function renderSelection() {
   if (B.path.length > 1) {
     const size = UI.tiles[0].offsetWidth, gap = 6;
     const pts = B.path.map(i => { const [r, c] = rc(i); return `${c * (size + gap) + size / 2},${r * (size + gap) + size / 2}`; }).join(' ');
-    svg.append(svgEl('polyline', { points: pts, fill: 'none', stroke: valid ? '#5fd38d' : '#efe9dc', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.55 }));
+    svg.append(svgEl('polyline', { points: pts, fill: 'none', stroke: valid ? 'var(--path-valid)' : 'var(--path)', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.55 }));
   }
   renderWord();
 }
@@ -2987,7 +2987,7 @@ function renderTrap() {
           onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); trapSubmit(); } } }),
         h('button', { class: 'btn primary send ready', onclick: () => { trapSubmit(); if (UI.trapInput && !S.mobile) UI.trapInput.focus(); } }, 'Pošlji ', keycap('Enter'))),
       h('div', { class: 'fb', ref: el => UI.trapFb = el, style: { 'margin-top': '6px' } }),
-      h('div', { class: 'muted', ref: el => UI.trapStat = el, style: { 'font-size': '12.5px', 'margin-top': '4px' } }),
+      h('div', { class: 'muted', ref: el => UI.trapStat = el, style: { 'font-size': 'calc(12.5px * var(--text))', 'margin-top': '4px' } }),
       h('div', { ref: el => UI.trapEnd = el }))));
   UI.trapKb = null;
   if (S.mobile && !E.done) SCR.firstChild.append(UI.trapKb = trapKeyboard());

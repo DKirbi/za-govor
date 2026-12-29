@@ -83,7 +83,7 @@ function bgLayers(scene, key, where) {
   const els = P.layers.map(L => h('i', { class: 'pbg-l' + (L.tileX ? ' tx' : '') + (L.front ? ' front' : '') + (L.passing ? ' passing' : ''), 'data-layer': L.id, 'aria-hidden': 'true',
     style: { 'background-image': `url(${L.src})` } }));
   const back = els.filter((el, i) => !P.layers[i].front), front = els.filter((el, i) => P.layers[i].front);
-  const dim = { battle: 'linear-gradient(rgba(14,16,26,.36), rgba(14,16,26,.16))', travel: 'linear-gradient(rgba(14,16,26,.2), rgba(14,16,26,.05))' }[where];
+  const dim = { battle: 'linear-gradient(var(--scene-veil-top), var(--scene-veil-bottom))', travel: 'linear-gradient(var(--road-veil-top), var(--road-veil-bottom))' }[where];
   scene.style.removeProperty('background-image');
   scene.classList.add('pbg'); scene.classList.toggle('pbg-noroad', !!P.hideRoad);
   scene.prepend(...back, ...(dim ? [h('i', { class: 'pbg-dim', 'aria-hidden': 'true', style: { 'background-image': dim } })] : []));

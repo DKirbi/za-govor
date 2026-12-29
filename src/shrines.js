@@ -243,7 +243,7 @@ function giftBlow(id, p) {
 }
 
 // ------------------------------------------------------------ the god as the challenger
-const HOLY_TINT = 'drop-shadow(0 0 3px rgba(255, 236, 160, .95)) drop-shadow(0 0 9px rgba(255, 214, 110, .6)) brightness(1.08)';
+const HOLY_TINT = 'drop-shadow(0 0 3px var(--shrine-holy-glow)) drop-shadow(0 0 9px var(--shrine-holy-glow-2)) brightness(1.08)';
 // gods are far tougher than any boss on the road; the difficulty scales them like other enemies (makeEnemy).
 // GOD_BAL: health hp + perRegion × region, attack atk + atkPerRegion × region, rounded (the simulator can override it,
 // tools/sim). 29 Nov 2026 (v0.27.0): was 260 + 26 and 5 + region / 3, so the gods at Peca and Triglav were beaten

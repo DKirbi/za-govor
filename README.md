@@ -575,6 +575,7 @@ CHROME_PATH=/path/to/chrome npm test      # if Chrome isn't found automatically
 
 | File | What it checks |
 | --- | --- |
+| `tests/tokens.test.js` | Design tokens: no colour typed outside `src/tokens.css`, every token defined once, read somewhere and existing; Svetli prikaz changes only tokens that exist |
 | `tests/crossword-generator.test.js` | 4,200 generated crosswords on all three levels: no letter clashes or stray letters, connected grids, everything fits 9×9, only that level's clue banks, short words in enemy crosswords, the gold column spells the keyword |
 | `tests/levels.test.js` | Each knowledge level: chosen on *Nova pot* and saved when the journey starts, hints and proposals, word count and coaching tips, shortest word, crossword bank, letter counts, revealed letters (and half power), mouse clicks reaching the crossword |
 | `tests/keyword.test.js` | Guessing the keyword early ends the crossword and fires the zagovor; in Povodni mož's whirlpool *urska* with a plain s stays black and *urška* breaks it |
@@ -643,6 +644,7 @@ za-govor/
 │   ├── title.js              # the painted title scene: layout, moving clouds and lake, ripples
 │   ├── title.css             # the title scene's layers and motion
 │   ├── cards.css             # the cards: Codex's design (cards.js, collection.js)
+│   ├── tokens.css            # every colour, font, size and gap of the interface; start here to restyle the game
 │   └── game.css              # styles, desktop and phone layouts
 ├── android/                  # Capacitor 8 Android project (npm run android:open)
 ├── capacitor.config.json     # app id, name, webDir: dist

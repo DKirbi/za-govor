@@ -36,6 +36,17 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.52.3 — 28 Dec 2026 · zaprta alfa · Every colour has a name
+
+Branch `feat/design-tokens`, on top of 0.52.2. Nothing looks different.
+
+- **Every colour, font, size and gap of the interface now lives in `src/tokens.css`:** 512 colours, each with a value for Temni
+  and Svetli prikaz, and 34 sizes and fonts. The other stylesheets and the interface scripts only use the names.
+- **The game can wear a theme.** `data-tema="ime"` on the page switches one on, on top of either prikaz. No theme ships yet and
+  there is no setting for it.
+- **Not included:** paintings, sprites, the small effect icons and the battle animations keep their own colours.
+- **New test, `tests/tokens.test.js`:** fails when a colour is typed outside `tokens.css`, or a name is missing or unused.
+
 ## 0.52.2 — 28 Dec 2026 · zaprta alfa · Fights in Svetli prikaz
 
 Branch `fix/light-fights`, on top of 0.52.1.
