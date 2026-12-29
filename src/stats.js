@@ -1,32 +1,42 @@
-// ============================================================ battle statistics for balancing (opt-in, 0.13.0)
-// A player who agrees sends one row per journey battle and one when a journey ends, so the balance
-// simulations (docs/progression-design.md §4b) can be checked against real play. Off until the player says
-// yes: once on Nova pot (a small card, never a dialog in the way) and any time in Nastavitve.
-// Rows go to the same Google Form as the word reports (src/report.js), with Opomba 'statistika':
-//   Beseda  = zmaga / poraz (a battle) or pot-rešena / pot-končana (a journey), demo-konec (the PC demo's end at Bled)
-//   Kje     = region · kind of battle
-//   Podatki = key=value pairs (see statRow): Znanje, tempo, device, version, enemies, duration, words, seconds
-//             per word on the letter mesh (crosswords and pauses left out), each hero's level and unspent points (balance E), heroes, health, fallen,
-//             and the background variant of each A/B test (src/backgrounds.js: ozadje-ptuj=A or B); izdaja=demo in the PC demo
-// Nothing personal and none of the words typed are sent. A random id per journey (not per device or player)
-// lets the rows of one journey be read together. This collection must be declared in the stores' privacy
-// forms (docs/store-release.md).
-const ST_OK = 'zg-stats-ok', ST_Q = 'zg-stats', ST_MAX = 300;
+// ============================================================ play statistics for balancing (opt-in, 0.13.0; players and puzzles 0.53.0)
+// A player who agrees sends a row when a journey battle starts and ends, for every crossword and every chest or trap,
+// and when a journey ends, so the balance simulations (docs/progression-design.md §4b) can be checked against real play.
+// Off until the player says yes: once on Nova pot (a small card, never a dialog in the way) and any time in Nastavitve.
+// Rows go to the same Google Form as the word reports (src/report.js), with Opomba 'statistika'; the Sheet's tab
+// Statistika splits Podatki into columns:
+//   Beseda  = začetek (a battle begins), zmaga / poraz (it ends; a začetek with neither was abandoned), križanka, dogodek,
+//             pot-rešena / pot-končana (a journey), demo-konec (the PC demo's end at Bled)
+//   Kje     = region · kind of battle or event
+//   Podatki = key=value pairs: statBase in every row, then what each function below adds. Times leave pauses out, and the
+//             word times are measured on the letter mesh only (crosswords left out)
+// igralec is a random id made when the player agrees and forgotten when they switch it off; vzdevek is a nickname they may
+// add. pot is one journey, boj one battle. No e-mail and none of the words played are sent. This collection must be
+// declared in the stores' privacy forms and the privacy policy (docs/platform-roadmap.md).
+const ST_OK = 'zg-stats-ok', ST_Q = 'zg-stats', ST_ID = 'zg-player', ST_NICK = 'zg-nick', ST_MAX = 600;
 const STATS = loadList(ST_Q);   // [{ w, where, meta, t, sent }]
-let STATS_OK = (() => { try { const v = localStorage.getItem(ST_OK); return v === '1' ? true : v === '0' ? false : null; } catch (e) { return null; } })();
+// '2' = yes to the text below. '1' was a yes to the one before 0.53.0, which had no player id, so those players are asked again.
+let STATS_OK = (() => { try { const v = localStorage.getItem(ST_OK); return v === '2' ? true : v === '0' ? false : null; } catch (e) { return null; } })();
+const stGet = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const stPut = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* no storage: kept for this visit */ } };
+const randomId = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join('');
+let PLAYER = stGet(ST_ID), NICK = stGet(ST_NICK);
+const playerId = () => { if (!PLAYER) { PLAYER = randomId(8); stPut(ST_ID, PLAYER); } return PLAYER; };
+// letters, digits, space, _ and - only, so it cannot break a row apart (and an e-mail address does not survive)
+function setNick(v) { NICK = String(v || '').replace(/[^\p{L}\p{N} _-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 20); stPut(ST_NICK, NICK); return NICK; }
 const statsOn = () => STATS_OK === true;
 function setStats(on) {
   STATS_OK = !!on;
-  try { localStorage.setItem(ST_OK, on ? '1' : '0'); } catch (e) { /* no storage: the choice lasts this visit */ }
-  if (!on) { STATS.length = 0; saveList(ST_Q, STATS); }   // saying no drops what was waiting
-  else flushStats();
+  try { localStorage.setItem(ST_OK, on ? '2' : '0'); } catch (e) { /* no storage: the choice lasts this visit */ }
+  if (!on) { STATS.length = 0; saveList(ST_Q, STATS); PLAYER = ''; stPut(ST_ID, ''); setNick(''); }   // saying no drops what was waiting, the id and the nickname
+  else { playerId(); flushStats(); }
 }
 const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
 const statDevice = () => window.Capacitor ? 'Android' : S.mobile ? 'telefon' : 'namizje';
 const statHeroes = () => S.heroes.map((st, k) => `${HEROES[k].id}(${st.sk.join('')})`).join(' ');
 const statBase = () => {
   const R = S.run;
-  return [`pot=${R.sid}`, `znanje=${S.know}`, `tempo=${S.mode === 'real' ? 'realni' : 'mirni'}`, `naprava=${statDevice()}`,
+  if (!R.sid) R.sid = randomId(6);
+  return [`igralec=${playerId()}`, ...(NICK ? [`vzdevek=${NICK}`] : []), `pot=${R.sid}`, `znanje=${S.know}`, `tempo=${S.mode === 'real' ? 'realni' : 'mirni'}`, `naprava=${statDevice()}`,
     `v=${BUILD.version}${BUILD.commit ? '+' + BUILD.commit : ''}`, ...(EDITION.demo ? ['izdaja=demo'] : []), `raven=${S.heroes.map(st => st.lvl).join('/')}`, `tocke=${S.heroes.map(st => st.pts || 0).join('/')}`, `junaki=${statHeroes()}`, ...bgStatTags()];
 };
 function queueStat(w, where, meta) {
@@ -36,27 +46,66 @@ function queueStat(w, where, meta) {
   saveList(ST_Q, STATS); flushStats();
   return r;
 }
-// one row per journey battle (practice battles from the menu are not counted)
+const median = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const statCounts = () => { const node = B && B.node; return !!(statsOn() && S.run && node && (node.stop || node.challenge)); };   // practice battles from the menu are not counted
+const statWhere = kind => `${WORLD.regions[S.run.ri].name} · ${kind}`;
+const battleKind = () => B.node.challenge ? 'bog' : B.node.stop.kind;
+const foeNames = () => B.enemies.map(e => e.key + (e.strong ? '*' : '')).join(' ');
+const battleId = () => B.sid || (B.sid = randomId(6));
+// a battle begins; with no zmaga or poraz of the same boj, the player left it
+function statStart() {
+  if (!statCounts()) return null;
+  return queueStat('začetek', statWhere(battleKind()), statBase().concat([`boj=${battleId()}`, `sovrazniki=${foeNames()}`, `zdravje=${pct(S.partyHp, S.maxHp)}%`]).join(' · '));
+}
+// a word on the mesh: its length and the seconds since the last one (the word itself is not kept)
+function statWord(len) {
+  const t = B.meshT || 0;
+  (B.wordTimes || (B.wordTimes = [])).push({ len, sec: t - (B.wordT || 0) }); B.wordT = t;
+}
+function wordTimes() {
+  const W = B.wordTimes || []; if (!W.length) return [];
+  const by = len => W.filter(x => x.len === len).map(x => x.sec), lens = [...new Set(W.map(x => x.len))].sort((a, b) => a - b);
+  return [`mediana=${median(W.map(x => x.sec)).toFixed(1)}s`, `najpocasnejsa=${Math.max(...W.map(x => x.sec)).toFixed(1)}s`,
+    `dolzine=${lens.map(l => `${l}:${by(l).length}`).join(' ')}`, `mediane=${lens.map(l => `${l}:${median(by(l)).toFixed(1)}`).join(' ')}`];
+}
+// a crossword closes: rešena, čas (it ran out), preskočena, preklicana, prekinjena (by an enemy) or konec-boja
+const CW_KIND = { finisher: 'zagovor', lock: 'zaklepanje', ambush: 'zaseda', boss: 'preizkušnja' };
+function statCross(C, how) {
+  if (!C || C.counted || !statCounts()) return null;
+  C.counted = true;
+  return queueStat('križanka', statWhere(battleKind()), statBase().concat([`boj=${battleId()}`, `vrsta=${CW_KIND[C.kind] || C.kind}`, `nacin=${C.D.style === 'wheel' ? 'kolo' : 'klasika'}`,
+    `izid=${how}`, `cas=${Math.round(B.time - (C.openedAt || 0))}s`, ...(isFinite(C.timerMax) ? [`omejitev=${Math.round(C.timerMax)}s`] : []),
+    `resene=${C.solved.size}/${C.D.entries.length}`, `pomoc=${C.revealed.size}`]).join(' · '));
+}
+// a chest, a rock slide or the spikes: rešen, delno, čas (nothing sent in time) or zgrešen
+function statEvent(E) {
+  if (!E || !E.done || !statsOn() || !S.run || !(E.node && E.node.stop)) return null;
+  const all = E.kind === 'chest' ? E.win : E.kind === 'trap' ? E.broken === E.rocks.length : E.stopped >= E.cols.length;
+  const part = E.kind === 'chest' ? !!E.partial : E.kind === 'trap' ? E.broken > 0 : E.stopped > 0;
+  const sent = E.kind === 'chest' ? E.win || E.partial : E.kind === 'trap' ? !!E.word : E.time > 0;
+  const max = E.kind === 'trap' ? E.fall : E.timeMax, sec = E.kind === 'trap' ? E.time : max - Math.max(0, E.time);
+  return queueStat('dogodek', statWhere({ chest: 'skrinja', trap: 'plaz', darts: 'konice' }[E.kind]), statBase().concat([
+    `izid=${all ? 'rešen' : part ? 'delno' : sent ? 'zgrešen' : 'čas'}`, `cas=${Math.round(sec)}s`, `omejitev=${Math.round(max)}s`, ...(E.dmg ? [`skoda=${E.dmg}`] : [])]).join(' · '));
+}
+// one row when a journey battle ends
 function statBattle(win) {
-  const R = S.run, node = B && B.node;
-  if (!statsOn() || !R || !node || !(node.stop || node.challenge)) return null;
-  if (!R.sid) R.sid = Math.random().toString(36).slice(2, 8);
+  if (!statCounts()) return null;
+  if (B.cw) statCross(B.cw, 'konec-boja');
+  const R = S.run;
   const was = JSON.parse(B.snap), hp0 = was.reduce((s, x) => s + (x.down ? 0 : x.hp), 0), max0 = was.reduce((s, x) => s + x.maxHp, 0);
   const hp1 = S.heroes.reduce((s, x) => s + (x.down ? 0 : x.hp), 0), max1 = S.heroes.reduce((s, x) => s + x.maxHp, 0);
-  const st = B.stats, mesh = B.meshT || 0, kind = node.challenge ? 'bog' : node.stop.kind;
-  const foes = B.enemies.map(e => e.key + (e.strong ? '*' : '')).join(' ');
-  const meta = statBase().concat([`sovrazniki=${foes}`, `cas=${Math.round(B.time)}s`, `mreza=${Math.round(mesh)}s`, `besede=${st.words}`,
-    `s/besedo=${st.words ? (mesh / st.words).toFixed(1) : '-'}`, `najdaljsa=${st.longest.length}`, `krizanke=${st.cw}`,
+  const st = B.stats, mesh = B.meshT || 0;
+  const meta = statBase().concat([`boj=${battleId()}`, `sovrazniki=${foeNames()}`, `cas=${Math.round(B.time)}s`, `mreza=${Math.round(mesh)}s`, `besede=${st.words}`,
+    `s/besedo=${st.words ? (mesh / st.words).toFixed(1) : '-'}`, ...wordTimes(), `najdaljsa=${st.longest.length}`, `krizanke=${st.cw}`,
     `zdravje=${pct(hp0, max0)}→${pct(hp1, max1)}%`, `padli=${S.heroes.filter(x => x.down).length}/${S.heroes.length}`,
     `ostanek=${B.enemies.filter(e => e.hp > 0).map(e => pct(e.hp, e.maxHp) + '%').join(' ') || '-'}`, `umiki=${R.rescues || 0}`]);
-  return queueStat(win ? 'zmaga' : 'poraz', `${WORLD.regions[R.ri].name} · ${kind}`, meta.join(' · '));
+  return queueStat(win ? 'zmaga' : 'poraz', statWhere(battleKind()), meta.join(' · '));
 }
 // one row when a journey ends: the dragon beaten, or the last loss
 function statJourney(won, what = won ? 'pot-rešena' : 'pot-končana') {   // the PC demo's end: 'demo-konec'
   const R = S.run;
   if (!statsOn() || !R || R.statDone) return null;
   R.statDone = true;
-  if (!R.sid) R.sid = Math.random().toString(36).slice(2, 8);
   const meta = statBase().concat([`bitke=${R.battles}`, `besede=${R.words}`, `umiki=${R.rescues || 0}`, `trajanje=${R.t0 ? Math.round((Date.now() - R.t0) / 60000) + 'min' : '-'}`]);
   return queueStat(what, WORLD.regions[R.ri].name, meta.join(' · '));
 }
@@ -83,22 +132,34 @@ function flushStats() {
 }
 setTimeout(() => { if (statsOn() && STATS.some(r => !r.sent)) flushStats(); }, 3500);
 
-const STAT_TEXT = 'Po vsakem boju na poti gre razvijalcu ena vrstica: izid, pokrajina, nasprotniki, Znanje, tempo, naprava, različica igre in ozadja, trajanje, število besed in čas na besedo, ravni junakov, junaki in njihove veščine, izgubljeno zdravje. Nič osebnega in nobene besede, ki jih vpišeš.';
-// Nastavitve: the switch, what is sent, and how much is waiting
+const STAT_TEXT = 'Razvijalec dobi podatke o bojih, križankah, skrinjah in pasteh: pokrajino, nasprotnike, izid, čas, število in dolžino besed, uporabljeno pomoč, junake z ravnmi in veščinami, zdravje, Znanje, tempo, vrsto naprave ter različico igre in ozadja. Dodana je naključna oznaka igralca, po kateri vidi, katere igre so tvoje, in vzdevek, če ga vpišeš. Podatki se shranijo v njegovi Googlovi preglednici. Besed, ki jih sestaviš, igra pri tem ne pošilja, tudi za e-pošto te ne vpraša.';
+// the optional nickname, under the switch in Nastavitve and on Nova pot's card after a yes
+function nickField() {
+  const keep = e => { const v = setNick(e.target.value); if (e.type === 'change') e.target.value = v; };
+  return h('div', { class: 'stat-nick' },
+    h('label', { for: 'stat-nick' }, 'Vzdevek ', h('span', { class: 'muted' }, '(neobvezno)')),
+    h('input', { type: 'text', id: 'stat-nick', maxlength: 20, value: NICK, autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done', 'aria-describedby': 'stat-nick-h',
+      oninput: keep, onchange: keep, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } } }),
+    h('small', { id: 'stat-nick-h' }, 'Če te razvijalec pozna, bo vedel, da igraš ti. Ne vpisuj polnega imena ali e-pošte.'));
+}
+// Nastavitve: the switch, what is sent, the nickname, the id (to ask for one's rows to be deleted) and how much is waiting
 function statsSection() {
   const waiting = STATS.filter(r => !r.sent).length;
-  return h('section', {}, h('h2', {}, 'Pomoč pri uravnoteženju'),
+  const sec = h('section', { class: 'stats-set' }, h('h2', {}, 'Pomoč pri uravnoteženju'),
     h('label', { class: 'toggle' },
-      h('input', { type: 'checkbox', class: 'set-stats', checked: statsOn(), onchange: e => { setStats(e.target.checked); } }),
-      h('span', {}, 'Pošiljaj statistiko bojev', h('small', {}, STAT_TEXT))),
-    statsOn() && waiting ? h('p', { class: 'muted' }, `Čaka na pošiljanje: ${waiting}.`) : null);
+      h('input', { type: 'checkbox', class: 'set-stats', checked: statsOn(), onchange: e => { setStats(e.target.checked); const s = statsSection(); sec.replaceWith(s); s.querySelector('.set-stats').focus({ preventScroll: true }); } }),
+      h('span', {}, 'Pošiljaj statistiko igranja', h('small', {}, STAT_TEXT))),
+    statsOn() ? nickField() : null,
+    statsOn() ? h('p', { class: 'muted stat-id' }, 'Tvoja oznaka: ', h('b', {}, playerId()), '. Če želiš izbris poslanih podatkov, jo sporoči razvijalcu, preden pošiljanje izklopiš: z izklopom se izbriše.') : null,
+    statsOn() && waiting ? h('p', { class: 'muted stat-wait' }, `Čaka na pošiljanje: ${waiting}.`) : null);
+  return sec;
 }
 // Nova pot: asked once, until the player answers (either way the card goes and Nastavitve keeps the switch)
 function statsAsk() {
   if (STATS_OK !== null) return null;
   let card;
-  const answer = on => { setStats(on); sfx('sel', { vol: .5 }); card.replaceWith(h('p', { class: 'note stat-done', role: 'status' },
-    on ? 'Hvala! Statistiko bojev lahko kadar koli izklopiš v Nastavitvah.' : 'V redu, nič se ne pošilja. Premisliš si lahko v Nastavitvah.')); };
+  const answer = on => { setStats(on); sfx('sel', { vol: .5 }); card.replaceWith(h('div', { class: 'note stat-done' },
+    h('p', { role: 'status' }, on ? 'Hvala! Statistiko lahko kadar koli izklopiš v Nastavitvah.' : 'V redu, nič se ne pošilja. Premisliš si lahko v Nastavitvah.'), on ? nickField() : null)); };
   return card = h('section', { class: 'stat-ask', 'aria-labelledby': 'stat-ask-h' },
     h('h2', { id: 'stat-ask-h' }, 'Pomagaš uravnotežiti igro?'),
     h('p', {}, STAT_TEXT),

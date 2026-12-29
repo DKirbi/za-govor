@@ -36,6 +36,17 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.53.0 — 29 Dec 2026 · zaprta alfa · Play statistics that show who plays and where they stop
+
+Branch `feat/player-stats`. Game Director, 29 Dec 2026: a random player id and an optional nickname, in the same Sheet as the word meanings.
+
+- **Statistics (opt-in) now tell players apart:** a random id made when the player agrees, and an optional nickname (*Vzdevek*) on
+  *Nova pot* and in *Nastavitve*. No e-mail. Switching it off forgets both. Whoever said yes before is asked again, since the old text had no id.
+- **A row when a battle begins** (`začetek`), so an abandoned battle can be seen.
+- **Word times:** the median, the slowest word and the count and median by word length, beside the average.
+- **Crosswords, chests, rock slides and spikes** each send how they ended and how long they took.
+- The words played are still never sent. Same Google Form; the Sheet's tab *Statistika* splits the rows into columns.
+
 ## 0.52.0 — 28 Dec 2026 · zaprta alfa · An easier Malček, and an Učenjak that hits hard
 
 Branch `feat/easier-malcek-ucenjak`. Game Director, 27–28 Dec 2026. Numbers: `docs/progression-design.md` §4g.

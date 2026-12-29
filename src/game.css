@@ -1137,6 +1137,13 @@ body.mobile .lv-more { min-height: 44px; }
 .stat-ask .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-start; }
 .stat-ask .btn { min-height: 44px; }
 .stat-done { margin-top: 24px; }
+.stat-done p { margin: 0; }
+.stat-nick { display: grid; gap: 4px; justify-items: start; margin: 10px 0; }
+.stat-nick label { font-size: 15px; font-weight: 600; color: var(--ink); }
+.stat-nick input { width: min(100%, 280px); min-height: 44px; padding: 8px 12px; font: inherit; font-size: 16px; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 8px; }
+.stat-nick input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.stat-nick small { font-size: 13px; line-height: 1.4; color: var(--dim); }
+.stat-id b { font-family: ui-monospace, monospace; color: var(--ink); user-select: all; }
 .setup .toggle, .settings .toggle { align-items: flex-start; min-height: 44px; margin: 0; padding: 10px 0; color: var(--ink); }
 .setup .toggle input, .settings .toggle input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; }
 .setup .toggle > span, .settings .toggle > span { display: grid; gap: 2px; font-size: 15px; font-weight: 600; }

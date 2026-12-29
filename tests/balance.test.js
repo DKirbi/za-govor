@@ -190,7 +190,7 @@ run(async () => {
   check(kept.lvls.join() === '3,9' && kept.xp.join() === '429,6000' && kept.next === 4, 'a save from 0.51 keeps every hero\'s level, just short of the next one on the new curve', JSON.stringify(kept));
   await ev(page, () => { localStorage.removeItem('zg-save'); });
 
-  // ---- tester statistics (src/stats.js): off until the player agrees, one row per journey battle, none of the words
+  // ---- play statistics (src/stats.js): off until the player agrees, rows for battles, crosswords and events, none of the words
   await ev(page, () => { window.__posted = []; window.fetch = async (url, o) => { window.__posted.push({ url, body: String(o && o.body) }); return {}; }; });
   const before = await ev(page, () => { const Z = window.__ZG; Z.go('newrun'); return { ok: Z.STATS_OK, card: !!document.querySelector('.stat-ask'), btns: [...document.querySelectorAll('.stat-ask .btn')].map(b => b.textContent.trim()) }; });
   check(before.ok === null && before.card && before.btns.join() === 'Da, pošiljaj,Ne, hvala', 'Nova pot asks once whether to send battle statistics; nothing is sent until then', JSON.stringify(before));
@@ -200,29 +200,59 @@ run(async () => {
   check(quiet.row === null && quiet.queued === 0 && quiet.posted === 0, 'without a yes no battle is counted', JSON.stringify(quiet));
   const yes = await ev(page, () => { const Z = window.__ZG; Z.go('newrun'); document.querySelector('.stat-ask .btn.primary').click();
     return { ok: Z.STATS_OK, card: !!document.querySelector('.stat-ask'), thanks: (document.querySelector('.stat-done') || {}).textContent, stored: localStorage.getItem('zg-stats-ok') }; });
-  check(yes.ok === true && !yes.card && /Nastavitvah/.test(yes.thanks) && yes.stored === '1', '»Da, pošiljaj« turns it on and the card thanks the player (the switch stays in Nastavitve)', JSON.stringify(yes));
+  check(yes.ok === true && !yes.card && /Nastavitvah/.test(yes.thanks) && yes.stored === '2', '»Da, pošiljaj« turns it on and the card thanks the player (the switch stays in Nastavitve)', JSON.stringify(yes));
+  const nick = await ev(page, () => { const Z = window.__ZG, i = document.querySelector('.stat-done #stat-nick'); i.value = 'Živa · x=1 a@b.si'; i.dispatchEvent(new Event('change'));
+    return { shown: i.value, nick: Z.NICK, id: Z.PLAYER, stored: localStorage.getItem('zg-player') }; });
+  check(nick.nick === 'Živa x1 absi' && nick.shown === nick.nick && /^[a-z0-9]{8}$/.test(nick.id) && nick.stored === nick.id, 'a yes makes a random player id; the optional nickname keeps letters, digits, space, _ and - only', JSON.stringify(nick));
+  await shot('balance-04-stats-nick');
   await ev(page, () => { const Z = window.__ZG; Z.S.testMode = true; Z.S.mode = 'calm'; Z.newRun('krpan'); Z.joinHero('kurent'); Z.stopBattle(Z.S.run.stops.find(s => s.kind === 'battle')); Z.B.enemies.forEach(e => { e.charge = -99; }); });
   const word = await ev(page, () => { const Z = window.__ZG, B = Z.B, w = [...Z.allWords().keys()].find(x => x.length >= 4); Z.closeTut(); B.path = Z.findPath(w); B.typed = w; B.meshT = 12;
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); return w; });
   await sleep(600);
   await ev(page, () => { const Z = window.__ZG, B = Z.B; Z.S.heroes[1].hp = 3; B.enemies.forEach(e => { if (e.hp > 0) Z.damageEnemy(e, 999); }); });
-  await page.waitForFunction(() => window.__ZG.B.won === true && window.__posted.length, { timeout: 8000 }).catch(() => {});
+  await page.waitForFunction(() => window.__ZG.B.won === true && window.__posted.length > 1, { timeout: 8000 }).catch(() => {});
   const row = await ev(page, () => ({ posted: window.__posted.map(p => Object.fromEntries(new URLSearchParams(p.body))), left: window.__ZG.STATS.length }));
-  const r0 = row.posted[0] || {}, F = await ev(page, () => window.__ZG.REPORT_FORM.entry), meta = r0['entry.' + F.meta] || '';
-  check(row.posted.length === 1 && r0['entry.' + F.word] === 'zmaga' && r0['entry.' + F.note] === 'statistika' && /^Ptuj · battle$/.test(r0['entry.' + F.where]) && row.left === 0,
-    'a won battle sends one row (zmaga · Ptuj · battle, Opomba statistika); sent rows are not kept', JSON.stringify(row));
-  check(/pot=[a-z0-9]{3,} · znanje=\w+ · tempo=mirni · naprava=namizje · v=[\d.]+/.test(meta) && /raven=1\/1 · tocke=0\/0/.test(meta) && /junaki=krpan\(\d+\) kurent\(\d+\)/.test(meta)
+  const F = await ev(page, () => window.__ZG.REPORT_FORM.entry), s0 = row.posted[0] || {}, m0 = s0['entry.' + F.meta] || '', r0 = row.posted[1] || {}, meta = r0['entry.' + F.meta] || '';
+  const boj = m => (/boj=([a-z0-9]{6})/.exec(m) || [])[1];
+  check(s0['entry.' + F.word] === 'začetek' && s0['entry.' + F.where] === 'Ptuj · battle' && /sovrazniki=\S/.test(m0) && boj(m0) && boj(m0) === boj(meta), 'a battle sends začetek when it begins, with the same boj as its end (one without an end was abandoned)', m0);
+  check(row.posted.length === 2 && r0['entry.' + F.word] === 'zmaga' && r0['entry.' + F.note] === 'statistika' && /^Ptuj · battle$/.test(r0['entry.' + F.where]) && row.left === 0,
+    'its end sends one row (zmaga · Ptuj · battle, Opomba statistika); sent rows are not kept', JSON.stringify(row));
+  check(new RegExp(`^igralec=${nick.id} · vzdevek=Živa x1 absi · `).test(meta) && /pot=[a-z0-9]{3,} · znanje=\w+ · tempo=mirni · naprava=namizje · v=[\d.]+/.test(meta) && /raven=1\/1 · tocke=0\/0/.test(meta) && /junaki=krpan\(\d+\) kurent\(\d+\)/.test(meta)
     && /sovrazniki=\S/.test(meta) && /besede=1 · s\/besedo=1[2-4]\.\d/.test(meta) && /zdravje=100→\d+%/.test(meta) && /padli=0\/2/.test(meta), 'the row has Znanje, pace, device, version, party, enemies, words and seconds per word on the mesh', meta);
-  check(!meta.includes(word) && !Object.values(r0).some(v => String(v).includes(word)), 'none of the words played are sent', word);
+  check(new RegExp(`mediana=1[2-4]\\.\\ds · najpocasnejsa=1[2-4]\\.\\ds · dolzine=${word.length}:1 · mediane=${word.length}:1[2-4]`).test(meta), 'and the median, the slowest and the lengths of the words', meta);
+  check(!row.posted.some(p => Object.values(p).some(v => String(v).split(/[ ·=:]+/).includes(word))) && !Object.values(r0).some(v => String(v).includes(word)), 'none of the words played are sent', word);
+  // crosswords: one row each, with how it ended; the time does not count what came before it
+  const cross = await ev(page, () => { const Z = window.__ZG, out = []; Z.newRun('krpan'); Z.stopBattle(Z.S.run.stops.find(s => s.kind === 'battle')); Z.closeTut && Z.closeTut(); const B = Z.B;
+    window.fetch = async () => { throw new Error('offline'); };   // rows wait, so they can be read
+    B.time = 100; Z.openCrossword('finisher', 'perun'); B.time += 23; Z.cwComplete();
+    Z.openCrossword('ambush', 'zaseda'); B.time += 5; Z.cwFail(); Z.openCrossword('ambush', 'zaseda'); B.cw.timer = 0; B.cw.timerMax = 30; B.time += 30; Z.cwFail();
+    Z.openCrossword('finisher', 'perun'); B.time += 4; Z.statBattle(false); return Z.STATS.map(r => r.w + ' ' + r.meta); });
+  const cw = cross.filter(x => x.startsWith('križanka')), has4 = (i, re) => re.test(cw[i] || '');
+  check(cw.length === 4 && has4(0, /vrsta=zagovor · nacin=(kolo|klasika) · izid=rešena · cas=23s · resene=\d+\/\d+ · pomoc=0/) && has4(1, /vrsta=zaseda .*izid=preskočena · cas=5s/) && has4(2, /izid=čas · cas=30s · omejitev=30s/) && has4(3, /izid=konec-boja · cas=4s/),
+    'every crossword sends one row: solved, skipped, out of time or cut off by the end of the battle', JSON.stringify(cw));
+  const evs = await ev(page, () => { const Z = window.__ZG, stop = { stop: { kind: 'chest' } }, W = k => ({ node: stop, done: true, ...k });
+    return [W({ kind: 'chest', win: true, time: 28, timeMax: 40 }), W({ kind: 'chest', win: false, partial: { w: 'x' }, time: 10, timeMax: 40 }), W({ kind: 'chest', win: false, time: -0.1, timeMax: 40 }),
+      W({ kind: 'trap', time: 9, fall: 22, broken: 2, rocks: [1, 2, 3, 4], word: 'x', dmg: 8 }), W({ kind: 'trap', time: 23, fall: 22, broken: 0, rocks: [1, 2, 3, 4], word: '', dmg: 32 }),
+      W({ kind: 'darts', time: 15, timeMax: 35, stopped: 6, cols: [1, 2, 3, 4, 5, 6], dmg: 2 }), W({ kind: 'darts', time: 15, timeMax: 35, stopped: 0, cols: [1, 2, 3, 4, 5, 6], dmg: 18 }), W({ kind: 'chest', done: false, time: 1, timeMax: 40 })]
+      .map(E => { const r = Z.statEvent(E); return r && `${r.w} ${r.where.split(' · ')[1]} ${r.meta.split(' · ').filter(x => /^(izid|cas|omejitev|skoda)=/.test(x)).join(' ')}`; }); });
+  check(evs.join('|') === ['dogodek skrinja izid=rešen cas=12s omejitev=40s', 'dogodek skrinja izid=delno cas=30s omejitev=40s', 'dogodek skrinja izid=čas cas=40s omejitev=40s', 'dogodek plaz izid=delno cas=9s omejitev=22s skoda=8',
+    'dogodek plaz izid=čas cas=23s omejitev=22s skoda=32', 'dogodek konice izid=rešen cas=20s omejitev=35s skoda=2', 'dogodek konice izid=zgrešen cas=20s omejitev=35s skoda=18', ''].join('|'), 'chests, rock slides and spikes send how they ended and how long they took', JSON.stringify(evs));
+  const chest = await ev(page, () => { const Z = window.__ZG, n = Z.STATS.length; Z.go('chest', { stop: { kind: 'chest' } }); Z.S.ev.done = true; Z.S.ev.win = false; Z.S.ev.time = 0; Z.finishEvent(); return Z.STATS.slice(n).map(r => r.w); });
+  check(chest.join() === 'dogodek', 'leaving a finished chest sends its row', chest.join());
+  await ev(page, () => { window.__ZG.STATS.length = 0; window.fetch = async (url, o) => { window.__posted.push({ url, body: String(o && o.body) }); return {}; }; });
   const practice = await ev(page, () => { const Z = window.__ZG; window.__posted.length = 0; const run = Z.S.run; Z.S.run = null; Z.go('battle', Z.NODES.find(n => n.battle && !n.stop) || { battle: { enemies: ['skrat'], scale: 1, meterStart: 0 }, title: 'Vaja', sub: '' });
     Z.B.over = true; const r = Z.statBattle(true); Z.S.run = run; return r; });
   check(practice === null, 'practice battles from the menu are not counted', String(practice));
   const end = await ev(page, () => { const Z = window.__ZG; window.__posted.length = 0; Z.S.run.battles = 3; const r = Z.statJourney(false), again = Z.statJourney(false); return { r, again }; });
   check(end.r && end.r.w === 'pot-končana' && /bitke=3/.test(end.r.meta) && /trajanje=\d+min/.test(end.r.meta) && end.again === null, 'a journey that ends sends one row (pot-končana, battles, minutes)', JSON.stringify(end));
   const off = await ev(page, () => { const Z = window.__ZG; window.fetch = async () => { throw new Error('offline'); }; Z.S.run.statDone = false; Z.statJourney(true); const waiting = Z.STATS.length;
-    Z.go('settings'); const box = document.querySelector('.set-stats'), had = box.checked, note = (box.closest('section').querySelector('p.muted') || {}).textContent;   // the statistics section's own note (Križanke has a lead above it)
-    box.click(); return { waiting, had, note, now: Z.STATS_OK, queue: Z.STATS.length, stored: localStorage.getItem('zg-stats-ok') }; });
+    Z.go('settings'); const box = document.querySelector('.set-stats'), had = box.checked, note = (box.closest('section').querySelector('.stat-wait') || {}).textContent;   // the statistics section's own note (Križanke has a lead above it)
+    box.click(); return { waiting, had, note, now: Z.STATS_OK, queue: Z.STATS.length, stored: localStorage.getItem('zg-stats-ok'), id: Z.PLAYER, nick: Z.NICK, kept: localStorage.getItem('zg-player'), field: !!document.querySelector('#stat-nick') }; });
   check(off.waiting === 1 && off.had && /Čaka na pošiljanje: 1/.test(off.note) && off.now === false && off.queue === 0 && off.stored === '0', 'offline rows wait; switching it off in Nastavitve drops them', JSON.stringify(off));
+  check(!off.id && !off.nick && off.kept === null && !off.field, 'and forgets the player id and the nickname', JSON.stringify(off));
+  await ev(page, () => { localStorage.setItem('zg-stats-ok', '1'); }); await page.reload(); await page.waitForFunction(() => !!window.__ZG);
+  const again = await ev(page, () => { const Z = window.__ZG; Z.go('newrun'); return { ok: Z.STATS_OK, card: !!document.querySelector('.stat-ask') }; });
+  check(again.ok === null && again.card, 'a yes from before 0.53.0, which had no player id, is asked again', JSON.stringify(again));
   await ev(page, () => { localStorage.removeItem('zg-stats-ok'); });
 
   check(!errors.length, 'no page errors', errors.join(' | '));

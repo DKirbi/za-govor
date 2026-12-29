@@ -22,6 +22,11 @@ player taps Kaj pomeni? ──► Google Form ──► "Form Responses 1" (raw,
 
 Nothing reaches the game until the pull request is merged. A status in the Sheet only marks a row.
 
+**The tab *Statistika*** (29 Dec 2026) shows the play statistics that share the form (*Opomba* `statistika`, `src/stats.js`), one column per
+key of *Podatki*. One formula in A2 fills it from "Form Responses 1", so nothing is typed there; the workflow never touches it. A new key
+needs its name in the header row and the formula's range (`E1:AN1`) widened. To delete a player's rows, delete them in "Form Responses 1"
+by their `igralec`.
+
 ## One-time setup
 
 1. **A Google service account** (the workflow's own Google identity).

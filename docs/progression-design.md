@@ -285,7 +285,18 @@ Ptuj has **four battles, 1, 1, 2 and 2 enemies**, so the party is level 3 with s
 
 **Measured (D, 300 journeys each; the targets are the share of journeys won at a word pace):** Učenjak 54 % at a word every 8 s (target about half), Knjižni molj 42 % at 6 s (target 35–45 %), Malček 72 % at 10 s (target about 85 %). What still ends Malček journeys at 10–12 s is the solo battles at Ptuj (a lone Zeleni Jurij deals 2–3 a word) and the Lintvern; the Ptuj rule above came after these runs, so Malček should now do better than measured. The model leaves out potions, relics and gods' gifts, so real win rates on Učenjak and Knjižni molj should be higher.
 
-**Battle statistics for testers (opt-in, `src/stats.js`).** Off until the player agrees, once on *Nova pot* (a card under the options, not a dialog) and any time in *Nastavitve → Pomoč pri uravnoteženju*. Then one row per journey battle and one when a journey ends go to the word-report Google Form with *Opomba* `statistika`: win or loss, region and kind, the enemies (strong ones marked `*`), Znanje, pace, device, version, duration, words, seconds per word on the letter mesh (crosswords and pauses left out), the longest word's length, party level and unspent points, heroes with their skill ranks, health at the start and the end, the fallen, what was left of the enemies and the second chances used. None of the words typed are sent, and the only id is a random one per journey. Rows wait on the device while offline (at most 300); saying no drops them. **This is data collection: declare it in Google Play's Data safety form, Apple's privacy label and the privacy policy** (§11.9, `docs/platform-roadmap.md`).
+**Play statistics (opt-in, `src/stats.js`; players, crosswords and events since 0.53.0, CONFIRMED by the Game Director 29 Dec 2026).** Off until the player agrees, once on *Nova pot* (a card under the options, not a dialog) and any time in *Nastavitve → Pomoč pri uravnoteženju*. Rows go to the word-report Google Form with *Opomba* `statistika`; the Sheet's tab *Statistika* splits them into columns.
+
+| Beseda | When | What it adds |
+| --- | --- | --- |
+| every row | | `igralec` (random player id), `vzdevek` (optional nickname), `pot` (one journey), Znanje, pace, device, version, levels, unspent points, heroes with skill ranks, background variants |
+| začetek | a journey battle begins | `boj` (one battle), enemies (strong ones `*`), health. **A `boj` with no zmaga or poraz was abandoned** (or the game was closed) |
+| zmaga / poraz | it ends | duration, seconds on the mesh, words, average / median / slowest seconds per word, count and median by word length, crosswords solved, health, the fallen, what was left of the enemies, second chances used |
+| križanka | a crossword closes | kind, wheel or typed, `izid` (rešena, čas, preskočena, preklicana, prekinjena, konec-boja), seconds, words solved, letters revealed |
+| dogodek | a chest, rock slide or spikes is left | `izid` (rešen, delno, zgrešen, čas), seconds, limit, damage |
+| pot-rešena / pot-končana | the journey ends | battles, words, minutes |
+
+None of the words played are sent and no e-mail is asked for. The id is made on a yes and forgotten when the switch goes off; a yes from before 0.53.0 is asked again. Rows wait on the device while offline (at most 600); saying no drops them. **This is data collection, and the id and nickname make it data about a player: declare it in Google Play's Data safety form, Apple's privacy label and the privacy policy** (§11.9, `docs/platform-roadmap.md`).
 
 **Still open:** the review of monsters and gods; Lepa Vida's review (on `main` as a document, not in the game; Martin Krpan's is in the game since 18 Nov); the character specifications still hold the old Kurent and Kresnik numbers (§4a).
 
