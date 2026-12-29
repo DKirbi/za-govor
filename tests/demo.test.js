@@ -81,6 +81,8 @@ run(async () => {
     check(header === 'pokrajina 1 od 10', 'the header counts the whole road', header);
 
     // ---------------------------------------------------------------- the demo keeps its own storage
+    // (nothing is saved to the profile as a journey begins since 0.51.2, so the party finds an item first)
+    await ev(() => window.__ZG.giveItem(Object.keys(window.__ZG.ITEMS)[0]));
     const store = await ev(() => { const keys = Object.keys(localStorage); return { keys, plain: keys.filter(k => k.startsWith('zg-') && !k.startsWith('zg-demo-')), ach: localStorage.getItem('zg-dosezki') === window.localStorage.getItem('zg-dosezki') }; });
     check(store.keys.some(k => k === 'zg-demo-dosezki') && !store.plain.length, 'every key the demo writes is zg-demo-…, none is the full game’s zg-…', store.keys.join(' '));
 
@@ -170,6 +172,8 @@ run(async () => {
     check(header === 'pokrajina 1 od 10', 'the header counts the whole road', header);
 
     // ---------------------------------------------------------------- the demo keeps its own storage
+    // (nothing is saved to the profile as a journey begins since 0.51.2, so the party finds an item first)
+    await ev(() => window.__ZG.giveItem(Object.keys(window.__ZG.ITEMS)[0]));
     const store = await ev(() => { const keys = Object.keys(localStorage); return { keys, plain: keys.filter(k => k.startsWith('zg-') && !k.startsWith('zg-demo-')) }; });
     check(store.keys.some(k => k === 'zg-demo-dosezki') && !store.plain.length, 'every key the demo writes is zg-demo-…, none is the full game’s zg-…', store.keys.join(' '));
 
