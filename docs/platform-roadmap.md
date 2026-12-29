@@ -107,7 +107,9 @@ and TestFlight.
 Before any store: a privacy policy (required even with no data collection), age-rating
 questionnaires, and Sloleks' CC BY-SA attribution in the credits.
 The game collects data in two ways, both declared in the stores' privacy forms: word reports the
-player sends, and (from v0.13.0) opt-in battle statistics (`src/stats.js`, `docs/progression-design.md` §4b).
+player sends, and (from v0.13.0) opt-in play statistics (`src/stats.js`, `docs/progression-design.md` §4b).
+Since v0.54.0 the statistics carry a random player id and an optional nickname, so they are data about a player: the
+privacy policy must say so, how long rows are kept and how to have them deleted (by the id shown in *Nastavitve*).
 
 ## Sources
 - [Godot 4.7 release overview](https://app.cinevva.com/news/2026-06-19-godot-4-7-released)

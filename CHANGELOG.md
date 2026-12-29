@@ -36,6 +36,18 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.54.0 — 29 Dec 2026 · zaprta alfa · Play statistics that show who plays and where they stop
+
+Branch `feat/player-stats`. Game Director, 29 Dec 2026: a random player id and an optional nickname, in the same Sheet as the word meanings.
+
+- **Statistics (opt-in) now tell players apart:** a random id made when the player agrees, and an optional nickname (*Vzdevek*) on
+  *Nova pot* and in *Nastavitve*. No e-mail. Switching it off forgets both. Whoever said yes before is asked again, since the old text had no id.
+- **A row when a battle begins** (`začetek`), so an abandoned battle can be seen.
+- **The seconds of every single word,** with its length and whether something helped (a hint, a suggestion, a word laid in a row), on
+  every Znanje; also in crosswords, chests, rock slides and spikes. So long and short words can be compared, with and without help.
+- **Crosswords, chests, rock slides and spikes** each send how they ended and how long they took.
+- The words played are still never sent. Same Google Form; the Sheet's tab *Statistika* splits the rows into columns.
+
 ## 0.53.0 — 28 Dec 2026 · zaprta alfa · Bigger figures, scattered opponents, and chance may choose
 
 Branch `feat/bigger-figures`, on top of 0.52.3. Game Director, 28 Dec 2026, from an A/B test.

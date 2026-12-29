@@ -1096,6 +1096,13 @@ body.mobile .lv-more { min-height: calc(44px * var(--control)); }
 .stat-ask .row { display: flex; gap: var(--space-8); flex-wrap: wrap; justify-content: flex-start; }
 .stat-ask .btn { min-height: calc(44px * var(--control)); }
 .stat-done { margin-top: 24px; }
+.stat-done p { margin: 0; }
+.stat-nick { display: grid; gap: var(--space-4); justify-items: start; margin: 10px 0; }
+.stat-nick label { font-size: calc(15px * var(--text)); font-weight: var(--weight-600); color: var(--ink); }
+.stat-nick input { width: min(100%, 280px); min-height: calc(44px * var(--control)); padding: calc(8px * var(--density)) calc(12px * var(--density)); font: inherit; font-size: calc(16px * var(--text)); color: var(--ink); background: transparent; border: var(--line-thin) solid var(--line); border-radius: var(--radius-md); }
+.stat-nick input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.stat-nick small { font-size: calc(13px * var(--text)); line-height: 1.4; color: var(--dim); }
+.stat-id b { font-family: ui-monospace, monospace; color: var(--ink); user-select: all; }
 .setup .toggle, .settings .toggle { align-items: flex-start; min-height: calc(44px * var(--control)); margin: 0; padding: calc(10px * var(--density)) 0; color: var(--ink); }
 .setup .toggle input, .settings .toggle input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; }
 .setup .toggle > span, .settings .toggle > span { display: grid; gap: var(--space-2); font-size: calc(15px * var(--text)); font-weight: var(--weight-600); }
