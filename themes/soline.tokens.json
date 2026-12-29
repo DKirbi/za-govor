@@ -1,0 +1,631 @@
+{
+  "$description": "Soline: a theme on top of Svetli prikaz",
+  "$extensions": {
+    "si.zagovor.themer": {
+      "name": "Soline",
+      "base": "svetlo",
+      "target": "theme",
+      "k": {
+        "gh": 225,
+        "gt": 0.42,
+        "gl": 0.035,
+        "ah": 62,
+        "at": 0.95
+      },
+      "s": {
+        "heal-bg": "#2c7528",
+        "party-1": "#cc3b36",
+        "party-2": "#1e8100",
+        "party-3": "#2c6ecc",
+        "focus": "#b5690e",
+        "faint-phone": "#667175"
+      },
+      "r": {
+        "round": 1.8,
+        "density": 1.05
+      },
+      "g": {},
+      "f": {}
+    }
+  },
+  "color": {
+    "bg": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8549,
+          0.9137,
+          0.9373
+        ],
+        "alpha": 1,
+        "hex": "#dae9ef"
+      },
+      "$description": "Page background."
+    },
+    "bg2": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8,
+          0.8745,
+          0.902
+        ],
+        "alpha": 1,
+        "hex": "#ccdfe6"
+      },
+      "$description": "Recessed surface: notes, tags, unselected ticks, tutorial figures."
+    },
+    "panel": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9216,
+          0.9686,
+          0.9882
+        ],
+        "alpha": 1,
+        "hex": "#ebf7fc"
+      },
+      "$description": "Raised surface: panels, dialogs, choice cards, word bar."
+    },
+    "panel2": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8549,
+          0.9216,
+          0.949
+        ],
+        "alpha": 1,
+        "hex": "#daebf2"
+      },
+      "$description": "Default button fill, keyboard keys, letter boxes in the word bar."
+    },
+    "line": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6627,
+          0.749,
+          0.7843
+        ],
+        "alpha": 1,
+        "hex": "#a9bfc8"
+      },
+      "$description": "Hairline borders on panels, buttons and choices. Decorative, under 3:1 against the surfaces in both themes."
+    },
+    "dot-empty": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6471,
+          0.7294,
+          0.7647
+        ],
+        "alpha": 1,
+        "hex": "#a5bac3"
+      },
+      "$description": "Region dots not reached yet."
+    },
+    "ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0667,
+          0.1451,
+          0.1725
+        ],
+        "alpha": 1,
+        "hex": "#11252c"
+      },
+      "$description": "Body text and headings on bg, bg2, panel and panel2. Also the focus ring on choice cards and pill tabs."
+    },
+    "dim": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2275,
+          0.3294,
+          0.3686
+        ],
+        "alpha": 1,
+        "hex": "#3a545e"
+      },
+      "$description": "Secondary text on bg, bg2 and panel."
+    },
+    "faint": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2353,
+          0.3333,
+          0.3765
+        ],
+        "alpha": 1,
+        "hex": "#3c5560"
+      },
+      "$description": "Placeholders and unknown items. Fails 4.5:1 as text in Temni prikaz; keep it for non-essential marks."
+    },
+    "menu-sub": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4431,
+          0.2941,
+          0.1529
+        ],
+        "alpha": 1,
+        "hex": "#714b27"
+      },
+      "$description": "Second line of a main menu item."
+    },
+    "faint-phone": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4,
+          0.4431,
+          0.4588
+        ],
+        "alpha": 1,
+        "hex": "#667175"
+      },
+      "$description": "Faint text on a phone."
+    },
+    "dim-phone": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6275,
+          0.6941,
+          0.7216
+        ],
+        "alpha": 1,
+        "hex": "#a0b1b8"
+      },
+      "$description": "Secondary text on a phone in Temni prikaz."
+    },
+    "gold": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9255,
+          0.6118,
+          0.3137
+        ],
+        "alpha": 1,
+        "hex": "#ec9c50"
+      },
+      "$description": "The brand fill: primary buttons, selection borders, meters, most focus rings. Text on it is on-gold."
+    },
+    "gold-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4863,
+          0.2941,
+          0.0941
+        ],
+        "alpha": 1,
+        "hex": "#7c4b18"
+      },
+      "$description": "Gold as text: menu items, section labels, numbers. Never use gold for text in Svetli prikaz."
+    },
+    "focus": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7098,
+          0.4118,
+          0.0549
+        ],
+        "alpha": 1,
+        "hex": "#b5690e"
+      },
+      "$description": "Ring around the control you reached with the keyboard."
+    },
+    "track": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.702,
+          0.7843,
+          0.8196
+        ],
+        "alpha": 1,
+        "hex": "#b3c8d1"
+      },
+      "$description": "Empty part of a meter or timer."
+    },
+    "meter-shine": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          0.8353,
+          0.698
+        ],
+        "alpha": 1,
+        "hex": "#ffd5b2"
+      },
+      "$description": "Bright end of a full meter."
+    },
+    "tile": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#ffffff"
+      },
+      "$description": "Letter tile fill."
+    },
+    "tile-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0392,
+          0.1176,
+          0.1451
+        ],
+        "alpha": 1,
+        "hex": "#0a1e25"
+      },
+      "$description": "Letter on a tile."
+    },
+    "tile-line": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7098,
+          0.7922,
+          0.8275
+        ],
+        "alpha": 1,
+        "hex": "#b5cad3"
+      },
+      "$description": "Border of a neutral letter tile."
+    },
+    "tile-locked-a": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7373,
+          0.8078,
+          0.8392
+        ],
+        "alpha": 1,
+        "hex": "#bcced6"
+      },
+      "$description": "Locked tile, first stripe."
+    },
+    "tile-locked-b": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6784,
+          0.7569,
+          0.7882
+        ],
+        "alpha": 1,
+        "hex": "#adc1c9"
+      },
+      "$description": "Locked tile, second stripe."
+    },
+    "party-1": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8,
+          0.2314,
+          0.2118
+        ],
+        "alpha": 1,
+        "hex": "#cc3b36"
+      },
+      "$description": "Letters of the first hero in the party. Set in game.js as SLOT_C."
+    },
+    "party-2": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1176,
+          0.5059,
+          0
+        ],
+        "alpha": 1,
+        "hex": "#1e8100"
+      },
+      "$description": "Letters of the second hero. SLOT_C in game.js."
+    },
+    "party-3": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1725,
+          0.4314,
+          0.8
+        ],
+        "alpha": 1,
+        "hex": "#2c6ecc"
+      },
+      "$description": "Letters of the third hero. SLOT_C in game.js."
+    },
+    "key": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1686,
+          0.1961,
+          0.2078
+        ],
+        "alpha": 1,
+        "hex": "#2b3235"
+      },
+      "$description": "Keycap face: light on the dark screen, dark on the light one."
+    },
+    "key-side": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0745,
+          0.0902,
+          0.098
+        ],
+        "alpha": 1,
+        "hex": "#131719"
+      },
+      "$description": "Keycap edge."
+    },
+    "mark": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          0.8235,
+          0.6706
+        ],
+        "alpha": 1,
+        "hex": "#ffd2ab"
+      },
+      "$description": "Highlight behind the current clue."
+    },
+    "clue-tab": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          0.8627,
+          0.749
+        ],
+        "alpha": 1,
+        "hex": "#ffdcbf"
+      },
+      "$description": "Clue number tab."
+    },
+    "clue-tab-line": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7176,
+          0.4863,
+          0.2745
+        ],
+        "alpha": 1,
+        "hex": "#b77c46"
+      },
+      "$description": "Border of a clue number tab."
+    },
+    "cell-active": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          0.8667,
+          0.7529
+        ],
+        "alpha": 1,
+        "hex": "#ffddc0"
+      },
+      "$description": "Cells of the current word."
+    },
+    "crossword-keyword-bg": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          0.7529,
+          0.5333
+        ],
+        "alpha": 1,
+        "hex": "#ffc088"
+      },
+      "$description": "Crossword keyword, background."
+    },
+    "wheel-bg": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#ffffff"
+      },
+      "$description": "Wheel, background."
+    },
+    "wheel-bg-2": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8431,
+          0.9176,
+          0.949
+        ],
+        "alpha": 1,
+        "hex": "#d7eaf2"
+      },
+      "$description": "Wheel, background 2."
+    },
+    "wheel-line": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.549,
+          0.6784,
+          0.7333
+        ],
+        "alpha": 1,
+        "hex": "#8cadbb"
+      },
+      "$description": "Wheel, border."
+    },
+    "wheel-edge": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7882,
+          0.8667,
+          0.902
+        ],
+        "alpha": 1,
+        "hex": "#c9dde6"
+      },
+      "$description": "Wheel, edge or glow."
+    },
+    "wheel-shuffle-bg": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1608,
+          0.1765,
+          0.1843
+        ],
+        "alpha": 1,
+        "hex": "#292d2f"
+      },
+      "$description": "Wheel shuffle, background."
+    },
+    "boss-track": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6471,
+          0.7294,
+          0.7647
+        ],
+        "alpha": 1,
+        "hex": "#a5bac3"
+      },
+      "$description": "Empty part of the bars in the boss strip."
+    },
+    "heal-bg": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1725,
+          0.4588,
+          0.1569
+        ],
+        "alpha": 1,
+        "hex": "#2c7528"
+      },
+      "$description": "Heal, background."
+    },
+    "loader-bg": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8549,
+          0.9137,
+          0.9373
+        ],
+        "alpha": 1,
+        "hex": "#dae9ef"
+      },
+      "$description": "Loader zgl, background."
+    },
+    "loader-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2549,
+          0.3529,
+          0.3922
+        ],
+        "alpha": 1,
+        "hex": "#415a64"
+      },
+      "$description": "Loader zgl, text."
+    },
+    "loader-rule": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9804,
+          0.6706,
+          0.3843
+        ],
+        "alpha": 1,
+        "hex": "#faab62"
+      },
+      "$description": "Loader zgl rule, background."
+    }
+  },
+  "size": {
+    "round": {
+      "$type": "number",
+      "$value": 1.8
+    },
+    "density": {
+      "$type": "number",
+      "$value": 1.05
+    }
+  }
+}
