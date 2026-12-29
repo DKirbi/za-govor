@@ -1,0 +1,108 @@
+{
+  "$description": "New values for Svetli prikaz",
+  "$extensions": {
+    "si.zagovor.themer": {
+      "name": "Svetli prikaz",
+      "base": "svetlo",
+      "target": "look",
+      "k": {},
+      "s": {
+        "faint-phone": "#6b675e",
+        "party-1": "#c1302d",
+        "party-2": "#1b7900",
+        "party-3": "#2367c4",
+        "heal-ink": "#0e170b",
+        "focus": "#966b00"
+      },
+      "r": {},
+      "g": {},
+      "f": {}
+    }
+  },
+  "color": {
+    "faint-phone": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4196,
+          0.4039,
+          0.3686
+        ],
+        "alpha": 1,
+        "hex": "#6b675e"
+      },
+      "$description": "Faint text on a phone."
+    },
+    "focus": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5882,
+          0.4196,
+          0
+        ],
+        "alpha": 1,
+        "hex": "#966b00"
+      },
+      "$description": "Ring around the control you reached with the keyboard."
+    },
+    "party-1": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7569,
+          0.1882,
+          0.1765
+        ],
+        "alpha": 1,
+        "hex": "#c1302d"
+      },
+      "$description": "Letters of the first hero in the party. Set in game.js as SLOT_C."
+    },
+    "party-2": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1059,
+          0.4745,
+          0
+        ],
+        "alpha": 1,
+        "hex": "#1b7900"
+      },
+      "$description": "Letters of the second hero. SLOT_C in game.js."
+    },
+    "party-3": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1373,
+          0.4039,
+          0.7686
+        ],
+        "alpha": 1,
+        "hex": "#2367c4"
+      },
+      "$description": "Letters of the third hero. SLOT_C in game.js."
+    },
+    "heal-ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0549,
+          0.0902,
+          0.0431
+        ],
+        "alpha": 1,
+        "hex": "#0e170b"
+      },
+      "$description": "Heal, text."
+    }
+  }
+}
