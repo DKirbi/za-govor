@@ -258,11 +258,11 @@ function howtoSlides() {
     { id: 'mesh', short: 'Mreža', ...T('mesh'),
       time: 'Realni čas: nasprotniki napadajo sproti, zato so hitre besede vredne več kot popolne. Mirni način: nasprotniki počakajo na tvojo besedo.' },
     // every crossword opens on the wheel unless Nastavitve → Križanke says otherwise (src/wheel.js), so it comes first
-    { id: 'kolo', short: 'Kolo', title: 'Kolo črk', fig: wheel.fig,
+    { id: 'kolo', short: 'Kolo', title: 'Kolo črk',
       steps: [drag, hints, ['Pri zaklepanju je zlato obrobljena beseda geslo: ko jo najdeš, se rešiš takoj.'], extra],
       lead: 'Križanke rešuješ na kolesu črk. Odpre jih poln zagovor (mogočen udarec), nasprotnikovo zaklepanje (mreža črk je zaprta, dokler je ne rešiš) ali zaseda (udariš prvi). Vsaka najdena beseda je napad.',
       time: 'Pri zagovoru časa ni. Pri zaklepanju in zasedi kaže rdeča črta nad križanko, koliko časa ostane; v mirnem načinu časa ni.' },
-    { id: 'cross', short: 'Križanka', title: 'Klasična križanka', fig: cross.fig, steps: cross.steps,
+    { id: 'cross', short: 'Križanka', title: 'Klasična križanka', steps: cross.steps,
       lead: 'Namesto kolesa črk lahko v Nastavitvah (Križanke) izbereš klasično križanko z opisi besed ali oboje izmenično. Odpre jo poln zagovor, zaklepanje ali zaseda; vsaka pravilno rešena beseda je napad.',
       time: 'Pri zagovoru časa ni. Pri zaklepanju in zasedi kaže rdeča črta nad križanko, koliko časa ostane; v mirnem načinu časa ni.' },
     // a boss gathering strength before its event (src/bosses.js, Game Director 6 Dec 2026)
@@ -275,11 +275,13 @@ function howtoSlides() {
 // A carousel of slides: tabs to jump, ← → buttons (and keys), swipe on touch screens.
 function carousel(slides, label) {
   const n = slides.length, reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const shows = slides.map(s => showPlayer(showScenes(s.id === 'cross' ? 'finisher' : s.id)));   // src/tutor.js: only the slide in view plays
   let idx = clamp(S.howtoSlide || 0, 0, n - 1), track, count, live, prevB, nextB, tabs = [], els = [], settle = 0;
   const set = (i, scroll) => {
     idx = clamp(i, 0, n - 1); S.howtoSlide = idx;
     tabs.forEach((t, k) => t.setAttribute('aria-current', k === idx ? 'true' : 'false'));
     els.forEach((s, k) => { if (k === idx) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true'); });
+    shows.forEach((s, k) => k === idx ? s.start() : s.stop());
     count.textContent = `${idx + 1} / ${n}`; prevB.disabled = idx === 0;
     // the last slide: the button on the right takes you back to the menu instead of going dark
     const end = idx === n - 1; nextB.classList.toggle('primary', end); nextB.disabled = false;
@@ -299,12 +301,7 @@ function carousel(slides, label) {
     h('div', { class: 'car-track', ref: el => track = el, onscroll: onScroll }, slides.map((s, k) =>
       h('article', { class: 'car-slide', 'aria-roledescription': 'prosojnica', 'aria-label': `${k + 1} od ${n}: ${s.title}`, ref: el => els.push(el) },
         h('h3', {}, s.title),
-        h('p', { class: 'tut-lead' }, s.lead),
-        h('div', { class: 'tut-body' },
-          h('figure', { class: 'tut-fig' }, h('div', { class: 'tut-cap' }, s.cap || 'Primer rešene uganke'), s.fig),
-          h('div', {},
-            h('ol', { class: 'tut-steps' }, s.steps.filter(Boolean).map(st => h('li', {}, h('span', {}, st)))),
-            h('p', { class: 'tut-time info' }, s.time)))))),
+        shows[k].el, tutRules(s, () => fit())))),
     h('div', { class: 'car-nav' },
       h('button', { class: 'btn car-btn', ref: el => prevB = el, onclick: () => go2(idx - 1) }, h('span', { 'aria-hidden': 'true' }, '← '), 'Prejšnja'),
       h('span', { class: 'car-count', ref: el => count = el, 'aria-hidden': 'true' }),

@@ -132,7 +132,8 @@ run(async () => {
     return { title: C && C.D.title, key: (C.D.entries.find(x => x.main) || {}).answer, hurt: Z.HEROES.every((_, k) => Z.S.heroes[k].hp < hp[k]) }; });
   check(g.bars === 2 && g.hp === g.mid && g.gather && gE.title === 'Nevihta · 1/2' && gE.key === 'STRELA' && gE.hurt, 'Perun\'s challenge: two bars, he gathers at the mark, his first event is Nevihta with STRELA, and his chain of lightning strikes every 15 s', JSON.stringify({ g, gE }));
   // the duel's intro: told once, before the duel (Kako se igra: naboj)
-  const intro = await ev(() => { const Z = window.__ZG; Z.resetTuts(); Z.S.tutOn = true; Z.TUT_SEEN.add('mesh'); Z.newRun('krpan'); Z.setParty(['krpan', 'kresnik', 'matjaz']); Z.S.mode = 'real'; Z.challengeBattle('perun', {});
+  const intro = await ev(async () => { const Z = window.__ZG; Z.resetTuts(); Z.S.tutOn = true; Z.TUT_SEEN.add('mesh'); Z.newRun('krpan'); Z.setParty(['krpan', 'kresnik', 'matjaz']); Z.S.mode = 'real'; Z.challengeBattle('perun', {});
+    await new Promise(r => setTimeout(r, 1600));   // the scene gathers (src/tutor.js)
     const d = document.querySelector('.overlay.tut'); const out = { open: !!d, title: d && d.querySelector('h2').textContent, ring: !!(d && d.querySelector('.tut-gather .gring')), text: d && d.textContent };
     Z.closeTut(); Z.S.tutOn = false; return out; });
   check(intro.open && intro.title === 'Gromovnik Perun zbira moč' && intro.ring && /30 sekund/.test(intro.text) && /napad prekineš in križanke ni/.test(intro.text),

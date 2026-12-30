@@ -36,6 +36,22 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.56.0 — 30 Dec 2026 · zaprta alfa · Kako se igra is shown, not told
+
+Branch `feat/animated-tutorial` (0.55.0 is #104). Game Director, 30 Dec 2026: "Instead of showing a wall of text and images hidden
+behind a scroll, we should actually show an animation of how the puzzles are actually being solved."
+
+- **Every intro is a short animation** of the puzzle being solved with the game's own letters, wheel, chest and heroes. One short
+  line stands under it and nothing scrolls.
+- **Each way to play has its own slide:** dragging and pressing with a finger on a phone; dragging and clicking with a cursor, and
+  the keyboard, on a computer. More slides show the heroes' colours, the zagovor, hints, the geslo, the time running out, and a
+  boss gathering strength.
+- **Before a puzzle the slides follow one another** until the player picks one (tabs, ← →, a swipe). A pause button holds the
+  picture, and *Začni* works at any moment. With reduced motion each slide is a still picture with the letters numbered.
+- **The full rules** are behind *Podrobna pravila*, in *Kako igrati* and in *Kako se igra* opened from *Premor*.
+- On a short phone, and over a typed crossword on a phone, the intro takes the whole screen, so *Začni* is always in reach.
+- Fixed with it: the old picture of the letter mesh ran out of its frame and its line missed the letters.
+
 ## 0.54.0 — 29 Dec 2026 · zaprta alfa · Play statistics that show who plays and where they stop
 
 Branch `feat/player-stats`. Game Director, 29 Dec 2026: a random player id and an optional nickname, in the same Sheet as the word meanings.

@@ -97,76 +97,8 @@ function resetTuts() { TUT_SEEN.clear(); saveTutSeen(); }
 const curTutKind = () => S.screen === 'battle' ? (B && B.cw ? (B.cw.D.style === 'wheel' ? wheelTutKind(B.cw.kind) : B.cw.kind) : 'mesh') : S.screen;
 const K = t => keycap(t);
 
-// Figures are built from the real game pieces (tiles, cells, rocks, the chest sprite) in a solved state.
-function figMesh() {
-  const L = 'kvoreadlsitm', path = [1, 2, 6, 5], size = 40, gap = 5, own = ROSTER.krpan;
-  const pts = path.map(i => `${(i % 4) * (size + gap) + size / 2},${Math.floor(i / 4) * (size + gap) + size / 2}`).join(' ');
-  const svg = svgEl('svg', { class: 'pathsvg' });
-  svg.append(svgEl('polyline', { points: pts, fill: 'none', stroke: 'var(--path-valid)', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.6 }));
-  return [
-    h('div', { class: 'meshwrap' },
-      h('div', { class: 'mesh' }, [...L].map((ch, i) => h('div', { class: 'tile' + (path.includes(i) ? ' sel valid' : '') + (i === 6 || i === 8 ? ' own' : ''), style: { '--c': ownC(0) } },
-        i === 6 || i === 8 ? h('span', { class: 'ini' }, own.ini || own.name[0]) : null, ch))), svg),
-    h('div', { class: 'tut-res ok' }, h('b', {}, 'VODA'), ' — štiri sosednje črke, prava beseda. Črka D je obarvana, zato napade ', own.name, '.')];
-}
-function figCross() {
-  // KRUH across is solved (green); MUHA down is half typed (black). One number per word, in reading order, on a tab
-  // beside the word (Game Director, 6 Dec 2026): MUHA 1, KRUH 2
-  const rows = ['..m..', 'kruh.', '..h..', '..?..'], cls = { '1,0': 'ok', '1,1': 'ok', '1,2': 'ok', '1,3': 'ok', '0,2': 'typed inent', '2,2': 'typed inent', '3,2': 'cur inent' };
-  const cells = [];
-  rows.forEach((row, r) => [...row].forEach((ch, c) => cells.push(ch === '.' ? h('div', { class: 'cell void' })
-    : h('div', { class: 'cell ' + (cls[r + ',' + c] || '') }, h('b', {}, ch === '?' ? '' : ch)))));
-  const tab = (n, dir, r, c, st) => h('i', { class: `cwtab ${dir === 'A' ? 'a' : 'd'} ${st}`, style: { '--r': r, '--c': c } }, String(n), h('s', {}, dir === 'A' ? '▸' : '▾'));
-  return [
-    h('div', { class: 'cwgrid tabbed', style: { 'grid-template-columns': 'repeat(5, var(--cell))' } }, cells, tab(1, 'D', 0, 2, 'on'), tab(2, 'A', 1, 0, 'ok')),
-    h('div', { class: 'curclue' }, h('b', { class: 'num' }, '1'), 'Brenči in nadleguje (4)'),
-    h('div', { class: 'tut-key' },
-      h('i', { style: { background: 'var(--good)' } }), h('span', {}, 'prava beseda: napad se sproži'),
-      h('i', { style: { background: 'var(--cell-typed)', border: '1px solid var(--line)' } }), h('span', {}, 'vpisano, a še ni prav: nič se ne zgodi'))];
-}
-function figWheel() {
-  // VESEL is found (green), LEV is being dragged on the wheel
-  const rows = ['vesel', '..?..', '..v..'], cls = { '0,0': 'ok', '0,1': 'ok', '0,2': 'ok', '0,3': 'ok', '0,4': 'ok', '2,2': 'given' };
-  const cells = [];
-  rows.forEach((row, r) => [...row].forEach((ch, c) => cells.push(ch === '.' ? h('div', { class: 'cell void' }) : h('div', { class: 'cell ' + (cls[r + ',' + c] || '') }, h('b', {}, ch === '?' ? '' : ch)))));
-  const L = 'evsle', n = L.length, pos = [...L].map((_, i) => { const a = 2 * Math.PI * i / n - Math.PI / 2; return [50 + 36 * Math.cos(a), 50 + 36 * Math.sin(a)]; });
-  const sel = [3, 0, 1];   // L, E, V
-  const line = svgEl('polyline', { points: sel.map(i => pos[i].join(',')).join(' '), fill: 'none', stroke: 'var(--gold)', 'stroke-width': 4.5, 'stroke-linecap': 'round', opacity: .75 });
-  const svg = svgEl('svg', { class: 'wlines', viewBox: '0 0 100 100', preserveAspectRatio: 'none' }); svg.append(line);
-  return [
-    h('div', { class: 'cwgrid wgrid', style: { 'grid-template-columns': 'repeat(5, var(--cell))' } }, cells),
-    h('div', { class: 'wword' }, 'LEV'),
-    h('div', { class: 'wheel mini' }, svg, [...L].map((ch, i) => h('span', { class: 'wl' + (sel.includes(i) ? ' on' : ''), style: { left: pos[i][0] + '%', top: pos[i][1] + '%' } }, UP(ch)))),
-    h('div', { class: 'tut-key' }, h('i', { style: { background: 'var(--good)' } }), h('span', {}, 'najdena beseda: napad se sproži'))];
-}
-function figChest() {
-  const tiles = w => h('div', { class: 'letters' }, [...w].map(ch => h('div', { class: 'tile' }, ch)));
-  const guess = (w, n, cls) => h('div', { class: 'guess ' + cls }, Array.from({ length: n }, (_, k) => h('span', { class: 'lt' }, w[k] || '')));
-  return [
-    tiles('lokab'), h('div', { class: 'tut-arrow' }, 'Namig: plava po nebu'),
-    h('div', { class: 'tut-row' }, objEl('skrinja', 1), h('div', {}, guess('oblak', 5, 'ok'), h('div', { class: 'tut-res ok' }, h('b', {}, 'OBLAK'), ' — vse črke: skrinja se odpre.'))),
-    h('div', { class: 'tut-sep' }),
-    h('div', { class: 'tut-row' }, objEl('skrinja', 0), h('div', {}, guess('bok', 5, 'part'), h('div', { class: 'tut-res part' }, h('b', {}, 'BOK'), ' — prava, a krajša beseda: le del nagrade.')))];
-}
-function figTrap() {
-  const rocks = (word, all) => h('div', { class: 'tut-rocks' }, [...all].map(ch => h('div', { class: 'rock ' + (word.includes(ch) ? 't-ok' : 't-miss'), style: { 'background-image': `url(${ART.skala})` } }, ch)));
-  return [
-    rocks('kruh', 'kruh'), h('div', { class: 'tut-typed' }, 'kruh'),
-    h('div', { class: 'tut-res ok' }, h('b', {}, 'KRUH'), ' vsebuje vse štiri črke: ves plaz se razbije.'),
-    h('div', { class: 'tut-sep' }),
-    rocks('ura', 'kruh'), h('div', { class: 'tut-typed' }, 'ura'),
-    h('div', { class: 'tut-res part' }, h('b', {}, 'URA'), ' razbije U in R. Skali K in H te oplazita.')];
-}
-function figDarts() {
-  const wall = (cols, sel) => h('div', { class: 'dartcols' }, cols.map((col, c) => h('div', { class: 'dartcol' }, [...col].map((ch, r) => h('div', { class: 'tile' + (sel[c] === r ? ' sel' : '') }, ch)))));
-  const cols = ['kso', 'ermu', 'eauo', 'spjk', 'aten', 'rvlm'].map(x => x.slice(0, 2));   // two rows are enough to show it: the picture stays short
-  return [
-    wall(cols, [0, 1, 1, 0, 0, 0]),
-    h('div', { class: 'tut-res part' }, h('b', {}, 'KRASAR'), ' ni beseda: vseh šest konic se sproži v družino.'),
-    h('div', { class: 'tut-sep' }),
-    wall(cols, [0, 1, 1, 0]),
-    h('div', { class: 'tut-res part' }, h('b', {}, 'KRAS'), ' — prava beseda iz prvih štirih rež: štiri reže zapre, dve konici zadeneta družino.')];
-}
+// What each puzzle asks for, in words: the full rules behind "Podrobna pravila" (Kako igrati, and Kako se igra opened from
+// Premor). The first meeting shows only the scenes of src/tutor.js.
 function tutCross(kind) {
   const real = S.mode === 'real', C = B && B.cw, geslo = !!(C && C.D && C.D.style === 'geslo'), secs = C && C.timerMax !== Infinity ? Math.round(C.timerMax) : 0;
   const lead = { finisher: 'Zagovor je poln. Vsaka pravilno rešena beseda je napad, cela križanka pa še mogočnejši udarec.',
@@ -179,7 +111,7 @@ function tutCross(kind) {
     : !secs ? 'V mirnem načinu časa ni.'
     : kind === 'lock' ? `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, nasprotnik udari z vso močjo.`
     : `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, te opazijo in bitka se nadaljuje v mreži črk.`;
-  return { title: { finisher: 'Zagovor: križanka', lock: 'Zaklepanje: križanka', ambush: 'Zaseda: križanka', boss: 'Preizkušnja: križanka' }[kind], lead, fig: figCross(), calm: kind === 'finisher' || !secs, time,
+  return { title: { finisher: 'Zagovor: križanka', lock: 'Zaklepanje: križanka', ambush: 'Zaseda: križanka', boss: 'Preizkušnja: križanka' }[kind], lead, calm: kind === 'finisher' || !secs, time,
     steps: [
       S.mobile ? ['Rumeno polje kaže opis označene besede. Odgovor vpiši s tipkovnico pod križanko. Številka ob besedi v križanki je številka njenega opisa.'] : ['Rumeno polje kaže opis označene besede. Vpiši odgovor. Številka ob besedi v križanki je številka njenega opisa.'],
       ['Prava beseda pozeleni in takoj sproži napad. Črne črke pomenijo, da beseda še ni prava.'],
@@ -199,33 +131,19 @@ function tutWheel(kind) {
     : !secs ? (C ? 'V mirnem načinu časa ni.' : 'V realnem času kaže rdeča črta nad križanko, koliko časa ostane; v mirnem načinu časa ni.')
     : kind === 'lock' ? `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, nasprotnik udari z vso močjo.`
     : `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, te opazijo in bitka se nadaljuje v mreži črk.`;
-  return { title: { finisher: 'Zagovor: kolo črk', lock: 'Zaklepanje: kolo črk', ambush: 'Zaseda: kolo črk' }[kind], lead, fig: figWheel(), calm: kind === 'finisher' || !secs, time,
+  return { title: { finisher: 'Zagovor: kolo črk', lock: 'Zaklepanje: kolo črk', ambush: 'Zaseda: kolo črk' }[kind], lead, calm: kind === 'finisher' || !secs, time,
     steps: [
       S.mobile ? ['Vleci s prstom po črkah na kolesu in ga dvigni, ko je beseda cela. Črke lahko tudi pritiskaš eno za drugo in besedo pošlješ s Pošlji ali še enkrat zadnjo črko; ponoven pritisk na prvo črko počisti besedo.'] : ['Vleci z miško po črkah na kolesu, klikaj jih ali tipkaj; ', K('Enter'), ', Pošlji ali ponoven klik na zadnjo črko pošlje besedo. Ponoven klik na prvo črko jo počisti.'],
       ['Ob vsaki besedi v križanki je številka njenega opisa na levi. Dolžino kaže križanka, nekaj črk je lahko že vpisanih. Beseda iz križanke pozeleni in takoj sproži napad.'],
       kind === 'lock' && key ? ['Zlato obrobljena beseda je geslo: ko jo najdeš, se rešiš takoj. Čim manj njenih črk je bilo vidnih, tem močnejši je protinapad.'] : null,
       ['Prava beseda, ki je ni v križanki, je dodatna beseda: šibek udarec. ⟳ v sredini kolesa premeša črke.' + (LV().reveals ? ' Gumb »Razkrij črko« pokaže eno črko.' : '')]] };
 }
-// a boss gathering strength (src/bosses.js, Game Director 6 Dec 2026): told once, before the duel; in the fight only the
+// a boss gathering strength (src/bosses.js, Game Director 6 Dec 2026): shown once, before the duel; in the fight only the
 // ring and the pulse show it. Kako igrati shows it with Perun.
-function figGather(e) {
-  const art = e ? foeArt(e) : 'perun', C = 2 * Math.PI * 15;
-  const svg = svgEl('svg', { viewBox: '0 0 40 40', 'aria-hidden': 'true' });
-  svg.append(svgEl('circle', { class: 'bk', cx: 20, cy: 20, r: 19 }), svgEl('circle', { class: 'tr', cx: 20, cy: 20, r: 15 }),
-    svgEl('circle', { class: 'pg', cx: 20, cy: 20, r: 15, 'stroke-dasharray': C.toFixed(2), 'stroke-dashoffset': (C * 0.4).toFixed(2) }));
-  const bar = h('div', { class: 'hpbar bossbar', style: { '--n': 2 } },
-    h('span', { class: 'seg' }, h('i', { style: { width: '100%' } }), h('b', { class: 'evmark' })),
-    h('span', { class: 'seg open' }, h('i', { style: { width: '50%' } }), h('b', { class: 'evmark live' })));
-  return [h('div', { class: 'tut-gather' },
-    h('div', { class: 'tg-stage' }, h('span', { class: 'gring' }, svg, h('b', {}, Math.max(1, Math.round(gatherMax() * 0.6)))),
-      h('i', { class: 'tg-sp', style: { 'background-image': `url(${SPRITES[art] || SPRITES.perun})` } })),
-    bar,
-    h('div', { class: 'tut-res part' }, h('b', {}, 'zlata oznaka'), ' — tu začne zbirati moč; črtasti del vrstice mu lahko vzameš'))];
-}
 function tutGather() {
   const e = B && B.enemies ? B.enemies.find(x => x.bars > 1) : null, real = S.mode === 'real', n = gatherMax();
   const ev = e ? evName(e) : 'Nevihta';
-  return { title: e ? `${e.name} zbira moč` : 'Zbiranje moči', cap: 'Ko zažari zlati krog', lead: `Pred napadom ${ev} mora nasprotnik zbrati moč. Takrat ne napada.`, fig: figGather(e), calm: !real,
+  return { title: e ? `${e.name} zbira moč` : 'Zbiranje moči', lead: `Pred napadom ${ev} mora nasprotnik zbrati moč. Takrat ne napada.`, calm: !real,
     time: real ? `Krog se polni ${n} sekund (${LV().name}).` : `V mirnem načinu krog šteje besede: ${n} ${wordsWord(n)}.`,
     steps: [
       ['Zlata oznaka na vrstici zdravja pokaže, kje začne zbirati moč.'],
@@ -236,7 +154,7 @@ function tutGather() {
 // seconds of the running event, when there is one (Kako igrati shows the same intros without an event)
 const evSecs = k => S.ev && S.ev[k] ? ` (${Math.round(S.ev[k])} s)` : '';
 const TUT = {
-  mesh: () => ({ title: 'Mreža črk', lead: 'Iz sosednjih črk sestavi slovensko besedo. Vsaka beseda je napad na nasprotnika.', fig: figMesh(), calm: S.mode !== 'real',
+  mesh: () => ({ title: 'Mreža črk', lead: 'Iz sosednjih črk sestavi slovensko besedo. Vsaka beseda je napad na nasprotnika.', calm: S.mode !== 'real',
     time: S.mode === 'real' ? 'Nasprotniki napadajo sproti. Ko nasprotnik zažari, sledi udarec, zato so hitre besede vredne več kot popolne.' : 'V mirnem načinu nasprotniki počakajo na tvojo besedo.',
     steps: [
       S.mobile ? ['Vleci s prstom po sosednjih črkah, tudi poševno, ali pa jih pritiskaj eno za drugo.'] : ['Tipkaj besedo; pot po sosednjih črkah se poišče sama. Lahko tudi vlečeš z miško ali klikaš črke eno za drugo; ponoven klik na zadnjo črko pošlje besedo, na prvo pa jo počisti.'],
@@ -247,25 +165,29 @@ const TUT = {
   finisher: () => tutCross('finisher'), lock: () => tutCross('lock'), ambush: () => tutCross('ambush'), boss: () => tutCross('boss'),
   naboj: tutGather,
   kolo: () => tutWheel('finisher'), 'kolo-lock': () => tutWheel('lock'), 'kolo-ambush': () => tutWheel('ambush'),
-  chest: () => ({ title: 'Zaklenjena skrinja', lead: 'Iz premešanih črk sestavi skrito besedo. Namig pove, kaj iščeš.', fig: figChest(),
+  chest: () => ({ title: 'Zaklenjena skrinja', lead: 'Iz premešanih črk sestavi skrito besedo. Namig pove, kaj iščeš.',
     time: `Rdeča črta je čas${evSecs('timeMax')}. Ko poteče, skrinja ostane zaklenjena.`,
     steps: [
       S.mobile ? ['Pritiskaj črke v pravem vrstnem redu. Če se zmotiš, ⌫ ob besedi briše zadnjo črko; pritisk na že izbrano črko jo odstrani skupaj s črkami za njo, prva počisti besedo.'] : ['Tipkaj črke ali klikaj nanje. Če se zmotiš, ⌫ ali Backspace briše zadnjo črko, Del počisti besedo; klik na že izbrano črko jo odstrani skupaj s črkami za njo.'],
       S.mobile ? ['Pritisni Pošlji. Prva prava beseda zaključi dogodek.'] : [K('Enter'), ' odda besedo. Prva prava beseda zaključi dogodek.'],
       ['Beseda iz vseh črk odpre skrinjo in prinese celo nagrado. Krajša prava beseda prinese le del.']] }),
-  darts: () => ({ title: 'Past s konicami', lead: 'Zid z režami. Iz vsake reže vzemi eno črko, od leve proti desni.', fig: figDarts(),
+  darts: () => ({ title: 'Past s konicami', lead: 'Zid z režami. Iz vsake reže vzemi eno črko, od leve proti desni.',
     time: `Rdeča črta je čas${evSecs('timeMax')}. Ko poteče, se vse konice sprožijo nate.`,
     steps: [
       S.mobile ? ['Pritisni eno črko v prvi reži, nato v drugi in tako naprej.'] : ['Tipkaj črke ali klikaj nanje: najprej prva reža, nato druga in tako naprej.'],
       ['Besedo lahko pošlješ, še preden prideš do zadnje reže. Vsaka črka prave besede zapre eno režo.'],
       ['Konice iz odprtih rež zadenejo junake. Beseda iz vseh rež jih ustavi skoraj vse, ena te le oplazi; beseda, ki ne obstaja, ne zapre nobene.']] }),
-  trap: () => ({ title: 'Plaz kamenja', lead: 'S pobočja padajo skale. Vsaka nosi črko in ena sama beseda jih lahko razbije.', fig: figTrap(),
+  trap: () => ({ title: 'Plaz kamenja', lead: 'S pobočja padajo skale. Vsaka nosi črko in ena sama beseda jih lahko razbije.',
     time: `Skale padajo ${S.ev ? Math.round(S.ev.fall) + ' s' : 'nekaj sekund'}. Šteje prva prava beseda; če ne pošlješ nobene, skale udarijo s polno močjo.`,
     steps: [
       ['Poglej črke na skalah.'],
       [S.mobile ? 'Vpiši eno besedo s tipkami spodaj in pritisni Pošlji.' : 'Vpiši eno besedo in jo pošlji.', ' Vsebuje naj čim več teh črk; v besedi so lahko kjerkoli.'],
       ['Skale s črkami iz besede se razbijejo. Ostale te oplazijo.']] }),
 };
+const tutRules = (T, ontoggle) => h('details', { class: 'tut-rules', ontoggle }, h('summary', {}, 'Podrobna pravila'),
+  h('p', { class: 'tut-lead' }, T.lead),
+  h('ol', { class: 'tut-steps' }, T.steps.filter(Boolean).map(s => h('li', {}, h('span', {}, s)))),
+  h('p', { class: 'tut-time info' }, T.time));
 function showTut(kind, force) {
   if (G.tut || !TUT[kind]) return false;
   if (!force && (!S.tutOn || TUT_SEEN.has(kind))) return false;
@@ -275,32 +197,31 @@ function showTut(kind, force) {
   // A screen with the skeleton (battle, road) opens the intro in its deck, over the puzzle it explains, and the scene
   // stays in view above it (Game Director, 8 Dec 2026). Asked from the pause window, that window steps aside until Nazaj.
   // The chest, the rock slide and the darts have no scene yet: their intro is still a window over the whole screen.
-  const deck = SCR && SCR.querySelector('.split > .deck');
+  let deck = SCR && SCR.querySelector('.split > .deck');
+  // On a short phone, or where the deck runs below its edge (a typed crossword), the scenes would have no room there:
+  // the intro then takes the whole screen, like the chest's.
+  if (deck && S.mobile) { const r = deck.getBoundingClientRect(), room = window.innerHeight - r.top - window.scrollY; if (room < 440 || r.height > room + 4) deck = null; }
   let first;
+  const C = B && B.cw, timed = !!(C && C.timerMax !== Infinity), boss = kind === 'naboj' && B ? B.enemies.find(x => x.bars > 1) : null;
+  const show = showPlayer(showScenes(kind, { timed, e: boss }), { film: true });
   const el = h('div', { class: 'overlay tut' + (deck ? ' indeck' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Kako se igra: ' + T.title }, h('div', { class: 'dialog tutdlg' },
-    h('div', { class: 'tut-scroll' },   // in a deck only this part scrolls, Začni stays at the foot
-      h('div', { class: 'tut-k' }, 'Kako se igra', h('span', { class: 'stop' }, 'čas stoji')),
-      h('h2', {}, T.title),
-      h('p', { class: 'tut-lead' }, T.lead),
-      h('div', { class: 'tut-body' },
-        h('figure', { class: 'tut-fig' }, h('div', { class: 'tut-cap' }, T.cap || 'Primer rešene uganke'), T.fig),
-        h('div', {},
-          h('ol', { class: 'tut-steps' }, T.steps.filter(Boolean).map(s => h('li', {}, h('span', {}, s)))),
-          h('p', { class: 'tut-time' + (T.calm ? ' calm' : '') }, T.time)))),
+    h('div', { class: 'tut-scroll' },
+      h('div', { class: 'tut-head' }, h('h2', {}, T.title), h('span', { class: 'stop' }, 'čas stoji')),
+      show.el,
+      fromPause ? tutRules(T) : null),   // asked for from Premor: the full rules are one press away
     h('div', { class: 'tut-foot' },
-      h('span', { class: 'muted' }, fromPause ? 'Čas stoji tudi v premoru.' : 'Čas steče šele, ko začneš. Razlaga je vedno na voljo v premoru.'),
       h('button', { class: 'btn primary', ref: b => first = b, onclick: closeTut }, fromPause ? 'Nazaj ' : 'Začni ', K('Enter')))));
   (deck || document.body).append(el);
   if (deck) deck.classList.add('tutting');
   if (deck && fromPause && G.pauseEl) G.pauseEl.hidden = true;
-  G.tut = { kind, el, fromPause, deck };
-  applyHeld();
+  G.tut = { kind, el, fromPause, deck, show };
+  applyHeld(); show.start();
   first.focus({ preventScroll: true });
   return true;
 }
 function closeTut() {
   const T = G.tut; if (!T) return;
-  T.el.remove(); G.tut = null;
+  T.show.stop(); T.el.remove(); G.tut = null;
   if (T.deck) T.deck.classList.remove('tutting');
   if (G.pauseEl) G.pauseEl.hidden = false;
   applyHeld();
@@ -318,6 +239,7 @@ window.addEventListener('keydown', e => {
     const onControl = e.target && e.target.closest && e.target.closest('.overlay button, .overlay input');
     // text fields in the pause window (Prijavi besedo) type normally; only Esc still resumes
     if (onControl && isTextInput(e.target) && e.key !== 'Escape') return;
+    if (G.tut && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); G.tut.show.step(e.key === 'ArrowRight' ? 1 : -1); }
     if (e.key === 'Escape' || (!onControl && (e.key === 'Enter' || e.key === ' '))) { e.preventDefault(); if (G.tut) closeTut(); else setPause(false); }
     e.stopImmediatePropagation();
     return;

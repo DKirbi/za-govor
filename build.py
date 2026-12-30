@@ -16,6 +16,7 @@ Inputs:  src/index.src.html (template), src/tokens.css (every colour, size and f
            src/art-extra.js (pixel art from tools/art_extra.py), src/art-folk.js + src/folk.js (Codex's painted sprites laid
              over it, from tools/art_folk_sprites.py), src/journey.js (the road) and
            src/playtest.js (pause, puzzle intros, fullscreen, fit to screen) and
+           src/tutor.js (Kako se igra as short animations: a finger, a cursor and the keyboard solving each puzzle),
            src/mobile.js (phone specifics: in-game Slovene keyboard, haptics),
            src/credits.js (Navdih and Zasluge: the Words for Evil credit and all sources),
            src/report.js (Prijavi besedo: rejected words, reports to a Google Form),
@@ -273,7 +274,7 @@ for name, text in data.items():
 
 js = read('src/game.js')
 for mark, rels in (('/*__LEXICON__*/', ['src/lexicon.js']), ('/*__ART_EXTRA__*/', ['src/art-extra.js', 'src/art-folk.js', 'src/folk.js']),
-                   ('/*__JOURNEY__*/', ['src/journey.js', 'src/backgrounds.js', 'src/playtest.js', 'src/mobile.js', 'src/credits.js', 'src/report.js', 'src/stats.js', 'src/menu.js', 'src/effects.js', 'src/progression.js', 'src/skills.js', 'src/shrines.js', 'src/save.js', 'src/achievements.js', 'src/foil.js', 'src/cards.js', 'src/collection.js', 'src/wheel.js', 'src/bosses.js', 'src/stage-props.js', 'src/stage.js', 'src/title.js'])):
+                   ('/*__JOURNEY__*/', ['src/journey.js', 'src/backgrounds.js', 'src/tutor.js', 'src/playtest.js', 'src/mobile.js', 'src/credits.js', 'src/report.js', 'src/stats.js', 'src/menu.js', 'src/effects.js', 'src/progression.js', 'src/skills.js', 'src/shrines.js', 'src/save.js', 'src/achievements.js', 'src/foil.js', 'src/cards.js', 'src/collection.js', 'src/wheel.js', 'src/bosses.js', 'src/stage-props.js', 'src/stage.js', 'src/title.js'])):
     assert js.count(mark) == 1, f'{mark} must appear exactly once in src/game.js'
     js = js.replace(mark, ''.join(read(rel) for rel in rels))
 

@@ -1557,16 +1557,8 @@ body.mobile .ach-stack { top: calc(env(safe-area-inset-top, 0px) + 8px); right: 
 
 /* Puzzle intro: what the puzzle wants, with a picture of a solved one */
 .tutdlg { width: min(720px, 96vw); max-height: 94vh; max-height: 94dvh; overflow: auto; padding: calc(18px * var(--density)) calc(22px * var(--density)) calc(20px * var(--density)); }
-.tut-k { display: flex; align-items: center; gap: var(--space-10); font-size: calc(11px * var(--text)); font-weight: var(--weight-800); text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
-.tut-k .stop { color: var(--gold-ink); border: var(--line-thin) solid var(--gold); border-radius: var(--radius-pill); padding: 1px calc(9px * var(--density)); }
 .tutdlg h2 { font-size: calc(22px * var(--text)); margin: 8px 0 4px; }
 .tut-lead { margin: 0 0 14px; font-size: calc(14.5px * var(--text)); line-height: 1.45; }
-.tut-body { display: grid; grid-template-columns: 284px 1fr; gap: var(--space-18); align-items: start; }
-.tut-fig { margin: 0; background: var(--bg2); border: var(--line-thin) solid var(--line); border-radius: var(--radius); padding: calc(12px * var(--density)); pointer-events: none; user-select: none; min-width: 0; }
-.tut-cap { font-size: calc(11px * var(--text)); font-weight: var(--weight-800); text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin-bottom: 10px; }
-.tut-res { margin-top: 10px; font-size: calc(13px * var(--text)); line-height: 1.4; }
-.tut-res b { letter-spacing: .05em; }
-.tut-res.ok b { color: var(--good-ink); } .tut-res.part b { color: var(--gold-ink); }
 .tut-steps { margin: 0; padding: 0; list-style: none; counter-reset: tut; display: grid; gap: calc(9px * var(--density)); font-size: calc(14px * var(--text)); line-height: 1.45; }
 .tut-steps li { counter-increment: tut; display: grid; grid-template-columns: 24px 1fr; gap: var(--space-10); align-items: start; }
 .tut-steps li::before { content: counter(tut); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
@@ -1576,39 +1568,6 @@ body.mobile .ach-stack { top: calc(env(safe-area-inset-top, 0px) + 8px); right: 
 .tut-foot { display: flex; align-items: center; gap: calc(14px * var(--density)); margin-top: 16px; }
 .tut-foot .muted { flex: 1; font-size: calc(12.5px * var(--text)); line-height: 1.4; }
 /* figures reuse the real game pieces at a smaller size */
-.tut-fig .meshwrap { margin: 0; --tile-size: 40px; }
-.tut-fig .mesh { grid-template-columns: repeat(4, var(--tile-size)); gap: calc(5px * var(--density)); }
-.tut-fig .tile { font-size: calc(19px * var(--text)); cursor: default; }
-.tut-fig .tile .ini { font-size: calc(8.5px * var(--text)); top: 2px; left: 4px; }
-.tut-fig .tile.sel { transform: none; }
-.tut-fig .cwgrid { --cell: 30px; width: max-content; }
-.tut-fig .cell { font-size: calc(16px * var(--text)); cursor: default; }
-.tut-fig .cell.typed { outline: 1px solid var(--crossword-cell-typed-ring); outline-offset: -1px; }
-.tut-fig .curclue { margin: 10px 0 0; font-size: calc(12.5px * var(--text)); padding: calc(6px * var(--density)) calc(9px * var(--density)); }
-.tut-key { display: grid; grid-template-columns: 16px 1fr; gap: calc(5px * var(--density)) var(--space-8); align-items: center; margin-top: 10px; font-size: calc(12.5px * var(--text)); color: var(--dim); }
-.tut-key i { width: 16px; height: 16px; border-radius: var(--radius-xs); }
-.tut-fig .letters { margin: 0 0 6px; gap: calc(5px * var(--density)); flex-wrap: nowrap; }
-.tut-fig .letters .tile { --tile-size: 36px; font-size: calc(17px * var(--text)); }
-.tut-fig .guess { min-height: 0; gap: var(--space-4); }
-.tut-fig .guess .lt { width: 28px; height: 32px; font-size: calc(17px * var(--text)); }
-.tut-fig .guess.ok .lt { border-color: var(--good); color: var(--good-ink); }
-.tut-fig .guess.part .lt { border-color: var(--gold); color: var(--gold-ink); }
-.tut-arrow { color: var(--faint); font-size: calc(12px * var(--text)); margin: 2px 0 6px; }
-.tut-row { display: flex; align-items: center; gap: var(--space-12); }
-.tut-row .obj { flex: none; }
-.tut-rocks { display: flex; gap: var(--space-8); }
-.tut-fig .tut-rocks .rock { position: relative; margin: 0; width: 42px; height: 42px; font-size: calc(19px * var(--text)); }
-.tut-fig .rock::after { position: absolute; right: -6px; top: -6px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
-  font-size: calc(11px * var(--text)); font-weight: var(--weight-800); text-shadow: none; }
-.tut-fig .rock.t-ok { filter: drop-shadow(0 0 5px var(--good)); }
-.tut-fig .rock.t-ok::after { content: "✓"; background: var(--good); color: var(--on-good); }
-.tut-fig .rock.t-miss { filter: grayscale(.6) brightness(.8); }
-.tut-fig .rock.t-miss::after { content: "✕"; background: var(--danger); color: var(--on-danger); }
-.tut-typed { display: inline-block; margin: 10px 0 2px; padding: calc(4px * var(--density)) calc(10px * var(--density)); border-radius: var(--radius-sm); background: var(--panel2); border: var(--line-thin) solid var(--line);
-  font-weight: var(--weight-800); letter-spacing: .08em; text-transform: uppercase; font-size: calc(14px * var(--text)); }
-.tut-sep { height: 1px; background: var(--line); margin: 12px 0; }
-@media (max-width: 640px) { .tut-body { grid-template-columns: 1fr; } }
-body.mobile .tut-body { grid-template-columns: 1fr; gap: var(--space-12); }
 body.mobile .tutdlg { padding: calc(14px * var(--density)) calc(14px * var(--density)) calc(16px * var(--density)); }
 body.mobile .tutdlg h2 { font-size: calc(19px * var(--text)); }
 body.mobile .tut-steps { font-size: calc(13.5px * var(--text)); }
@@ -1622,9 +1581,6 @@ body.fit #app { padding-bottom: calc(8px * var(--density)); }
 body.tight:not(.mobile) .cwhead { flex-wrap: nowrap; } body.tight:not(.mobile) .cwhead h3 { min-width: 0; font-size: calc(13.5px * var(--text)); } body.tight:not(.mobile) .cwhead .btn { flex: none; }
 body.tight :is(.side .box.keys, .battle .cwkeys, .battle .legend-cw) { display: none; }   /* short windows: the key legend gives way before anything is scaled down */
 /* darts intro figure: the whole six-column wall has to fit the example box */
-.tut-fig .dartcols { gap: calc(3px * var(--density)); margin: 0 0 8px; justify-content: flex-start; }
-.tut-fig .dartcol { padding: calc(3px * var(--density)); gap: calc(3px * var(--density)); border-width: 1px; }
-.tut-fig .dartcol .tile, body.mobile .tut-fig .dartcol .tile { --tile-size: 30px; font-size: calc(15px * var(--text)); }
 
 /* ---------- Darts: a warning instead of the rules, and the party taking the hits ---------- */
 .dart-warn { font-size: calc(16px * var(--text)); font-weight: var(--weight-700); color: var(--gold-ink); line-height: 1.35; }
@@ -2079,8 +2035,6 @@ body.mobile .chip { font-size: calc(12.5px * var(--text)); }
 body.mobile .tv-hero .hpnum, body.mobile .partyhp { font-size: calc(12px * var(--text)); }
 body.mobile .muted { font-size: max(13px, 1em); }
 /* Križanka intro: the marked cell never covers the clue under the grid */
-.tut-fig .cwgrid { margin-bottom: 4px; }
-.tut-fig .cell.cur { transform: none; }
 
 /* ============================================================ O igri and Kako igrati (round 3) */
 .about .author { font-size: calc(17px * var(--text)); }
@@ -2352,7 +2306,6 @@ body.mobile .gring b { font-size: calc(12px * var(--text)); }
 .tut-gather .tg-sp { position: absolute; left: 50%; bottom: 0; width: 92px; height: 92px; transform: translateX(-50%); background: 0 0 / 200% 100% no-repeat; image-rendering: pixelated;
   filter: drop-shadow(0 0 3px var(--boss-gathering-glow-2)) drop-shadow(0 0 12px var(--boss-figure-glow)); }
 .tut-gather .bossbar { width: 190px; height: 9px; }
-.tut-gather .tut-res { margin: 0; text-align: center; }
 .cwhead .k.boss, .whead .k.boss { background: var(--foe-boss); color: var(--light); font-size: calc(11px * var(--text)); font-weight: var(--weight-800); text-transform: uppercase; letter-spacing: .06em; padding: 2px calc(8px * var(--density)); border-radius: var(--radius-pill); }
 .bossstrip { display: grid; gap: var(--space-4); margin: 0 0 6px; padding: calc(6px * var(--density)) calc(8px * var(--density)); border: var(--line-thin) solid var(--boss-strip-line); border-radius: var(--radius); background: var(--boss-bg); font-size: calc(12px * var(--text)); }
 .bossstrip .bsrow { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-8); align-items: center; }
@@ -2710,7 +2663,7 @@ body.mobile .deck.road { gap: var(--space-10); padding: calc(10px * var(--densit
 body.mobile .tv-way { font-size: calc(17px * var(--text)); }
 body.mobile .deck.road .tv-intro { font-size: calc(13px * var(--text)); line-height: 1.35; }
 /* A puzzle intro opens in the deck, over the puzzle it explains; the scene stays in view (src/playtest.js, showTut).
-   Its window scrolls inside the deck and keeps Začni at its foot. */
+   The stage takes the height that is left, so nothing scrolls, and Začni stands at the foot. */
 .overlay.tut.indeck { position: absolute; inset: 0; z-index: 30; display: block; padding: 0; background: none; }
 body.mobile .overlay.tut.indeck { padding: 0; }
 .overlay[hidden] { display: none; }   /* the pause window, stepped aside while its Kako se igra is open in the deck */
@@ -2876,6 +2829,118 @@ body.mobile .winfo:has(> .props:not([style*="none"])) { height: 36px; }   /* pro
 /* only the crossword's own cells get an outline; :where keeps the rule weaker than the gold ring of the cell you are on and of the main word */
 :where([data-videz='svetlo']) .cell:where(:not(.void)) { box-shadow: inset 0 0 0 1px var(--cell-outline); }
 [data-videz='svetlo'] .pausebanner { color: var(--pause-ink); }
+
+/* ---------- Kako se igra, shown (src/tutor.js, Game Director, 30 Dec 2026) ---------- */
+.tut-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-10); margin-bottom: 8px; }
+.tutdlg .tut-head h2 { margin: 0; }
+.tut-head .stop { flex: none; color: var(--gold-ink); border: var(--line-thin) solid var(--gold); border-radius: var(--radius-pill); padding: 1px calc(9px * var(--density)); font-size: calc(11px * var(--text)); font-weight: var(--weight-800); }
+.tut-foot { justify-content: flex-end; } .overlay.tut .tut-foot { position: static; }
+.overlay.tut.indeck .tut-scroll { display: flex; flex-direction: column; }
+.overlay.tut.indeck .show { flex: 1 1 auto; min-height: 250px; }
+.tut-rules { margin-top: 12px; flex: none; }
+.tut-rules summary { min-height: calc(40px * var(--control)); display: flex; align-items: center; cursor: pointer; color: var(--dim); font-size: calc(13.5px * var(--text)); }
+.tut-rules summary::before { content: '▸'; margin-right: 8px; } .tut-rules[open] summary::before { content: '▾'; }
+.tut-rules .tut-time { margin-top: 12px; }
+
+.show { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
+.show-tabs { display: flex; gap: var(--space-6); overflow-x: auto; scrollbar-width: none; flex: none; }
+.show-tabs::-webkit-scrollbar { display: none; } .show-tabs:empty { display: none; }
+.show-tab { flex: none; min-height: calc(36px * var(--control)); padding: 0 calc(13px * var(--density)); border: var(--line-thin) solid var(--line); border-radius: var(--radius-pill); background: transparent; color: var(--dim);
+  font: inherit; font-size: calc(13.5px * var(--text)); font-weight: var(--weight-700); cursor: pointer; }
+.show-tab[aria-current="true"] { border-color: var(--gold); color: var(--gold-ink); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+body.mobile .show-tab { min-height: 44px; padding: 0 calc(11px * var(--density)); }
+.show-box { position: relative; flex: 1 1 auto; min-height: 0; height: 300px; }
+.overlay.tut.indeck .show-box { height: auto; }
+.show-stage { position: absolute; inset: 0; overflow: hidden; container-type: size; border-radius: var(--radius); border: var(--line-thin) solid var(--line); background: var(--bg2); user-select: none; -webkit-user-select: none; pointer-events: none; }
+.show-pause { position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; border: 0; background: none; color: var(--dim); font-size: calc(11px * var(--text)); cursor: pointer; opacity: .7; }
+.show-pause:hover, .show-pause:focus-visible { opacity: 1; }
+.show-tab:focus-visible, .show-pause:focus-visible, .tut-rules summary:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: var(--radius-md); }
+.show-line { margin: 0; flex: none; min-height: calc(2.7em); text-align: center; font-size: calc(15.5px * var(--text)); line-height: 1.35; font-weight: var(--weight-600); }
+.show .show-line { display: block; max-width: none; text-wrap: balance; } .car-slide .show { margin-top: 10px; } .show-line kbd, body.mobile .show kbd { display: inline-block; }
+
+/* one scene: the puzzle, and beside it (above it on a narrow stage) who strikes whom */
+.sc { --u: min(48px, 12.5cqw, calc((100cqh - 132px) / 3.4)); position: absolute; inset: 0; display: flex; flex-direction: column-reverse; align-items: center; justify-content: center; gap: 6px; padding: 8px; animation: showIn .3s ease-out; }
+.sh-main { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.sh-board { --tile-size: var(--u); position: relative; display: grid; grid-template-columns: repeat(var(--cols), var(--u)); gap: calc(var(--u) * .14); width: max-content; }
+.show .tile { cursor: default; font-size: calc(var(--tile-size) * .52); line-height: 1; } .show .tile b { font: inherit; }
+.show .tile .ini { font-size: calc(var(--tile-size) * .19); top: 6%; left: 8%; }
+.show .tile.sel { transform: none; }
+.show .tile.call { animation: showCall .45s ease-in-out infinite alternate; }
+.show .pathsvg polyline, .show .wlines polyline { fill: none; stroke: var(--path); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; opacity: .6; }
+.show .pathsvg polyline.ok { stroke: var(--path-valid); }
+.show .wlines polyline { stroke: var(--gold); stroke-width: 4.5; opacity: .75; }
+.sh-word { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-width: calc(var(--u) * 5.56); height: 36px; }
+.sh-word .word { min-height: 0; gap: 3px; } .sh-word .word .lt { flex: 0 0 auto; width: 25px; height: 30px; font-size: calc(17px * var(--text)); }
+.sh-word .btn.send { flex: none; padding: 5px 12px; font-size: calc(13px * var(--text)); opacity: .5; } .sh-word .btn.send.ready { opacity: 1; }
+.sh-word .lt.gone { animation: showFly .4s ease-in forwards; }
+.sh-keys { display: flex; gap: 5px; justify-content: center; height: 36px; align-items: center; }
+.show .sh-keys kbd { min-width: 30px; padding: 5px 8px; font-size: calc(14px * var(--text)); transition: transform .08s; }
+.show kbd.down { transform: translateY(3px); background: var(--gold); color: var(--on-gold); }
+
+.sh-duel { position: relative; display: flex; align-items: flex-end; justify-content: space-between; width: min(100%, 300px); --sp: min(76px, 22cqh); }
+.sh-party { display: flex; } .sh-hero { position: relative; transition: transform .16s ease-in; } .sh-hero + .sh-hero { margin-left: calc(var(--sp) * -.18); }
+.sh-hero em { position: absolute; left: 50%; top: -5px; width: 9px; height: 9px; margin-left: -5px; transform: rotate(45deg); background: var(--c); border: 1px solid var(--shadow); }
+.sh-hero.call em { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 45%, transparent); }
+.sh-sp { display: block; width: var(--sp); height: var(--sp); background: 0 0 / 200% 100% no-repeat; }
+.sh-hero.atk { transform: translateX(calc(var(--sp) * .55)); z-index: 2; } .sh-hero.atk .sh-sp, .sh-foe.atk .sh-sp { background-position: 100% 0; }
+.sh-foe { position: relative; display: grid; justify-items: center; gap: 3px; transition: transform .16s ease-in; } .sh-foe .hpbar { min-width: 0; width: var(--sp); height: 8px; } .sh-foe .sh-sp { transform: none; }
+.sh-foe.atk { transform: translateX(calc(var(--sp) * -.6)); z-index: 2; }
+.sh-foe::after { content: ''; position: absolute; left: 50%; top: 40%; width: var(--sp); height: var(--sp); margin: calc(var(--sp) * -.5) 0 0 calc(var(--sp) * -.5); opacity: 0; pointer-events: none; background: var(--gold);
+  clip-path: polygon(50% 0, 60% 34%, 93% 18%, 70% 47%, 100% 62%, 66% 63%, 72% 100%, 50% 71%, 28% 100%, 34% 63%, 0 62%, 30% 47%, 7% 18%, 40% 34%); }
+.sh-foe.struck::after { animation: showBurst .42s ease-out; } .sh-foe.struck .sh-sp { animation: shake .3s; }
+.sh-foe.glow .sh-sp { filter: drop-shadow(0 0 7px var(--danger)); } .sh-hero.hurt .sh-sp { animation: dpHurt .38s steps(2) 1; }
+.sh-lock { position: absolute; left: calc(var(--sp) * .5); top: 34%; transform: translateX(-50%); font-size: calc(26px * var(--text)); transition: opacity .4s .2s; } .sh-lock.open { opacity: 0; }
+
+/* the finger and the cursor: their tip is the point they touch */
+.ptr { position: absolute; left: 0; top: 0; z-index: 9; width: 0; height: 0; } .ptr[hidden] { display: none; }
+.ptr svg { position: absolute; overflow: visible; fill: var(--light); stroke: var(--shadow); stroke-width: 2.4; stroke-linejoin: round; filter: drop-shadow(0 3px 4px color-mix(in srgb, var(--shadow) 55%, transparent)); transition: transform .12s; }
+.ptr.finger svg { width: 42px; height: 55px; left: -18px; top: -3px; transform-origin: 18px 3px; } .ptr.mouse svg { width: 25px; height: 33px; left: -2px; top: -2px; }
+.ptr.down svg { transform: scale(.88); }
+.ptr .ring { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 3px solid var(--gold); opacity: 0; transform: scale(.4); transition: opacity .15s, transform .2s ease-out; } .ptr.mouse .ring { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
+.ptr.down .ring { opacity: 1; transform: none; }
+
+/* the other puzzles' pieces, small enough for the stage */
+.show .cwgrid { --cell: min(30px, 6.4cqw, 9.5cqh); width: max-content; margin: 0; } .show .cell { cursor: default; font-size: calc(var(--cell) * .55); transition: background .2s; } .show .cell.cur { transform: none; } .show .cell.typed { outline: 1px solid var(--crossword-cell-typed-ring); outline-offset: -1px; }
+.show .cell.geslo { box-shadow: inset 0 0 0 2px var(--gold); } .show .cell.sh-lit { box-shadow: inset 0 0 0 2px var(--gold); }
+.show .cwgrid.tabbed { margin: 12px 0 0 16px; }
+.sh-kolo { display: grid; grid-template-columns: auto auto; gap: 6px 14px; align-items: center; justify-items: center; } .sh-kolo .sh-keys { grid-column: 1 / -1; } .sh-kolo .sh-word { min-width: 0; }
+.sh-side { display: grid; gap: 6px; justify-items: center; min-width: 168px; } .show .wheel.mini { width: min(150px, 46cqh, 38cqw); margin: 0; } .show .wheel.mini .wl { font-size: calc(17px * var(--text)); }
+.sh-side .word { overflow: visible; } .sh-side .word .lt { width: min(17px, 4.1cqw); height: 26px; font-size: calc(14px * var(--text)); } .sh-side .sh-word .btn.send { padding: 4px 8px; font-size: calc(12px * var(--text)); }
+.sh-hints { gap: 18px; } .sh-list { display: grid; gap: 6px; } .sh-hint { display: flex; gap: 10px; align-items: center; padding: 6px 14px; border-radius: var(--radius-md); border: var(--line-thin) solid var(--line); font-size: calc(15px * var(--text)); }
+.sh-hint b { color: var(--gold-ink); } .sh-hint.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, transparent); } .sh-hint.ok { color: var(--good-ink); } .sh-hint.ok b { color: inherit; }
+.sh-timer { width: min(280px, 80cqw); margin: 0; } .sh-clock { gap: 16px; }
+.sh-zag { position: relative; gap: 12px; } .sh-zag .meter { width: 220px; height: 12px; margin: 0; } .sh-zag .word { margin: 0 auto; } .sh-zag > .btn.down { transform: scale(.96); } .sh-zag > .btn:not(.primary) { opacity: .5; }
+.sh-pop { position: absolute; inset: 0; display: grid; place-content: center; animation: showPop .35s ease-out; z-index: 3; } .sh-pop[hidden] { display: none; }
+.sh-cross .curclue { margin: 0; padding: 5px 12px; font-size: calc(14px * var(--text)); } .sh-row { display: flex; align-items: center; justify-content: center; gap: 16px; } .sh-row .sh-duel { width: 150px; --sp: min(64px, 22cqh); }
+.sh-pad { display: grid; gap: 3px; } .sh-pad > div { display: flex; gap: 3px; justify-content: center; } .sh-pad span { width: min(28px, 8.2cqw); height: min(27px, 9cqh); display: grid; place-items: center; border-radius: 5px; background: var(--panel2); font-size: calc(13px * var(--text)); font-weight: var(--weight-700); text-transform: uppercase; } .sh-pad .down { background: var(--gold); color: var(--on-gold); }
+.sh-chestbox .letters { margin: 0; gap: 5px; flex-wrap: nowrap; } .show .letters .tile { --tile-size: min(42px, 12cqw); } .sh-chestbox .guess { min-height: 0; gap: 4px; } .show .guess .lt { width: 27px; height: 32px; font-size: calc(18px * var(--text)); }
+.show .guess.ok .lt { border-color: var(--good); color: var(--good-ink); } .show .guess.part .lt { border-color: var(--gold); color: var(--gold-ink); }
+.sh-chest { position: relative; } .show .sh-chest .obj.spr { --px: 2px; }
+.sh-loot i { position: absolute; left: 50%; top: 40%; width: 18px; height: 18px; background: center / contain no-repeat; animation: showLoot .8s cubic-bezier(.2, .8, .4, 1) both; animation-delay: calc(var(--n) * 60ms); --dx: calc((var(--n) - (var(--of) - 1) / 2) * 20px); }
+.show .dartcols { gap: 5px; margin: 0; } .show .dartcol { flex: none; padding: 4px; gap: 4px; position: relative; } .show .dartcol .tile { --tile-size: min(38px, 10.5cqw, 15cqh); width: var(--tile-size); height: var(--tile-size); aspect-ratio: auto; font-size: calc(var(--tile-size) * .52); }
+.dartcol.shut { border-color: var(--good); opacity: .6; } .dartcol.open { border-color: var(--danger); } .dartcol.open::after { content: ''; position: absolute; left: 50%; bottom: 100%; width: 8px; height: 30px; margin-left: -4px; background: var(--danger); clip-path: polygon(0 100%, 100% 100%, 50% 0); animation: showSpike .45s .2s ease-in both; }
+.sc.col .sh-duel { justify-content: center; } .sh-trap .sh-word .sh-hero { --sp: 46px; margin: -12px 0 0; } .sh-trap .sh-word .word { flex: 1; }
+.sh-fall { display: flex; gap: 12px; } .show .rock { position: relative; margin: 0; width: 44px; height: 44px; font-size: calc(19px * var(--text)); } .sh-fall.go .rock { animation: showFall 6s linear both; }
+.show .rock.t-ok { filter: drop-shadow(0 0 5px var(--good)); } .show .rock.t-miss { filter: grayscale(.6) brightness(.8); } .show .sh-fall .rock.gone { animation: burst .35s ease-out forwards; } .show .sh-fall .rock.land { animation: showLand .5s ease-in forwards; }
+.show .tut-gather { width: min(100%, 340px); --sp: min(120px, 42cqh); } .show .tut-gather .bossbar { width: calc(var(--sp) * 1.3); height: 10px; } .show .bossbar .seg i { transition: width .3s; }
+.show .tut-gather .gring { position: relative; left: auto; top: auto; transform: none; width: 44px; height: 44px; } .gring[hidden] { display: none; } .show .gring.broken { animation: burst .45s ease-out forwards; }
+
+/* a wide stage (a computer): the fight stands beside the puzzle, larger */
+@container (min-width: 520px) {
+  .sc { --u: min(62px, calc((100cqh - 120px) / 3.4)); flex-direction: row; gap: 48px; }
+  .sh-duel { width: 300px; --sp: min(124px, 40cqh); }
+  .sh-kolo { gap: 10px 34px; } .show .wheel.mini { width: min(190px, 50cqh); } .show .cwgrid { --cell: min(38px, 11cqh); } .show .tut-gather { width: 440px; --sp: min(170px, 48cqh); }
+  .show .sh-chest .obj.spr { --px: 3px; }
+  .sc.col { flex-direction: column-reverse; gap: 8px; } .sc.col .sh-duel { --sp: min(84px, 26cqh); }
+}
+/* reduced motion: the telling moment stands still, the letters numbered in the order they are picked */
+.show-stage.still * { animation: none !important; transition: none !important; }
+.show-stage.still :is(.tile, .wl)[data-n]:not([data-n=""])::before { content: attr(data-n); position: absolute; right: -5px; top: -5px; z-index: 3; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--on-gold); font-size: calc(11px * var(--text)); line-height: 1; }
+.show.paused .show-stage * { animation-play-state: paused !important; }
+@keyframes showIn { from { opacity: 0; } } @keyframes showPop { from { opacity: 0; transform: scale(.4); } } @keyframes showCall { to { box-shadow: 0 0 0 4px var(--c); } }
+@keyframes showBurst { 0% { opacity: 0; transform: scale(.2); } 35% { opacity: .95; transform: scale(var(--hit, 1)); } 100% { opacity: 0; transform: scale(calc(var(--hit, 1) * 1.2)); } }
+@keyframes showFly { to { opacity: 0; transform: translateY(30px) scale(.5); } } @keyframes showLoot { from { opacity: 0; transform: translate(-50%, 0); } to { opacity: 1; transform: translate(calc(-50% + var(--dx)), -46px); } }
+@keyframes showSpike { from { transform: translateY(24px); opacity: 0; } 40% { opacity: 1; } to { transform: translateY(-14px); opacity: 1; } } @keyframes showFall { from { transform: translateY(-14px); } to { transform: translateY(26px); } } @keyframes showLand { to { transform: translateY(60px); opacity: 0; } }
 
 /* ---------- Title scene: "Za govor!" over a painted dusk landscape (src/title.js; Codex's menu redesign, PR #83) ----------
    title.js sets --w and --art-h (the scene's width, and its height under the status bar), --pw (the painting's), --sat-px (the status bar) and --t (the shared clock). */
@@ -4216,7 +4281,7 @@ function setLook(v) { LOOK = v === 'svetlo' ? 'svetlo' : 'temno'; try { localSto
 applyLook();
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.54.0", "stage": "zaprta alfa", "commit": ""};
+const BUILD = {"version": "0.56.0", "stage": "zaprta alfa", "commit": ""};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
@@ -7909,6 +7974,418 @@ function bgGalleryFigures() {
   }));
   return out;
 }
+// ============================================================ Kako se igra, shown instead of told
+// Game Director, 30 Dec 2026: "Instead of showing a wall of text and images hidden behind a scroll, we should actually
+// show an animation of how the puzzles are actually being solved." Every way to play a puzzle is a scene of its own in a
+// small carousel: a finger drags or presses on a phone; on a computer it is a cursor, and one more scene shows the
+// keyboard. One short line stands under each scene. src/playtest.js (showTut) and src/menu.js (Kako igrati) use it.
+//
+// A scene is { tab, line, run }. run(P) builds its picture from the real game pieces, puts it on the stage (P.mount) and
+// plays it once; the player runs it again from an empty stage, so a scene never has to tidy up after itself.
+// With "reduce motion" nothing moves: the scene jumps to its telling moment (P.peak), the letters numbered in order.
+const SHOW_STOP = { stop: true };
+const lessMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+const POINTERS = {
+  // the fingertip and the arrow's tip are at 0,0 of the picture (src/game.css, .ptr)
+  finger: ['0 0 40 52', 'M13 21V6.5a4.5 4.5 0 0 1 9 0V19l10.2 2.2a6 6 0 0 1 4.7 6.7l-1.5 11.6A11 11 0 0 1 24.5 49h-4a11 11 0 0 1-8.7-4.3L3.2 33.3a4 4 0 0 1 6-5.3L13 31.500Z'],
+  mouse: ['-2 -2 26 34', 'M0 0v24l6.2-5.6 4.2 9.6 4.6-2-4.2-9.4h8.4Z'],
+};
+
+// scenes: the scenes in order. film: move on to the next scene by itself until the player takes over (the intro before a
+// puzzle); otherwise the scene in view repeats.
+function showPlayer(scenes, { film = false } = {}) {
+  const still = lessMotion(), touch = S.mobile;
+  let idx = 0, auto = film && !still && scenes.length > 1, paused = false, on = false, turn = 0, tabs = [], stage, line, pauseB;
+
+  function stageHand(id) {
+    const alive = () => on && id === turn && stage.isConnected;
+    const [box, d] = POINTERS[touch ? 'finger' : 'mouse'], svg = svgEl('svg', { viewBox: box, 'aria-hidden': 'true' });
+    svg.append(svgEl('path', { d }));
+    const ptr = h('div', { class: 'ptr ' + (touch ? 'finger' : 'mouse'), hidden: true }, h('i', { class: 'ring' }), svg);
+    const P = { touch, still, stage, ptr,
+      mount: (...kids) => { stage.replaceChildren(h('div', { class: 'sc' }, kids), ptr); },
+      // a pause that stands still while the player has paused the film, and ends the scene when it leaves the stage
+      wait: ms => still ? (alive() ? Promise.resolve() : Promise.reject(SHOW_STOP)) : new Promise((res, rej) => {
+        let left = ms, last = performance.now();
+        (function f(t) {
+          if (!alive()) return rej(SHOW_STOP);
+          if (!paused && !document.hidden) left -= clamp(t - last, 0, 100);
+          last = t;
+          if (left <= 0) res(); else requestAnimationFrame(f);
+        })(last);
+      }),
+      // the pointer glides to the middle of an element
+      async to(el, ms = 420) {
+        const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect(), k = (stage.offsetWidth && s.width / stage.offsetWidth) || 1;
+        const x = (r.left - s.left + r.width / 2) / k, y = (r.top - s.top + r.height / 2) / k;
+        if (ptr.hidden) { ptr.hidden = false; ptr.style.transition = 'none'; ptr.style.transform = `translate(${x + 60}px, ${y + 70}px)`; void ptr.offsetWidth; }
+        ptr.style.transition = still ? 'none' : `transform ${ms}ms cubic-bezier(.4, .1, .3, 1)`;
+        ptr.style.transform = `translate(${x}px, ${y}px)`;
+        await P.wait(ms);
+      },
+      press() { ptr.classList.add('down'); }, release() { ptr.classList.remove('down'); },
+      async click(el, then) { await P.to(el); P.press(); if (then) then(); await P.wait(170); P.release(); await P.wait(90); },
+      leave() { ptr.hidden = true; },
+      peak: () => still ? Promise.reject(SHOW_STOP) : Promise.resolve(),
+    };
+    return P;
+  }
+  async function play() {
+    const id = ++turn;
+    try {
+      for (;;) {
+        stage.classList.toggle('still', still);
+        await scenes[idx].run(stageHand(id));
+        if (still) return;
+        await stageHand(id).wait(1000);
+        if (auto) { set((idx + 1) % scenes.length); return; }
+      }
+    } catch (e) { if (e !== SHOW_STOP) throw e; }
+  }
+  function set(i) {
+    idx = clamp(i, 0, scenes.length - 1);
+    tabs.forEach((t, k) => t.setAttribute('aria-current', k === idx ? 'true' : 'false'));
+    const t = tabs[idx]; if (t && t.parentNode.scrollWidth > t.parentNode.clientWidth) t.parentNode.scrollLeft = t.offsetLeft - 40;
+    line.replaceChildren(...[scenes[idx].line].flat(Infinity).filter(x => x != null).map(x => x.nodeType ? x.cloneNode(true) : document.createTextNode(x)));
+    if (on) play();
+  }
+  function setPaused(v) {
+    paused = v; el.classList.toggle('paused', v);
+    if (pauseB) { pauseB.textContent = v ? '▶' : '❚❚'; pauseB.setAttribute('aria-label', v ? 'Predvajaj prikaz' : 'Ustavi prikaz'); }
+  }
+  // the player chose a scene: it stays and repeats
+  const take = i => { auto = false; setPaused(false); if (i !== idx || still) sfx('sel', { rate: 1.1, vol: .5 }); set(i); };
+  const el = h('div', { class: 'show', role: 'group', 'aria-roledescription': 'vrtiljak', 'aria-label': 'Prikaz igranja' },
+    h('div', { class: 'show-tabs', role: 'group', 'aria-label': 'Načini' }, scenes.length > 1 ? scenes.map((s, k) =>
+      h('button', { class: 'show-tab', type: 'button', ref: b => tabs.push(b), onclick: () => take(k) }, s.tab)) : null),
+    h('div', { class: 'show-box' },
+      h('div', { class: 'show-stage', 'aria-hidden': 'true', ref: e => stage = e }),
+      still ? null : h('button', { class: 'show-pause', type: 'button', ref: b => pauseB = b, onclick: () => setPaused(!paused) })),
+    h('p', { class: 'show-line', 'aria-hidden': 'true', ref: e => line = e }),
+    // what the scenes show, in words, for whoever cannot see them
+    h('ol', { class: 'sr-only show-said' }, scenes.map(s => h('li', {}, [s.line].flat(Infinity).map(x => x && x.nodeType ? x.cloneNode(true) : x)))));
+  setPaused(false); set(0);
+  // swipe between scenes on a touch screen (not in Kako igrati, whose own carousel takes the swipe)
+  if (film) {
+    let x0 = null;
+    el.addEventListener('pointerdown', e => { x0 = e.clientX; });
+    el.addEventListener('pointerup', e => { const d = x0 == null ? 0 : e.clientX - x0; x0 = null; if (Math.abs(d) > 45) step(d < 0 ? 1 : -1); });
+  }
+  const step = d => { const i = idx + d; if (i >= 0 && i < scenes.length) take(i); };
+  return { el, step, take, start() { if (!on) { on = true; requestAnimationFrame(() => { if (on) play(); }); } }, stop() { on = false; turn++; }, get idx() { return idx; }, get on() { return on; } };
+}
+
+// ------------------------------------------------------------ the pieces on the stage
+const showHow = () => S.mobile ? ['drag', 'tap'] : ['drag', 'tap', 'type'];
+const HOW_TAB = () => ({ drag: 'Vleci', tap: S.mobile ? 'Pritiskaj' : 'Klikaj', type: 'Tipkaj' });
+
+// letters in rows with the line that joins the picked ones; own: { index: party slot }, the heroes' colours
+const TILE_U = 100, GAP_U = 14;
+function showBoard(rows, own = {}) {
+  const cols = rows[0].length, W = n => n * (TILE_U + GAP_U) - GAP_U, svg = svgEl('svg', { class: 'pathsvg', viewBox: `0 0 ${W(cols)} ${W(rows.length)}` });
+  const letters = [...rows.join('')], tiles = letters.map(ch => h('div', { class: 'tile' }, h('span', { class: 'ini' }), h('b', {}, ch)));
+  const paint = (i, k) => { tiles[i].classList.toggle('own', k != null); tiles[i].style.setProperty('--c', k == null ? 'transparent' : ownC(k)); $('.ini', tiles[i]).textContent = k == null ? '' : SHOW_HEROES[k].ini; };
+  letters.forEach((_, i) => paint(i, own[i]));
+  const el = h('div', { class: 'sh-board', style: { '--cols': cols, '--rows': rows.length } }, tiles, svg);
+  return { el, tiles, paint,
+    pick(path, valid) {
+      tiles.forEach((t, i) => { const n = path.indexOf(i); t.classList.toggle('sel', n >= 0); t.classList.toggle('valid', !!valid && n >= 0); t.dataset.n = n >= 0 ? n + 1 : ''; });
+      const at = i => `${(i % cols) * (TILE_U + GAP_U) + TILE_U / 2},${Math.floor(i / cols) * (TILE_U + GAP_U) + TILE_U / 2}`;
+      svg.replaceChildren(...(path.length > 1 ? [svgEl('polyline', { points: path.map(at).join(' '), class: valid ? 'ok' : '' })] : []));
+    },
+    // the played letters fall out and new ones take their places, as in a battle
+    refill(path, next, own2 = {}) { path.forEach((i, k) => { if (next) { $('b', tiles[i]).textContent = next[k]; paint(i, own2[i]); } tiles[i].classList.remove('pop'); void tiles[i].offsetWidth; tiles[i].classList.add('pop'); }); },
+  };
+}
+// the word being put together, and Pošlji
+function showWord(send = true) {
+  const word = h('div', { class: 'word' }), btn = send ? h('span', { class: 'btn send' }, 'Pošlji') : null;
+  return { el: h('div', { class: 'sh-word' }, word, btn), btn,
+    set(w, valid) { word.replaceChildren(...[...w].map(ch => h('span', { class: 'lt' }, ch))); word.classList.toggle('valid', !!valid); if (btn) btn.classList.toggle('ready', !!valid); } };
+}
+// who strikes whom: heroes on the left, an opponent on the right
+const SHOW_HEROES = [ROSTER.krpan, ROSTER.kresnik];
+function showDuel(heroes = 1, foe = 'skrat', bar) {
+  const sp = key => h('i', { class: 'sh-sp', style: { 'background-image': `url(${SPRITES[key]})` } });
+  const hs = SHOW_HEROES.slice(0, heroes).map((hr, k) => h('div', { class: 'sh-hero', style: { '--c': ownC(k) } }, h('em'), sp(hr.id)));
+  let hp = 100, fill;
+  const f = h('div', { class: 'sh-foe' }, sp(foe), bar || h('div', { class: 'hpbar' }, h('i', { ref: e => fill = e, style: { width: '100%' } })));
+  const el = h('div', { class: 'sh-duel' }, h('div', { class: 'sh-party' }, hs), f), kick = (e, c) => { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
+  return { el, foe: f, heroes: hs,
+    async strike(P, ks, loss) {
+      ks.forEach(k => hs[k].classList.add('atk')); await P.wait(170);
+      f.style.setProperty('--hit', String(0.7 + loss / 60)); kick(f, 'struck'); hp = Math.max(0, hp - loss); if (fill) fill.style.width = hp + '%';
+      await P.peak(); await P.wait(430); ks.forEach(k => hs[k].classList.remove('atk'));
+    },
+    async strikeBack(P) { f.classList.add('atk'); await P.wait(190); hs.forEach(e => kick(e, 'hurt')); await P.peak(); await P.wait(520); f.classList.remove('atk'); } };
+}
+// the keys that are pressed, one after another; end: the last one ('Enter', 'presledek')
+function showKeys(word, end = 'Enter') {
+  const ks = [...word].map(ch => keycap(UP(ch))), e = end ? keycap(end) : null;
+  return { el: h('div', { class: 'sh-keys' }, ks, e), keys: ks, end: e };
+}
+async function hitKey(P, k) { k.classList.add('down'); await P.wait(140); k.classList.remove('down'); }
+// the phone's own keyboard (src/mobile.js), for the križanka and the rock slide
+function showPad() {
+  const at = {};
+  const el = h('div', { class: 'sh-pad' }, VK_ROWS.map(r => h('div', {}, [...r].map(ch => at[ch] = h('span', {}, ch)))));
+  return { el, at };
+}
+// One word, one way: drag across `els`, press them one by one, or press keys. step(n) after each letter, n = how many.
+async function showSpell(P, how, els, step, end) {
+  if (how === 'type') { for (let i = 0; i < els.length; i++) { step(i + 1); await hitKey(P, els[i]); await P.wait(90); } await P.wait(260); if (end) await hitKey(P, end); return; }
+  if (how === 'drag') {
+    await P.to(els[0], 520); P.press(); step(1); await P.wait(200);
+    for (let i = 1; i < els.length; i++) { await P.to(els[i], 300); step(i + 1); }
+    await P.wait(220); P.release(); await P.wait(120); return;
+  }
+  for (let i = 0; i < els.length; i++) await P.click(els[i], () => step(i + 1));
+  if (end) await P.click(end);
+}
+const showTimer = () => { const i = h('i', { style: { width: '100%' } }); return { el: h('div', { class: 'timer sh-timer' }, i), run(P, ms, to = 0) { void i.offsetWidth; i.style.transition = P.still ? 'none' : `width ${ms}ms linear`; i.style.width = to + '%'; } }; };
+
+// ------------------------------------------------------------ Mreža črk
+// VODA, then JUNAKI on the letters that fall in after it: a short word and a long one, the long one with slanted steps
+const SHOW_MESH = { rows: ['jvore', 'uadkl', 'mstič'], own: { 7: 0, 12: 0 }, one: [1, 2, 7, 6], fall: 'raen', two: [0, 5, 6, 2, 8, 13] };   // then: J R A R E / U N E K L / M S T I Č
+async function showMeshWord(P, how, b, w, keys, path, word) {
+  await showSpell(P, how, how === 'type' ? keys.keys : path.map(i => b.tiles[i]), n => { const ok = n === path.length; b.pick(path.slice(0, n), ok); w.set(word.slice(0, n), ok); }, how === 'type' ? keys.end : how === 'tap' ? w.btn : null);
+}
+const sceneMesh = how => async P => {
+  const M = SHOW_MESH, b = showBoard(M.rows, M.own), w = showWord(), d = showDuel(1), keys = how === 'type' ? showKeys('voda') : null;
+  P.mount(h('div', { class: 'sh-main' }, w.el, b.el, keys && keys.el), d.el);
+  await P.wait(500);
+  await showMeshWord(P, how, b, w, keys, M.one, 'voda');
+  await d.strike(P, [0], how === 'drag' ? 22 : 40);
+  b.pick([]); w.set(''); b.refill(M.one, M.fall, { 2: 0, 6: 0 });
+  if (how !== 'drag') { P.leave(); await P.wait(500); return; }
+  await P.wait(450);
+  await showMeshWord(P, how, b, w, null, M.two, 'junaki');
+  await d.strike(P, [0], 62);
+  b.pick([]); w.set(''); b.refill(M.two); P.leave(); await P.wait(300);
+};
+// a coloured letter calls its hero: first one hero, then both at once
+async function sceneColours(P) {
+  const M = SHOW_MESH, b = showBoard(M.rows, { 7: 0, 8: 0, 13: 1 }), w = showWord(), d = showDuel(2);
+  P.mount(h('div', { class: 'sh-main' }, w.el, b.el), d.el);
+  await P.wait(600);
+  const lit = (path, ks) => path.forEach(i => { if (b.tiles[i].classList.contains('own')) b.tiles[i].classList.add('call'); }) || ks.forEach(k => d.heroes[k].classList.add('call'));
+  const dark = () => { b.tiles.forEach(t => t.classList.remove('call')); d.heroes.forEach(e => e.classList.remove('call')); };
+  if (!P.still) {
+    await showMeshWord(P, 'drag', b, w, null, M.one, 'voda');
+    lit(M.one, [0]); await P.wait(450); await d.strike(P, [0], 25); dark();
+  }
+  b.pick([]); w.set(''); b.refill(M.one, M.fall, { 2: 1, 6: 1 }); await P.wait(450);
+  await showMeshWord(P, 'drag', b, w, null, M.two, 'junaki');
+  lit(M.two, [0, 1]); await P.wait(450); await d.strike(P, [0, 1], 60); dark();
+  b.pick([]); w.set(''); P.leave(); await P.wait(300);
+}
+// the letters of a word fly into the zagovor; when it is full, it is spoken
+async function sceneZagovor(P) {
+  const word = h('div', { class: 'word valid' }, [...'voda'].map(ch => h('span', { class: 'lt' }, ch))), fill = h('i', { style: { width: '58%' } });
+  const meter = h('div', { class: 'meter' }, fill), btn = h('span', { class: 'btn' }, 'Izreci zagovor ', P.touch ? null : keycap('presledek')), d = showDuel(1);
+  const wheel = showWheel('vesel');
+  P.mount(h('div', { class: 'sh-main sh-zag' }, h('div', { class: 'sh-word' }, word), meter, btn, h('div', { class: 'sh-pop', hidden: true }, wheel.el)), d.el);
+  await P.wait(800);
+  for (let n = 1; n <= 4; n++) { word.children[n - 1].classList.add('gone'); await P.wait(180); fill.style.width = 58 + n * 10.5 + '%'; await P.wait(200); }
+  meter.classList.add('full'); btn.classList.add('primary'); await P.wait(600);
+  if (P.touch) await P.click(btn, () => btn.classList.add('down')); else await hitKey(P, $('kbd', btn));
+  $('.sh-pop', P.stage).hidden = false; P.leave(); wheel.pick([0, 1, 2, 3, 4]); await P.wait(900);
+  await d.strike(P, [0], 85); await P.wait(300);
+}
+
+// ------------------------------------------------------------ Kolo črk
+function showWheel(letters) {
+  const n = letters.length, pos = [...letters].map((_, i) => { const a = 2 * Math.PI * i / n - Math.PI / 2; return [50 + 36 * Math.cos(a), 50 + 36 * Math.sin(a)]; });
+  const svg = svgEl('svg', { class: 'wlines', viewBox: '0 0 100 100' }), ls = [...letters].map((ch, i) => h('span', { class: 'wl', style: { left: pos[i][0] + '%', top: pos[i][1] + '%' } }, UP(ch)));
+  return { el: h('div', { class: 'wheel mini' }, svg, ls), ls,
+    pick(sel) { ls.forEach((l, i) => { const k = sel.indexOf(i); l.classList.toggle('on', k >= 0); l.dataset.n = k >= 0 ? k + 1 : ''; });
+      svg.replaceChildren(...(sel.length > 1 ? [svgEl('polyline', { points: sel.map(i => pos[i].join(',')).join(' ') })] : [])); } };
+}
+// a small crossword: rows of letters ('.' empty), each cell found by "row,col"; tabs: the numbers beside the words
+function showGrid(rows, tabs = []) {
+  const at = {}, cells = rows.flatMap((row, r) => [...row].map((ch, c) => ch === '.' ? h('div', { class: 'cell void' }) : (at[r + ',' + c] = h('div', { class: 'cell' }, h('b')))));
+  const ts = tabs.map(([n, dir, r, c]) => h('i', { class: `cwtab ${dir === 'A' ? 'a' : 'd'}`, style: { '--r': r, '--c': c } }, String(n), h('s', {}, dir === 'A' ? '▸' : '▾')));
+  const el = h('div', { class: 'cwgrid' + (tabs.length ? ' tabbed' : ''), style: { 'grid-template-columns': `repeat(${rows[0].length}, var(--cell))` } }, cells, ts);
+  const put = (key, ch, cls) => { const e = at[key]; $('b', e).textContent = ch; e.className = 'cell ' + (cls || ''); };
+  return { el, at, tabs: ts, put, word(keys, w, cls) { keys.forEach((k, i) => put(k, w[i] || '', cls)); } };
+}
+// VESEL across, LEV down from its last letter
+const SHOW_KOLO = { letters: 'evsle', rows: ['vesel', '....e', '....v'], across: ['0,0', '0,1', '0,2', '0,3', '0,4'], down: ['0,4', '1,4', '2,4'], lev: [3, 0, 1], vesel: [1, 0, 2, 4, 3] };
+const wheelStage = (P, gold) => {
+  const K = SHOW_KOLO, g = showGrid(K.rows, [[1, 'A', 0, 0], [2, 'D', 0, 4]]), wh = showWheel(K.letters), w = showWord(true), d = showDuel(1);
+  if (gold) K.across.forEach(k => g.at[k].classList.add('geslo'));
+  return { K, g, wh, w, d };
+};
+const sceneKolo = how => async P => {
+  const { K, g, wh, w, d } = wheelStage(P), keys = how === 'type' ? showKeys('vesel') : null;
+  P.mount(h('div', { class: 'sh-main sh-kolo' }, g.el, h('div', { class: 'sh-side' }, w.el, wh.el), keys && keys.el), d.el);
+  await P.wait(500);
+  const go = async (sel, word, cells, ks) => {
+    await showSpell(P, how, how === 'type' ? ks.keys : sel.map(i => wh.ls[i]), n => { wh.pick(sel.slice(0, n)); w.set(word.slice(0, n), n === word.length); }, how === 'type' ? ks.end : how === 'tap' ? w.btn : null);
+    g.word(cells, word, 'ok');
+  };
+  if (how === 'drag' && !P.still) { await go(K.lev, 'lev', K.down); await d.strike(P, [0], 30); wh.pick([]); w.set(''); await P.wait(300); }
+  await go(K.vesel, 'vesel', K.across, keys); await d.strike(P, [0], 45); wh.pick([]); w.set(''); P.leave(); await P.wait(400);
+};
+// the number beside a word is the number of its hint
+async function sceneHints(P) {
+  const K = SHOW_KOLO, g = showGrid(K.rows, [[1, 'A', 0, 0], [2, 'D', 0, 4]]);
+  const list = [['1', 'Dobre volje'], ['2', 'Kralj živali']].map(([n, t]) => h('div', { class: 'sh-hint' }, h('b', {}, n), t));
+  P.mount(h('div', { class: 'sh-main sh-hints' }, h('div', { class: 'sh-list' }, list), g.el));
+  await P.wait(500);
+  for (const [i, cells, word] of [[0, K.across, 'vesel'], [1, K.down, 'lev']]) {
+    list[i].classList.add('on'); g.tabs[i].classList.add('on'); cells.forEach(k => g.at[k].classList.add('sh-lit')); await P.wait(1100);
+    if (i) await P.peak();
+    g.word(cells, word, 'ok'); list[i].classList.remove('on'); list[i].classList.add('ok'); g.tabs[i].classList.remove('on'); g.tabs[i].classList.add('ok'); await P.wait(600);
+  }
+}
+// a lock: the gold word is the geslo, and finding it opens the mesh at once
+async function sceneGeslo(P) {
+  const { K, g, wh, w, d } = wheelStage(P, true), lock = h('div', { class: 'sh-lock' }, '🔒');
+  d.el.append(lock);
+  P.mount(h('div', { class: 'sh-main sh-kolo' }, g.el, h('div', { class: 'sh-side' }, w.el, wh.el)), d.el);
+  await P.wait(700);
+  await showSpell(P, 'drag', K.vesel.map(i => wh.ls[i]), n => { wh.pick(K.vesel.slice(0, n)); w.set('vesel'.slice(0, n), n === 5); });
+  g.word(K.across, 'vesel', 'ok geslo'); lock.textContent = '🔓'; lock.classList.add('open'); await P.wait(350);
+  await d.strike(P, [0], 60); P.leave(); await P.wait(500);
+}
+// the red line runs out and the opponent strikes
+const sceneClock = pic => async P => {
+  const t = showTimer(), d = showDuel(1); P.mount(h('div', { class: 'sh-main sh-clock' }, t.el, pic()), d.el);
+  await P.wait(400); t.run(P, 2400); await P.wait(1500); d.foe.classList.add('glow'); await P.wait(900); await d.strikeBack(P); d.foe.classList.remove('glow'); await P.wait(500);
+};
+
+// ------------------------------------------------------------ Klasična križanka
+// MUHA down, KRUH across: the clue over the grid belongs to the lit word
+const SHOW_CROSS = { rows: ['..m..', 'kruh.', '..h..', '..a..'], muha: ['0,2', '1,2', '2,2', '3,2'], kruh: ['1,0', '1,1', '1,2', '1,3'], clue: { muha: ['1', 'Brenči in nadleguje (4)'], kruh: ['2', 'Speče ga pek (4)'] } };
+function crossStage(P, keysWord) {
+  const C = SHOW_CROSS, g = showGrid(C.rows, [[1, 'D', 0, 2], [2, 'A', 1, 0]]), clue = h('div', { class: 'curclue' }), d = showDuel(1);
+  const pad = P.touch ? showPad() : null, keys = P.touch ? null : showKeys(keysWord, null), done = {};
+  const aim = (w, at = 0) => { C[w].forEach((k, i) => { if (!g.at[k].classList.contains('ok')) g.at[k].className = 'cell ' + (i === at ? 'cur inent' : i < at ? 'typed inent' : 'inent'); }); clue.replaceChildren(h('b', { class: 'num' }, C.clue[w][0]), C.clue[w][1]);
+    g.tabs.forEach((t, i) => t.classList.toggle('on', (i === 0) === (w === 'muha') && !done[w])); };
+  const type = async (word, keyEls, from = 0) => {
+    for (let i = from; i < word.length; i++) {
+      const put = () => { if (!g.at[C[word][i]].classList.contains('ok')) g.put(C[word][i], word[i], 'typed inent'); if (i + 1 < word.length) aim(word, i + 1); };
+      if (P.touch) await P.click(pad.at[word[i]], () => { pad.at[word[i]].classList.add('down'); setTimeout(() => pad.at[word[i]].classList.remove('down'), P.still ? 0 : 200); put(); });
+      else { put(); await hitKey(P, keyEls[i]); await P.wait(130); }
+    }
+    done[word] = true; g.word(C[word], word, 'ok'); g.tabs[word === 'muha' ? 0 : 1].className = `cwtab ${word === 'muha' ? 'd' : 'a'} ok`;
+  };
+  P.mount(h('div', { class: 'sh-main sh-cross' }, clue, h('div', { class: 'sh-row' }, g.el, P.touch ? d.el : null), pad ? pad.el : keys.el), P.touch ? null : d.el);
+  return { g, d, keys, aim, type };
+}
+async function sceneCrossType(P) {
+  const x = crossStage(P, 'muha'); x.aim('muha'); await P.wait(900);
+  await x.type('muha', x.keys && x.keys.keys); await x.d.strike(P, [0], 45); P.leave(); await P.wait(500);
+}
+async function sceneCrossPick(P) {
+  const x = crossStage(P, 'kruh'); x.aim('muha'); await P.wait(700);
+  await P.click(x.g.at['1,0'], () => { SHOW_CROSS.muha.forEach(k => { x.g.at[k].className = 'cell'; }); x.aim('kruh'); }); await P.wait(500);
+  if (!P.touch) P.leave();
+  await x.type('kruh', x.keys && x.keys.keys); await x.d.strike(P, [0], 45); P.leave(); await P.wait(500);
+}
+
+// ------------------------------------------------------------ Skrinja, konice, plaz
+const showChest = open => objEl('skrinja', open ? 1 : 0);
+const sceneChest = (how, word, whole) => async P => {
+  const L = 'lokab', used = []; for (const ch of word) used.push([...L].findIndex((x, i) => x === ch && !used.includes(i)));
+  const tiles = [...L].map(ch => h('div', { class: 'tile' }, ch)), t = showTimer(), lt = Array.from({ length: 5 }, () => h('span', { class: 'lt' })), guess = h('div', { class: 'guess' }, lt);
+  const btn = h('span', { class: 'btn send' }, 'Pošlji'), box = h('div', { class: 'sh-chest' }, showChest(false)), keys = how === 'type' ? showKeys(word) : null;
+  P.mount(h('div', { class: 'sh-main sh-chestbox' }, t.el, h('div', { class: 'letters' }, tiles), h('div', { class: 'sh-word' }, guess, btn), keys && keys.el), box);
+  t.run(P, 9000, 20); await P.wait(600);
+  await showSpell(P, how, how === 'type' ? keys.keys : used.map(i => tiles[i]), n => { used.slice(0, n).forEach(i => tiles[i].classList.add('used')); lt.forEach((e, i) => { e.textContent = i < n ? word[i] : ''; }); btn.classList.toggle('ready', n === word.length); }, how === 'type' ? keys.end : btn);
+  guess.classList.add(whole ? 'ok' : 'part'); if (whole) box.replaceChildren(showChest(true));
+  box.append(h('div', { class: 'sh-loot' }, Array.from({ length: whole ? 6 : 2 }, (_, i) => h('i', { style: { '--n': i, '--of': whole ? 6 : 2, 'background-image': `url(${ART.zlatnik})` } }))));
+  await P.peak(); P.leave(); await P.wait(1400);
+};
+const sceneDarts = how => async P => {
+  const cols = ['ks', 'er', 'ea', 'sp', 'at', 'rv'], word = 'kras', row = [0, 1, 1, 0], d = showDuel(1), t = showTimer(), keys = how === 'type' ? showKeys(word) : null;
+  const els = cols.map(c => h('div', { class: 'dartcol' }, [...c].map(ch => h('div', { class: 'tile' }, ch)))), btn = h('span', { class: 'btn send' }, 'Pošlji'), w = h('div', { class: 'word' });
+  d.foe.remove();
+  P.mount(h('div', { class: 'sh-main' }, t.el, h('div', { class: 'dartcols' }, els), h('div', { class: 'sh-word' }, w, btn), keys && keys.el), d.el); $('.sc', P.stage).classList.add('col');
+  const next = n => els.forEach((e, i) => e.classList.toggle('next', i === n)); next(0); t.run(P, 9000, 25); await P.wait(600);
+  await showSpell(P, how, how === 'type' ? keys.keys : row.map((r, c) => els[c].children[r]), n => { els[n - 1].children[row[n - 1]].classList.add('sel'); next(n); w.replaceChildren(...[...word.slice(0, n)].map(ch => h('span', { class: 'lt' }, ch))); btn.classList.toggle('ready', n === 4); w.classList.toggle('valid', n === 4); }, how === 'type' ? keys.end : btn);
+  next(-1); els.forEach((e, i) => e.classList.add(i < 4 ? 'shut' : 'open')); P.leave(); await P.wait(500);
+  d.heroes[0].classList.add('hurt'); await P.peak(); await P.wait(1200);
+};
+const sceneTrap = (word, whole) => async P => {
+  const all = 'kruh', rocks = [...all].map((ch, i) => h('div', { class: 'rock', style: { '--n': i, 'background-image': `url(${ART.skala})` } }, ch)), w = h('div', { class: 'word' }), btn = h('span', { class: 'btn send' }, 'Pošlji');
+  const pad = P.touch ? showPad() : null, keys = P.touch ? null : showKeys(word), d = showDuel(1); d.foe.remove();
+  const fall = h('div', { class: 'sh-fall' }, rocks);
+  P.mount(h('div', { class: 'sh-main sh-trap' }, fall, h('div', { class: 'sh-word' }, P.touch ? d.heroes[0] : null, w, btn), pad ? pad.el : keys.el), P.touch ? null : d.el);
+  await P.wait(700); fall.classList.add('go');
+  const step = n => { w.replaceChildren(...[...word.slice(0, n)].map(ch => h('span', { class: 'lt' }, ch))); btn.classList.toggle('ready', n === word.length); w.classList.toggle('valid', n === word.length); };
+  await showSpell(P, P.touch ? 'tap' : 'type', P.touch ? [...word].map(ch => pad.at[ch]) : keys.keys, step, P.touch ? btn : keys.end);
+  rocks.forEach((r, i) => r.classList.add(word.includes(all[i]) ? 't-ok' : 't-miss')); await P.peak(); P.leave(); await P.wait(650);
+  rocks.forEach((r, i) => r.classList.add(word.includes(all[i]) ? 'gone' : 'land')); if (!whole) d.heroes[0].classList.add('hurt'); await P.wait(1100);
+};
+
+// ------------------------------------------------------------ a boss gathering strength
+function gatherStage(e) {
+  const art = e ? foeArt(e) : 'perun', C = 2 * Math.PI * 15, n = gatherMax(), svg = svgEl('svg', { viewBox: '0 0 40 40' }), pg = svgEl('circle', { class: 'pg', cx: 20, cy: 20, r: 15, 'stroke-dasharray': C.toFixed(2), 'stroke-dashoffset': C.toFixed(2) });
+  svg.append(svgEl('circle', { class: 'bk', cx: 20, cy: 20, r: 19 }), svgEl('circle', { class: 'tr', cx: 20, cy: 20, r: 15 }), pg);
+  const num2 = h('b', {}, String(n)), ring = h('span', { class: 'gring' }, svg, num2), fill = h('i', { style: { width: '78%' } }), mark = h('b', { class: 'evmark' }), seg = h('span', { class: 'seg' }, fill, mark);
+  const bar = h('div', { class: 'hpbar bossbar', style: { '--n': 2 } }, h('span', { class: 'seg' }, h('i', { style: { width: '100%' } }), h('b', { class: 'evmark' })), seg);
+  const d = showDuel(2, SPRITES[art] ? art : 'perun', bar); d.el.classList.add('tut-gather'); d.foe.prepend(ring); ring.hidden = true;
+  const charge = f => { pg.setAttribute('stroke-dashoffset', (C * (1 - f)).toFixed(2)); num2.textContent = String(Math.max(0, Math.round(n * (1 - f)))); };
+  return { d, ring, fill, async open(P) { await P.wait(500); d.strike(P, [0], 0).catch(() => {}); await P.wait(200); fill.style.width = '50%'; mark.classList.add('live'); seg.classList.add('open'); ring.hidden = false; charge(0); d.foe.classList.add('glow'); await P.wait(500); }, charge };
+}
+const sceneGather = e => async P => {
+  const g = gatherStage(e); P.mount(g.d.el); if (P.still) { await g.open(P); g.charge(.4); return; }
+  await g.open(P); for (let i = 1; i <= 8; i++) { g.charge(i / 14); await P.wait(230); if (i === 3 || i === 6) { g.fill.style.width = 50 - i * 4 + '%'; await g.d.strike(P, [i === 3 ? 0 : 1], 0); } }
+  await P.wait(300);
+};
+const sceneBreak = e => async P => {
+  const g = gatherStage(e); P.mount(g.d.el); await g.open(P);
+  for (let i = 1; i <= 3; i++) { g.charge(i / 6); g.fill.style.width = Math.max(0, 50 - i * 16.7) + '%'; g.d.strike(P, [i % 2], 20).catch(() => {}); await P.wait(620); }
+  g.ring.classList.add('broken'); g.d.foe.classList.remove('glow'); await P.peak(); await P.wait(1300);
+};
+const sceneBurst = e => async P => {
+  const g = gatherStage(e), pop = h('div', { class: 'sh-pop', hidden: true }, showWheel('evsle').el); P.mount(g.d.el, pop); await g.open(P);
+  for (let i = 1; i <= 8; i++) { g.charge(i / 8); await P.wait(170); }
+  await g.d.strikeBack({ ...P, peak: () => Promise.resolve() }); pop.hidden = false; await P.peak(); await P.wait(1200);
+};
+
+// ------------------------------------------------------------ which scenes explain which puzzle
+const KEY_ENTER = () => keycap('Enter');
+// secs: the running puzzle is timed; e: the boss of this battle; both: Kako igrati, which tells what holds for every kind
+function showScenes(kind, { timed = false, e = null } = {}) {
+  const T = HOW_TAB(), m = S.mobile;
+  if (kind === 'mesh') return [
+    { tab: T.drag, run: sceneMesh('drag'), line: (m ? 'Povleci' : 'Z miško povleci') + ' čez sosednje črke in spusti. Daljša beseda udari močneje.' },
+    { tab: T.tap, run: sceneMesh('tap'), line: m ? 'Ali pa pritiskaj črko za črko in pritisni Pošlji.' : 'Ali pa klikaj črko za črko in klikni Pošlji.' },
+    m ? null : { tab: T.type, run: sceneMesh('type'), line: ['Ali pa besedo natipkaj in pritisni ', KEY_ENTER(), '.'] },
+    { tab: 'Barve', run: sceneColours, line: 'Barvna črka pokliče junaka te barve.' },
+    { tab: 'Zagovor', run: sceneZagovor, line: 'Vsaka črka polni zagovor. Poln prinese mogočen udarec.' }].filter(Boolean);
+  if (kind.startsWith('kolo')) return [
+    { tab: T.drag, run: sceneKolo('drag'), line: (m ? 'Povleci' : 'Z miško povleci') + ' čez črke na kolesu. Beseda iz križanke je napad.' },
+    { tab: T.tap, run: sceneKolo('tap'), line: m ? 'Ali pa pritiskaj črko za črko in pritisni Pošlji.' : 'Ali pa klikaj črko za črko in klikni Pošlji.' },
+    m ? null : { tab: T.type, run: sceneKolo('type'), line: ['Ali pa besedo natipkaj in pritisni ', KEY_ENTER(), '.'] },
+    { tab: 'Namig', run: sceneHints, line: 'Številka ob besedi je številka njenega namiga.' },
+    kind === 'kolo-lock' ? { tab: 'Geslo', run: sceneGeslo, line: 'Zlata beseda je geslo: ko jo najdeš, se rešiš takoj.' } : null,
+    timed ? sceneTime(kind.slice(5), () => showGrid(SHOW_KOLO.rows).el) : null].filter(Boolean);
+  if (kind === 'naboj') { const n = gatherMax(), real = S.mode === 'real'; return [
+    { tab: 'Zbira moč', run: sceneGather(e), line: real ? `Zlati krog: ${n} sekund ne napada. Udarjaj!` : `Zlati krog: do napada imaš ${n} ${wordsWord(n)}.` },
+    { tab: 'Prekini', run: sceneBreak(e), line: 'Če mu prej vzameš vso vrstico zdravja, napad prekineš in križanke ni.' },
+    { tab: 'Udari', run: sceneBurst(e), line: 'Ko je krog poln, udari in odpre se križanka.' }]; }
+  if (kind === 'chest') return [
+    { tab: T.tap, run: sceneChest('tap', 'oblak', true), line: 'Iz vseh črk sestavi skrito besedo in skrinja se odpre.' },
+    m ? null : { tab: T.type, run: sceneChest('type', 'oblak', true), line: ['Ali pa besedo natipkaj in pritisni ', KEY_ENTER(), '.'] },
+    { tab: 'Krajša beseda', run: sceneChest(m ? 'tap' : 'type', 'bok', false), line: 'Krajša prava beseda prinese le del nagrade.' }].filter(Boolean);
+  if (kind === 'darts') return [
+    { tab: T.tap, run: sceneDarts('tap'), line: 'Iz vsake reže vzemi eno črko, z leve proti desni. Odprte reže te zadenejo.' },
+    m ? null : { tab: T.type, run: sceneDarts('type'), line: ['Ali pa besedo natipkaj in pritisni ', KEY_ENTER(), '.'] }].filter(Boolean);
+  if (kind === 'trap') return [
+    { tab: 'Vse skale', run: sceneTrap('kruh', true), line: 'Napiši besedo s črkami na skalah. Vrstni red ni pomemben.' },
+    { tab: 'Nekaj skal', run: sceneTrap('ura', false), line: 'Skale, katerih črk v besedi ni, te oplazijo.' }];
+  // the typed crosswords: finisher, lock, ambush, boss
+  return [
+    { tab: m ? 'Vpiši' : 'Tipkaj', run: sceneCrossType, line: 'Vpiši odgovor na rumeni opis. Prava beseda je napad.' },
+    { tab: 'Izberi', run: sceneCrossPick, line: m ? 'Pritisni drugo besedo in reši najprej njo.' : ['Klikni drugo besedo ali pritisni ', keycap('Tab'), '.'] },
+    timed ? sceneTime(kind, () => showGrid(SHOW_CROSS.rows).el) : null].filter(Boolean);
+}
+const sceneTime = (kind, pic) => ({ tab: 'Čas', run: sceneClock(pic), line: { lock: 'Ko rdeča črta poteče, nasprotnik udari z vso močjo.', ambush: 'Ko rdeča črta poteče, te opazijo.', boss: `Vsakih ${BOSS_EVENT.every} sekund nasprotnik udari vso družino.` }[kind] });
 // ============================================================ playtest round 2: pause, puzzle intros, fullscreen, fit to screen
 // One hold switch for the whole game: while the player pauses, reads a puzzle intro or looks at a first-encounter card
 // (G.card, src/achievements.js), no clock runs (battle, crossword, chest, rock slide, delayed attacks, the walk) and the
@@ -8008,76 +8485,8 @@ function resetTuts() { TUT_SEEN.clear(); saveTutSeen(); }
 const curTutKind = () => S.screen === 'battle' ? (B && B.cw ? (B.cw.D.style === 'wheel' ? wheelTutKind(B.cw.kind) : B.cw.kind) : 'mesh') : S.screen;
 const K = t => keycap(t);
 
-// Figures are built from the real game pieces (tiles, cells, rocks, the chest sprite) in a solved state.
-function figMesh() {
-  const L = 'kvoreadlsitm', path = [1, 2, 6, 5], size = 40, gap = 5, own = ROSTER.krpan;
-  const pts = path.map(i => `${(i % 4) * (size + gap) + size / 2},${Math.floor(i / 4) * (size + gap) + size / 2}`).join(' ');
-  const svg = svgEl('svg', { class: 'pathsvg' });
-  svg.append(svgEl('polyline', { points: pts, fill: 'none', stroke: 'var(--path-valid)', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.6 }));
-  return [
-    h('div', { class: 'meshwrap' },
-      h('div', { class: 'mesh' }, [...L].map((ch, i) => h('div', { class: 'tile' + (path.includes(i) ? ' sel valid' : '') + (i === 6 || i === 8 ? ' own' : ''), style: { '--c': ownC(0) } },
-        i === 6 || i === 8 ? h('span', { class: 'ini' }, own.ini || own.name[0]) : null, ch))), svg),
-    h('div', { class: 'tut-res ok' }, h('b', {}, 'VODA'), ' — štiri sosednje črke, prava beseda. Črka D je obarvana, zato napade ', own.name, '.')];
-}
-function figCross() {
-  // KRUH across is solved (green); MUHA down is half typed (black). One number per word, in reading order, on a tab
-  // beside the word (Game Director, 6 Dec 2026): MUHA 1, KRUH 2
-  const rows = ['..m..', 'kruh.', '..h..', '..?..'], cls = { '1,0': 'ok', '1,1': 'ok', '1,2': 'ok', '1,3': 'ok', '0,2': 'typed inent', '2,2': 'typed inent', '3,2': 'cur inent' };
-  const cells = [];
-  rows.forEach((row, r) => [...row].forEach((ch, c) => cells.push(ch === '.' ? h('div', { class: 'cell void' })
-    : h('div', { class: 'cell ' + (cls[r + ',' + c] || '') }, h('b', {}, ch === '?' ? '' : ch)))));
-  const tab = (n, dir, r, c, st) => h('i', { class: `cwtab ${dir === 'A' ? 'a' : 'd'} ${st}`, style: { '--r': r, '--c': c } }, String(n), h('s', {}, dir === 'A' ? '▸' : '▾'));
-  return [
-    h('div', { class: 'cwgrid tabbed', style: { 'grid-template-columns': 'repeat(5, var(--cell))' } }, cells, tab(1, 'D', 0, 2, 'on'), tab(2, 'A', 1, 0, 'ok')),
-    h('div', { class: 'curclue' }, h('b', { class: 'num' }, '1'), 'Brenči in nadleguje (4)'),
-    h('div', { class: 'tut-key' },
-      h('i', { style: { background: 'var(--good)' } }), h('span', {}, 'prava beseda: napad se sproži'),
-      h('i', { style: { background: 'var(--cell-typed)', border: '1px solid var(--line)' } }), h('span', {}, 'vpisano, a še ni prav: nič se ne zgodi'))];
-}
-function figWheel() {
-  // VESEL is found (green), LEV is being dragged on the wheel
-  const rows = ['vesel', '..?..', '..v..'], cls = { '0,0': 'ok', '0,1': 'ok', '0,2': 'ok', '0,3': 'ok', '0,4': 'ok', '2,2': 'given' };
-  const cells = [];
-  rows.forEach((row, r) => [...row].forEach((ch, c) => cells.push(ch === '.' ? h('div', { class: 'cell void' }) : h('div', { class: 'cell ' + (cls[r + ',' + c] || '') }, h('b', {}, ch === '?' ? '' : ch)))));
-  const L = 'evsle', n = L.length, pos = [...L].map((_, i) => { const a = 2 * Math.PI * i / n - Math.PI / 2; return [50 + 36 * Math.cos(a), 50 + 36 * Math.sin(a)]; });
-  const sel = [3, 0, 1];   // L, E, V
-  const line = svgEl('polyline', { points: sel.map(i => pos[i].join(',')).join(' '), fill: 'none', stroke: 'var(--gold)', 'stroke-width': 4.5, 'stroke-linecap': 'round', opacity: .75 });
-  const svg = svgEl('svg', { class: 'wlines', viewBox: '0 0 100 100', preserveAspectRatio: 'none' }); svg.append(line);
-  return [
-    h('div', { class: 'cwgrid wgrid', style: { 'grid-template-columns': 'repeat(5, var(--cell))' } }, cells),
-    h('div', { class: 'wword' }, 'LEV'),
-    h('div', { class: 'wheel mini' }, svg, [...L].map((ch, i) => h('span', { class: 'wl' + (sel.includes(i) ? ' on' : ''), style: { left: pos[i][0] + '%', top: pos[i][1] + '%' } }, UP(ch)))),
-    h('div', { class: 'tut-key' }, h('i', { style: { background: 'var(--good)' } }), h('span', {}, 'najdena beseda: napad se sproži'))];
-}
-function figChest() {
-  const tiles = w => h('div', { class: 'letters' }, [...w].map(ch => h('div', { class: 'tile' }, ch)));
-  const guess = (w, n, cls) => h('div', { class: 'guess ' + cls }, Array.from({ length: n }, (_, k) => h('span', { class: 'lt' }, w[k] || '')));
-  return [
-    tiles('lokab'), h('div', { class: 'tut-arrow' }, 'Namig: plava po nebu'),
-    h('div', { class: 'tut-row' }, objEl('skrinja', 1), h('div', {}, guess('oblak', 5, 'ok'), h('div', { class: 'tut-res ok' }, h('b', {}, 'OBLAK'), ' — vse črke: skrinja se odpre.'))),
-    h('div', { class: 'tut-sep' }),
-    h('div', { class: 'tut-row' }, objEl('skrinja', 0), h('div', {}, guess('bok', 5, 'part'), h('div', { class: 'tut-res part' }, h('b', {}, 'BOK'), ' — prava, a krajša beseda: le del nagrade.')))];
-}
-function figTrap() {
-  const rocks = (word, all) => h('div', { class: 'tut-rocks' }, [...all].map(ch => h('div', { class: 'rock ' + (word.includes(ch) ? 't-ok' : 't-miss'), style: { 'background-image': `url(${ART.skala})` } }, ch)));
-  return [
-    rocks('kruh', 'kruh'), h('div', { class: 'tut-typed' }, 'kruh'),
-    h('div', { class: 'tut-res ok' }, h('b', {}, 'KRUH'), ' vsebuje vse štiri črke: ves plaz se razbije.'),
-    h('div', { class: 'tut-sep' }),
-    rocks('ura', 'kruh'), h('div', { class: 'tut-typed' }, 'ura'),
-    h('div', { class: 'tut-res part' }, h('b', {}, 'URA'), ' razbije U in R. Skali K in H te oplazita.')];
-}
-function figDarts() {
-  const wall = (cols, sel) => h('div', { class: 'dartcols' }, cols.map((col, c) => h('div', { class: 'dartcol' }, [...col].map((ch, r) => h('div', { class: 'tile' + (sel[c] === r ? ' sel' : '') }, ch)))));
-  const cols = ['kso', 'ermu', 'eauo', 'spjk', 'aten', 'rvlm'].map(x => x.slice(0, 2));   // two rows are enough to show it: the picture stays short
-  return [
-    wall(cols, [0, 1, 1, 0, 0, 0]),
-    h('div', { class: 'tut-res part' }, h('b', {}, 'KRASAR'), ' ni beseda: vseh šest konic se sproži v družino.'),
-    h('div', { class: 'tut-sep' }),
-    wall(cols, [0, 1, 1, 0]),
-    h('div', { class: 'tut-res part' }, h('b', {}, 'KRAS'), ' — prava beseda iz prvih štirih rež: štiri reže zapre, dve konici zadeneta družino.')];
-}
+// What each puzzle asks for, in words: the full rules behind "Podrobna pravila" (Kako igrati, and Kako se igra opened from
+// Premor). The first meeting shows only the scenes of src/tutor.js.
 function tutCross(kind) {
   const real = S.mode === 'real', C = B && B.cw, geslo = !!(C && C.D && C.D.style === 'geslo'), secs = C && C.timerMax !== Infinity ? Math.round(C.timerMax) : 0;
   const lead = { finisher: 'Zagovor je poln. Vsaka pravilno rešena beseda je napad, cela križanka pa še mogočnejši udarec.',
@@ -8090,7 +8499,7 @@ function tutCross(kind) {
     : !secs ? 'V mirnem načinu časa ni.'
     : kind === 'lock' ? `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, nasprotnik udari z vso močjo.`
     : `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, te opazijo in bitka se nadaljuje v mreži črk.`;
-  return { title: { finisher: 'Zagovor: križanka', lock: 'Zaklepanje: križanka', ambush: 'Zaseda: križanka', boss: 'Preizkušnja: križanka' }[kind], lead, fig: figCross(), calm: kind === 'finisher' || !secs, time,
+  return { title: { finisher: 'Zagovor: križanka', lock: 'Zaklepanje: križanka', ambush: 'Zaseda: križanka', boss: 'Preizkušnja: križanka' }[kind], lead, calm: kind === 'finisher' || !secs, time,
     steps: [
       S.mobile ? ['Rumeno polje kaže opis označene besede. Odgovor vpiši s tipkovnico pod križanko. Številka ob besedi v križanki je številka njenega opisa.'] : ['Rumeno polje kaže opis označene besede. Vpiši odgovor. Številka ob besedi v križanki je številka njenega opisa.'],
       ['Prava beseda pozeleni in takoj sproži napad. Črne črke pomenijo, da beseda še ni prava.'],
@@ -8110,33 +8519,19 @@ function tutWheel(kind) {
     : !secs ? (C ? 'V mirnem načinu časa ni.' : 'V realnem času kaže rdeča črta nad križanko, koliko časa ostane; v mirnem načinu časa ni.')
     : kind === 'lock' ? `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, nasprotnik udari z vso močjo.`
     : `Rdeča črta nad križanko je čas (${secs} s). Ko poteče, te opazijo in bitka se nadaljuje v mreži črk.`;
-  return { title: { finisher: 'Zagovor: kolo črk', lock: 'Zaklepanje: kolo črk', ambush: 'Zaseda: kolo črk' }[kind], lead, fig: figWheel(), calm: kind === 'finisher' || !secs, time,
+  return { title: { finisher: 'Zagovor: kolo črk', lock: 'Zaklepanje: kolo črk', ambush: 'Zaseda: kolo črk' }[kind], lead, calm: kind === 'finisher' || !secs, time,
     steps: [
       S.mobile ? ['Vleci s prstom po črkah na kolesu in ga dvigni, ko je beseda cela. Črke lahko tudi pritiskaš eno za drugo in besedo pošlješ s Pošlji ali še enkrat zadnjo črko; ponoven pritisk na prvo črko počisti besedo.'] : ['Vleci z miško po črkah na kolesu, klikaj jih ali tipkaj; ', K('Enter'), ', Pošlji ali ponoven klik na zadnjo črko pošlje besedo. Ponoven klik na prvo črko jo počisti.'],
       ['Ob vsaki besedi v križanki je številka njenega opisa na levi. Dolžino kaže križanka, nekaj črk je lahko že vpisanih. Beseda iz križanke pozeleni in takoj sproži napad.'],
       kind === 'lock' && key ? ['Zlato obrobljena beseda je geslo: ko jo najdeš, se rešiš takoj. Čim manj njenih črk je bilo vidnih, tem močnejši je protinapad.'] : null,
       ['Prava beseda, ki je ni v križanki, je dodatna beseda: šibek udarec. ⟳ v sredini kolesa premeša črke.' + (LV().reveals ? ' Gumb »Razkrij črko« pokaže eno črko.' : '')]] };
 }
-// a boss gathering strength (src/bosses.js, Game Director 6 Dec 2026): told once, before the duel; in the fight only the
+// a boss gathering strength (src/bosses.js, Game Director 6 Dec 2026): shown once, before the duel; in the fight only the
 // ring and the pulse show it. Kako igrati shows it with Perun.
-function figGather(e) {
-  const art = e ? foeArt(e) : 'perun', C = 2 * Math.PI * 15;
-  const svg = svgEl('svg', { viewBox: '0 0 40 40', 'aria-hidden': 'true' });
-  svg.append(svgEl('circle', { class: 'bk', cx: 20, cy: 20, r: 19 }), svgEl('circle', { class: 'tr', cx: 20, cy: 20, r: 15 }),
-    svgEl('circle', { class: 'pg', cx: 20, cy: 20, r: 15, 'stroke-dasharray': C.toFixed(2), 'stroke-dashoffset': (C * 0.4).toFixed(2) }));
-  const bar = h('div', { class: 'hpbar bossbar', style: { '--n': 2 } },
-    h('span', { class: 'seg' }, h('i', { style: { width: '100%' } }), h('b', { class: 'evmark' })),
-    h('span', { class: 'seg open' }, h('i', { style: { width: '50%' } }), h('b', { class: 'evmark live' })));
-  return [h('div', { class: 'tut-gather' },
-    h('div', { class: 'tg-stage' }, h('span', { class: 'gring' }, svg, h('b', {}, Math.max(1, Math.round(gatherMax() * 0.6)))),
-      h('i', { class: 'tg-sp', style: { 'background-image': `url(${SPRITES[art] || SPRITES.perun})` } })),
-    bar,
-    h('div', { class: 'tut-res part' }, h('b', {}, 'zlata oznaka'), ' — tu začne zbirati moč; črtasti del vrstice mu lahko vzameš'))];
-}
 function tutGather() {
   const e = B && B.enemies ? B.enemies.find(x => x.bars > 1) : null, real = S.mode === 'real', n = gatherMax();
   const ev = e ? evName(e) : 'Nevihta';
-  return { title: e ? `${e.name} zbira moč` : 'Zbiranje moči', cap: 'Ko zažari zlati krog', lead: `Pred napadom ${ev} mora nasprotnik zbrati moč. Takrat ne napada.`, fig: figGather(e), calm: !real,
+  return { title: e ? `${e.name} zbira moč` : 'Zbiranje moči', lead: `Pred napadom ${ev} mora nasprotnik zbrati moč. Takrat ne napada.`, calm: !real,
     time: real ? `Krog se polni ${n} sekund (${LV().name}).` : `V mirnem načinu krog šteje besede: ${n} ${wordsWord(n)}.`,
     steps: [
       ['Zlata oznaka na vrstici zdravja pokaže, kje začne zbirati moč.'],
@@ -8147,7 +8542,7 @@ function tutGather() {
 // seconds of the running event, when there is one (Kako igrati shows the same intros without an event)
 const evSecs = k => S.ev && S.ev[k] ? ` (${Math.round(S.ev[k])} s)` : '';
 const TUT = {
-  mesh: () => ({ title: 'Mreža črk', lead: 'Iz sosednjih črk sestavi slovensko besedo. Vsaka beseda je napad na nasprotnika.', fig: figMesh(), calm: S.mode !== 'real',
+  mesh: () => ({ title: 'Mreža črk', lead: 'Iz sosednjih črk sestavi slovensko besedo. Vsaka beseda je napad na nasprotnika.', calm: S.mode !== 'real',
     time: S.mode === 'real' ? 'Nasprotniki napadajo sproti. Ko nasprotnik zažari, sledi udarec, zato so hitre besede vredne več kot popolne.' : 'V mirnem načinu nasprotniki počakajo na tvojo besedo.',
     steps: [
       S.mobile ? ['Vleci s prstom po sosednjih črkah, tudi poševno, ali pa jih pritiskaj eno za drugo.'] : ['Tipkaj besedo; pot po sosednjih črkah se poišče sama. Lahko tudi vlečeš z miško ali klikaš črke eno za drugo; ponoven klik na zadnjo črko pošlje besedo, na prvo pa jo počisti.'],
@@ -8158,25 +8553,29 @@ const TUT = {
   finisher: () => tutCross('finisher'), lock: () => tutCross('lock'), ambush: () => tutCross('ambush'), boss: () => tutCross('boss'),
   naboj: tutGather,
   kolo: () => tutWheel('finisher'), 'kolo-lock': () => tutWheel('lock'), 'kolo-ambush': () => tutWheel('ambush'),
-  chest: () => ({ title: 'Zaklenjena skrinja', lead: 'Iz premešanih črk sestavi skrito besedo. Namig pove, kaj iščeš.', fig: figChest(),
+  chest: () => ({ title: 'Zaklenjena skrinja', lead: 'Iz premešanih črk sestavi skrito besedo. Namig pove, kaj iščeš.',
     time: `Rdeča črta je čas${evSecs('timeMax')}. Ko poteče, skrinja ostane zaklenjena.`,
     steps: [
       S.mobile ? ['Pritiskaj črke v pravem vrstnem redu. Če se zmotiš, ⌫ ob besedi briše zadnjo črko; pritisk na že izbrano črko jo odstrani skupaj s črkami za njo, prva počisti besedo.'] : ['Tipkaj črke ali klikaj nanje. Če se zmotiš, ⌫ ali Backspace briše zadnjo črko, Del počisti besedo; klik na že izbrano črko jo odstrani skupaj s črkami za njo.'],
       S.mobile ? ['Pritisni Pošlji. Prva prava beseda zaključi dogodek.'] : [K('Enter'), ' odda besedo. Prva prava beseda zaključi dogodek.'],
       ['Beseda iz vseh črk odpre skrinjo in prinese celo nagrado. Krajša prava beseda prinese le del.']] }),
-  darts: () => ({ title: 'Past s konicami', lead: 'Zid z režami. Iz vsake reže vzemi eno črko, od leve proti desni.', fig: figDarts(),
+  darts: () => ({ title: 'Past s konicami', lead: 'Zid z režami. Iz vsake reže vzemi eno črko, od leve proti desni.',
     time: `Rdeča črta je čas${evSecs('timeMax')}. Ko poteče, se vse konice sprožijo nate.`,
     steps: [
       S.mobile ? ['Pritisni eno črko v prvi reži, nato v drugi in tako naprej.'] : ['Tipkaj črke ali klikaj nanje: najprej prva reža, nato druga in tako naprej.'],
       ['Besedo lahko pošlješ, še preden prideš do zadnje reže. Vsaka črka prave besede zapre eno režo.'],
       ['Konice iz odprtih rež zadenejo junake. Beseda iz vseh rež jih ustavi skoraj vse, ena te le oplazi; beseda, ki ne obstaja, ne zapre nobene.']] }),
-  trap: () => ({ title: 'Plaz kamenja', lead: 'S pobočja padajo skale. Vsaka nosi črko in ena sama beseda jih lahko razbije.', fig: figTrap(),
+  trap: () => ({ title: 'Plaz kamenja', lead: 'S pobočja padajo skale. Vsaka nosi črko in ena sama beseda jih lahko razbije.',
     time: `Skale padajo ${S.ev ? Math.round(S.ev.fall) + ' s' : 'nekaj sekund'}. Šteje prva prava beseda; če ne pošlješ nobene, skale udarijo s polno močjo.`,
     steps: [
       ['Poglej črke na skalah.'],
       [S.mobile ? 'Vpiši eno besedo s tipkami spodaj in pritisni Pošlji.' : 'Vpiši eno besedo in jo pošlji.', ' Vsebuje naj čim več teh črk; v besedi so lahko kjerkoli.'],
       ['Skale s črkami iz besede se razbijejo. Ostale te oplazijo.']] }),
 };
+const tutRules = (T, ontoggle) => h('details', { class: 'tut-rules', ontoggle }, h('summary', {}, 'Podrobna pravila'),
+  h('p', { class: 'tut-lead' }, T.lead),
+  h('ol', { class: 'tut-steps' }, T.steps.filter(Boolean).map(s => h('li', {}, h('span', {}, s)))),
+  h('p', { class: 'tut-time info' }, T.time));
 function showTut(kind, force) {
   if (G.tut || !TUT[kind]) return false;
   if (!force && (!S.tutOn || TUT_SEEN.has(kind))) return false;
@@ -8186,32 +8585,31 @@ function showTut(kind, force) {
   // A screen with the skeleton (battle, road) opens the intro in its deck, over the puzzle it explains, and the scene
   // stays in view above it (Game Director, 8 Dec 2026). Asked from the pause window, that window steps aside until Nazaj.
   // The chest, the rock slide and the darts have no scene yet: their intro is still a window over the whole screen.
-  const deck = SCR && SCR.querySelector('.split > .deck');
+  let deck = SCR && SCR.querySelector('.split > .deck');
+  // On a short phone, or where the deck runs below its edge (a typed crossword), the scenes would have no room there:
+  // the intro then takes the whole screen, like the chest's.
+  if (deck && S.mobile) { const r = deck.getBoundingClientRect(), room = window.innerHeight - r.top - window.scrollY; if (room < 440 || r.height > room + 4) deck = null; }
   let first;
+  const C = B && B.cw, timed = !!(C && C.timerMax !== Infinity), boss = kind === 'naboj' && B ? B.enemies.find(x => x.bars > 1) : null;
+  const show = showPlayer(showScenes(kind, { timed, e: boss }), { film: true });
   const el = h('div', { class: 'overlay tut' + (deck ? ' indeck' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Kako se igra: ' + T.title }, h('div', { class: 'dialog tutdlg' },
-    h('div', { class: 'tut-scroll' },   // in a deck only this part scrolls, Začni stays at the foot
-      h('div', { class: 'tut-k' }, 'Kako se igra', h('span', { class: 'stop' }, 'čas stoji')),
-      h('h2', {}, T.title),
-      h('p', { class: 'tut-lead' }, T.lead),
-      h('div', { class: 'tut-body' },
-        h('figure', { class: 'tut-fig' }, h('div', { class: 'tut-cap' }, T.cap || 'Primer rešene uganke'), T.fig),
-        h('div', {},
-          h('ol', { class: 'tut-steps' }, T.steps.filter(Boolean).map(s => h('li', {}, h('span', {}, s)))),
-          h('p', { class: 'tut-time' + (T.calm ? ' calm' : '') }, T.time)))),
+    h('div', { class: 'tut-scroll' },
+      h('div', { class: 'tut-head' }, h('h2', {}, T.title), h('span', { class: 'stop' }, 'čas stoji')),
+      show.el,
+      fromPause ? tutRules(T) : null),   // asked for from Premor: the full rules are one press away
     h('div', { class: 'tut-foot' },
-      h('span', { class: 'muted' }, fromPause ? 'Čas stoji tudi v premoru.' : 'Čas steče šele, ko začneš. Razlaga je vedno na voljo v premoru.'),
       h('button', { class: 'btn primary', ref: b => first = b, onclick: closeTut }, fromPause ? 'Nazaj ' : 'Začni ', K('Enter')))));
   (deck || document.body).append(el);
   if (deck) deck.classList.add('tutting');
   if (deck && fromPause && G.pauseEl) G.pauseEl.hidden = true;
-  G.tut = { kind, el, fromPause, deck };
-  applyHeld();
+  G.tut = { kind, el, fromPause, deck, show };
+  applyHeld(); show.start();
   first.focus({ preventScroll: true });
   return true;
 }
 function closeTut() {
   const T = G.tut; if (!T) return;
-  T.el.remove(); G.tut = null;
+  T.show.stop(); T.el.remove(); G.tut = null;
   if (T.deck) T.deck.classList.remove('tutting');
   if (G.pauseEl) G.pauseEl.hidden = false;
   applyHeld();
@@ -8229,6 +8627,7 @@ window.addEventListener('keydown', e => {
     const onControl = e.target && e.target.closest && e.target.closest('.overlay button, .overlay input');
     // text fields in the pause window (Prijavi besedo) type normally; only Esc still resumes
     if (onControl && isTextInput(e.target) && e.key !== 'Escape') return;
+    if (G.tut && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); G.tut.show.step(e.key === 'ArrowRight' ? 1 : -1); }
     if (e.key === 'Escape' || (!onControl && (e.key === 'Enter' || e.key === ' '))) { e.preventDefault(); if (G.tut) closeTut(); else setPause(false); }
     e.stopImmediatePropagation();
     return;
@@ -9154,11 +9553,11 @@ function howtoSlides() {
     { id: 'mesh', short: 'Mreža', ...T('mesh'),
       time: 'Realni čas: nasprotniki napadajo sproti, zato so hitre besede vredne več kot popolne. Mirni način: nasprotniki počakajo na tvojo besedo.' },
     // every crossword opens on the wheel unless Nastavitve → Križanke says otherwise (src/wheel.js), so it comes first
-    { id: 'kolo', short: 'Kolo', title: 'Kolo črk', fig: wheel.fig,
+    { id: 'kolo', short: 'Kolo', title: 'Kolo črk',
       steps: [drag, hints, ['Pri zaklepanju je zlato obrobljena beseda geslo: ko jo najdeš, se rešiš takoj.'], extra],
       lead: 'Križanke rešuješ na kolesu črk. Odpre jih poln zagovor (mogočen udarec), nasprotnikovo zaklepanje (mreža črk je zaprta, dokler je ne rešiš) ali zaseda (udariš prvi). Vsaka najdena beseda je napad.',
       time: 'Pri zagovoru časa ni. Pri zaklepanju in zasedi kaže rdeča črta nad križanko, koliko časa ostane; v mirnem načinu časa ni.' },
-    { id: 'cross', short: 'Križanka', title: 'Klasična križanka', fig: cross.fig, steps: cross.steps,
+    { id: 'cross', short: 'Križanka', title: 'Klasična križanka', steps: cross.steps,
       lead: 'Namesto kolesa črk lahko v Nastavitvah (Križanke) izbereš klasično križanko z opisi besed ali oboje izmenično. Odpre jo poln zagovor, zaklepanje ali zaseda; vsaka pravilno rešena beseda je napad.',
       time: 'Pri zagovoru časa ni. Pri zaklepanju in zasedi kaže rdeča črta nad križanko, koliko časa ostane; v mirnem načinu časa ni.' },
     // a boss gathering strength before its event (src/bosses.js, Game Director 6 Dec 2026)
@@ -9171,11 +9570,13 @@ function howtoSlides() {
 // A carousel of slides: tabs to jump, ← → buttons (and keys), swipe on touch screens.
 function carousel(slides, label) {
   const n = slides.length, reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const shows = slides.map(s => showPlayer(showScenes(s.id === 'cross' ? 'finisher' : s.id)));   // src/tutor.js: only the slide in view plays
   let idx = clamp(S.howtoSlide || 0, 0, n - 1), track, count, live, prevB, nextB, tabs = [], els = [], settle = 0;
   const set = (i, scroll) => {
     idx = clamp(i, 0, n - 1); S.howtoSlide = idx;
     tabs.forEach((t, k) => t.setAttribute('aria-current', k === idx ? 'true' : 'false'));
     els.forEach((s, k) => { if (k === idx) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true'); });
+    shows.forEach((s, k) => k === idx ? s.start() : s.stop());
     count.textContent = `${idx + 1} / ${n}`; prevB.disabled = idx === 0;
     // the last slide: the button on the right takes you back to the menu instead of going dark
     const end = idx === n - 1; nextB.classList.toggle('primary', end); nextB.disabled = false;
@@ -9195,12 +9596,7 @@ function carousel(slides, label) {
     h('div', { class: 'car-track', ref: el => track = el, onscroll: onScroll }, slides.map((s, k) =>
       h('article', { class: 'car-slide', 'aria-roledescription': 'prosojnica', 'aria-label': `${k + 1} od ${n}: ${s.title}`, ref: el => els.push(el) },
         h('h3', {}, s.title),
-        h('p', { class: 'tut-lead' }, s.lead),
-        h('div', { class: 'tut-body' },
-          h('figure', { class: 'tut-fig' }, h('div', { class: 'tut-cap' }, s.cap || 'Primer rešene uganke'), s.fig),
-          h('div', {},
-            h('ol', { class: 'tut-steps' }, s.steps.filter(Boolean).map(st => h('li', {}, h('span', {}, st)))),
-            h('p', { class: 'tut-time info' }, s.time)))))),
+        shows[k].el, tutRules(s, () => fit())))),
     h('div', { class: 'car-nav' },
       h('button', { class: 'btn car-btn', ref: el => prevB = el, onclick: () => go2(idx - 1) }, h('span', { 'aria-hidden': 'true' }, '← '), 'Prejšnja'),
       h('span', { class: 'car-count', ref: el => count = el, 'aria-hidden': 'true' }),
@@ -13281,7 +13677,7 @@ function frame(t) {
 requestAnimationFrame(frame);
 
 // test hook for automated checks (harmless in play)
-window.__ZG = { lvXp, setLook, setAim, get AIM() { return AIM; }, toast, stageScale, Stage, staged, openFoeCard, openItemCard, itemFound, COLL, folkArt: () => ({ SPRITES, ICONS, ART, fxUrl, pxUrl }), ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, hasSign, openSignCard, rankCost, openHeroCard, openAchCard, achToast, ENC, encHero, achSign, heroDeck, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, cwComplete, cwFail, finishEvent, resolveWord, renderProposals, wheelSolve, statBattle, statStart, statCross, statEvent, statJourney, setNick, get PLAYER() { return PLAYER; }, get NICK() { return NICK; }, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
+window.__ZG = { SHOW_MESH, lvXp, setLook, setAim, get AIM() { return AIM; }, toast, stageScale, Stage, staged, openFoeCard, openItemCard, itemFound, COLL, folkArt: () => ({ SPRITES, ICONS, ART, fxUrl, pxUrl }), ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, hasSign, openSignCard, rankCost, openHeroCard, openAchCard, achToast, ENC, encHero, achSign, heroDeck, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, cwComplete, cwFail, finishEvent, resolveWord, renderProposals, wheelSolve, statBattle, statStart, statCross, statEvent, statJourney, setNick, get PLAYER() { return PLAYER; }, get NICK() { return NICK; }, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
 go('title');
 // The loading screen (#zgload, src/loader.css) has covered the page since its first bytes; the first screen is drawn,
 // so it goes. If it was shown, it fades out; from the browser's cache it has not appeared yet and simply goes.
