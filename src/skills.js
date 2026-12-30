@@ -133,18 +133,18 @@ function refreshTrain(back) {
   R.prompt.actions = R.prompt.actions.filter(a => !a.train).concat(t ? [t] : []);
 }
 // Veščine is the hero's own deck (Game Director, 22 and 23 Dec 2026): the points are the diamonds in its corner, and the
-// button at each skill, with one or two diamonds, buys the next stopnja. What it changes is a note over the painting.
+// button at each skill, with one or two diamonds, buys the next stopnja; so does the button on the skill's own page.
 function renderTrain(arg) {
   arg = arg || S.trainArg; S.trainArg = arg;
   if (arg.sel == null) arg.sel = Math.max(0, S.heroes.findIndex(st => canGrow(st)));
   const k = clamp(arg.sel, 0, HEROES.length - 1), hr = HEROES[k], st = S.heroes[k], again = () => { mountShell(); renderTrain(arg); };
-  // a skill raised to stopnja 3 shows the card it has just opened; otherwise the deck stays where it was
-  const buy = t => { if (!spendPoint(k, t)) return; sfx('heal', { rate: 1.1, vol: .7 }); if (st.sk[t - 1] >= MAX_RANK) { arg.card = 's' + t; arg.note = 0; } again();
+  // the deck stays where it was; a skill raised to stopnja 3 goes to its page, which turns into its card (riseCard, src/cards.js)
+  const buy = t => { if (!spendPoint(k, t)) return; sfx('heal', { rate: 1.1, vol: .7 }); arg.up = t; arg.rise = st.sk[t - 1] >= MAX_RANK ? t : 0; if (arg.rise) arg.card = 's' + t; again();
     const b = SCR.querySelector(`.dk-slot.cur .dk-buy[data-t="${t}"]`); if (b) b.focus({ preventScroll: true }); };
-  const deck = heroDeck(hr.id, st, { buy, at: arg.card, onAt: c => { arg.card = c; }, noteAt: arg.note, onNote: t => { arg.note = t; } }); arg.key = deck.key;
+  const deck = heroDeck(hr.id, st, { buy, at: arg.card, onAt: c => { arg.card = c; }, rise: S.revealOff ? 0 : arg.rise, up: arg.up }); arg.key = deck.key; arg.rise = arg.up = 0;
   SCR.append(belts({ cls: 'train', style: { '--c': hr.c },
     top: [h('div', { class: 'train-head' }, crumb('Nazaj na pot', () => arg.back()), h('h1', { class: 'page-h1', tabindex: '-1' }, 'Veščine')),
-      HEROES.length > 1 ? h('div', { class: 'hm-tabs' }, HEROES.map((x, i) => h('button', { class: 'btn small' + (i === k ? ' on' : ''), style: { '--c': x.c }, 'aria-pressed': i === k ? 'true' : 'false', onclick: () => { arg.sel = i; arg.card = 'hero'; arg.note = 0; again(); } },
+      HEROES.length > 1 ? h('div', { class: 'hm-tabs' }, HEROES.map((x, i) => h('button', { class: 'btn small' + (i === k ? ' on' : ''), style: { '--c': x.c }, 'aria-pressed': i === k ? 'true' : 'false', onclick: () => { arg.sel = i; arg.card = 'hero'; again(); } },
         h('i', { style: { 'background-image': `url(${SPRITES[x.id]})` } }), h('span', {}, x.name), canGrow(S.heroes[i]) ? h('span', { class: 'ptsbadge', 'aria-label': 'lahko napreduje' }, '+') : null))) : null],
     mid: h('div', { class: 'hm-body alone' }, deck.el) }));
   focusPage();

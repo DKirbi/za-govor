@@ -1,6 +1,6 @@
 {
   "name": "za-govor",
-  "version": "0.54.0",
+  "version": "0.55.0",
   "config": {
     "stage": "zaprta alfa"
   },
@@ -13,6 +13,7 @@
     "test:desktop": "node tests/desktop.test.js",
     "test:loader": "node tests/loader.test.js",
     "test:phone": "node tests/phone.test.js",
+    "test:fit-phone": "node tests/fit-phone.test.js",
     "test:crosswords": "node tests/crossword-generator.test.js",
     "test:keyword": "node tests/keyword.test.js",
     "test:levels": "node tests/levels.test.js",

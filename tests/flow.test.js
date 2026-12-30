@@ -56,7 +56,8 @@ run(async () => {
   const belt = () => page.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), mid = document.querySelector('.hm-mid');
     return { page: document.documentElement.scrollHeight - innerHeight, mid: mid.scrollHeight - mid.clientHeight, top: Math.round(r('.hm-top').top), foot: Math.round(r('.hm-foot').bottom), vh: innerHeight,
       btn: Math.round(r('.hm-foot .btn.primary').bottom), cls: document.querySelector('.hm').className }; });
-  await page.setViewport({ width: 360, height: 640, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }); await sleep(200);
+  // (360×540: since 30 Dec 2026 the middle fits a 640 px phone and has nothing to scroll there, tests/fit-phone.test.js)
+  await page.setViewport({ width: 360, height: 540, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }); await sleep(200);
   await page.evaluate(() => { const Z = window.__ZG; localStorage.removeItem('zg-zaveza'); Z.S.revealOff = true; Z.newRun('krpan'); Z.joinHero('dazbog'); Z.joinHero('kurent');
     document.querySelectorAll('.ach-stack').forEach(e => e.remove());
     Z.go('hero', { kind: 'after', ids: Z.HEROES.map(x => x.id), sel: 1, next: () => {}, nextLabel: 'Na pot ' }); });
@@ -66,7 +67,7 @@ run(async () => {
   const b2 = await belt();
   const tabs = await page.evaluate(() => { const t = [...document.querySelectorAll('.hm-top .hm-tabs .btn')].map(b => Math.round(b.getBoundingClientRect().top)); return { n: t.length, rows: new Set(t).size }; });
   check(b1.page === 0 && b1.mid > 0 && b2.top === b1.top && b2.foot === b1.foot && b1.foot <= b1.vh && /under-top/.test(b2.cls) && tabs.n === 3 && tabs.rows === 1,
-    'belts (360×640): the hero screen never scrolls as a page; the heading and Na pot stay in place while the middle scrolls, and the party\'s three tabs are one row', JSON.stringify({ b1, b2, tabs }));
+    'belts (360×540): the hero screen never scrolls as a page; the heading and Na pot stay in place while the middle scrolls, and the party\'s three tabs are one row', JSON.stringify({ b1, b2, tabs }));
   // the hero's card: the skills with their stopnje in front, the trivia on the back; the buttons do not leave the screen
   const back = await page.evaluate(async () => { const Z = window.__ZG, q = s => [...document.querySelectorAll(s)]; let left = 0;
     Z.S.heroes[0].sk = [2, 1, 0]; Z.go('hero', { kind: 'after', ids: ['krpan'], sel: 0, next: () => { left++; } }); await new Promise(r => setTimeout(r, 50));
@@ -74,7 +75,7 @@ run(async () => {
   check(back.a === 'false,true' && back.b === 'true,false' && back.left === 0, 'Obrni karto turns the hero\'s card; the side turned away takes no focus', JSON.stringify(back));
   const full = await page.evaluate(() => { const Z = window.__ZG, bad = [], front = s => [...document.querySelectorAll(s)];
     Z.CHARS.forEach(c => { Z.go('hero', { kind: 'codex', ids: [c.id], sel: 0, next: () => {} });
-      const texts = front('.dk-row[aria-expanded]').filter(r => { r.click(); const ok = !!document.querySelector('.dk-note .dk-now').textContent; r.click(); return ok; }).length;
+      const texts = front('.dk-page .dk-effect').filter(p => p.textContent).length;
       if (texts + front('.dk-slot .dk-plate p').filter(p => p.textContent).length !== 3 || document.querySelectorAll('.dk-face.dk-back')[0].querySelectorAll('.dk-text p').length !== 2) bad.push(c.id); });
     return { n: Z.CHARS.length, bad }; });
   check(full.n === 15 && !full.bad.length, 'all fifteen heroes have three skill texts and the folklore on their card', JSON.stringify(full));
@@ -98,7 +99,10 @@ run(async () => {
     return { kindTop: Math.round(t.top), btnGap: Math.round(innerHeight - f.bottom) }; });
   check(ins.kindTop >= 28 && ins.btnGap >= 48, 'the top belt clears the status bar and the buttons clear the navigation bar', JSON.stringify(ins));
   await page.evaluate(() => { const d = document.documentElement.style; d.removeProperty('--safe-area-inset-top'); d.removeProperty('--safe-area-inset-bottom'); });
-  // on a phone the hero's line stands beside them, in one low row over the card (27 Dec 2026)
+  // on a phone the hero's line stands beside them, in one low row over the card (27 Dec 2026); a party's tabs take its place on
+  // a short one (30 Dec 2026)
+  await page.setViewport({ width: 360, height: 640, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  await page.evaluate(() => { const Z = window.__ZG; Z.go('hero', { kind: 'after', ids: ['krpan'], sel: 0, next: () => {}, nextLabel: 'Na pot ' }); }); await sleep(300);
   const over = await page.evaluate(() => { const s = document.querySelector('.stage .say.over').getBoundingClientRect(), p = document.querySelector('.stage .spirit').getBoundingClientRect();
     const c = document.querySelector('.dk-slot.cur').getBoundingClientRect();
     return { inside: s.left >= p.right && s.bottom <= c.top && p.bottom <= c.top && p.height >= 56 }; });

@@ -418,6 +418,48 @@ function stageScale() {
   const z = clamp(Math.min(avail / need, isFs() ? Math.min(zw, 2) : 1), 0.6, 2);
   return Math.abs(z - 1) < 0.015 ? 1 : Math.round(z * 1000) / 1000;
 }
+// A phone's screen without scrolling (Game Director, 30 Dec 2026, on an iPhone: Safari's two bars leave about 635 of its 812 px).
+// The road and the battle are as tall as the screen under their top (.split, game.css) and the scene takes what the deck
+// leaves. When the deck leaves too little the screen gives way in this order: body.short (the header in one row, tighter
+// rows), the scene to PHONE_SCENE[0], the letters to PHONE_TILE[0], the scene to PHONE_SCENE[1], the letters to
+// PHONE_TILE[1]; a crossword has no letters in a grid, so its wheel and then its cells give way. Only what is still too tall scrolls.
+// The road takes the deck its battle was fitted to, so walking into a fight moves nothing here either.
+const PHONE_SCENE = [156, 120, 104], PHONE_TILE = [44, 36], PHONE_WHEEL = [180, 165], PHONE_CELL = [22, 18], SHORT_SAVES = 34;
+const PHONE_DECK = {};   // deckKey | the window's height: the fitted deck of a letter-mesh battle
+function fitPhone() {
+  document.body.classList.remove('short', 'lowscene', 'finehints');
+  const split = SCR.querySelector('.split'), scene = split && split.querySelector(':scope > .scene'), deck = split && split.querySelector(':scope > .deck');
+  if (!deck || !scene) return fitDeck();
+  const set = (k, v) => v == null ? split.style.removeProperty(k) : split.style.setProperty(k, v + 'px'), box = e => e.getBoundingClientRect();
+  const top = () => set('--battle-top', Math.round(box(split).top + window.scrollY));
+  const over = () => Math.ceil(box(deck).bottom - box(split).bottom - .05);
+  let low = PHONE_SCENE[0];
+  const sceneTo = min => { const o = over(); if (o > 0) { set('--scene-min', low = Math.max(min, low - o)); document.body.classList.add('lowscene'); } };
+  ['--scene-min', '--tile-max', '--wheel-max'].forEach(k => set(k, null)); top();
+  fitDeck();
+  if (over() <= 0) return;
+  document.body.classList.add('short'); top(); set('--scene-min', low);
+  const key = deckKey(deck) + '|' + window.innerHeight, mesh = deck.querySelector('.mesh'), wheel = deck.querySelector('.wheel');
+  if (deck.classList.contains('road')) {
+    const room = box(split).bottom - box(scene).top - low - (box(deck).top - box(scene).bottom);
+    deck.style.setProperty('--deck', Math.floor(PHONE_DECK[key] || Math.min(deckRef(deck)[0] - SHORT_SAVES, room)) + 'px');
+    return sceneTo(PHONE_SCENE[1]);
+  }
+  if (mesh) {
+    const rows = Math.ceil(B.grid.length / 6), tiles = min => { const o = over(); if (o > 0) set('--tile-max', Math.max(min, Math.floor(mesh.firstChild.offsetWidth - o / rows))); };
+    tiles(PHONE_TILE[0]); sceneTo(PHONE_SCENE[1]); tiles(PHONE_TILE[1]);
+    PHONE_DECK[key] = box(deck).height;
+    return;
+  }
+  const grid = deck.querySelector('.cwgrid'), body = deck.querySelector('.cwbody'), round = min => { if (wheel && over() > 0) set('--wheel-max', Math.max(min, wheel.offsetWidth - over())); };
+  sceneTo(PHONE_SCENE[1]);
+  // nobody taps the cells of a wheel's crossword: they may get smaller, so that the hints stand beside a wide one too
+  if (wheel && body && over() > 0 && !body.classList.contains('hintside')) cwFit(B.cw, body, grid, PHONE_CELL[1]);
+  round(PHONE_WHEEL[0]);
+  for (let c = grid ? parseInt(getComputedStyle(grid).getPropertyValue('--cell'), 10) : 0; c > PHONE_CELL[wheel ? 1 : 0] && over() > 0; c--) grid.style.setProperty('--cell', (c - 1) + 'px');
+  if (over() > 0) document.body.classList.add('finehints');   // many hints on two and three lines: a little smaller
+  sceneTo(PHONE_SCENE[2]); round(PHONE_WHEEL[1]);
+}
 function fitScreen() {
   if (!SCR) return;
   const wide = !S.mobile && S.screen !== 'title';   // the start screen's painting is as wide as the window
@@ -427,7 +469,7 @@ function fitScreen() {
   SCR.style.zoom = ''; app.style.maxWidth = ''; if (scene) scene.style.height = '';
   document.body.classList.toggle('fit', on); document.body.classList.toggle('tight', on && isTight());
   ZOOM = 1;
-  fitDeck();
+  if (S.mobile) fitPhone(); else fitDeck();
   if (!wide) return;
   const stage = stageScale(), column = Math.round(APP_PAD + (APP_W - APP_PAD) * stage) + 'px';
   const draw = z => { ZOOM = Math.round(z * 1000) / 1000; SCR.style.zoom = ZOOM === 1 ? '' : ZOOM; app.style.maxWidth = column; };

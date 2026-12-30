@@ -365,7 +365,6 @@
   --card-skill-line: #a369375e;   /* Card skill, border. */
   --card-row-ink: #963820;   /* Card row, text. */
   --card-note-bg: #fff4d5;   /* Card note, background. */
-  --card-note-bg-2: #f1cc8c;   /* Card note, background 2. */
   --card-rule-line: #a3693780;   /* Card then, border. */
   --card-text-bg: #eec681;   /* Card text, background. */
   --card-effect-ink: #3a170c;   /* Card effect, text. */
@@ -1032,6 +1031,10 @@ body.mobile .wordin[readonly] { pointer-events: none; }
 
 /* ---------- Mobile mode (portrait phone layout; on desktop it previews at phone width) ---------- */
 body.mobile { --tile-size: calc((min(100vw, 430px) - 20px - 26px - 30px) / 6); --cell: 30px; }
+/* Safari zooms the page on a double tap wherever nothing says otherwise, and quick taps on letters are double taps (Game
+   Director, 30 Dec 2026). manipulation keeps scrolling and turns that zoom off; :where lets a surface with its own rule (the
+   mesh, the wheel, the deck of cards) keep it. The two-finger zoom over a puzzle: src/mobile.js. */
+:where(body.mobile, body.mobile *) { touch-action: manipulation; }
 body.mobile #app { max-width: 430px; padding: 0 calc(10px * var(--density)) calc(18px * var(--density)); }
 body.mobile .btn { touch-action: manipulation; }
 body.mobile .logo { font-size: calc(40px * var(--text)); }
@@ -1063,6 +1066,9 @@ body.mobile .curclue b { color: var(--gold-ink); margin-right: 4px; }
 body.mobile .curclue b.num { color: var(--on-gold); }
 body.mobile .clues { min-width: 0; font-size: calc(13px * var(--text)); }
 body.mobile .lanes { height: 230px; }
+@media (max-height: 760px) {   /* the word and Pošlji stay above the keyboard; the rules are in Kako se igra */
+  body.mobile .event > .panel:has(+ .lanes) { display: none; } body.mobile .lanes { height: clamp(140px, calc(100dvh - 412px), 230px); }
+}
 body.mobile .rock { width: 46px; height: 46px; margin-left: -23px; font-size: calc(20px * var(--text)); }
 body.mobile .letters .tile { --tile-size: 46px; }
 /* phones: one bar of thumb buttons under the mesh (sending needs no button: lift the finger) */
@@ -1296,7 +1302,27 @@ body.mobile .choices.three { grid-template-columns: 1fr; }
 body.mobile #app:has(.split) { padding-bottom: 0; }
 body.mobile .split { display: flex; flex-direction: column; height: calc(100dvh - var(--battle-top, 57px)); }
 body.mobile .split > * { flex-shrink: 0; }
-body.mobile .split > .scene { flex: 1 1 auto; min-height: 170px; }
+body.mobile .split > .scene { flex: 1 1 auto; min-height: var(--scene-min, 170px); }
+/* a short phone (a browser's bars, a small screen; src/playtest.js, fitPhone): the header in one row, tighter rows, then the
+   scene (--scene-min), the letters (--tile-max) and the wheel (--wheel-max) give way, so nothing scrolls */
+body.mobile.short #app:has(.split) { padding-top: max(4px, var(--sat)); } body.short #screen:has(> .split) { padding-top: 2px; }
+body.mobile.short .split, body.mobile.short .split > .deck, body.mobile.short .split .board { gap: var(--space-6); }
+body.mobile.short .split > .bhead { flex-wrap: nowrap; gap: var(--space-8); }
+body.mobile.short .split > .bhead .t { flex: none; }
+body.mobile.short .split > .bhead .meta { order: 0; flex: 1 1 0; min-width: 0; margin: 2px 0 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+body.mobile.short .split > .bhead .regof { display: none; }
+body.mobile.short .split > .bhead .btn.small { min-height: calc(38px * var(--control)); padding-block: calc(4px * var(--density)); }
+body.mobile.short .wordbar { padding-block: calc(4px * var(--density)); row-gap: 0; }
+body.mobile.short .battle .puzzle { padding: calc(6px * var(--density)); }
+body.mobile.short .battle .mesh .tile { font-size: calc(var(--tile-size) * .52); } body.mobile.short .battle .mesh .tile .ini { top: 1px; left: 3px; }
+body.mobile.short .whead { margin-bottom: 2px; } body.mobile.short .wbody { gap: 2px; } body.mobile.short .wrow .btn.wrev { min-height: calc(34px * var(--control)); padding-block: 0; }
+body.mobile.short .cluelist .clue { padding-block: calc(1px * var(--density)); } body.mobile.finehints .wtop .cluelist .clue { font-size: calc(11.5px * var(--text)); line-height: 1.18; }
+body.mobile.short .bhead .mode { display: none; }   /* the clock's kind is chosen once, in Nova pot */
+body.mobile.short .side { padding: calc(4px * var(--density)) 0; }
+body.mobile.short .deck.road { gap: var(--space-8); padding-block: calc(8px * var(--density)); }
+/* the page itself does not stretch under the finger that draws a word, and a long press picks no text */
+html:has(body.mobile .split) { overscroll-behavior: none; }
+body.mobile :is(.split, .event, .hm) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* the tip is a "?" button in the scene's top-left corner, over the sky; a tap opens it as a popover (27 Nov 2026).
    The strip itself lets taps through, only the button and the open popover take them. */
 .scene > .coach-tip { position: absolute; top: 6px; left: 6px; right: 6px; z-index: 2; pointer-events: none;
@@ -2217,7 +2243,7 @@ body.mobile .report .rp-close { min-height: calc(44px * var(--control)); }
 .wword.said.ok { color: var(--good-ink); }
 .wword.said.warn { color: var(--dim); }
 .wword.said.bad { color: var(--danger-ink); animation: shake .3s; }
-.wheel { position: relative; width: min(240px, 62vw); aspect-ratio: 1; border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none;
+.wheel { position: relative; width: min(240px, 62vw, var(--wheel-max, 240px)); aspect-ratio: 1; border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none;
   background: radial-gradient(circle at 50% 45%, var(--wheel-bg), var(--wheel-bg-2) 70%); border: var(--line-strong) solid var(--wheel-line); box-shadow: inset 0 0 0 6px var(--wheel-edge), 0 6px 18px color-mix(in srgb, var(--shadow) 40%, transparent); }
 .wheel .wlines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .wheel .wl { position: absolute; width: 21%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center;
@@ -2398,9 +2424,10 @@ body.mobile .cv2 .cv-foot { justify-content: center; text-align: center; }
   padding: 0; border: 0; background: none; cursor: pointer; perspective: 1500px; font: inherit; color: inherit; container-type: inline-size; }
 .cv2 .cv-inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform calc(.55s * var(--motion)) cubic-bezier(.2,.7,.2,1); }
 .cv2.turned .cv-inner { transform: rotateY(180deg); }
-.cv2 .cv-face { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: var(--radius); backface-visibility: hidden; -webkit-backface-visibility: hidden;
+.cv2 .cv-face { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: var(--radius); backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: visibility 0s calc(.12s * var(--motion));
   box-shadow: 0 18px 50px color-mix(in srgb, var(--shadow) 70%, transparent); }
-.cv2 .cv-back { transform: rotateY(180deg); }
+.cv2 .cv-back { transform: rotateY(180deg); visibility: hidden; }   /* Safari: see .dk-face, src/cards.css */
+.cv2.turned .cv-face { visibility: hidden; } .cv2.turned .cv-back { visibility: visible; }
 .cv2 .cv-front > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .cv2 .cv-sheet { display: flex; flex-direction: column; gap: clamp(8px, 1.6cqw, 14px); height: 100%; overflow: auto; padding: clamp(14px, 3cqw, 30px) clamp(16px, 3.4cqw, 34px); text-align: left;
   border: var(--line-strong) solid var(--c, var(--gold)); border-radius: var(--radius); background: radial-gradient(120% 90% at 0 0, color-mix(in srgb, var(--c, var(--gold)) 16%, transparent), transparent 60%), var(--panel2); }
@@ -2439,7 +2466,7 @@ body.mobile .cv2 .cv-foot { justify-content: center; text-align: center; }
 @keyframes cvGlow { 0%, 100% { box-shadow: 0 18px 50px color-mix(in srgb, var(--shadow) 70%, transparent); } 50% { box-shadow: 0 0 0 3px var(--reveal-pulse-edge), 0 0 46px 8px var(--reveal-pulse-edge-2), 0 18px 50px color-mix(in srgb, var(--shadow) 70%, transparent); } }
 @keyframes cvKick { 0% { opacity: 0; letter-spacing: .4em; } 100% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .cv2 .cv-inner { transition: none; }
+  .cv2 .cv-inner, .cv2 .cv-face { transition: none; }
   .cv2.reveal .cv-card, .cv2.reveal .cv-face, .cv2.reveal .cv-kicker, .cv2 .cv-key { animation: none; }
   .cv2.reveal .cv-flash, .cv2.reveal .cv-front::after { display: none; }
   .ach-stack .ach-toast, .ach-stack .ach-toast.out { animation-duration: .01s; }
@@ -2553,9 +2580,10 @@ body.mobile .battle > .scene {
   --base: 1px; --kh: var(--figure-hero-phone); --kf: var(--figure-foe-phone); --edge: var(--figure-edge-phone); --barw: var(--figure-bar-phone); --barh: var(--figure-bar-height-phone); --num: var(--figure-number-phone); --dia: var(--figure-diamond-phone);
   --dot: var(--figure-dot-phone); --arrow: var(--figure-arrow-phone); 
   --foot: clamp(10px, 10cqh, 26px); --stack: 61px; --rmin: 12px; --rmax: 44px; }
+body.mobile.lowscene .battle > .scene { --rmin: 6px; --fmin: .95px; }   /* in the lowest scene the figures stay readable */
 .battle .scene .party { --k: var(--kh); left: var(--edge); bottom: var(--foot); gap: 0; }
 .battle .scene .enemies { --k: var(--kf); right: var(--edge); bottom: var(--foot); gap: 0; }
-.battle .scene :is(.party, .enemies) { --fpx: min(calc(var(--base) * var(--k)), calc((100cqh - var(--room)) / 48)); --fig: calc(48 * var(--fpx)); }
+.battle .scene :is(.party, .enemies) { --fpx: max(var(--fmin, 0px), min(calc(var(--base) * var(--k)), calc((100cqh - var(--room)) / 48))); --fig: calc(48 * var(--fpx)); }
 .battle .scene :is(.herowrap, .foewrap) { grid-template-columns: minmax(0, 1fr); width: var(--fig); gap: 3px; }
 .battle .scene :is(.herowrap, .foewrap) > .spr { --px: var(--fpx); }
 .battle .scene .foewrap > .boss.spr { --px: max(calc(var(--fig) * 1.04 / var(--art)), min(var(--fpx), calc((100cqh - var(--room) - 12px) / var(--art)))); }   /* never smaller than the others */
@@ -2823,7 +2851,7 @@ body:not(.mobile) .battle .puzzle { min-height: 448px; }   /* the hints beside t
 body.tight:not(.mobile) .battle .mesh { --tile-size: 64px; gap: var(--space-6); }   /* a short window (src/playtest.js, TIGHT_UNDER): the scene keeps its room */
 body.tight:not(.mobile) .battle .puzzle { min-height: 372px; }
 body.mobile .battle .puzzle { padding: calc(8px * var(--density)); }
-body.mobile .battle .mesh { gap: calc(5px * var(--density)); --tile-size: calc((min(100vw, 430px) - 20px - 18px - 25px) / 6); }
+body.mobile .battle .mesh { gap: calc(5px * var(--density)); --tile-size: min(calc((min(100vw, 430px) - 20px - 18px - 25px) / 6), var(--tile-max, 99px)); }
 body.mobile .winfo:has(> .props:not([style*="none"])) { height: 36px; }   /* proposals are thumb-size buttons */
 
 /* ---------- The painted battle animations (src/stage.js; Game Director, 23 Dec 2026) ---------- */
@@ -2992,6 +3020,7 @@ body:has(.page.heroes) .crumbs { background: var(--card-night); } body:has(.page
 .dk-tab > img:not(.dk-prop) { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.17); transform-origin: 50% 12%; }
 .dk-tab.hero > img { object-position: var(--x, 50%) center; transform: scale(1.07); transform-origin: 50% 0; }
 .dk-tab.item > img { transform: none; }
+.dk-tab.leaf { display: grid; place-items: center; background: radial-gradient(var(--card-note-bg), var(--card-frame-bg-3)); } .dk-tab.leaf > .dk-prop { width: 66%; height: auto; aspect-ratio: 1; }   /* a skill's page, not a card yet */
 .dk-tab[aria-selected="true"] { opacity: 1; border-color: var(--deck-tab-line-2); transform: scale(1.09); box-shadow: 0 0 0 1px var(--deck-tab-edge), 0 0 16px var(--deck-tab-edge-2); }
 .dk-tab:focus-visible, .dk-btn:focus-visible, .dk-buy:focus-visible, .dk-row:focus-visible { outline: 3px solid var(--focus-card); outline-offset: 2px; }
 .dk-sep { flex: none; width: 2px; height: 56px; margin: 0 5px; border-radius: calc(2px * var(--round)); background: linear-gradient(var(--deck-sep-bg), var(--deck-sep-bg-2) 18% 82%, var(--deck-sep-bg)); }
@@ -3008,8 +3037,12 @@ body:has(.page.heroes) .crumbs { background: var(--card-night); } body:has(.page
 .dk-slot:not(.cur) .dk-in { --tx: 0deg !important; --ty: 0deg !important; }
 .dk-slot.turned .dk-in { --turn: 180deg; }
 .dk-deck.lit .dk-slot.cur .dk-in { transition-duration: .16s; }
-.dk-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.dk-back { transform: rotateY(180deg); }
+/* Only the face that looks at the player is visible at all: Safari keeps painting whatever on a turned face has a layer of its
+   own (an animation, a blend), mirrored, over the other one (Game Director, 30 Dec 2026, on an iPhone). They change places
+   when the card stands on its edge, .09 s into the turn on this curve. */
+.dk-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: visibility 0s calc(.09s * var(--motion)); }
+.dk-back { transform: rotateY(180deg); visibility: hidden; }
+.dk-slot.turned .dk-face { visibility: hidden; } .dk-slot.turned .dk-back { visibility: inherit; }
 .hm-actions { align-items: center; gap: var(--space-12); }
 .dk-btn { display: inline-flex; align-items: center; justify-content: center; gap: calc(9px * var(--density)); min-height: calc(46px * var(--control)); padding: 0 22px; border: var(--line-thin) solid var(--card-line); border-radius: calc(30px * var(--round)); color: var(--card-ink); font: var(--weight-600) calc(15px * var(--text)) var(--font-ui); text-shadow: 0 1px 3px var(--shadow); cursor: pointer; touch-action: manipulation;
   background: linear-gradient(var(--card-top), var(--card-bottom)); box-shadow: inset 0 0 0 3px var(--deck-points-edge), inset 0 0 0 4px var(--deck-points-edge-2), 0 4px 10px var(--deck-points-edge-3); }
@@ -3057,20 +3090,41 @@ button.dk-row { cursor: pointer; } .dk-row .dk-prop { width: 7.6cqw; height: 7.6
 .dk-level .dk-gem { width: 4.9cqw; height: 4.9cqw; } .dk-level .g-empty { opacity: .38; }   /* the stopnje reached stand out */
 .dk-skill.off .dk-row > :is(.dk-prop, b) { opacity: .58; }
 @media (hover: hover) { button.dk-row:hover b { color: var(--card-row-ink); } }
-/* what a skill does: a note on parchment over the painting and the name */
+@media (hover: hover) { button.dk-row:hover b { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; } }
 .dk-over { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
-.dk-note { position: absolute; inset: 3.85cqw 3.8cqw 0; z-index: 1; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2cqw; padding: 5cqw 6cqw 3cqw; border: 0; background: radial-gradient(var(--card-note-bg), var(--card-note-bg-2)); color: var(--card-frame-ink); font: 450 max(12.5px, 3.9cqw)/1.35 var(--font-ui); text-align: center; cursor: pointer; animation: dkNote .18s ease-out; }
-.dk-note[hidden] { display: none; } @keyframes dkNote { from { opacity: 0; } }
-.dk-note:focus-visible { outline: 3px solid var(--focus-card); outline-offset: -4px; }
-.dk-nh { display: grid; justify-items: center; gap: 1.2cqw; font: var(--weight-700) 5.4cqw/1.1 var(--font-ui); color: var(--card-red); }
-.dk-then { padding-top: 2cqw; border-top: var(--line-thin) solid var(--card-rule-line); } .dk-then b, .dk-why { color: var(--card-red); } .dk-why { font-style: italic; }
-button.dk-row[aria-expanded="true"] b { color: var(--card-row-ink); }
+/* a skill's page: the back of its card before there is a card */
+.dk-page .dk-text { gap: 1.8cqw; padding: 2cqw 6cqw 14cqw; } .dk-page .dk-text > .dk-prop { width: 12.5cqw; height: 12.5cqw; } .dk-page .dk-title { --fs: 8.6cqw; }
+.dk-next { display: grid; justify-items: center; gap: 2.4cqw; width: 100%; margin-top: .8cqw; padding-top: 2.6cqw; border-top: var(--line-thin) solid var(--card-rule-line); }
+.dk-text .dk-then { font: 450 max(12.5px, 4.1cqw)/1.32 var(--font-ui); } .dk-then b, .dk-text .dk-why { color: var(--ink); } .dk-text .dk-why { font: italic 450 max(12.5px, 4cqw)/1.32 var(--font-ui); }
+.dk-page > .dk-level { position: absolute; left: 0; right: 0; bottom: 6.6cqw; z-index: 1; justify-content: center; gap: 1.8cqw; } .dk-page > .dk-level .dk-gem { width: 7.4cqw; height: 7.4cqw; }
+.dk-level .gained { animation: dkGain .7s cubic-bezier(.2,.8,.3,1.4) both; } @keyframes dkGain { 0% { transform: scale(.2) rotate(-90deg); opacity: 0; } 55% { transform: scale(1.7); filter: brightness(1.6); opacity: 1; } }
 /* the price of the next stopnja, one or two diamonds: a button */
 .dk-buy { flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 15.4cqw; height: 10.8cqw; min-height: calc(36px * var(--control)); padding: 0 1.4cqw; border: var(--line-thin) solid var(--deck-buy-line); border-radius: 2.4cqw; background: var(--deck-buy-bg); color: var(--deck-buy-ink); cursor: pointer; touch-action: manipulation; }
 .dk-cost { display: inline-flex; gap: .5cqw; } .dk-buy .dk-gem { width: 5.9cqw; height: 5.9cqw; } .dk-buy:not(.on) .dk-gem { filter: grayscale(1); opacity: .5; }
 .dk-buy.on { border: 1.5px solid var(--deck-buy-on-line); background: linear-gradient(var(--deck-buy-on-bg), var(--deck-buy-on-bg-2)); box-shadow: 0 .7cqw 0 var(--deck-buy-on-edge), 0 1cqw 1.6cqw var(--deck-buy-on-edge-2); }
 .dk-buy.go { border-color: transparent; background: none; } .dk-buy .dk-ic { width: 4.4cqw; height: 4.4cqw; stroke-width: 2.5; }
 @media (hover: hover) { .dk-buy.on:hover { background: linear-gradient(var(--deck-buy-on-bg-3), var(--deck-buy-on-bg-4)); } .dk-buy.go:hover { background: var(--deck-go-bg); } }
+
+.dk-buy.dk-up { width: auto; height: auto; min-height: calc(44px * var(--control)); gap: 2.4cqw; padding: 0 5cqw; font: var(--weight-700) max(13px, 4.2cqw)/1.1 var(--font-ui); color: var(--card-frame-ink); }
+
+/* a page turns into its card (riseCard, src/cards.js): 0–40 % light gathers and the page trembles, at 48 % the card stands on
+   its edge and the painting takes the front, then it settles. RISE_MS is the same 2.3 s */
+.hm.belts.train > .hm-mid:has(.dk-deck.rising) { overflow: visible; } .dk-deck.rising { pointer-events: none; }
+.dk-slot.rise .dk-in { transition: none; animation: dkRise 2.3s both; } .dk-slot.rise .dk-face { transition: none; animation: dkFront 2.3s both; } .dk-slot.rise .dk-back { animation-name: dkBack; }
+@keyframes dkRise {
+  0% { transform: rotateY(180deg); } 8% { transform: rotateY(180deg) scale(.96); } 14% { transform: rotateY(178deg) scale(.96) rotate(-.6deg); } 20% { transform: rotateY(182deg) scale(.965) rotate(.8deg); }
+  26% { transform: rotateY(177deg) scale(.97) rotate(-1deg); } 32% { transform: rotateY(183deg) scale(.975) rotate(1.2deg); } 40% { transform: rotateY(180deg) scale(.98); animation-timing-function: ease-in; }
+  48% { transform: rotateY(270deg) scale(1.07); animation-timing-function: ease-out; } 60% { transform: rotateY(366deg) scale(1.07); } 72% { transform: rotateY(357deg) scale(1.03); } 86%, 100% { transform: rotateY(360deg); } }
+@keyframes dkFront { 0%, 47.9% { visibility: hidden; } 48%, 100% { visibility: visible; } }
+@keyframes dkBack { 0%, 47.9% { visibility: visible; } 48%, 100% { visibility: hidden; } }
+.dk-rays { position: absolute; left: 50%; top: 50%; width: calc(var(--dh) * 1.7); height: calc(var(--dh) * 1.7); margin: calc(var(--dh) * -.85) 0 0 calc(var(--dh) * -.85); pointer-events: none; border-radius: 50%;
+  background: repeating-conic-gradient(var(--reveal-flash-bg-2) 0 7deg, transparent 7deg 20deg); -webkit-mask-image: radial-gradient(#000 18%, transparent 68%); mask-image: radial-gradient(#000 18%, transparent 68%); animation: dkRays 2.3s linear both; }
+@keyframes dkRays { 0% { opacity: 0; transform: scale(.5); } 40% { opacity: .75; } 50% { opacity: 1; transform: scale(1) rotate(24deg); } 100% { opacity: 0; transform: scale(1.12) rotate(52deg); } }
+.dk-burst { position: absolute; inset: 0; pointer-events: none; }
+.dk-burst::before { content: ''; position: absolute; inset: -30%; border-radius: 50%; background: radial-gradient(closest-side, var(--reveal-flash-bg), var(--reveal-flash-bg-2) 34%, var(--reveal-flash-bg-3) 62%, transparent); animation: dkFlash 2.3s both; }
+@keyframes dkFlash { 0% { opacity: 0; transform: scale(.3); } 38% { opacity: .16; transform: scale(.6); } 48% { opacity: 1; transform: scale(1); } 72%, 100% { opacity: 0; transform: scale(1.25); } }
+.dk-burst i { position: absolute; left: 50%; top: 50%; width: calc(6px * var(--big)); height: calc(6px * var(--big)); margin: calc(-3px * var(--big)); border-radius: 1px; background: var(--card-star); box-shadow: 0 0 8px var(--reveal-flash-bg-2); opacity: 0; animation: dkSpark 1.1s calc(1.06s + var(--late)) cubic-bezier(.1,.7,.3,1) both; }
+@keyframes dkSpark { 0% { opacity: 0; transform: rotate(var(--a)) translateX(0) rotate(45deg); } 12% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--far)) rotate(45deg) scale(.3); } }
 
 /* a signature card: the whole painting in a rim of moving gold, the skill on a plate in its own colour */
 .dk-f.sign { background: linear-gradient(125deg, var(--skillcard-bg), var(--skillcard-bg-2) 12%, var(--skillcard-bg-3) 30%, var(--skillcard-bg-4) 44%, var(--skillcard-bg-5) 70%, var(--skillcard-bg-6) 80%, var(--skillcard-bg-7)); background-size: 230% 160%; animation: dkGilt 5s ease-in-out infinite alternate; box-shadow: 0 12px 30px var(--skillcard-edge), 0 0 26px var(--skillcard-edge-2); }
@@ -3165,7 +3219,7 @@ button.dk-row[aria-expanded="true"] b { color: var(--card-row-ink); }
 @media (max-width: 760px) { .dk-tabs { gap: calc(7px * var(--density)); } .dk-head { gap: var(--space-4); } }
 body.mobile .dk-tab { width: 38px; height: 53px; } body.mobile .dk-sep { height: 48px; margin: 0 2px; } body.mobile .dk-tabs { gap: calc(7px * var(--density)); padding: 5px 5px; } body.mobile .hm-card { gap: var(--space-8); } body.mobile .dk-head { min-height: calc(63px * var(--control)); }
 body.mobile .dk-pts { min-height: calc(36px * var(--control)); padding: 0 9px 0 11px; font-size: calc(17px * var(--text)); } body.mobile .dk-pts .dk-gem { width: 18px; height: 18px; } body.mobile .hm-actions { gap: var(--space-8); } body.mobile .dk-btn { padding: 0 16px; } body.mobile .dk-go { padding: 0; }
-@media (prefers-reduced-motion: reduce) { .dk-slot, .dk-in, .dk-tab { transition: none; } .dk-f.sign, .dk-note { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dk-slot, .dk-in, .dk-tab, .dk-face { transition: none; } .dk-f.sign, .dk-level .gained, .dk-slot.rise .dk-in, .dk-slot.rise .dk-face { animation: none; } .dk-rays, .dk-burst { display: none; } }
 
 /* The card always fits (Game Director, 27 Dec 2026): the belts leave the middle a height, everything on it but the card takes
    what it needs, and the card gets the rest, between the smallest size its words fit on (412 px) and 690 px. Only a
@@ -3183,7 +3237,7 @@ body:not(.mobile) .meet > .hm-top > .crumbs { flex: 1 0 100%; }
 body:not(.mobile) .meet > .hm-top > .hm-tabs { margin-left: auto; }
 body:not(.mobile) .meet > .hm-top > .note { flex: 1 1 300px; margin: 0; padding: 7px 12px; font-size: calc(13.5px * var(--text)); line-height: 1.35; }
 .meet .stage { align-self: center; }
-.meet .dk-head:not(:has(.dk-tab, .dk-pts)) { display: none; }   /* beside the hero no place is kept for a row that is empty */
+.meet .dk-head:not(:has(.dk-pts)) { display: none; }   /* at a meeting the card's own rows, a swipe and the side buttons lead to the skills: the card needs the height */
 /* a low window: what stands over and under the card moves beside it */
 @media (max-height: 740px) {
   body:not(.mobile) .meet .hm-mid-in { padding-block: 8px 6px; gap: var(--space-8); }
@@ -3234,6 +3288,31 @@ body.mobile .meet .dk-go { display: none; }   /* a swipe and the small cards go 
   body.mobile .meet .hm-name .hstat { flex-basis: 100%; margin-top: 0; }
   body.mobile .meet .hm-mid-in > .note { padding: 6px 10px; font-size: calc(13px * var(--text)); line-height: 1.3; }
 }
+/* a short phone (Safari's bars leave 600–700 px): the button that turns the card stands beside the points, as at a meeting, and
+   after a battle with a party the names over the card are not said twice, so the card fits without scrolling */
+@media (max-height: 760px) {
+  body.mobile .hm.belts:is(.meet, .train) .hm-tabs .btn { flex-direction: row; gap: 4px; min-height: calc(40px * var(--control)); padding: 2px 4px; font-size: calc(11.5px * var(--text)); }
+  body.mobile .train .ptsbadge { top: -6px; right: -5px; }
+  body.mobile .hm.belts:is(.meet, .train) .hm-tabs i { flex: none; width: 24px; height: 24px; }
+  body.mobile :is(.cards-only, .train) .hm-card:has(> .hm-actions:not(.more)) { display: grid; grid-template: 'head turn' auto 'deck deck' minmax(412px, 1fr) / minmax(0, 1fr) auto; gap: var(--space-6) var(--space-8); flex: 1 0 auto; }
+  body.mobile :is(.cards-only, .train) .hm-card > .dk-head { grid-area: head; min-height: calc(48px * var(--control)); }
+  body.mobile :is(.cards-only, .train) .hm-card > .dk-deck { grid-area: deck; height: 100%; }
+  body.mobile :is(.cards-only, .train) .hm-actions:not(.more) { grid-area: turn; }
+  body.mobile :is(.cards-only, .train) .hm-actions:not(.more) .dk-go { display: none; }
+  body.mobile :is(.cards-only, .train) .hm-actions:not(.more) .dk-flip { width: 44px; min-height: calc(44px * var(--control)); padding: 0; } body.mobile :is(.cards-only, .train) .hm-actions:not(.more) .dk-flip span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  body.mobile :is(.cards-only, .train) .hm-mid-in { padding-bottom: 4px; }
+  /* one hero: the greeting, the points and the turn button share a row, and the rows of the card, a swipe or a tap beside it go through the deck */
+  body.mobile .meet:not(:has(.hm-tabs)) .hm-body { grid-template: 'stage head turn' auto 'deck deck deck' minmax(412px, 1fr) / minmax(0, 1fr) auto auto; }
+  body.mobile .meet:not(:has(.hm-tabs)) .dk-tabs { display: none; } body.mobile .meet:not(:has(.hm-tabs)) .dk-head { display: flex; } body.mobile .meet:not(:has(.hm-tabs)) .dk-head:not(:has(.dk-pts)) { display: none; }
+  body.mobile .meet:not(:has(.hm-tabs)):has(.dk-pts) .stage { grid-template-columns: 58px minmax(0, 1fr); }
+  body.mobile .meet:has(.hm-tabs) .stage { display: none; }
+  body.mobile .meet:has(.hm-tabs) .hm-body { grid-template: 'head turn' auto 'deck deck' minmax(412px, 1fr) / minmax(0, 1fr) auto; }
+  body.mobile .meet:has(.hm-tabs) .hm-name .hstat { display: none; }
+  body.mobile .hm.belts > .hm-foot { padding-block: 6px max(8px, var(--sab)); }
+  body.mobile .hm.belts.meet > .hm-top { padding-top: max(6px, var(--sat)); }
+  body.mobile .hm.belts.meet .hm-mid-in { padding-block: 2px; }
+}
+@media (max-height: 700px) { body.mobile .meet .hm-mid-in > .note { padding: 0 2px; border: 0; background: none; font-size: calc(12.5px * var(--text)); line-height: 1.3; } body.mobile .hm.belts.meet > .hm-top { padding-bottom: 2px; } }
 </style>
 </head>
 <body>
@@ -4216,7 +4295,7 @@ function setLook(v) { LOOK = v === 'svetlo' ? 'svetlo' : 'temno'; try { localSto
 applyLook();
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.54.0", "stage": "zaprta alfa", "commit": ""};
+const BUILD = {"version": "0.55.0", "stage": "zaprta alfa", "commit": ""};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
@@ -4640,7 +4719,7 @@ function buildBattleDom() {
 function renderMeta() {
   if (!UI.meta) return;
   const gifts = giftsNow(), bl = gifts.length ? ` · dar: ${gifts.map(g => GOD[g].name).join(', ')}` : '';
-  UI.meta.textContent = `Ravni ${S.heroes.map(x => x.down ? '†' : x.lvl).join(' · ')} · ${S.mode === 'real' ? 'Realni čas' : 'Mirni način'} · ${LV().name}${bl}`;
+  UI.meta.replaceChildren(`Ravni ${S.heroes.map(x => x.down ? '†' : x.lvl).join(' · ')}`, h('span', { class: 'mode' }, ` · ${S.mode === 'real' ? 'Realni čas' : 'Mirni način'}`), ` · ${LV().name}${bl}`);
 }
 const asleep = hIdx => !!B.sleep[hIdx] || S.heroes[hIdx].down || busy(hIdx);   // a fallen hero's letters go grey too, and Kurent's while he dances
 const holdsBack = k => !!(B && B.node.challenge && B.node.challenge.own && HEROES[k] && HEROES[k].id === B.node.challenge.god);
@@ -5013,6 +5092,7 @@ const starterLine = () => B.starters.length > 1 ? 'V vrsticah mreže ležijo cel
 function renderPuzzle() {
   UI.puzzle.innerHTML = '';
   UI.puzzle.classList.toggle('disabled', !!B.paused);
+  if (S.mobile) fitSoon();   // the letters or the crossword take the size the phone has for them (src/playtest.js, fitPhone)
   if (B.cw) { renderCrossword(); renderSide(); return; }
   const wrap = h('div', { class: 'meshwrap', ref: el => UI.meshwrap = el });
   const mesh = h('div', { class: 'mesh', ref: el => UI.mesh = el });
@@ -5045,8 +5125,7 @@ function renderSelection() {
   UI.tiles.forEach((el, i) => { el.classList.toggle('sel', B.path.includes(i)); el.classList.toggle('valid', valid && B.path.includes(i)); });
   const svg = UI.pathsvg; svg.innerHTML = '';
   if (B.path.length > 1) {
-    const size = UI.tiles[0].offsetWidth, gap = 6;
-    const pts = B.path.map(i => { const [r, c] = rc(i); return `${c * (size + gap) + size / 2},${r * (size + gap) + size / 2}`; }).join(' ');
+    const pts = B.path.map(i => { const t = UI.tiles[i]; return `${t.offsetLeft + t.offsetWidth / 2},${t.offsetTop + t.offsetHeight / 2}`; }).join(' ');
     svg.append(svgEl('polyline', { points: pts, fill: 'none', stroke: valid ? 'var(--path-valid)' : 'var(--path)', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.55 }));
   }
   renderWord();
@@ -6079,9 +6158,9 @@ function cwTabs(C, grid) {
 function cwTabsPaint(C, cur) { if (C.tabEls) C.tabEls.forEach((t, k) => { t.classList.toggle('on', k === cur); t.classList.toggle('ok', C.solved.has(k)); }); }
 // the grid sits right of the hints when its cells stay readable (a phone at least 22 px, a computer 24); a wider grid
 // goes above them, as before
-function cwFit(C, body, grid) {
+function cwFit(C, body, grid, least = 0) {
   const W = (UI.puzzle && UI.puzzle.clientWidth) || (S.mobile ? 360 : 560), cols = C.D.cols;
-  const base = S.mobile ? (C.D.style === 'wheel' ? 26 : 27) : 36, min = S.mobile ? 22 : 24;
+  const base = S.mobile ? (C.D.style === 'wheel' ? 26 : 27) : 36, min = least || (S.mobile ? 22 : 24);
   const cell = Math.min(base, Math.floor((W * 0.62 - 26 - 3 * (cols - 1)) / cols)), side = cell >= min;
   body.classList.toggle('hintside', side);
   if (side) grid.style.setProperty('--cell', cell + 'px'); else grid.style.removeProperty('--cell');
@@ -7246,6 +7325,7 @@ function renderTravelPanel() {
       h('span', { class: 'relics' }, R.relics.map(id => h('span', { title: `${ITEMS[id].name}: ${ITEMS[id].text}` }, itemIcon(id)))),
       h('button', { class: 'btn small', onclick: openBag }, `Torba (${Object.values(R.bag).reduce((a, n) => a + n, 0)}) `, keycap('T'))));
   if (S.healAim) paintHealAim();
+  if (S.mobile) fitSoon();   // a longer prompt takes its room from the scene, not from the screen's end
 }
 
 // positions: the party stands still, the world slides past it
@@ -8329,6 +8409,48 @@ function stageScale() {
   const z = clamp(Math.min(avail / need, isFs() ? Math.min(zw, 2) : 1), 0.6, 2);
   return Math.abs(z - 1) < 0.015 ? 1 : Math.round(z * 1000) / 1000;
 }
+// A phone's screen without scrolling (Game Director, 30 Dec 2026, on an iPhone: Safari's two bars leave about 635 of its 812 px).
+// The road and the battle are as tall as the screen under their top (.split, game.css) and the scene takes what the deck
+// leaves. When the deck leaves too little the screen gives way in this order: body.short (the header in one row, tighter
+// rows), the scene to PHONE_SCENE[0], the letters to PHONE_TILE[0], the scene to PHONE_SCENE[1], the letters to
+// PHONE_TILE[1]; a crossword has no letters in a grid, so its wheel and then its cells give way. Only what is still too tall scrolls.
+// The road takes the deck its battle was fitted to, so walking into a fight moves nothing here either.
+const PHONE_SCENE = [156, 120, 104], PHONE_TILE = [44, 36], PHONE_WHEEL = [180, 165], PHONE_CELL = [22, 18], SHORT_SAVES = 34;
+const PHONE_DECK = {};   // deckKey | the window's height: the fitted deck of a letter-mesh battle
+function fitPhone() {
+  document.body.classList.remove('short', 'lowscene', 'finehints');
+  const split = SCR.querySelector('.split'), scene = split && split.querySelector(':scope > .scene'), deck = split && split.querySelector(':scope > .deck');
+  if (!deck || !scene) return fitDeck();
+  const set = (k, v) => v == null ? split.style.removeProperty(k) : split.style.setProperty(k, v + 'px'), box = e => e.getBoundingClientRect();
+  const top = () => set('--battle-top', Math.round(box(split).top + window.scrollY));
+  const over = () => Math.ceil(box(deck).bottom - box(split).bottom - .05);
+  let low = PHONE_SCENE[0];
+  const sceneTo = min => { const o = over(); if (o > 0) { set('--scene-min', low = Math.max(min, low - o)); document.body.classList.add('lowscene'); } };
+  ['--scene-min', '--tile-max', '--wheel-max'].forEach(k => set(k, null)); top();
+  fitDeck();
+  if (over() <= 0) return;
+  document.body.classList.add('short'); top(); set('--scene-min', low);
+  const key = deckKey(deck) + '|' + window.innerHeight, mesh = deck.querySelector('.mesh'), wheel = deck.querySelector('.wheel');
+  if (deck.classList.contains('road')) {
+    const room = box(split).bottom - box(scene).top - low - (box(deck).top - box(scene).bottom);
+    deck.style.setProperty('--deck', Math.floor(PHONE_DECK[key] || Math.min(deckRef(deck)[0] - SHORT_SAVES, room)) + 'px');
+    return sceneTo(PHONE_SCENE[1]);
+  }
+  if (mesh) {
+    const rows = Math.ceil(B.grid.length / 6), tiles = min => { const o = over(); if (o > 0) set('--tile-max', Math.max(min, Math.floor(mesh.firstChild.offsetWidth - o / rows))); };
+    tiles(PHONE_TILE[0]); sceneTo(PHONE_SCENE[1]); tiles(PHONE_TILE[1]);
+    PHONE_DECK[key] = box(deck).height;
+    return;
+  }
+  const grid = deck.querySelector('.cwgrid'), body = deck.querySelector('.cwbody'), round = min => { if (wheel && over() > 0) set('--wheel-max', Math.max(min, wheel.offsetWidth - over())); };
+  sceneTo(PHONE_SCENE[1]);
+  // nobody taps the cells of a wheel's crossword: they may get smaller, so that the hints stand beside a wide one too
+  if (wheel && body && over() > 0 && !body.classList.contains('hintside')) cwFit(B.cw, body, grid, PHONE_CELL[1]);
+  round(PHONE_WHEEL[0]);
+  for (let c = grid ? parseInt(getComputedStyle(grid).getPropertyValue('--cell'), 10) : 0; c > PHONE_CELL[wheel ? 1 : 0] && over() > 0; c--) grid.style.setProperty('--cell', (c - 1) + 'px');
+  if (over() > 0) document.body.classList.add('finehints');   // many hints on two and three lines: a little smaller
+  sceneTo(PHONE_SCENE[2]); round(PHONE_WHEEL[1]);
+}
 function fitScreen() {
   if (!SCR) return;
   const wide = !S.mobile && S.screen !== 'title';   // the start screen's painting is as wide as the window
@@ -8338,7 +8460,7 @@ function fitScreen() {
   SCR.style.zoom = ''; app.style.maxWidth = ''; if (scene) scene.style.height = '';
   document.body.classList.toggle('fit', on); document.body.classList.toggle('tight', on && isTight());
   ZOOM = 1;
-  fitDeck();
+  if (S.mobile) fitPhone(); else fitDeck();
   if (!wide) return;
   const stage = stageScale(), column = Math.round(APP_PAD + (APP_W - APP_PAD) * stage) + 'px';
   const draw = z => { ZOOM = Math.round(z * 1000) / 1000; SCR.style.zoom = ZOOM === 1 ? '' : ZOOM; app.style.maxWidth = column; };
@@ -8391,6 +8513,10 @@ const TRAP_MAX = 12;
 const trapKeyboard = () => vkbd({
   onChar: ch => { const f = UI.trapInput; if (f && f.value.length < TRAP_MAX) f.value += ch; },
   onBack: () => { const f = UI.trapInput; if (f) f.value = f.value.slice(0, -1); } });
+
+// Safari ignores a page's own zoom settings, so two fingers on a puzzle zoomed it and left it cut off. Only there: menus,
+// cards and texts can still be enlarged with two fingers.
+document.addEventListener('gesturestart', e => { if (S.mobile && e.target.closest && e.target.closest('.split, .event')) e.preventDefault(); }, { passive: false });
 
 // A phone app that goes to the background (call, notification, home button) pauses itself.
 document.addEventListener('visibilitychange', () => { if (document.hidden && !held()) setPause(true); });
@@ -10105,18 +10231,18 @@ function refreshTrain(back) {
   R.prompt.actions = R.prompt.actions.filter(a => !a.train).concat(t ? [t] : []);
 }
 // Veščine is the hero's own deck (Game Director, 22 and 23 Dec 2026): the points are the diamonds in its corner, and the
-// button at each skill, with one or two diamonds, buys the next stopnja. What it changes is a note over the painting.
+// button at each skill, with one or two diamonds, buys the next stopnja; so does the button on the skill's own page.
 function renderTrain(arg) {
   arg = arg || S.trainArg; S.trainArg = arg;
   if (arg.sel == null) arg.sel = Math.max(0, S.heroes.findIndex(st => canGrow(st)));
   const k = clamp(arg.sel, 0, HEROES.length - 1), hr = HEROES[k], st = S.heroes[k], again = () => { mountShell(); renderTrain(arg); };
-  // a skill raised to stopnja 3 shows the card it has just opened; otherwise the deck stays where it was
-  const buy = t => { if (!spendPoint(k, t)) return; sfx('heal', { rate: 1.1, vol: .7 }); if (st.sk[t - 1] >= MAX_RANK) { arg.card = 's' + t; arg.note = 0; } again();
+  // the deck stays where it was; a skill raised to stopnja 3 goes to its page, which turns into its card (riseCard, src/cards.js)
+  const buy = t => { if (!spendPoint(k, t)) return; sfx('heal', { rate: 1.1, vol: .7 }); arg.up = t; arg.rise = st.sk[t - 1] >= MAX_RANK ? t : 0; if (arg.rise) arg.card = 's' + t; again();
     const b = SCR.querySelector(`.dk-slot.cur .dk-buy[data-t="${t}"]`); if (b) b.focus({ preventScroll: true }); };
-  const deck = heroDeck(hr.id, st, { buy, at: arg.card, onAt: c => { arg.card = c; }, noteAt: arg.note, onNote: t => { arg.note = t; } }); arg.key = deck.key;
+  const deck = heroDeck(hr.id, st, { buy, at: arg.card, onAt: c => { arg.card = c; }, rise: S.revealOff ? 0 : arg.rise, up: arg.up }); arg.key = deck.key; arg.rise = arg.up = 0;
   SCR.append(belts({ cls: 'train', style: { '--c': hr.c },
     top: [h('div', { class: 'train-head' }, crumb('Nazaj na pot', () => arg.back()), h('h1', { class: 'page-h1', tabindex: '-1' }, 'Veščine')),
-      HEROES.length > 1 ? h('div', { class: 'hm-tabs' }, HEROES.map((x, i) => h('button', { class: 'btn small' + (i === k ? ' on' : ''), style: { '--c': x.c }, 'aria-pressed': i === k ? 'true' : 'false', onclick: () => { arg.sel = i; arg.card = 'hero'; arg.note = 0; again(); } },
+      HEROES.length > 1 ? h('div', { class: 'hm-tabs' }, HEROES.map((x, i) => h('button', { class: 'btn small' + (i === k ? ' on' : ''), style: { '--c': x.c }, 'aria-pressed': i === k ? 'true' : 'false', onclick: () => { arg.sel = i; arg.card = 'hero'; again(); } },
         h('i', { style: { 'background-image': `url(${SPRITES[x.id]})` } }), h('span', {}, x.name), canGrow(S.heroes[i]) ? h('span', { class: 'ptsbadge', 'aria-label': 'lahko napreduje' }, '+') : null))) : null],
     mid: h('div', { class: 'hm-body alone' }, deck.el) }));
   focusPage();
@@ -10894,13 +11020,13 @@ function achParty() { if (S.run) S.run.achMaxParty = Math.max(S.run.achMaxParty 
 //  - a god's card the first time the god stands before the party (godArrives, rivalArrives in src/shrines.js);
 //  - no flash for a hero (Game Director, 27 Dec 2026): the meeting on the road already shows their card (meetHero,
 //    src/journey.js), so joining does not show it again, and the three starters are known from the start (STARTERS);
-//  - a signature card the first time its skill reaches stopnja 3 (achSign, src/cards.js), in Veščine. A skill's first use
-//    in battle no longer brings a card (it supersedes 8 Dec), so nothing stops a fight.
+//  - a skill's card has its own moment in Veščine: its page turns into it (Game Director, 30 Dec 2026; riseCard, src/cards.js),
+//    so it is not in this queue. A skill's first use in battle brings no card either, so nothing stops a fight.
 // While a card is up the whole game holds (G.card, src/playtest.js). Enter, a click beside the card or Naprej go on
 // (cardViewer). Seen once on this device it never flashes again (the profile: ACHP.seen.hero, ACHP.cards.sign). Enemies
 // are to come the same way (ACHP.seen.foe, a kind 'foe' in the queue). Test mode and practice battles show and record
 // nothing (achOn). S.revealOff (tests) records them with a toast instead of the card.
-const ENC = [];   // waiting cards: { kind: 'hero', id } or { kind: 'sign', id, tier }
+const ENC = [];   // waiting cards: { kind: 'hero', id }
 function encHero(id) {
   if (!achOn() || ACHP.seen.hero[id] || !CHARS.some(c => c.id === id)) return;
   ACHP.seen.hero[id] = Date.now(); achSave();
@@ -10920,10 +11046,9 @@ function encNext() {
   if (!x) { G.card = false; applyHeld(); if (S.screen === 'battle' && B && !B.over) refocusPuzzle(true); fitSoon(); return; }
   if (S.bagEl || S.exitEl || G.paused || G.tut) { setTimeout(encNext, 300); return; }
   ENC.shift();
-  // the achievement's own toast comes once its card has left the screen
-  const opt = { reveal: true, onClose: () => { if (x.kind === 'sign') signToast(x.id, x.tier); encNext(); } };
+  const opt = { reveal: true, onClose: encNext };
   let shown;
-  try { shown = x.kind === 'hero' ? openHeroCard(x.id, opt) : openSignCard(x.id, x.tier, opt); }
+  try { shown = openHeroCard(x.id, opt); }
   catch (err) { console.error(err); encNext(); return; }   // never leave the game held behind a card that could not be drawn
   if (!shown) { ENC.unshift(x); setTimeout(encNext, 300); }
 }
@@ -11270,26 +11395,28 @@ function foilTick(now) {
 // the game: every number and every text about a skill comes from the kits (src/progression.js, src/skills.js), never from
 // the prototype. The words of folklore are in data/deck.json.
 //  - the hero's card: cover, level, health, attack, experience, and the three skills with their stopnje as diamonds;
-//  - a signature card (karta veščine) for each skill: the painting, the skill's name and what it does at stopnja 3.
-//    It is a surprise (Game Director, 23 Dec 2026): until the skill stands at stopnja 3 (MAX_RANK) on this journey nothing in
-//    the deck shows that it exists. The first time ever it is won it flashes in over the screen and is an achievement, for
-//    good (ACHP.cards.sign); later it joins the deck without a flash. Junaki shows every card ever won;
+//  - a page for each skill (Game Director, 30 Dec 2026; it supersedes the note over the hero's painting and, of 23 Dec, that
+//    nothing shows a skill's card before stopnja 3). Until stopnja 3 it is a plain parchment page with one side: what the
+//    skill does now, what the next stopnja changes and the button that buys it. A tap on a skill's name opens it.
+//    At stopnja 3 the page turns into the signature card (karta veščine): the painting comes to the front, with the name and
+//    what the skill does, and the description stays on the back. That turn is played every time (RISE_MS); the first time
+//    ever it is also an achievement, for good (ACHP.cards.sign). Junaki shows every card ever won;
 //  - the items the party carries for the whole journey (relics), a card each (src/collection.js).
-// Veščine (Game Director, 23 Dec 2026): the diamonds in the corner are the hero's points; the button at a skill shows what
-// its next stopnja costs, one diamond or, for stopnja 3, two. Points are spent only in Veščine (a well, a signpost), so no
-// card interrupts a battle. What a skill does now and what the next stopnja changes is a note over the hero's painting: a tap on
-// the skill's name opens it, and so does a price that cannot be paid, with the reason.
+// Veščine (Game Director, 23 Dec 2026): the diamonds in the corner are the hero's points; the button at a skill, on the
+// hero's card and on the skill's page, shows what its next stopnja costs, one diamond or, for stopnja 3, two. Points are
+// spent only in Veščine (a well, a signpost). A price that cannot be paid opens the skill's page, which says why.
 // Over a signature card's front goes the shine (src/foil.js).
 const signArt = (id, t) => BGX.signCards[skillCardKey(id, t)] || null;
 const hasSign = (id, t) => !!ACHP.cards.sign[skillCardKey(id, t)];
 // all: the collection (Junaki), where a card once won stays open whatever the skill's stopnja is now
 const signOpen = (id, t, st, all = false) => !!(S.run && st && st.sk && st.sk[t - 1] >= MAX_RANK) || ((all || !(S.run && st)) && hasSign(id, t));
+const RISE_MS = 2300;   // how long a page takes to turn into its card (dkRise, src/cards.css)
 // a skill has just reached stopnja 3 (spendPoint, src/skills.js)
 function achSign(id, t) {
   if (!achOn() || hasSign(id, t)) return;
   const a = signAch(id, t);
   ACHP.cards.sign[skillCardKey(id, t)] = ACHP.unlocked[a.id] = Date.now(); achSave(); achGot({ a: a.id });
-  if (S.revealOff) signToast(id, t); else encPush({ kind: 'sign', id, tier: t });
+  setTimeout(() => signToast(id, t), S.revealOff ? 0 : RISE_MS);   // the turn is played in the deck (heroDeck, rise); the toast follows it
 }
 const signAch = (id, t) => ACH.achievements.find(a => a.id === signAchId(id, t));
 function signToast(id, t) { const a = signAch(id, t); achToast({ kind: 'Dosežek · karta veščine', title: a.title, sub: CHARS.find(c => c.id === id).name, tier: a.tier, card: true, icon: a.icon }); }
@@ -11333,12 +11460,12 @@ function nextStep(id, t, st, buy) {
   const why = !l && t > 1 && !st.sk[t - 2] ? `Najprej se nauči: ${moveOf(id, t - 1)}.` : short > 0 ? `Manjka${short === 2 ? 'ta' : ''} še ${short} ${nForm(short, TOCKE)} veščin.` : !buy ? 'Točke porabiš pri vodnjaku ali na kažipotu.' : null;
   return { l, cost, why };
 }
-// the button at a skill: the price in diamonds. When the step cannot be bought here and now it opens the skill's note, which says why
-function stepBtn(id, t, st, buy, note) {
+// the button at a skill: the price in diamonds. When the step cannot be bought here and now it opens the skill's page, which says why
+function stepBtn(id, t, st, buy, page) {
   const N = nextStep(id, t, st, buy); if (!N) return null;
   const price = `${N.cost} ${nForm(N.cost, TOCKE)}`, can = !N.why;
   return h('button', { class: 'dk-buy' + (can ? ' on' : ''), 'data-t': t, 'aria-label': can ? `${moveOf(id, t)}: ${N.l ? `nadgradi na stopnjo ${N.l + 1}` : 'nauči se'}, ${price}` : `${moveOf(id, t)}: naslednja stopnja, ${price}. ${N.why}`,
-    onclick: () => can ? buy(t) : note(t) }, h('span', { class: 'dk-cost', 'aria-hidden': 'true' }, gems(N.cost)));
+    onclick: () => can ? buy(t) : page(t) }, h('span', { class: 'dk-cost', 'aria-hidden': 'true' }, gems(N.cost)));
 }
 
 // ---------------------------------------------------------------- the faces, shared by the deck and the full-screen card
@@ -11351,33 +11478,36 @@ function heroStats(id, st) {
 }
 const storyFace = (icon, kind, name, body, id) => h('div', { class: 'dk-f dk-story' }, h('div', { class: 'dk-text' }, icon, kind ? dkOrn(kind) : null, dkTitle(name), body,
   !id ? null : id === 'krpan' ? dkUse('sign', 'dk-auto') : h('div', { class: 'dk-auto signed', style: { '--fs': Math.min(9, 115 / CHARS.find(c => c.id === id).name.length).toFixed(2) + 'cqw' } }, CHARS.find(c => c.id === id).name)), dkCorners());
-// what a skill does now and what the next stopnja changes: a note laid over the painting, so nothing on the card moves
-function skillNote(id, t, st, { own, buy }) {
-  const inRun = !!(S.run && st && st.sk), l = inRun ? st.sk[t - 1] : 0, N = own ? nextStep(id, t, st, buy) : null;
-  return [h('span', { class: 'dk-nh' }, moveOf(id, t), lettersLine(t, dotOf(id))), h('span', { class: 'dk-now' }, inRun ? fxText(skillNow(id, t, l || 1)) : LORE[id].skills[t - 1].text),
-    N && l ? h('span', { class: 'dk-then' }, h('b', {}, `Stopnja ${l + 1}`), ' ', fxText(skillNext(id, t, l + 1))) : null, N && N.why ? h('span', { class: 'dk-why' }, N.why) : null];
-}
-// deck: { to(t): opens the signature card of a skill that has one, has(t), buy, own, noteAt, onNote }; without it (a card over
-// the whole screen) there is nothing to press on the card
+// deck: { to(t): opens the page of a skill, buy, own }; without it (a card over the whole screen) there is nothing to press on the card
 function heroFaces(id, st, deck = null) {
   const ch = CHARS.find(c => c.id === id), D = heroDk(id), P = heroCover(id), inRun = !!(S.run && st && st.sk);
-  let shown = 0; const rows = [], note = h('button', { class: 'dk-note', 'aria-live': 'polite', hidden: true, onclick: () => tell(0) });
-  const tell = t => { shown = t === shown ? 0 : t; note.hidden = !shown; note.replaceChildren(...(shown ? skillNote(id, shown, st, deck).filter(Boolean) : []));
-    rows.forEach((r, i) => { if (r.hasAttribute('aria-expanded')) r.setAttribute('aria-expanded', String(i + 1 === shown)); }); if (deck.onNote) deck.onNote(shown); };
   const front = h('div', { class: 'dk-f dk-hero' },
     h('div', { class: 'dk-over' }, h('div', { class: 'dk-pic' }, P ? h('img', { src: P.src, alt: ch.name, draggable: 'false' }) : null),
-      h('div', { class: 'dk-name' }, dkOrn(D.subtitle, isGod(id) ? h('span', { class: 'dk-god' }, heroF(id) ? 'boginja' : 'bog') : null), dkTitle(ch.name)), deck ? note : null),
+      h('div', { class: 'dk-name' }, dkOrn(D.subtitle, isGod(id) ? h('span', { class: 'dk-god' }, heroF(id) ? 'boginja' : 'bog') : null), dkTitle(ch.name))),
     h('div', { class: 'dk-stats' }, heroStats(id, st)), dkOrn('Veščine'),
-    h('div', { class: 'dk-skills' }, ch.moves.map((m, i) => { const t = i + 1, l = inRun ? st.sk[i] : 0, won = !!(deck && deck.has(t));
+    h('div', { class: 'dk-skills' }, ch.moves.map((m, i) => { const t = i + 1, l = inRun ? st.sk[i] : 0;
       // outside a journey there are no stopnje to show
       const row = [skillIcon(id, t), h('b', { style: { '--fs': Math.min(4.5, 72 / m.length).toFixed(2) + 'cqw' } }, m), inRun ? levelGems(l) : null];
-      const el = !deck ? h('div', { class: 'dk-row' }, row) : won ? h('button', { class: 'dk-row', 'aria-label': `${m}, karta veščine`, onclick: () => deck.to(t) }, row)
-        : h('button', { class: 'dk-row', 'aria-expanded': 'false', onclick: () => tell(t) }, row); rows.push(el);
-      return h('div', { class: 'dk-skill' + (inRun && !l ? ' off' : '') }, el, !deck ? null : won ? h('button', { class: 'dk-buy go', tabindex: '-1', 'aria-hidden': 'true', onclick: () => deck.to(t) }, dkUse('arrow'))
-        : deck.own ? stepBtn(id, t, st, deck.buy, x => { if (shown !== x) tell(x); }) : null); })),
+      const price = deck && deck.own ? stepBtn(id, t, st, deck.buy, deck.to) : null;
+      return h('div', { class: 'dk-skill' + (inRun && !l ? ' off' : '') }, deck ? h('button', { class: 'dk-row', 'aria-label': `${m}: odpri veščino`, onclick: () => deck.to(t) }, row) : h('div', { class: 'dk-row' }, row),
+        !deck ? null : price || h('button', { class: 'dk-buy go', tabindex: '-1', 'aria-hidden': 'true', onclick: () => deck.to(t) }, dkUse('arrow'))); })),
     dkCorners());
-  if (deck && deck.noteAt) tell(deck.noteAt);
   return [front, storyFace(dkUse('flower', 'dk-prop'), D.subtitle, ch.name, [h('p', {}, D.bio), dkOrn('Iz pripovedk'), h('p', {}, D.lore)], id)];
+}
+// a skill's page until its card is won: the same places as the back of the card (signFaces), so the description stays where it
+// was when the painting comes: icon, name, what it does now; under it the next stopnja and its button; the diamonds at the foot.
+function skillPage(id, t, st, { own, buy }) {
+  const inRun = !!(S.run && st && st.sk), l = inRun ? st.sk[t - 1] : 0, N = own ? nextStep(id, t, st, buy) : null;
+  const text = inRun ? skillNow(id, t, l || 1) : LORE[id].skills[t - 1].text, long = text.length > 100 ? 4.5 : text.length > 60 ? 5 : 5.6;
+  const price = N ? `${N.cost} ${nForm(N.cost, TOCKE)}` : '', act = N ? (N.l ? `Nadgradi na stopnjo ${N.l + 1}` : 'Nauči se') : '';
+  return h('div', { class: 'dk-f dk-story dk-page', style: { '--ink': DK_INK[t - 1] } }, h('div', { class: 'dk-text' },
+    skillIcon(id, t), dkOrn('Veščina'), dkTitle(moveOf(id, t)),
+    h('p', { class: 'dk-effect', style: { '--fs': long + 'cqw' } }, fxText(text)), lettersLine(t, dotOf(id)),
+    N ? h('div', { class: 'dk-next' },
+      N.l ? h('p', { class: 'dk-then' }, h('b', {}, `Stopnja ${N.l + 1}`), ' ', fxText(skillNext(id, t, N.l + 1))) : null,
+      N.why ? h('p', { class: 'dk-why' }, N.why)
+        : h('button', { class: 'dk-buy on dk-up', 'data-t': t, 'aria-label': `${moveOf(id, t)}: ${act.toLowerCase()}, ${price}`, onclick: () => buy(t) }, h('span', {}, act), h('span', { class: 'dk-cost', 'aria-hidden': 'true' }, gems(N.cost)))) : null),
+    inRun ? levelGems(l) : null, dkCorners());
 }
 // one line for the plate of a signature card: the skill at stopnja 3. *bold*, | a new line. The reviewed heroes' numbers come from their kits.
 const val3 = (id, t, k) => v3(RK[id][t - 1][k], MAX_RANK);
@@ -11434,20 +11564,23 @@ function signFaces(id, t) {
 }
 // ---------------------------------------------------------------- the deck on the hero screens
 // The small cards on top: the hero, a line, then the signature cards won and the items the party carries; a hero with no
-// other card has no row, but its place stays, so the first card won moves nothing. In the corner the
-// hero's points. A swipe, ← →, the side buttons or the small cards go through the deck; a tap on the card, Space or Obrni
+// other card has no row. In the corner the hero's points. A swipe, ← →, the side buttons or the small cards go through the deck; a tap on the card, Space or Obrni
 // karto turns it. Every card is the same size, so nothing on the screen moves.
 const partyRelics = id => S.run && HEROES.some(x => x.id === id) ? S.run.relics.filter(r => ITEMS[r] && COLL.art[r]) : [];
-function heroDeck(id, st, { all = false, buy = null, info = null, at = 'hero', onAt = null, noteAt = 0, onNote = null } = {}) {
+// rise: the skill that has just reached stopnja 3, up: the one that has just gone up a stopnja (Veščine, src/skills.js)
+function heroDeck(id, st, { all = false, buy = null, info = null, at = 'hero', onAt = null, rise = 0, up = 0 } = {}) {
   const ch = CHARS.find(c => c.id === id), own = !!(S.run && st && st.sk && HEROES.some(x => x.id === id));
-  // the cards that exist: { key, name, label, pic, faces }
-  const cards = [{ key: 'hero', name: ch.name, label: `${ch.name}, karta junaka`, pic: heroCover(id), faces: () => heroFaces(id, st, { buy, own, noteAt, onNote, has: t => cards.some(c => c.key === 's' + t), to: t => to(cards.findIndex(c => c.key === 's' + t)) }) },
-    ...[1, 2, 3].filter(t => signOpen(id, t, st, all)).map(t => ({ key: 's' + t, cls: ' sign', name: ch.moves[t - 1], label: `${ch.moves[t - 1]}, karta veščine`, pic: signArt(id, t), faces: () => signFaces(id, t) })),
+  // the cards: { key, name, label, pic, faces }; a skill's page has one face
+  const cards = [{ key: 'hero', name: ch.name, label: `${ch.name}, karta junaka`, pic: heroCover(id), faces: () => heroFaces(id, st, { buy, own, to: t => to(cards.findIndex(c => c.key === 's' + t)) }) },
+    ...[1, 2, 3].map(t => { const name = ch.moves[t - 1];
+      return signOpen(id, t, st, all) ? { key: 's' + t, cls: ' sign', name, label: `${name}, karta veščine`, pic: signArt(id, t), faces: () => signFaces(id, t) }
+        : { key: 's' + t, cls: ' leaf', name, label: `${name}, veščina`, icon: () => skillIcon(id, t), faces: () => [skillPage(id, t, st, { own, buy })] }; }),
     ...partyRelics(id).map(r => ({ key: r, cls: ' item', name: ITEMS[r].name, label: `${ITEMS[r].name}, predmet družine`, pic: COLL.art[r], faces: () => itemFaces(r) }))];
   const n = cards.length, turned = cards.map(() => false);
   let cur = Math.max(0, cards.findIndex(c => c.key === at)), from = null, moved = 0;
-  const slots = cards.map(c => { const F = c.faces(); return h('div', { class: 'dk-slot', 'data-card': c.key }, h('div', { class: 'dk-in' }, h('div', { class: 'dk-face' }, F[0]), h('div', { class: 'dk-face dk-back' }, F[1]))); });
-  const tabs = cards.map((c, i) => h('button', { class: 'dk-tab' + (c.cls || ' hero'), role: 'tab', style: i ? null : { '--x': heroDk(id).x + '%' }, title: c.name, 'aria-label': c.label, onclick: () => to(i) }, c.pic ? h('img', { src: c.pic.src, alt: '', draggable: 'false' }) : null));
+  const slots = cards.map(c => { const F = c.faces(); return h('div', { class: 'dk-slot', 'data-card': c.key }, h('div', { class: 'dk-in' }, h('div', { class: 'dk-face' }, F[0]), F[1] ? h('div', { class: 'dk-face dk-back' }, F[1]) : null)); });
+  const twoSided = i => !!slots[i].querySelector('.dk-back');
+  const tabs = cards.map((c, i) => h('button', { class: 'dk-tab' + (c.cls || ' hero'), role: 'tab', style: i ? null : { '--x': heroDk(id).x + '%' }, title: c.name, 'aria-label': c.label, onclick: () => to(i) }, c.icon ? c.icon() : c.pic ? h('img', { src: c.pic.src, alt: '', draggable: 'false' }) : null));
   const deck = h('div', { class: 'dk-deck' }, slots);
   const pts = own ? heroPts(st) : 0;
   const purse = own ? h('div', { class: 'dk-pts' + (pts ? ' on' : ''), role: 'img', 'aria-label': `Točke veščin: ${pts}`, title: 'Točke veščin' }, h('b', {}, pts), gem('next')) : null;
@@ -11464,16 +11597,17 @@ function heroDeck(id, st, { all = false, buy = null, info = null, at = 'hero', o
       e.inert = c !== cur; e.classList.toggle('cur', c === cur); e.classList.toggle('turned', turned[c]); [...e.querySelectorAll('.dk-face')].forEach((f, i) => { f.inert = !!i !== turned[c]; }); });
     tabs.forEach((b, c) => { b.setAttribute('aria-selected', String(c === cur)); b.tabIndex = c === cur ? 0 : -1; });
     foilStart();
-    prev.disabled = cur === 0; next.disabled = cur === n - 1; flip.setAttribute('aria-pressed', String(turned[cur]));
+    prev.disabled = cur === 0; next.disabled = cur === n - 1; flip.disabled = !twoSided(cur); flip.setAttribute('aria-pressed', String(turned[cur]));
   };
   const to = c => { c = clamp(c, 0, n - 1); if (c !== cur) { cur = c; sfx('sel', { rate: .9 + Math.min(c, 4) * .08, vol: .5 }); if (onAt) onAt(cards[c].key); const b = tabs[c], row = b.parentNode; if (row) row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); } dark(); place(); };
-  const turn = () => { turned[cur] = !turned[cur]; sfx('sel', { rate: turned[cur] ? 1.2 : .8 }); dark(); place(); };
+  const turn = () => { if (!twoSided(cur)) return; turned[cur] = !turned[cur]; sfx('sel', { rate: turned[cur] ? 1.2 : .8 }); dark(); place(); };
   // a mouse over the card tilts it and moves the light on it (Codex); a finger does not
+  const rising = () => deck.classList.contains('rising');
   const dark = () => { deck.classList.remove('lit'); ['--tx', '--ty'].forEach(v => deck.style.removeProperty(v)); };
   const light = e => { if (e.pointerType !== 'mouse' || from || !bgMotion()) return; const r = slots[cur].getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
     if (x < 0 || x > 1 || y < 0 || y > 1) return dark();
     Object.entries({ '--tx': (.5 - y) * 9 + 'deg', '--ty': (x - .5) * 12 + 'deg', '--lx': x * 100 + '%', '--ly': y * 100 + '%', '--sweep': (x * .59 + y * .41) * 100 + '%' }).forEach(([k, v]) => deck.style.setProperty(k, v)); deck.classList.add('lit'); };
-  deck.addEventListener('pointerdown', e => { if (e.button) return; from = [e.clientX, e.clientY]; moved = 0; });
+  deck.addEventListener('pointerdown', e => { if (e.button || rising()) return; from = [e.clientX, e.clientY]; moved = 0; });
   deck.addEventListener('pointermove', e => { light(e); if (!from) return; moved = e.clientX - from[0]; if (Math.abs(moved) > 8) {
     // captured only once it is a swipe, so a tap still reaches a button on the card
     if (!deck.classList.contains('drag')) { dark(); deck.classList.add('drag'); try { deck.setPointerCapture(e.pointerId); } catch (err) { /* a synthetic pointer */ } }
@@ -11487,9 +11621,24 @@ function heroDeck(id, st, { all = false, buy = null, info = null, at = 'hero', o
   // the first placing, once the deck has its size, is not a movement
   place(); deck.classList.add('still');
   new ResizeObserver(() => { place(); requestAnimationFrame(() => deck.classList.remove('still')); }).observe(deck);
+  // a stopnja more: its diamond pops, on the hero's card and on the skill's page
+  if (up) deck.querySelectorAll(`.dk-slot[data-card="s${up}"] .dk-level, .dk-hero .dk-skill:nth-child(${up}) .dk-level`).forEach(g => { const x = [...g.querySelectorAll('.dk-gem:not(.g-empty)')].pop(); if (x) x.classList.add('gained'); });
+  if (rise) riseCard(deck, slots[cards.findIndex(c => c.key === 's' + rise)]);
   const row = h('div', { class: 'dk-tabs', role: 'tablist', 'aria-label': `Karte: ${ch.name}` }, n > 1 ? [tabs[0], h('i', { class: 'dk-sep', role: 'presentation' }), tabs.slice(1)] : null);
-  return { el: h('div', { class: 'hm-card' }, h('div', { class: 'dk-head' }, row, purse), deck, h('div', { class: 'hm-actions' }, n > 1 ? [prev, flip, next] : flip, info)),
-    key: e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) to(cur + d); else if (e.key === ' ' && !(e.target && e.target.closest && e.target.closest('.dk-buy, .dk-row'))) turn(); else return false; e.preventDefault(); return true; } };
+  return { el: h('div', { class: 'hm-card' }, h('div', { class: 'dk-head' }, row, purse), deck, h('div', { class: 'hm-actions' + (info ? ' more' : '') }, n > 1 ? [prev, flip, next] : flip, info)),
+    key: e => { if (rising()) return false; const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) to(cur + d); else if (e.key === ' ' && !(e.target && e.target.closest && e.target.closest('.dk-buy, .dk-row'))) turn(); else return false; e.preventDefault(); return true; } };
+}
+
+// The page becomes the card (Game Director, 30 Dec 2026: "a bigger transition"): the description trembles as light gathers behind
+// it, the card turns over in a burst of light and sparks, and the painting is in front. The description is now its back.
+function riseCard(deck, slot) {
+  const sparks = Array.from({ length: 16 }, (_, i) => { const a = (i * 137.5) % 360, far = 62 + (i * 29) % 46; return h('i', { style: { '--a': a + 'deg', '--far': far + 'cqh', '--late': (i % 5) * .05 + 's', '--big': 1 + (i % 3) * .5 } }); });
+  slot.classList.add('rise'); deck.classList.add('rising');
+  slot.prepend(h('div', { class: 'dk-rays', 'aria-hidden': 'true' }));
+  slot.append(h('div', { class: 'dk-burst', 'aria-hidden': 'true' }, sparks));
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(() => { if (slot.isConnected) { chorus(); buzz([20, 40, 60]); } }, calm ? 0 : RISE_MS * .4);
+  setTimeout(() => { slot.classList.remove('rise'); deck.classList.remove('rising'); slot.querySelectorAll('.dk-rays, .dk-burst').forEach(e => e.remove()); }, calm ? 300 : RISE_MS);
 }
 
 // ---------------------------------------------------------------- one card over the whole screen (cardViewer, src/achievements.js)

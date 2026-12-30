@@ -288,6 +288,10 @@ body.mobile .wordin[readonly] { pointer-events: none; }
 
 /* ---------- Mobile mode (portrait phone layout; on desktop it previews at phone width) ---------- */
 body.mobile { --tile-size: calc((min(100vw, 430px) - 20px - 26px - 30px) / 6); --cell: 30px; }
+/* Safari zooms the page on a double tap wherever nothing says otherwise, and quick taps on letters are double taps (Game
+   Director, 30 Dec 2026). manipulation keeps scrolling and turns that zoom off; :where lets a surface with its own rule (the
+   mesh, the wheel, the deck of cards) keep it. The two-finger zoom over a puzzle: src/mobile.js. */
+:where(body.mobile, body.mobile *) { touch-action: manipulation; }
 body.mobile #app { max-width: 430px; padding: 0 calc(10px * var(--density)) calc(18px * var(--density)); }
 body.mobile .btn { touch-action: manipulation; }
 body.mobile .logo { font-size: calc(40px * var(--text)); }
@@ -319,6 +323,9 @@ body.mobile .curclue b { color: var(--gold-ink); margin-right: 4px; }
 body.mobile .curclue b.num { color: var(--on-gold); }
 body.mobile .clues { min-width: 0; font-size: calc(13px * var(--text)); }
 body.mobile .lanes { height: 230px; }
+@media (max-height: 760px) {   /* the word and Pošlji stay above the keyboard; the rules are in Kako se igra */
+  body.mobile .event > .panel:has(+ .lanes) { display: none; } body.mobile .lanes { height: clamp(140px, calc(100dvh - 412px), 230px); }
+}
 body.mobile .rock { width: 46px; height: 46px; margin-left: -23px; font-size: calc(20px * var(--text)); }
 body.mobile .letters .tile { --tile-size: 46px; }
 /* phones: one bar of thumb buttons under the mesh (sending needs no button: lift the finger) */
@@ -552,7 +559,27 @@ body.mobile .choices.three { grid-template-columns: 1fr; }
 body.mobile #app:has(.split) { padding-bottom: 0; }
 body.mobile .split { display: flex; flex-direction: column; height: calc(100dvh - var(--battle-top, 57px)); }
 body.mobile .split > * { flex-shrink: 0; }
-body.mobile .split > .scene { flex: 1 1 auto; min-height: 170px; }
+body.mobile .split > .scene { flex: 1 1 auto; min-height: var(--scene-min, 170px); }
+/* a short phone (a browser's bars, a small screen; src/playtest.js, fitPhone): the header in one row, tighter rows, then the
+   scene (--scene-min), the letters (--tile-max) and the wheel (--wheel-max) give way, so nothing scrolls */
+body.mobile.short #app:has(.split) { padding-top: max(4px, var(--sat)); } body.short #screen:has(> .split) { padding-top: 2px; }
+body.mobile.short .split, body.mobile.short .split > .deck, body.mobile.short .split .board { gap: var(--space-6); }
+body.mobile.short .split > .bhead { flex-wrap: nowrap; gap: var(--space-8); }
+body.mobile.short .split > .bhead .t { flex: none; }
+body.mobile.short .split > .bhead .meta { order: 0; flex: 1 1 0; min-width: 0; margin: 2px 0 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+body.mobile.short .split > .bhead .regof { display: none; }
+body.mobile.short .split > .bhead .btn.small { min-height: calc(38px * var(--control)); padding-block: calc(4px * var(--density)); }
+body.mobile.short .wordbar { padding-block: calc(4px * var(--density)); row-gap: 0; }
+body.mobile.short .battle .puzzle { padding: calc(6px * var(--density)); }
+body.mobile.short .battle .mesh .tile { font-size: calc(var(--tile-size) * .52); } body.mobile.short .battle .mesh .tile .ini { top: 1px; left: 3px; }
+body.mobile.short .whead { margin-bottom: 2px; } body.mobile.short .wbody { gap: 2px; } body.mobile.short .wrow .btn.wrev { min-height: calc(34px * var(--control)); padding-block: 0; }
+body.mobile.short .cluelist .clue { padding-block: calc(1px * var(--density)); } body.mobile.finehints .wtop .cluelist .clue { font-size: calc(11.5px * var(--text)); line-height: 1.18; }
+body.mobile.short .bhead .mode { display: none; }   /* the clock's kind is chosen once, in Nova pot */
+body.mobile.short .side { padding: calc(4px * var(--density)) 0; }
+body.mobile.short .deck.road { gap: var(--space-8); padding-block: calc(8px * var(--density)); }
+/* the page itself does not stretch under the finger that draws a word, and a long press picks no text */
+html:has(body.mobile .split) { overscroll-behavior: none; }
+body.mobile :is(.split, .event, .hm) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* the tip is a "?" button in the scene's top-left corner, over the sky; a tap opens it as a popover (27 Nov 2026).
    The strip itself lets taps through, only the button and the open popover take them. */
 .scene > .coach-tip { position: absolute; top: 6px; left: 6px; right: 6px; z-index: 2; pointer-events: none;
@@ -1473,7 +1500,7 @@ body.mobile .report .rp-close { min-height: calc(44px * var(--control)); }
 .wword.said.ok { color: var(--good-ink); }
 .wword.said.warn { color: var(--dim); }
 .wword.said.bad { color: var(--danger-ink); animation: shake .3s; }
-.wheel { position: relative; width: min(240px, 62vw); aspect-ratio: 1; border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none;
+.wheel { position: relative; width: min(240px, 62vw, var(--wheel-max, 240px)); aspect-ratio: 1; border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none;
   background: radial-gradient(circle at 50% 45%, var(--wheel-bg), var(--wheel-bg-2) 70%); border: var(--line-strong) solid var(--wheel-line); box-shadow: inset 0 0 0 6px var(--wheel-edge), 0 6px 18px color-mix(in srgb, var(--shadow) 40%, transparent); }
 .wheel .wlines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .wheel .wl { position: absolute; width: 21%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center;
@@ -1654,9 +1681,10 @@ body.mobile .cv2 .cv-foot { justify-content: center; text-align: center; }
   padding: 0; border: 0; background: none; cursor: pointer; perspective: 1500px; font: inherit; color: inherit; container-type: inline-size; }
 .cv2 .cv-inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform calc(.55s * var(--motion)) cubic-bezier(.2,.7,.2,1); }
 .cv2.turned .cv-inner { transform: rotateY(180deg); }
-.cv2 .cv-face { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: var(--radius); backface-visibility: hidden; -webkit-backface-visibility: hidden;
+.cv2 .cv-face { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: var(--radius); backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: visibility 0s calc(.12s * var(--motion));
   box-shadow: 0 18px 50px color-mix(in srgb, var(--shadow) 70%, transparent); }
-.cv2 .cv-back { transform: rotateY(180deg); }
+.cv2 .cv-back { transform: rotateY(180deg); visibility: hidden; }   /* Safari: see .dk-face, src/cards.css */
+.cv2.turned .cv-face { visibility: hidden; } .cv2.turned .cv-back { visibility: visible; }
 .cv2 .cv-front > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .cv2 .cv-sheet { display: flex; flex-direction: column; gap: clamp(8px, 1.6cqw, 14px); height: 100%; overflow: auto; padding: clamp(14px, 3cqw, 30px) clamp(16px, 3.4cqw, 34px); text-align: left;
   border: var(--line-strong) solid var(--c, var(--gold)); border-radius: var(--radius); background: radial-gradient(120% 90% at 0 0, color-mix(in srgb, var(--c, var(--gold)) 16%, transparent), transparent 60%), var(--panel2); }
@@ -1695,7 +1723,7 @@ body.mobile .cv2 .cv-foot { justify-content: center; text-align: center; }
 @keyframes cvGlow { 0%, 100% { box-shadow: 0 18px 50px color-mix(in srgb, var(--shadow) 70%, transparent); } 50% { box-shadow: 0 0 0 3px var(--reveal-pulse-edge), 0 0 46px 8px var(--reveal-pulse-edge-2), 0 18px 50px color-mix(in srgb, var(--shadow) 70%, transparent); } }
 @keyframes cvKick { 0% { opacity: 0; letter-spacing: .4em; } 100% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .cv2 .cv-inner { transition: none; }
+  .cv2 .cv-inner, .cv2 .cv-face { transition: none; }
   .cv2.reveal .cv-card, .cv2.reveal .cv-face, .cv2.reveal .cv-kicker, .cv2 .cv-key { animation: none; }
   .cv2.reveal .cv-flash, .cv2.reveal .cv-front::after { display: none; }
   .ach-stack .ach-toast, .ach-stack .ach-toast.out { animation-duration: .01s; }
@@ -1809,9 +1837,10 @@ body.mobile .battle > .scene {
   --base: 1px; --kh: var(--figure-hero-phone); --kf: var(--figure-foe-phone); --edge: var(--figure-edge-phone); --barw: var(--figure-bar-phone); --barh: var(--figure-bar-height-phone); --num: var(--figure-number-phone); --dia: var(--figure-diamond-phone);
   --dot: var(--figure-dot-phone); --arrow: var(--figure-arrow-phone); 
   --foot: clamp(10px, 10cqh, 26px); --stack: 61px; --rmin: 12px; --rmax: 44px; }
+body.mobile.lowscene .battle > .scene { --rmin: 6px; --fmin: .95px; }   /* in the lowest scene the figures stay readable */
 .battle .scene .party { --k: var(--kh); left: var(--edge); bottom: var(--foot); gap: 0; }
 .battle .scene .enemies { --k: var(--kf); right: var(--edge); bottom: var(--foot); gap: 0; }
-.battle .scene :is(.party, .enemies) { --fpx: min(calc(var(--base) * var(--k)), calc((100cqh - var(--room)) / 48)); --fig: calc(48 * var(--fpx)); }
+.battle .scene :is(.party, .enemies) { --fpx: max(var(--fmin, 0px), min(calc(var(--base) * var(--k)), calc((100cqh - var(--room)) / 48))); --fig: calc(48 * var(--fpx)); }
 .battle .scene :is(.herowrap, .foewrap) { grid-template-columns: minmax(0, 1fr); width: var(--fig); gap: 3px; }
 .battle .scene :is(.herowrap, .foewrap) > .spr { --px: var(--fpx); }
 .battle .scene .foewrap > .boss.spr { --px: max(calc(var(--fig) * 1.04 / var(--art)), min(var(--fpx), calc((100cqh - var(--room) - 12px) / var(--art)))); }   /* never smaller than the others */
@@ -2079,7 +2108,7 @@ body:not(.mobile) .battle .puzzle { min-height: 448px; }   /* the hints beside t
 body.tight:not(.mobile) .battle .mesh { --tile-size: 64px; gap: var(--space-6); }   /* a short window (src/playtest.js, TIGHT_UNDER): the scene keeps its room */
 body.tight:not(.mobile) .battle .puzzle { min-height: 372px; }
 body.mobile .battle .puzzle { padding: calc(8px * var(--density)); }
-body.mobile .battle .mesh { gap: calc(5px * var(--density)); --tile-size: calc((min(100vw, 430px) - 20px - 18px - 25px) / 6); }
+body.mobile .battle .mesh { gap: calc(5px * var(--density)); --tile-size: min(calc((min(100vw, 430px) - 20px - 18px - 25px) / 6), var(--tile-max, 99px)); }
 body.mobile .winfo:has(> .props:not([style*="none"])) { height: 36px; }   /* proposals are thumb-size buttons */
 
 /* ---------- The painted battle animations (src/stage.js; Game Director, 23 Dec 2026) ---------- */

@@ -28,6 +28,10 @@ const trapKeyboard = () => vkbd({
   onChar: ch => { const f = UI.trapInput; if (f && f.value.length < TRAP_MAX) f.value += ch; },
   onBack: () => { const f = UI.trapInput; if (f) f.value = f.value.slice(0, -1); } });
 
+// Safari ignores a page's own zoom settings, so two fingers on a puzzle zoomed it and left it cut off. Only there: menus,
+// cards and texts can still be enlarged with two fingers.
+document.addEventListener('gesturestart', e => { if (S.mobile && e.target.closest && e.target.closest('.split, .event')) e.preventDefault(); }, { passive: false });
+
 // A phone app that goes to the background (call, notification, home button) pauses itself.
 document.addEventListener('visibilitychange', () => { if (document.hidden && !held()) setPause(true); });
 

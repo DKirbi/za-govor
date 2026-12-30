@@ -5,6 +5,7 @@ Prototype: https://claude.ai/artifact/NTdMnud7X8Um2p38G1fVnb
 This replaces the earlier "three starters and cursed-god bosses" proposal. Everything below is built in the browser prototype unless marked *not built*.
 
 ## Status at a glance
+- **30 Dec — v0.55.0, branch `fix/iphone-fit-and-skill-pages` (built, Game Director 30 Dec):** every skill has a page in the hero's deck from the start (what it does, the next stopnja, the button that buys it); at stopnja 3 the page turns into the painted card and the description becomes its back. *Supersedes 23 Dec: the note over the hero's painting, and that nothing shows a card before stopnja 3.* The road, the battle and Kolo črk fit a phone's browser without scrolling.
 - **28 Dec — v0.52.0, branch `feat/easier-malcek-ucenjak` (built, Game Director 27–28 Dec):** Malček about half as hard; Učenjak's enemies have less health than Malček's and hit harder; levels ask for XP by Znanje; Knjižni molj unchanged (§4g).
 - **27 Dec — v0.51.2, branch `fix/hero-card-once` (built, Game Director 27 Dec):** a hero's card is shown once, on the meeting screen on the road, not again when they join; the three starters' hero cards are open from the start, so a journey begins without a card.
 - **23 Dec — v0.49.0, branch `feat/skill-origin-stories` (built, Game Director 23 Dec):** every skill card tells where its skill comes from (`docs/characters/skill-origins.md`); *mojstrska karta* is now *karta veščine*.
@@ -767,6 +768,9 @@ Built (v0.10.0): the rocks come from the region's rock words (`data/words.json`:
   - A signature card is open while its skill is at **stopnja 3** on this journey, a blank gray card until then. The first
     time ever it flashes in over Veščine and is an achievement for good; later it opens without a flash. *Junaki* keeps
     every card ever won open. *Supersedes 8 Dec: no card and no pause at a skill's first use in battle.*
+  - **Superseded 30 Dec (v0.55.0, Game Director):** until stopnja 3 the skill has a plain **page** with one side: its effect
+    now, the next stopnja's change and the button that buys it (`skillPage`, `src/cards.js`). When stopnja 3 is bought the
+    page turns into the card, every time (`riseCard`): painting in front, description on the back. No card over the whole screen.
   - **Veščine is the hero's card too:** each skill's effect now (`NOW_TEXT`, `src/progression.js`) and under it only the
     next stopnja's change, which is the button that buys it. *Supersedes the list with all three stopnje (20 Nov).*
   - **Stopnja 3 costs two points.** Mastering a hero takes 11 points; level 9 gives 8, so one journey masters at most two
