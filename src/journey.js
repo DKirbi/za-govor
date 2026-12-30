@@ -482,6 +482,7 @@ function renderTravelPanel() {
       h('span', { class: 'relics' }, R.relics.map(id => h('span', { title: `${ITEMS[id].name}: ${ITEMS[id].text}` }, itemIcon(id)))),
       h('button', { class: 'btn small', onclick: openBag }, `Torba (${Object.values(R.bag).reduce((a, n) => a + n, 0)}) `, keycap('T'))));
   if (S.healAim) paintHealAim();
+  if (S.mobile) fitSoon();   // a longer prompt takes its room from the scene, not from the screen's end
 }
 
 // positions: the party stands still, the world slides past it

@@ -990,7 +990,7 @@ function buildBattleDom() {
 function renderMeta() {
   if (!UI.meta) return;
   const gifts = giftsNow(), bl = gifts.length ? ` · dar: ${gifts.map(g => GOD[g].name).join(', ')}` : '';
-  UI.meta.textContent = `Ravni ${S.heroes.map(x => x.down ? '†' : x.lvl).join(' · ')} · ${S.mode === 'real' ? 'Realni čas' : 'Mirni način'} · ${LV().name}${bl}`;
+  UI.meta.replaceChildren(`Ravni ${S.heroes.map(x => x.down ? '†' : x.lvl).join(' · ')}`, h('span', { class: 'mode' }, ` · ${S.mode === 'real' ? 'Realni čas' : 'Mirni način'}`), ` · ${LV().name}${bl}`);
 }
 const asleep = hIdx => !!B.sleep[hIdx] || S.heroes[hIdx].down || busy(hIdx);   // a fallen hero's letters go grey too, and Kurent's while he dances
 const holdsBack = k => !!(B && B.node.challenge && B.node.challenge.own && HEROES[k] && HEROES[k].id === B.node.challenge.god);
@@ -1363,6 +1363,7 @@ const starterLine = () => B.starters.length > 1 ? 'V vrsticah mreže ležijo cel
 function renderPuzzle() {
   UI.puzzle.innerHTML = '';
   UI.puzzle.classList.toggle('disabled', !!B.paused);
+  if (S.mobile) fitSoon();   // the letters or the crossword take the size the phone has for them (src/playtest.js, fitPhone)
   if (B.cw) { renderCrossword(); renderSide(); return; }
   const wrap = h('div', { class: 'meshwrap', ref: el => UI.meshwrap = el });
   const mesh = h('div', { class: 'mesh', ref: el => UI.mesh = el });
@@ -1395,8 +1396,7 @@ function renderSelection() {
   UI.tiles.forEach((el, i) => { el.classList.toggle('sel', B.path.includes(i)); el.classList.toggle('valid', valid && B.path.includes(i)); });
   const svg = UI.pathsvg; svg.innerHTML = '';
   if (B.path.length > 1) {
-    const size = UI.tiles[0].offsetWidth, gap = 6;
-    const pts = B.path.map(i => { const [r, c] = rc(i); return `${c * (size + gap) + size / 2},${r * (size + gap) + size / 2}`; }).join(' ');
+    const pts = B.path.map(i => { const t = UI.tiles[i]; return `${t.offsetLeft + t.offsetWidth / 2},${t.offsetTop + t.offsetHeight / 2}`; }).join(' ');
     svg.append(svgEl('polyline', { points: pts, fill: 'none', stroke: valid ? 'var(--path-valid)' : 'var(--path)', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.55 }));
   }
   renderWord();
@@ -2429,9 +2429,9 @@ function cwTabs(C, grid) {
 function cwTabsPaint(C, cur) { if (C.tabEls) C.tabEls.forEach((t, k) => { t.classList.toggle('on', k === cur); t.classList.toggle('ok', C.solved.has(k)); }); }
 // the grid sits right of the hints when its cells stay readable (a phone at least 22 px, a computer 24); a wider grid
 // goes above them, as before
-function cwFit(C, body, grid) {
+function cwFit(C, body, grid, least = 0) {
   const W = (UI.puzzle && UI.puzzle.clientWidth) || (S.mobile ? 360 : 560), cols = C.D.cols;
-  const base = S.mobile ? (C.D.style === 'wheel' ? 26 : 27) : 36, min = S.mobile ? 22 : 24;
+  const base = S.mobile ? (C.D.style === 'wheel' ? 26 : 27) : 36, min = least || (S.mobile ? 22 : 24);
   const cell = Math.min(base, Math.floor((W * 0.62 - 26 - 3 * (cols - 1)) / cols)), side = cell >= min;
   body.classList.toggle('hintside', side);
   if (side) grid.style.setProperty('--cell', cell + 'px'); else grid.style.removeProperty('--cell');
