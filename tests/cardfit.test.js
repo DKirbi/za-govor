@@ -2,7 +2,7 @@
 // without scrolling when a hero is met, after a battle, on the road and at Veščine; the card takes the height that is left.
 const { openGame, runner, sleep } = require('./harness');
 const { check, run } = runner('The hero\'s card fits the screen');
-const PC = [[1366, 700], [1440, 800], [1440, 900], [1000, 860], [1920, 1080]], PHONE = [[411, 752], [390, 844], [412, 915]];
+const PC = [[1366, 700], [1440, 800], [1440, 900], [1000, 860], [1920, 1080]], PHONE = [[375, 635], [390, 664], [411, 752], [390, 844], [412, 915]];
 const open = (page, k) => page.evaluate(k => { const Z = window.__ZG; Z.newRun('krpan'); document.querySelectorAll('.ach-stack').forEach(e => e.remove());
   if (k === 'after') { Z.joinHero('dazbog'); Z.joinHero('kurent'); Z.giveItem('krpanova-sol'); Z.go('hero', { kind: 'after', ids: Z.HEROES.map(x => x.id), sel: 0, next: () => {} }); }
   else if (k === 'train') Z.go('train', { back: () => {} });

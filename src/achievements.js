@@ -191,13 +191,13 @@ function achParty() { if (S.run) S.run.achMaxParty = Math.max(S.run.achMaxParty 
 //  - a god's card the first time the god stands before the party (godArrives, rivalArrives in src/shrines.js);
 //  - no flash for a hero (Game Director, 27 Dec 2026): the meeting on the road already shows their card (meetHero,
 //    src/journey.js), so joining does not show it again, and the three starters are known from the start (STARTERS);
-//  - a signature card the first time its skill reaches stopnja 3 (achSign, src/cards.js), in Veščine. A skill's first use
-//    in battle no longer brings a card (it supersedes 8 Dec), so nothing stops a fight.
+//  - a skill's card has its own moment in Veščine: its page turns into it (Game Director, 30 Dec 2026; riseCard, src/cards.js),
+//    so it is not in this queue. A skill's first use in battle brings no card either, so nothing stops a fight.
 // While a card is up the whole game holds (G.card, src/playtest.js). Enter, a click beside the card or Naprej go on
 // (cardViewer). Seen once on this device it never flashes again (the profile: ACHP.seen.hero, ACHP.cards.sign). Enemies
 // are to come the same way (ACHP.seen.foe, a kind 'foe' in the queue). Test mode and practice battles show and record
 // nothing (achOn). S.revealOff (tests) records them with a toast instead of the card.
-const ENC = [];   // waiting cards: { kind: 'hero', id } or { kind: 'sign', id, tier }
+const ENC = [];   // waiting cards: { kind: 'hero', id }
 function encHero(id) {
   if (!achOn() || ACHP.seen.hero[id] || !CHARS.some(c => c.id === id)) return;
   ACHP.seen.hero[id] = Date.now(); achSave();
@@ -217,10 +217,9 @@ function encNext() {
   if (!x) { G.card = false; applyHeld(); if (S.screen === 'battle' && B && !B.over) refocusPuzzle(true); fitSoon(); return; }
   if (S.bagEl || S.exitEl || G.paused || G.tut) { setTimeout(encNext, 300); return; }
   ENC.shift();
-  // the achievement's own toast comes once its card has left the screen
-  const opt = { reveal: true, onClose: () => { if (x.kind === 'sign') signToast(x.id, x.tier); encNext(); } };
+  const opt = { reveal: true, onClose: encNext };
   let shown;
-  try { shown = x.kind === 'hero' ? openHeroCard(x.id, opt) : openSignCard(x.id, x.tier, opt); }
+  try { shown = openHeroCard(x.id, opt); }
   catch (err) { console.error(err); encNext(); return; }   // never leave the game held behind a card that could not be drawn
   if (!shown) { ENC.unshift(x); setTimeout(encNext, 300); }
 }
