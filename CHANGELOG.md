@@ -36,6 +36,31 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.55.0 — 30 Dec 2026 · zaprta alfa · An iPhone's screen without scrolling, and a page for every skill
+
+Branch `fix/iphone-fit-and-skill-pages`. Game Director, 30 Dec 2026, from testing on an iPhone in Safari.
+
+**Fits the phone**
+- **The road and the battle no longer scroll in a phone's browser.** Safari's bars leave about 635 of 812 px and the battle was 100 px
+  too tall. On such a screen the header takes one row (without *Realni čas* / *Mirni način*), the rows stand closer, and then the
+  scene and the letters give way a little (letters 46 px on an iPhone X, 51 px on an iPhone 12–15). A taller screen looks as before.
+- **Kolo črk fits the same way**, with the hints beside a wide crossword instead of under it.
+- **Rock slide:** the word and *Pošlji* no longer hide behind the keyboard on a short phone.
+- **After a battle, at a meeting and in Veščine** the whole card fits; with a party of two or three the hero's greeting gives way to it.
+- The line through the chosen letters runs through their middle on a phone too.
+
+**No zoom under quick taps**
+- A double tap no longer zooms the page in Safari, anywhere. Two fingers do not zoom a puzzle; they still enlarge menus, cards and texts.
+- A long press on the letters or a card selects no text.
+
+**A page for every skill** (supersedes the note over the hero's painting, and of 23 Dec that a card is not shown before stopnja 3)
+- Every skill has its own plain page in the deck: what it does now, what the next stopnja changes, and the button that buys it. A tap on a
+  skill's name on the hero's card opens it; so does a price that cannot be paid, and the page says why. The buttons on the hero's card stay.
+- **At stopnja 3 the page turns into its card:** light gathers behind the description, the card turns over in a burst, and the painting is in
+  front; the description is its back. Every time, not only the first; the achievement's toast follows the first time ever.
+- **Mirrored text is gone.** Safari painted the front's note over the turned card. Only the side that faces the player is drawn now, on every
+  card that turns.
+
 ## 0.54.0 — 29 Dec 2026 · zaprta alfa · Play statistics that show who plays and where they stop
 
 Branch `feat/player-stats`. Game Director, 29 Dec 2026: a random player id and an optional nickname, in the same Sheet as the word meanings.
