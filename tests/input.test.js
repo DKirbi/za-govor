@@ -48,17 +48,6 @@ run(async () => {
     const ls = ws.map(x => Z.LEMMA.get(x) || x); return { ws, dup: ls.length !== new Set(ls).size }; });
   check(lemmas.ws.length > 0 && !lemmas.dup && !lemmas.ws.some(a => lemmas.ws.some(b => b !== a && b.startsWith(a))), 'no two proposals are forms of the same word, and none hides behind a shorter one', JSON.stringify(lemmas.ws));
 
-  // the hint lasts: a chip in the proposal row and two marked letters, through other words, until a shuffle
-  await page.evaluate(() => { const Z = window.__ZG; Z.B.path = []; Z.B.typed = ''; Z.renderWordForTest(); Z.useHint(); }); await sleep(200);
-  const h1 = await page.evaluate(() => ({ chip: (document.querySelector('.wordbar .hintchip') || {}).textContent || '', marked: document.querySelectorAll('.mesh .tile.hint').length, hint: window.__ZG.B.hint && window.__ZG.B.hint.w }));
-  check(/^Namig: [A-ZČŠŽ]{2}…/.test(h1.chip) && h1.marked === 2, 'Namig shows a lasting chip and marks the first two letters', JSON.stringify(h1));
-  await shot('input-01-hint');
-  await page.evaluate(() => { const Z = window.__ZG; Z.B.path = Z.findPath('xyz') || []; });
-  await sleep(3600);   // longer than a feedback line lasts
-  const h2 = await page.evaluate(() => !!document.querySelector('.wordbar .hintchip'));
-  check(h2, 'the hint is still there after the feedback line has gone');
-  await page.evaluate(() => window.__ZG.shuffleGrid(true)); await sleep(200);
-  check(await page.evaluate(() => !document.querySelector('.wordbar .hintchip') && !window.__ZG.B.hint), 'shuffling the mesh ends the hint');
 
   check(!errors.length, 'no page or console errors', errors.join(' | '));
 });

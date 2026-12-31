@@ -32,6 +32,7 @@
     "test:column": "node tests/column.test.js",
     "test:screens": "node tests/screens.test.js",
     "test:split": "node tests/split.test.js",
+    "test:goldstart": "node tests/goldstart.test.js",
     "test:tutor": "node tests/tutor.test.js",
     "test:wheel": "node tests/wheel.test.js",
     "test:encounter": "node tests/encounter.test.js",

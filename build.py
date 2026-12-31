@@ -261,7 +261,8 @@ def deck_ui():
 bgdata['deck'] = deck_ui()
 coll_art, notes = painted_cards('art/exports/collection-cards.json', 'opponent and item cards', 38); bgnotes += notes
 coll = json.loads(read('data/collection.json'))
-assert set(coll_art) == set(coll['foes']) | set(coll['items']), 'data/collection.json and art/exports/collection-cards.json list different cards'
+unpainted = (set(coll['foes']) | set(coll['items'])) - set(coll_art)   # an item may wait for its painting: its icon stands in
+assert set(coll_art) <= set(coll['foes']) | set(coll['items']) and unpainted <= set(coll['items']), 'data/collection.json and art/exports/collection-cards.json list different cards'
 assert set(coll['items']) == {i['id'] for i in json.loads(read('data/world.json'))['items']}, 'data/collection.json: an item of world.json has no tip'
 bgdata['collection'] = {'foes': coll['foes'], 'items': coll['items'], 'art': coll_art}
 template = read('src/index.src.html')
@@ -274,7 +275,7 @@ for name, text in data.items():
 
 js = read('src/game.js')
 for mark, rels in (('/*__LEXICON__*/', ['src/lexicon.js']), ('/*__ART_EXTRA__*/', ['src/art-extra.js', 'src/art-folk.js', 'src/folk.js']),
-                   ('/*__JOURNEY__*/', ['src/journey.js', 'src/backgrounds.js', 'src/tutor.js', 'src/playtest.js', 'src/mobile.js', 'src/credits.js', 'src/report.js', 'src/stats.js', 'src/menu.js', 'src/effects.js', 'src/progression.js', 'src/skills.js', 'src/shrines.js', 'src/save.js', 'src/achievements.js', 'src/foil.js', 'src/cards.js', 'src/collection.js', 'src/wheel.js', 'src/bosses.js', 'src/stage-props.js', 'src/stage.js', 'src/title.js'])):
+                   ('/*__JOURNEY__*/', ['src/journey.js', 'src/backgrounds.js', 'src/goldstart.js', 'src/tutor.js', 'src/playtest.js', 'src/mobile.js', 'src/credits.js', 'src/report.js', 'src/stats.js', 'src/menu.js', 'src/effects.js', 'src/progression.js', 'src/skills.js', 'src/shrines.js', 'src/save.js', 'src/achievements.js', 'src/foil.js', 'src/cards.js', 'src/collection.js', 'src/wheel.js', 'src/bosses.js', 'src/stage-props.js', 'src/stage.js', 'src/title.js'])):
     assert js.count(mark) == 1, f'{mark} must appear exactly once in src/game.js'
     js = js.replace(mark, ''.join(read(rel) for rel in rels))
 

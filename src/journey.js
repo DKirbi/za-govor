@@ -60,12 +60,15 @@ function giveItem(id) {
     if (id === 'alatir') S.heroes.forEach(st => { const mh = heroMaxHp(st.id, st.lvl); if (!st.down) st.hp += mh - st.maxHp; st.maxHp = mh; });
   } else R.bag[id] = (R.bag[id] || 0) + 1;
 }
+// know: how often an item comes up on this Znanje (0-1, data/world.json; without it always). only: 'shop' = never in a
+// chest or from a boss.
+const itemOffered = (it, shop) => (shop || it.only !== 'shop') && (!it.know || Math.random() < (it.know[S.know] || 0));
 // a random item the party does not own yet (relics are never doubled)
 function randomItem(kind) {
   const R = S.run; if (!R) return null;
   const k = kind || (Math.random() < 0.4 ? 'relic' : 'use');
-  const pool = WORLD.items.filter(it => (it.kind === k || (k === 'use' && it.kind === 'heal')) && !R.relics.includes(it.id));   // a remedy counts as a potion
-  return pool.length ? pick(pool) : pick(WORLD.items.filter(it => it.kind === 'use'));
+  const pool = WORLD.items.filter(it => (it.kind === k || (k === 'use' && it.kind === 'heal')) && !R.relics.includes(it.id) && itemOffered(it));   // a remedy counts as a potion
+  return pool.length ? pick(pool) : pick(WORLD.items.filter(it => it.kind === 'use' && !it.know));
 }
 // can this item be used by hand right now? (Živa voda is drunk automatically in battle)
 const bagCount = () => S.run ? Object.values(S.run.bag).reduce((a, n) => a + n, 0) : 0;
@@ -380,8 +383,9 @@ function enterRegion(i) {
     else if (kind === 'shop') {   // at most SHOP_MAX things, each sold once: two remedies, a potion or poison, and a relic
       // (Game Director, 6 Dec 2026: more remedies, fewer things that work by themselves; was one remedy and two potions)
       const heal = shuffle(WORLD.items.filter(it => it.kind === 'heal')).slice(0, SHOP_HEALS);
-      const relics = shuffle(WORLD.items.filter(it => it.kind === 'relic' && !R.relics.includes(it.id))).slice(0, 1);
-      const uses = shuffle(WORLD.items.filter(it => it.kind === 'use')).slice(0, SHOP_MAX - heal.length - relics.length);
+      const free = kind => shuffle(WORLD.items.filter(it => it.kind === kind && !R.relics.includes(it.id) && itemOffered(it, true)));
+      const relics = free('relic').sort((a, b) => !!b.know - !!a.know).slice(0, 1);   // Zlata nit, when it comes up, takes the place
+      const uses = free('use').slice(0, SHOP_MAX - heal.length - relics.length);
       stop.stock = heal.concat(uses, relics).map(it => ({ id: it.id, sold: false }));
     }
     R.stops.push(stop);

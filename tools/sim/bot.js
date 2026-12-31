@@ -58,6 +58,7 @@
     spikes: { 6: 25, 5: 25, 4: 25, 3: 15, 0: 10 },   // slots a word closes (0: no real word)
     buy: ['ziva-voda', 'zeliscni-caj', 'arnikino-mazilo', 'alatir', 'perunova-sekira', 'svarogovo-kladivo', 'mrtva-voda', 'ziva-voda', 'vesnin-venec', 'perunova-medica', 'triglavov-napoj', 'kresna-zerjavica'],
     pray: true, join: true, maxT: 1500, recruit: false, pact: null,
+    frame: 0,         // the golden frame ignored; 0.8: four of five framed words are found
     until: null,      // index of the last region to play: the journey counts as won at its signpost (4 = Trnovski gozd)
     shrines: null,    // [regions]: exactly one shrine on the journey, in one of these regions at random (its own gods)
     remedy: 0.5,      // use a remedy (čaj, mazilo) on a hero below this share of health, on the road and in battle; 0: never
@@ -89,6 +90,8 @@
   }
   function playWord(o, used) {
     aim(o);
+    // frame: how often the player finishes the word in the golden frame (src/goldstart.js) when there is one
+    if (o.frame && typeof framesAlive === 'function' && Math.random() < o.frame) { const F = framesAlive()[0]; if (F && !used.has(LEMMA.get(F.w) || F.w)) { used.add(LEMMA.get(F.w) || F.w); SIM.framed = (SIM.framed || 0) + 1; resolveWord(F.w, F.p.slice()); return true; } }
     const words = allWords(400); if (!words.size) return false;
     const all = [...words.entries()];
     const fresh = all.filter(([w]) => !used.has(LEMMA.get(w) || w));

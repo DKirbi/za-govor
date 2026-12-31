@@ -16,9 +16,9 @@ const POINTERS = {
   mouse: ['-2 -2 26 34', 'M0 0v24l6.2-5.6 4.2 9.6 4.6-2-4.2-9.4h8.4Z'],
 };
 
-// scenes: the scenes in order. film: move on to the next scene by itself until the player takes over (the intro before a
-// puzzle); otherwise the scene in view repeats.
-function showPlayer(scenes, { film = false } = {}) {
+// scenes: the scenes in order. film: move on to the next scene by itself until the player takes over; then, or without it,
+// the scene in view repeats.
+function showPlayer(scenes, { film = false, swipe = false } = {}) {
   const still = lessMotion(), touch = S.mobile;
   let idx = 0, auto = film && !still && scenes.length > 1, paused = false, on = false, turn = 0, tabs = [], stage, line, pauseB;
 
@@ -91,7 +91,7 @@ function showPlayer(scenes, { film = false } = {}) {
     h('ol', { class: 'sr-only show-said' }, scenes.map(s => h('li', {}, [s.line].flat(Infinity).map(x => x && x.nodeType ? x.cloneNode(true) : x)))));
   setPaused(false); set(0);
   // swipe between scenes on a touch screen (not in Kako igrati, whose own carousel takes the swipe)
-  if (film) {
+  if (swipe) {
     let x0 = null;
     el.addEventListener('pointerdown', e => { x0 = e.clientX; });
     el.addEventListener('pointerup', e => { const d = x0 == null ? 0 : e.clientX - x0; x0 = null; if (Math.abs(d) > 45) step(d < 0 ? 1 : -1); });
@@ -170,52 +170,56 @@ async function showSpell(P, how, els, step, end) {
 const showTimer = () => { const i = h('i', { style: { width: '100%' } }); return { el: h('div', { class: 'timer sh-timer' }, i), run(P, ms, to = 0) { void i.offsetWidth; i.style.transition = P.still ? 'none' : `width ${ms}ms linear`; i.style.width = to + '%'; } }; };
 
 // ------------------------------------------------------------ Mreža črk
-// VODA, then JUNAKI on the letters that fall in after it: a short word and a long one, the long one with slanted steps
-const SHOW_MESH = { rows: ['jvore', 'uadkl', 'mstič'], own: { 7: 0, 12: 0 }, one: [1, 2, 7, 6], fall: 'raen', two: [0, 5, 6, 2, 8, 13] };   // then: J R A R E / U N E K L / M S T I Č
+// Game Director, 31 Dec 2026: the first example is pressed and has the golden frame, the second is dragged and has none, the
+// third is the zagovor. A word's coloured letters light up with their heroes before the blow, so the colours need no scene.
+// hint: JUNAKI, its first letters framed. drag: VODA, then ZVEZDA on the letters that fall in after it.
+const SHOW_MESH = {
+  hint: { rows: ['junar', 'sovek', 'lpdim'], own: { 1: 0, 2: 1, 9: 0 }, path: [0, 1, 2, 3, 9, 13], word: 'junaki' },
+  rows: ['zvore', 'uadza', 'mstdč'], own: { 7: 0, 13: 0 }, one: [1, 2, 7, 6], fall: 'renv', two: [0, 6, 2, 8, 13, 9],   // then: Z R E R E / U V N Z A / M S T D Č
+};
 async function showMeshWord(P, how, b, w, keys, path, word) {
   await showSpell(P, how, how === 'type' ? keys.keys : path.map(i => b.tiles[i]), n => { const ok = n === path.length; b.pick(path.slice(0, n), ok); w.set(word.slice(0, n), ok); }, how === 'type' ? keys.end : how === 'tap' ? w.btn : null);
 }
-const sceneMesh = how => async P => {
-  const M = SHOW_MESH, b = showBoard(M.rows, M.own), w = showWord(), d = showDuel(1), keys = how === 'type' ? showKeys('voda') : null;
-  P.mount(h('div', { class: 'sh-main' }, w.el, b.el, keys && keys.el), d.el);
-  await P.wait(500);
-  await showMeshWord(P, how, b, w, keys, M.one, 'voda');
-  await d.strike(P, [0], how === 'drag' ? 22 : 40);
-  b.pick([]); w.set(''); b.refill(M.one, M.fall, { 2: 0, 6: 0 });
-  if (how !== 'drag') { P.leave(); await P.wait(500); return; }
-  await P.wait(450);
-  await showMeshWord(P, how, b, w, null, M.two, 'junaki');
-  await d.strike(P, [0], 62);
-  b.pick([]); w.set(''); b.refill(M.two); P.leave(); await P.wait(300);
-};
-// a coloured letter calls its hero: first one hero, then both at once
-async function sceneColours(P) {
-  const M = SHOW_MESH, b = showBoard(M.rows, { 7: 0, 8: 0, 13: 1 }), w = showWord(), d = showDuel(2);
-  P.mount(h('div', { class: 'sh-main' }, w.el, b.el), d.el);
-  await P.wait(600);
-  const lit = (path, ks) => path.forEach(i => { if (b.tiles[i].classList.contains('own')) b.tiles[i].classList.add('call'); }) || ks.forEach(k => d.heroes[k].classList.add('call'));
-  const dark = () => { b.tiles.forEach(t => t.classList.remove('call')); d.heroes.forEach(e => e.classList.remove('call')); };
-  if (!P.still) {
-    await showMeshWord(P, 'drag', b, w, null, M.one, 'voda');
-    lit(M.one, [0]); await P.wait(450); await d.strike(P, [0], 25); dark();
-  }
-  b.pick([]); w.set(''); b.refill(M.one, M.fall, { 2: 1, 6: 1 }); await P.wait(450);
-  await showMeshWord(P, 'drag', b, w, null, M.two, 'junaki');
-  lit(M.two, [0, 1]); await P.wait(450); await d.strike(P, [0, 1], 60); dark();
-  b.pick([]); w.set(''); P.leave(); await P.wait(300);
+// the word's coloured letters call their heroes, and those heroes strike
+async function showCall(P, b, d, path, ks, loss) {
+  const on = v => { path.forEach(i => b.tiles[i].classList.toggle('call', v && b.tiles[i].classList.contains('own'))); ks.forEach(k => d.heroes[k].classList.toggle('call', v)); };
+  on(true); await P.wait(420); await d.strike(P, ks, loss); on(false); b.pick([]);
 }
-// the letters of a word fly into the zagovor; when it is full, it is spoken
+const sceneMesh = (how, frame) => async P => {
+  const M = SHOW_MESH, H = M.hint, one = how !== 'drag', b = one ? showBoard(H.rows, H.own) : showBoard(M.rows, M.own), w = showWord(), d = showDuel(2), keys = how === 'type' ? showKeys(H.word) : null;
+  P.mount(h('div', { class: 'sh-main' }, w.el, b.el, keys && keys.el), d.el);
+  if (one) {
+    const gf = frame ? goldFrame(H.path.slice(0, frame), 5, 3, H.path[frame]) : null;
+    if (gf) { b.el.append(gf); await P.wait(1100); } else await P.wait(500);
+    await showMeshWord(P, how, b, w, keys, H.path, H.word);
+    if (gf && !P.still) gf.remove();
+    await showCall(P, b, d, H.path, [0, 1], 62); w.set(''); b.refill(H.path); P.leave(); await P.wait(500); return;
+  }
+  await P.wait(500);
+  if (!P.still) {
+    await showMeshWord(P, how, b, w, null, M.one, 'voda');
+    await showCall(P, b, d, M.one, [0], 22); w.set('');
+  }
+  b.refill(M.one, M.fall, { 6: 1 }); await P.wait(450);
+  await showMeshWord(P, how, b, w, null, M.two, 'zvezda');
+  await showCall(P, b, d, M.two, [0, 1], 62); w.set(''); b.refill(M.two); P.leave(); await P.wait(300);
+};
+// the full button is pressed, the letter circle opens, and the crossword fills: one word dragged, the other pressed
 async function sceneZagovor(P) {
-  const word = h('div', { class: 'word valid' }, [...'voda'].map(ch => h('span', { class: 'lt' }, ch))), fill = h('i', { style: { width: '58%' } });
-  const meter = h('div', { class: 'meter' }, fill), btn = h('span', { class: 'btn' }, 'Izreci zagovor ', P.touch ? null : keycap('presledek')), d = showDuel(1);
-  const wheel = showWheel('vesel');
-  P.mount(h('div', { class: 'sh-main sh-zag' }, h('div', { class: 'sh-word' }, word), meter, btn, h('div', { class: 'sh-pop', hidden: true }, wheel.el)), d.el);
-  await P.wait(800);
-  for (let n = 1; n <= 4; n++) { word.children[n - 1].classList.add('gone'); await P.wait(180); fill.style.width = 58 + n * 10.5 + '%'; await P.wait(200); }
-  meter.classList.add('full'); btn.classList.add('primary'); await P.wait(600);
-  if (P.touch) await P.click(btn, () => btn.classList.add('down')); else await hitKey(P, $('kbd', btn));
-  $('.sh-pop', P.stage).hidden = false; P.leave(); wheel.pick([0, 1, 2, 3, 4]); await P.wait(900);
-  await d.strike(P, [0], 85); await P.wait(300);
+  const fill = h('i', { style: { width: '70%' } }), meter = h('div', { class: 'meter' }, fill), btn = h('span', { class: 'btn' }, 'Izreci zagovor'), d = showDuel(1);
+  const { K, g, wh, w } = wheelStage(P), main = h('div', { class: 'sh-main sh-zag' }, meter, btn);
+  P.mount(main, d.el);
+  await P.wait(500); fill.style.width = '100%'; await P.wait(450); meter.classList.add('full'); btn.classList.add('primary'); await P.wait(350);
+  await P.click(btn, () => btn.classList.add('down'));
+  main.className = 'sh-main sh-kolo sh-open'; main.replaceChildren(g.el, h('div', { class: 'sh-side' }, w.el, wh.el)); await P.wait(600);
+  const go = async (how, sel, word, cells) => {
+    await showSpell(P, how, sel.map(i => wh.ls[i]), n => { wh.pick(sel.slice(0, n)); w.set(word.slice(0, n), n === word.length); }, how === 'tap' ? w.btn : null);
+    for (let i = 0; i < cells.length; i++) { g.put(cells[i], word[i], 'ok'); await P.wait(70); }
+    await P.wait(200);
+  };
+  await go('drag', K.lev, 'lev', K.down); wh.pick([]); w.set(''); await P.wait(250);
+  await go('tap', K.vesel, 'vesel', K.across); P.leave();
+  await d.strike(P, [0], 85); wh.pick([]); w.set(''); await P.wait(500);
 }
 
 // ------------------------------------------------------------ Kolo črk
@@ -376,16 +380,20 @@ const KEY_ENTER = () => keycap('Enter');
 // secs: the running puzzle is timed; e: the boss of this battle; both: Kako igrati, which tells what holds for every kind
 function showScenes(kind, { timed = false, e = null } = {}) {
   const T = HOW_TAB(), m = S.mobile;
-  if (kind === 'mesh') return [
-    { tab: T.drag, run: sceneMesh('drag'), line: (m ? 'Povleci' : 'Z miško povleci') + ' čez sosednje črke in spusti. Daljša beseda udari močneje.' },
-    { tab: T.tap, run: sceneMesh('tap'), line: m ? 'Ali pa pritiskaj črko za črko in pritisni Pošlji.' : 'Ali pa klikaj črko za črko in klikni Pošlji.' },
-    m ? null : { tab: T.type, run: sceneMesh('type'), line: ['Ali pa besedo natipkaj in pritisni ', KEY_ENTER(), '.'] },
-    { tab: 'Barve', run: sceneColours, line: 'Barvna črka pokliče junaka te barve.' },
-    { tab: 'Zagovor', run: sceneZagovor, line: 'Vsaka črka polni zagovor. Poln prinese mogočen udarec.' }].filter(Boolean);
+  const press = m ? 'Pritiskaj črko za črko in pritisni Pošlji.' : 'Klikaj črko za črko in klikni Pošlji.', type = { tab: T.type, line: ['Ali pa besedo natipkaj in pritisni ', KEY_ENTER(), '.'] };
+  if (kind === 'mesh') {
+    // the frame is shown where the player will meet it: on Malček, in Kako igrati, and in a battle that has one now
+    const frame = !B || LV().frame.free ? 3 : framesAlive().length ? LV().frame.letters : 0;
+    return [
+      { tab: T.tap, run: sceneMesh('tap', frame), line: (frame ? 'Zlati okvir pokaže začetek besede. ' : '') + press },
+      { tab: T.drag, run: sceneMesh('drag'), line: 'Ali pa povleci čez sosednje črke. Daljša beseda udari močneje.' },
+      { tab: 'Zagovor', run: sceneZagovor, line: 'Besede polnijo zagovor. Ko je poln, ga izreci in reši križanko.' },
+      m ? null : { ...type, run: sceneMesh('type') }].filter(Boolean);
+  }
   if (kind.startsWith('kolo')) return [
-    { tab: T.drag, run: sceneKolo('drag'), line: (m ? 'Povleci' : 'Z miško povleci') + ' čez črke na kolesu. Beseda iz križanke je napad.' },
-    { tab: T.tap, run: sceneKolo('tap'), line: m ? 'Ali pa pritiskaj črko za črko in pritisni Pošlji.' : 'Ali pa klikaj črko za črko in klikni Pošlji.' },
-    m ? null : { tab: T.type, run: sceneKolo('type'), line: ['Ali pa besedo natipkaj in pritisni ', KEY_ENTER(), '.'] },
+    { tab: T.tap, run: sceneKolo('tap'), line: press + ' Beseda iz križanke je napad.' },
+    { tab: T.drag, run: sceneKolo('drag'), line: 'Ali pa povleci čez črke na kolesu.' },
+    m ? null : { ...type, run: sceneKolo('type') },
     { tab: 'Namig', run: sceneHints, line: 'Številka ob besedi je številka njenega namiga.' },
     kind === 'kolo-lock' ? { tab: 'Geslo', run: sceneGeslo, line: 'Zlata beseda je geslo: ko jo najdeš, se rešiš takoj.' } : null,
     timed ? sceneTime(kind.slice(5), () => showGrid(SHOW_KOLO.rows).el) : null].filter(Boolean);

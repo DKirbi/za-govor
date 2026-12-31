@@ -59,17 +59,17 @@ function statStart() {
 }
 // Every word's own time (Game Director, 29 Dec 2026: "the actual seconds for each word, so we can compare longer words").
 // casi=5x11.4 3x6.2n …: letters x seconds, in the order played, then what helped (nothing when the player found it alone):
-//   n namig (the hinted word, or a hint taken while looking), p predlog (the word stood among the suggestions under the
+//   n zlati okvir (the word began in the golden frame, src/goldstart.js), p predlog (the word stood among the suggestions under the
 //   mesh), v vrstica (a whole word laid in a row at the start), r razkrite črke (crossword), o opis (a chest's clue)
 // The word itself is not kept.
 const timeList = T => T && T.length ? [`casi=${T.map(x => `${x.len}x${x.sec.toFixed(1)}${x.help}`).join(' ')}`] : [];
 // a word on the mesh, called before its hint is cleared: the seconds since the last one, crosswords and pauses left out
 function statWord(w, path) {
   const t = B.meshT || 0, base = x => LEMMA.get(x) || x, at = path.join();
-  const help = (B.hintTaken || (B.hint && base(B.hint.w) === base(w)) ? 'n' : '') + (B.propsShown && B.propsShown.has(w) ? 'p' : '')
+  const help = (framedWord(path) ? 'n' : '') + (B.propsShown && B.propsShown.has(w) ? 'p' : '')
     + ((B.starters || []).some(x => x.path.join() === at && x.w === w) ? 'v' : '');
   (B.wordTimes || (B.wordTimes = [])).push({ len: w.length, sec: t - (B.wordT || 0), help });
-  B.wordT = t; B.hintTaken = false; B.propsShown = null;
+  B.wordT = t; B.propsShown = null;
 }
 // a crossword's word: the seconds since the last one, or since it opened
 function statEntry(C, len, aided) {

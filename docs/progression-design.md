@@ -603,7 +603,7 @@ The six drawn enemies stay. Four regional enemies reuse their sprites with a col
 | Kurentov zvonec | 35 | The first enemy attack of every battle is late |
 | Idrijska čipka | 35 | Words with Č, Š or Ž hit another 25 % harder |
 | Krpanova sol | 30 | Repeated words lose less power |
-| Praprotno seme | 30 | One more hint in every battle (nothing on Knjižni molj, which has no hints — §10 item 6) |
+| Zlata nit | 120 | A golden frame round the start of a strong word in every battle; Učenjak only, only from the pedlar (0.56.0). *Praprotno seme* is no longer a relic: see the potions |
 | Belokranjska pisanica | 30 | Half as much time again at chests and rock slides |
 
 **Potions and poisons — used up automatically (see section 3 for when)**
@@ -616,6 +616,7 @@ The six drawn enemies stay. Four regional enemies reuse their sprites with a col
 | Velesov strup (poison) | 30 | The target loses health for a long time |
 | Morin prah (poison) | 30 | Every enemy falls asleep for a while |
 | Perunova medica | 25 | The next three words hit 50 % harder |
+| Praprotno seme | 35 | Three battles with a golden frame round the start of a strong word; two at once show two frames. Učenjak, and rarely Knjižni molj (0.56.0) |
 | Volčja jagoda (poison) | 25 | The target attacks 30 % weaker for the rest of the battle |
 | Kresna žerjavica | 25 | Every enemy burns |
 | Vesnin venec | 20 | Party shield +15 |
@@ -643,7 +644,7 @@ On the name *Perun's Hammer*: in the sources Perun's weapon is an axe (and the t
 3. Journey length: ten regions and 19 battles is long for one sitting. **Saving decided and built (§11.11): checkpoints by Znanje.** Whether the road should also be shorter is still open.
 4. Should a hero you leave behind be met again later, or are they gone (as now)?
 5. Which regions come next (Bela krajina, Celje, Kras in Škocjan, Kočevski rog, Prekmurje)?
-6. *Praprotno seme* (one more hint per battle): on *knjižni molj*, which has no hints, it now gives nothing. Leave it, or repurpose it there?
+6. ~~*Praprotno seme* gives nothing on *knjižni molj*: leave it, or repurpose it?~~ **Answered 31 Dec 2026:** it brings the golden frame there for three battles, and is rare (§11.3).
 7. *Kaj pomeni?* (§11.9): built with Claude's proposals as defaults — one meanings file for the whole game, chips on the battle result instead of a button in the live word bar, two chip groups. Confirm or change.
 8. ~~Znanje scaling monster health overlaps Težavnost's ×0.85–×1.25~~ — **settled 16 Nov:** Težavnost is part of Znanje now (§3c), so its ×0.85 / ×1 / ×1.25 enemy health *is* Znanje's scaling. Whether higher tiers need more on top is a balance question for the next test.
 9. ~~Three-letter words~~ — **decided and built 16 Nov:** accepted on every tier (§11.3).
@@ -673,7 +674,20 @@ Hard cap: **one** recruitable hero per region. Where two or more heroes belong t
 | Running backwards | about a quarter | about 40 % | about half |
 | How long the help lasts | the first **half of the road** (Ptuj to Trnovski gozd) | the first **quarter** (Ptuj, Peca, Triglav) | the **starting region only** (Ptuj) — a reminder of what to do |
 
-**Hints — built (v0.10.0):** *malček* — Namig (3 per battle), Razkrij črko, chest clue always; *učenjak* — Namig (1), Razkrij črko (2), the chest clue on about every other chest; *knjižni molj* — **no hints anywhere**: no Namig (not even with *Praprotno seme*), no Razkrij črko, no chest clue, and the buttons are gone.
+**Hints on the mesh — the golden frame, built (v0.56.0; `src/goldstart.js`, `LEVELS[…].frame`, `tests/goldstart.test.js`).** It took the place of the *Namig* button (Game Director, 31 Dec 2026: "The namig or hint button can therefore also be removed entirely").
+
+| | *malček* | *učenjak* | *knjižni molj* |
+| --- | --- | --- | --- |
+| When | every battle, and again after 12 s without a word | at the start of a battle, only from an item | the same |
+| Letters framed | 3 | 2 | 2 |
+| *Praprotno seme* (three battles, two show two frames) | not offered | pedlar and chests | rare (a quarter of the usual chance) |
+| *Zlata nit* (every battle, 120 zlatnikov) | not offered | the pedlar only, about one visit in three | not offered |
+
+- **CONFIRMED:** the frame's end is open; Malček has it by itself; the other two only from items; seeds last three battles and stack; Zlata nit is one of a kind and very dear; Knjižni molj has only the rare potion.
+- **CONFIRMED, NOT BUILT:** Zlata nit takes four equipment slots. The game has no equipment slots yet: every *predmet* works for the whole party without a limit.
+- **PROPOSED, built for review:** the price, the chances, the 12 s, *Praprotno seme* as the potion, *Beseda na jeziku* as the name of the effect.
+
+**Other hints:** *Razkrij črko* — malček 5, učenjak 2, knjižni molj none; the chest clue — always, on about every other chest, never.
 
 ### 11.4 Wheel-križanka (*Kolo črk*) — built for the zagovor (v0.22.0, 27 Nov) and every other crossword (v0.26.0, 28 Nov)
 **Built (Game Director, 27 Nov 2026: "Zagovor should also have a crossword puzzle with the new circular Wordscapes style. Less words available make the puzzles harder"; `src/wheel.js`, `tests/wheel.test.js`):**
@@ -721,7 +735,7 @@ The crossword grid stays as the progress display; input moves to a **letter whee
 - ~~**Tap:** tapping the last letter again still sends, **and** a *Pošlji* button sits next to the assembled word (with ✕) as a second way to send. One Pošlji only.~~ SUPERSEDED 29 Nov 2026 (v0.28.0):
 - **CONFIRMED, 6 Dec 2026 — Tap (v0.31.0):** tapping the **last** picked letter again **sends** the word again, in the mesh and Kolo črk; *Pošlji* next to the word sends too. Everything else of 29–30 Nov below stays: the first letter clears, ⌫ takes the last letter off, a drag from either is a drag. On the wheel, sliding back a letter from the last one takes it off and sends nothing (in the mesh that is a drag, which sends on lift). **OPEN:** the chest never sent on a tap and still does not (a half word that is a real word ends it with part of the reward).
 - ~~**Tap, 29 Nov 2026:** a tapped word is sent with *Pošlji* (one, next to the word). Tapping the **last** picked letter again takes it off;~~ SUPERSEDED 6 Dec 2026 (v0.31.0, the last letter again sends). Still CONFIRMED from 29 Nov: tapping the **first** picked letter again clears the whole word; a drag that starts on either is still a drag. On phones **⌫** (not ✕: ✕ means close) next to the word takes the last letter off. **CONFIRMED, 30 Nov 2026:** Kolo črk and the chest follow. On the wheel, ⌫ and *Pošlji* take the count's place in the row over the wheel once letters are tapped (never while dragging). The chest's ✕ is ⌫, its *⌫ Zadnja črka* is gone, and a tap on a picked letter takes it off with the letters after it.
-- **Hints stay visible while dragging:** the proposal row stands still until the finger lifts, and *Namig* is a lasting chip (with its two letters marked) until its word is played or the mesh is shuffled.
+- **Hints stay visible while dragging:** the proposal row stands still until the finger lifts (*Namig* and its chip are gone since 0.56.0; the golden frame stays while dragging).
 - **Only the shortest version of a word is proposed** (DELA, not DELATI or DELALA): a longer word that starts with a shorter proposal, or another form of the same base form, waits. The same rule picks the *Namig* word.
 - A word typed on a computer keyboard stays after a "not a word" so it can be corrected.
 - The wheel follows the same rules when it comes (§11.4).

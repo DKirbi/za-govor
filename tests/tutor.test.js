@@ -14,23 +14,26 @@ run(async () => {
       const T = document.querySelector('.overlay.tut'), sc = T.querySelector('.tut-scroll');
       return { tabs: [...T.querySelectorAll('.show-tab')].map(b => b.textContent), line: T.querySelector('.show-line').textContent, said: [...T.querySelectorAll('.show-said li')].map(x => x.textContent), over: sc.scrollHeight - sc.clientHeight, rules: !!T.querySelector('.tut-rules') }; }, kind);
     const all = {}; for (const k of KINDS) all[k] = await open(k);
-    check(KINDS.every(k => all[k].said.length && all[k].said.every(t => t.length > 10 && t.length <= 90) && all[k].line === all[k].said[0] && !all[k].rules),
+    check(KINDS.every(k => all[k].said.length && all[k].said.every(t => t.length > 10 && t.length <= 95) && all[k].line === all[k].said[0] && !all[k].rules),
       `${name}: every puzzle is shown with one short line for each scene, and no list of rules`, JSON.stringify(Object.fromEntries(KINDS.map(k => [k, Math.max(...all[k].said.map(t => t.length))]))));
     check(KINDS.every(k => all[k].over <= 1), `${name}: nothing to scroll`, JSON.stringify(KINDS.map(k => all[k].over)));
-    const want = phone ? 'Vleci,Pritiskaj,Barve,Zagovor' : 'Vleci,Klikaj,Tipkaj,Barve,Zagovor';
+    const want = phone ? 'Pritiskaj,Vleci,Zagovor' : 'Klikaj,Vleci,Zagovor,Tipkaj';
     check(all.mesh.tabs.join() === want && all.kolo.tabs.includes('Tipkaj') === !phone, `${name}: ${phone ? 'dragging and pressing' : 'dragging, clicking and the keyboard'} each have a scene`, all.mesh.tabs.join());
 
-    // the first scene: the pointer appears, spells VODA, the opponent loses health; then the film moves on by itself
+    // the first scene: the golden frame, the pointer spells JUNAKI, the opponent loses health; then the film moves on by itself, to the dragging and to the zagovor
     await open('mesh');
-    const seen = await page.evaluate(async () => { const T = document.querySelector('.overlay.tut'), out = { words: new Set(), hp: 100, ptr: null }, t0 = performance.now(); let next = 0;
-      while (performance.now() - t0 < 14000 && !next) { await new Promise(r => setTimeout(r, 60));
-        const w = T.querySelector('.word.valid'), hp = T.querySelector('.sh-foe .hpbar i'), p = T.querySelector('.ptr:not([hidden])'); if (w) out.words.add(w.textContent); if (hp) out.hp = Math.min(out.hp, parseFloat(hp.style.width)); if (p) out.ptr = p.className;
-        if (T.querySelectorAll('.show-tab')[1].getAttribute('aria-current') === 'true') next = performance.now() - t0; }
-      return { words: [...out.words].join(), hp: out.hp, ptr: out.ptr, next: Math.round(next) }; });
-    check(seen.words === 'voda,junaki' && seen.hp < 30 && seen.ptr.includes(phone ? 'finger' : 'mouse') && seen.next > 0, `${name}: a ${phone ? 'finger' : 'cursor'} drags VODA and JUNAKI, the opponent loses health, and the next scene follows`, JSON.stringify(seen));
+    const seen = await page.evaluate(async () => { const T = document.querySelector('.overlay.tut'), out = { words: [], frame: [], hp: 100, ptr: null, grid: 0, order: [] }, t0 = performance.now();
+      while (performance.now() - t0 < 36000) { await new Promise(r => setTimeout(r, 40));
+        const cur = T.querySelector('.show-tab[aria-current="true"]').textContent; if (out.order[out.order.length - 1] !== cur) { if (out.order.length === 3) break; out.order.push(cur); }
+        const k = out.order.length - 1, w = T.querySelector('.word.valid'), hp = T.querySelector('.sh-foe .hpbar i'), p = T.querySelector('.ptr:not([hidden])'); if (w && !out.words.includes(w.textContent)) out.words.push(w.textContent);
+        if (T.querySelector('.show-stage .gf')) out.frame[k] = 1; if (hp) out.hp = Math.min(out.hp, parseFloat(hp.style.width)); if (p) out.ptr = p.className; out.grid = Math.max(out.grid, T.querySelectorAll('.show-stage .cell.ok').length); }
+      return out; });
+    check(seen.words.join() === 'junaki,voda,zvezda,lev,vesel' && seen.hp < 30 && seen.ptr.includes(phone ? 'finger' : 'mouse') && seen.order.join() === want.split(',').slice(0, 3).join(),
+      `${name}: by itself, JUNAKI is pressed, VODA and ZVEZDA are dragged, and the zagovor's crossword is solved`, JSON.stringify(seen));
+    check(seen.frame[0] === 1 && !seen.frame[1] && !seen.frame[2] && seen.grid === 7, `${name}: only the first example has the golden frame, and the whole crossword fills`, JSON.stringify(seen.frame) + ' ' + seen.grid);
     await shot(`tutor-${name}`);
     // the player takes over: the chosen scene stays
-    await page.keyboard.press('ArrowRight'); await sleep(200);
+    await open('mesh'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); await sleep(200);
     const took = await page.evaluate(() => [...document.querySelectorAll('.show-tab')].findIndex(b => b.getAttribute('aria-current') === 'true'));
     check(took === 2, `${name}: → shows the next scene`, String(took));
     // the pause button stops the pointer and the play
@@ -42,10 +45,10 @@ run(async () => {
     check(await page.evaluate(() => !document.querySelector('.overlay.tut') && !window.__ZG.G.tut), `${name}: Začni closes it at any moment`);
 
     // the words shown are real words, and the letters they are drawn over lie next to each other
-    const words = await page.evaluate(() => ['voda', 'junaki', 'vesel', 'lev', 'muha', 'kruh', 'oblak', 'bok', 'kras', 'ura'].filter(w => !window.__ZG.WORDS.has(w)));
+    const words = await page.evaluate(() => ['voda', 'junaki', 'zvezda', 'vesel', 'lev', 'muha', 'kruh', 'oblak', 'bok', 'kras', 'ura'].filter(w => !window.__ZG.WORDS.has(w)));
     check(!words.length, `${name}: every word shown is in the game's word list`, words.join());
-    const path = await page.evaluate(() => { const M = window.__ZG.SHOW_MESH, near = p => p.every((i, k) => !k || (Math.abs(i % 5 - p[k - 1] % 5) <= 1 && Math.abs(Math.floor(i / 5) - Math.floor(p[k - 1] / 5)) <= 1)), L = [...M.rows.join('')], a = M.one.map(i => L[i]).join(''); M.one.forEach((i, k) => { L[i] = M.fall[k]; }); return { a, b: M.two.map(i => L[i]).join(''), near: near(M.one) && near(M.two) }; });
-    check(path.a === 'voda' && path.b === 'junaki' && path.near, `${name}: the shown paths spell their words over neighbouring letters`, JSON.stringify(path));
+    const path = await page.evaluate(() => { const M = window.__ZG.SHOW_MESH, near = p => p.every((i, k) => !k || (Math.abs(i % 5 - p[k - 1] % 5) <= 1 && Math.abs(Math.floor(i / 5) - Math.floor(p[k - 1] / 5)) <= 1)), L = [...M.rows.join('')], a = M.one.map(i => L[i]).join(''); M.one.forEach((i, k) => { L[i] = M.fall[k]; }); return { a, b: M.two.map(i => L[i]).join(''), h: M.hint.path.map(i => M.hint.rows.join('')[i]).join(''), near: near(M.one) && near(M.two) && near(M.hint.path) }; });
+    check(path.a === 'voda' && path.b === 'zvezda' && path.h === 'junaki' && path.near, `${name}: the shown paths spell their words over neighbouring letters`, JSON.stringify(path));
 
     // from Premor the full rules are one press away; Kako igrati plays only the slide in view
     await page.evaluate(() => { window.__ZG.setPause(true); [...document.querySelectorAll('.overlay.pause .btn')].find(x => /Kako se igra/.test(x.textContent)).click(); }); await sleep(200);
@@ -61,7 +64,7 @@ run(async () => {
   await page.evaluate(() => { const Z = window.__ZG; Z.S.tutOn = false; Z.newRun('krpan'); Z.go('travel'); Z.stopBattle(Z.S.run.stops.find(s => s.enemies)); Z.showTut('mesh', true); }); await sleep(500);
   const still = () => page.evaluate(() => ({ html: document.querySelector('.show-stage').innerHTML, n: [...document.querySelectorAll('.show-stage .tile.sel')].map(t => t.dataset.n).sort().join(''), pause: !!document.querySelector('.show-pause') }));
   const a = await still(); await sleep(1200); const b = await still();
-  check(a.html === b.html && a.n === '1234' && !a.pause, 'with reduced motion the scene stands still at its telling moment, its letters numbered', a.n);
+  check(a.html === b.html && a.n === '123456' && !a.pause, 'with reduced motion the scene stands still at its telling moment, its letters numbered', a.n);
   for (const k of KINDS) for (let i = 0; i < 6; i++) await page.evaluate((k, i) => { const Z = window.__ZG; if (Z.G.tut) Z.closeTut(); Z.showTut(k, true); const t = document.querySelectorAll('.show-tab')[i]; if (t) t.click(); }, k, i);
   await sleep(300);
   check(!errors.length, 'reduced motion: every scene opens without errors', errors.join(' | '));
