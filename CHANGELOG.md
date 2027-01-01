@@ -48,7 +48,7 @@ Branch `feat/animated-tutorial` (0.55.0 is #104 or #111). Game Director, 30 Dec 
 - **Učenjak and Knjižni molj:** two letters, only from items, at the start of a battle.
   - ***Praprotno seme*** is now used up: it starts by itself and lasts three battles; two at once show two frames. The pedlar and
     chests have it on Učenjak, and rarely on Knjižni molj. In a saved journey the old *predmet* becomes one seed.
-  - ***Zlata nit*** (new, 120 zlatnikov) works in every battle. Only the pedlar on Učenjak sells it, and only now and then. Its icon is a small stand-in until it is painted.
+  - ***Zlata nit*** (new, 120 zlatnikov) shows two frames in every battle. Only the pedlar on Učenjak sells it, and only now and then. Its icon is a small stand-in until it is painted.
 - **The *Namig* button is gone**, with its chip and marks. The keys are now `1` *Premešaj* and `2` *Torba*.
 - In the statistics `n` now means that the word began in a golden frame.
 

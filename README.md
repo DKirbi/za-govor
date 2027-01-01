@@ -231,7 +231,7 @@ rock slide or a wall of spikes; Ptuj's is always a chest. Wells stay with 75 / 5
   on Malček, 4 on Učenjak and Knjižni molj).
 - Used letters disappear and new ones fall in. *Premešaj* reshuffles the grid.
 - **A golden frame** can mark where a strong word begins: always on Malček, on the other two only from *Praprotno seme*
-  (three battles) or *Zlata nit* (Učenjak, every battle).
+  (three battles) or *Zlata nit* (Učenjak, two frames in every battle).
 - Most tiles belong to a hero (coloured, with the hero's initial). **The hero whose tiles
   you use attacks**: one tile = small move, two = medium, three or more = big move with a
   painted card. Several heroes can attack with one word.

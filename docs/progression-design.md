@@ -536,6 +536,32 @@ beaten; 300 journeys a row. The player follows the testers' statistics of 6 Dec 
    finished 59 % of the time (150 journeys).
 3. At the testers' pace a Malček journey is almost never lost.
 
+
+## 4h. Tougher enemies after Ptuj: a trial in the simulator (2 Jan 2027, PROPOSED, not in the game)
+**Game Director (2 Jan 2027):** 99 % of Malček journeys won may be too easy. Try enemy health always a little over the party's (×1.1), ×1.2 for
+stronger and ×1.4 for very strong enemies; leave Ptuj alone and let the difficulty rise after it.
+
+**Today** the enemies of an ordinary Malček battle have 0.97 × the party's full health at Peca, 1.11 at Triglav and 1.75 at Ljubljanica. So ×1.1 alone,
+read as a fixed share, makes the second half of the road easier. Stronger = a battle with a *Silni* enemy, or Zaseda; very strong = Povodni mož and
+the Lintvern. Gods, vile and wyverns keep their numbers.
+
+80 journeys a row, golden frames on (four of five found); Malček a word every 10 s, Učenjak every 8 s. Seconds and health: ordinary battles after Ptuj.
+
+| | Malček won | seconds | health lost | Učenjak won |
+| --- | --- | --- | --- | --- |
+| Now | 99 % (93–100) | 62 | 7 % | 76 % (66–84) |
+| A: exactly 1.1 × the party, 1.2 stronger | 96 % | 50 | 7 % | 62 % |
+| B: today's health × 1.1 / 1.2 / 1.4 | 98 % | 68 | 8 % | 75 % |
+| **C: the party × 1.1 for every region passed (Peca 1.10, Ljubljanica 2.1–2.2), × 1.2 / × 1.4 on top** | 100 % | 67 | 8 % | 60 % (49–70) |
+| D: today's health × 1.5 / 1.7 / 2 | 96 % | 89 | 9 % | |
+| E: B with attacks × 1.3 | 95 % | 66 | 10 % | |
+| **F: C with attacks × 1.5** | **85 % (76–91)** | 68 | 13 % | |
+| G: C with attacks × 2 | 48 % (37–58) | 64 | 17 % | |
+
+- **Health makes Malček longer, not harder:** even D is won 96 % of the time. Experience is damage dealt, so tougher enemies also raise stronger heroes. Attacks decide.
+- **PROPOSED:** F for Malček (attack ×0.93 after Ptuj, now ×0.62); Učenjak and Knjižni molj unchanged.
+- Run with `tools/sim/plan-tougher.json` (the bot's option `tough`), 16 journeys at a time. Knjižni molj was not simulated. The bot is a model of a player, not a tester.
+
 ## 5. Roster — all playable
 | | Hero | Health | What they do | Moves (1 → 3 tiles) |
 | --- | --- | --- | --- | --- |
@@ -681,10 +707,12 @@ Hard cap: **one** recruitable hero per region. Where two or more heroes belong t
 | When | every battle, and again after 12 s without a word | at the start of a battle, only from an item | the same |
 | Letters framed | 3 | 2 | 2 |
 | *Praprotno seme* (three battles, two show two frames) | not offered | pedlar and chests | rare (a quarter of the usual chance) |
-| *Zlata nit* (every battle, 120 zlatnikov) | not offered | the pedlar only, about one visit in three | not offered |
+| *Zlata nit* (two frames in every battle, 120 zlatnikov) | not offered | the pedlar only, about one visit in three | not offered |
 
 - **CONFIRMED:** the frame's end is open; Malček has it by itself; the other two only from items; seeds last three battles and stack; Zlata nit is one of a kind and very dear; Knjižni molj has only the rare potion.
-- **CONFIRMED, NOT BUILT:** Zlata nit takes four equipment slots. The game has no equipment slots yet: every *predmet* works for the whole party without a limit.
+- **CONFIRMED (2 Jan 2027):** the item hint is two frames at once, of two letters each. Zlata nit shows both by itself; a seed is a frame, so two seeds show two (they stack, 31 Dec). With Zlata nit the seeds stay in the bag.
+- **CONFIRMED; the slots are PR #112 (`bag-items-change`, stacked on this one):** Zlata nit takes four equipment slots (2 × 2 in *Torba*, from *Popotna torba* on) and works for the whole party. Without #112 it costs only gold.
+  - **To match in #112:** its rule "with the spool, one seed completes the pair" gives way to two frames from Zlata nit alone (`framesDue`, its item text, `tests/goldstart.test.js`, the two-item fixture in `tests/merchant.test.js`, its `CLAUDE.md`).
 - **PROPOSED, built for review:** the price, the chances, the 12 s, *Praprotno seme* as the potion, *Beseda na jeziku* as the name of the effect.
 
 **Other hints:** *Razkrij črko* — malček 5, učenjak 2, knjižni molj none; the chest clue — always, on about every other chest, never.

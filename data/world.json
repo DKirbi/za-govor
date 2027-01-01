@@ -37,7 +37,7 @@
     { "id": "kurentov-zvonec", "name": "Kurentov zvonec", "kind": "relic", "price": 35, "text": "Prvi nasprotnikov napad v vsaki bitki zamuja.", "icon": [ "bell", "#e9b93f", "#a8761c" ] },
     { "id": "krpanova-sol", "name": "Krpanova sol", "kind": "relic", "price": 30, "text": "Ponovljene besede izgubijo manj moči.", "icon": [ "pouch", "#f4f4f0", "#c9ced8" ] },
     { "id": "idrijska-cipka", "name": "Idrijska čipka", "kind": "relic", "price": 35, "text": "Besede s Č, Š ali Ž udarijo še 25 % močneje.", "icon": [ "lace", "#ffffff", "#ffffff" ] },
-    { "id": "zlata-nit", "name": "Zlata nit", "kind": "relic", "price": 120, "only": "shop", "know": { "ucenjak": 0.34 }, "text": "V vsaki bitki zlati okvir pokaže, kje se začne močna beseda.", "icon": [ "spindle", "#f6d96a", "#e9b93f" ] },
+    { "id": "zlata-nit", "name": "Zlata nit", "kind": "relic", "price": 120, "only": "shop", "know": { "ucenjak": 0.34 }, "text": "V vsaki bitki dva zlata okvirja pokažeta, kje se začneta močni besedi.", "icon": [ "spindle", "#f6d96a", "#e9b93f" ] },
     { "id": "pisanica", "name": "Belokranjska pisanica", "kind": "relic", "price": 30, "text": "Pri skrinjah in plazovih imaš polovico več časa.", "icon": [ "egg", "#b8322f", "#1d1410" ] },
     { "id": "ziva-voda", "name": "Živa voda", "kind": "use", "price": 40, "text": "Samodejno: junak, ki pade pod tretjino zdravja, jo popije (+60 % zdravja).", "icon": [ "flask", "#4fb3d9", "#2f7a9a" ], "when": "hurt" },
     { "id": "mrtva-voda", "name": "Mrtva voda", "kind": "use", "price": 70, "text": "Samodejno: ko junak obleži, ga obudi s polovico zdravja.", "icon": [ "flask", "#6a5a8a", "#3a2a4a" ], "when": "fallen" },

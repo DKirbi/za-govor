@@ -11,10 +11,10 @@ run(async () => {
   let r = await battle('malcek');
   check(r.n.join() === '3' && r.drawn === 1, 'Malček: one frame round three letters when a battle begins', JSON.stringify(r)); await shot('goldstart-malcek');
   r = await battle('ucenjak'); check(!r.n.length && !r.drawn, 'Učenjak: none without an item');
-  r = await battle('ucenjak', ['zlata-nit']); check(r.n.join() === '2' && !r.seme.length, 'Učenjak with Zlata nit: one frame round two letters', JSON.stringify(r));
+  r = await battle('ucenjak', ['zlata-nit']); check(r.n.join() === '2,2' && r.drawn === 2 && !r.seme.length, 'Učenjak with Zlata nit: two frames at once, round two letters each', JSON.stringify(r));
   r = await battle('molj', ['praprotno-seme']); check(r.n.join() === '2' && r.seme.join() === '2' && r.bag === 0, 'Knjižni molj with Praprotno seme: one frame, two more battles to come', JSON.stringify(r));
   r = await battle('ucenjak', ['praprotno-seme', 'praprotno-seme', 'praprotno-seme']); check(r.n.join() === '2,2' && r.drawn === 2 && r.seme.join() === '2,2' && r.bag === 1, 'two seeds show two frames at once, a third waits in the bag', JSON.stringify(r)); await shot('goldstart-two');
-  r = await battle('ucenjak', ['zlata-nit', 'praprotno-seme', 'praprotno-seme']); check(r.n.length === 2 && r.bag === 1, 'with Zlata nit one seed is enough for two frames', JSON.stringify(r));
+  r = await battle('ucenjak', ['zlata-nit', 'praprotno-seme', 'praprotno-seme']); check(r.n.length === 2 && r.bag === 2 && !r.seme.length, 'with Zlata nit the seeds stay in the bag: two frames are the most', JSON.stringify(r));
 
   // three battles, then it is spent; a battle lost and tried again gives the seed back
   const life = await page.evaluate(() => { const Z = window.__ZG, out = []; Z.S.know = 'molj'; Z.newRun('krpan'); Z.giveItem('praprotno-seme'); Z.go('travel'); const stop = Z.S.run.stops.find(s => s.enemies);

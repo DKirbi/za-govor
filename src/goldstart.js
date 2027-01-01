@@ -3,15 +3,15 @@
 // long frame with no lines between them; on a slant their corners stay open and a narrow neck joins them. The end is
 // always open towards the next letter, so it never reads as a whole short word. It took the place of the Namig button.
 //   Malček: three letters, in every battle, and again after FRAME_BACK seconds without a word.
-//   Učenjak and Knjižni molj: two letters, only from an item, at the start of a battle: Praprotno seme (three battles;
-//   two at once show two frames) and, on Učenjak, Zlata nit (every battle).
+//   Učenjak and Knjižni molj: two letters, only from an item, at the start of a battle: Praprotno seme (three battles; a
+//   frame each, so two at once show two) and, on Učenjak, Zlata nit (every battle, two frames: Game Director, 2 Jan 2027).
 const FRAME_BACK = 12, FRAMES_MAX = 2, SEME_BATTLES = 3, FRAME_LENS = [5, 7];
 // real words the frame must not point at, besides those the game never suggests (data/never-suggest.json)
 const FRAME_NEVER = new Set(['vagina', 'penis', 'sperma', 'spolovilo', 'ejakulacija', 'orgazem', 'splav', 'samomor', 'posilstvo', 'urin', 'driska']);
 
 // seeds at work: S.run.seme holds the battles each one still lasts
 const semeOn = () => (S.run && S.run.seme || []).length;
-const framesDue = () => Math.min(FRAMES_MAX, (LV().frame.free ? 1 : 0) + (has('zlata-nit') ? 1 : 0) + semeOn());
+const framesDue = () => Math.min(FRAMES_MAX, (LV().frame.free ? 1 : 0) + (has('zlata-nit') ? 2 : 0) + semeOn());
 const frameUsed = lem => B.lemmaUses.has(lem);
 
 // The word to point at: five to seven letters, its first letters in the colours of as many heroes as possible, then its
