@@ -41,6 +41,8 @@ Inputs:  src/index.src.html (template), src/tokens.css (every colour, size and f
          package.json (version and release stage) and git (commit) for the version line
          data/backgrounds.json (background A/B tests) and, for each pack it names, art/manifests/<pack>.json
            with the layer PNGs it lists (art/exports/...), inlined as base64 — a pack is left out until all are committed
+         src/inventory.js, src/inventory-tokens.css, src/inventory.css (Torba and Krošnjar), art/manifests/torba.json
+           (pack exports, emblem and sound), art/exports/characters/skill-cards.json (earlier earned paintings),
          art/exports/characters/signature-cards.json and art/exports/collection-cards.json (the signature, opponent and item
            paintings, tools/art_collection_cards.py) and data/collection.json (the opponents' and items' card texts), inlined
          art/exports/characters/hero-covers.json (the hero cards' covers, the same tool), data/deck.json (their words) and
@@ -259,12 +261,32 @@ def deck_ui():
 
 
 bgdata['deck'] = deck_ui()
-coll_art, notes = painted_cards('art/exports/collection-cards.json', 'opponent and item cards', 38); bgnotes += notes
+coll_art, notes = painted_cards('art/exports/collection-cards.json', 'opponent and item cards', 39); bgnotes += notes
 coll = json.loads(read('data/collection.json'))
-unpainted = (set(coll['foes']) | set(coll['items'])) - set(coll_art)   # an item may wait for its painting: its icon stands in
-assert set(coll_art) <= set(coll['foes']) | set(coll['items']) and unpainted <= set(coll['items']), 'data/collection.json and art/exports/collection-cards.json list different cards'
+assert set(coll_art) == set(coll['foes']) | set(coll['items']), 'data/collection.json and art/exports/collection-cards.json list different cards'
 assert set(coll['items']) == {i['id'] for i in json.loads(read('data/world.json'))['items']}, 'data/collection.json: an item of world.json has no tip'
 bgdata['collection'] = {'foes': coll['foes'], 'items': coll['items'], 'art': coll_art}
+# First-use skill paintings can still be in a returning player's collection.
+bgdata['legacySkills'], notes = painted_cards('art/exports/characters/skill-cards.json', 'legacy skills', 45); bgnotes += notes
+
+
+def inventory_picture(path):
+    raw = (root / path).read_bytes()
+    assert webp_info(raw, path)[2], f'{path}: expected a transparent WebP'
+    return 'data:image/webp;base64,' + base64.b64encode(raw).decode('ascii')
+
+
+pack_manifest = json.loads(read('art/manifests/torba.json'))
+packs = [{} for _ in range(4)]
+for sprite in pack_manifest['exports']:
+    tier, state = sprite['tier'], sprite['state']
+    assert 1 <= tier <= len(packs) and state not in packs[tier - 1], f'Invalid or duplicate Torba sprite: {sprite["file"]}'
+    packs[tier - 1][state] = inventory_picture(sprite['file'])
+assert all(set(pack) == {'closed', 'inside', 'cards'} for pack in packs), 'Incomplete Torba artwork'
+emblem = (root / pack_manifest['emblem']['file']).read_bytes()
+pack_art = {'packs': packs, 'emblem': 'data:image/svg+xml;base64,' + base64.b64encode(emblem).decode('ascii')}
+pack_art['clasp'] = 'data:audio/mpeg;base64,' + base64.b64encode((root / pack_manifest['audio']['file']).read_bytes()).decode('ascii')
+
 template = read('src/index.src.html')
 data = {'/*__LEX__*/': base64.b64encode((root / 'data/lexicon.bin').read_bytes()).decode('ascii'),
         '/*__CLUES__*/': read('data/clues.json'), '/*__WORLD__*/': read('data/world.json'), '/*__WORDS__*/': read('data/words.json'), '/*__MEANINGS__*/': read('data/meanings.json'),
@@ -275,9 +297,12 @@ for name, text in data.items():
 
 js = read('src/game.js')
 for mark, rels in (('/*__LEXICON__*/', ['src/lexicon.js']), ('/*__ART_EXTRA__*/', ['src/art-extra.js', 'src/art-folk.js', 'src/folk.js']),
-                   ('/*__JOURNEY__*/', ['src/journey.js', 'src/backgrounds.js', 'src/goldstart.js', 'src/tutor.js', 'src/playtest.js', 'src/mobile.js', 'src/credits.js', 'src/report.js', 'src/stats.js', 'src/menu.js', 'src/effects.js', 'src/progression.js', 'src/skills.js', 'src/shrines.js', 'src/save.js', 'src/achievements.js', 'src/foil.js', 'src/cards.js', 'src/collection.js', 'src/wheel.js', 'src/bosses.js', 'src/stage-props.js', 'src/stage.js', 'src/title.js'])):
+                   ('/*__JOURNEY__*/', ['src/journey.js', 'src/inventory.js', 'src/backgrounds.js', 'src/goldstart.js', 'src/tutor.js', 'src/playtest.js', 'src/mobile.js', 'src/credits.js', 'src/report.js', 'src/stats.js', 'src/menu.js', 'src/effects.js', 'src/progression.js', 'src/skills.js', 'src/shrines.js', 'src/save.js', 'src/achievements.js', 'src/foil.js', 'src/cards.js', 'src/collection.js', 'src/wheel.js', 'src/bosses.js', 'src/stage-props.js', 'src/stage.js', 'src/title.js'])):
     assert js.count(mark) == 1, f'{mark} must appear exactly once in src/game.js'
     js = js.replace(mark, ''.join(read(rel) for rel in rels))
+
+assert js.count('/*__TORBA__*/ {}') == 1, 'Expected one pack artwork placeholder'
+js = js.replace('/*__TORBA__*/ {}', json.dumps(pack_art))
 
 # The painted title scene (src/title.js, src/title.css): the picture, the flame poses and the wordmark's fallback font
 def title_uri(name, mime):
@@ -345,7 +370,8 @@ cards_css = cards_css.replace('/*__NIGHT__*/', 'data:image/webp;base64,' + base6
 
 # The tokens (src/tokens.css) come first: the loading screen in the page's first bytes reads them too
 assert template.count('/*__TOKENS_CSS__*/') == 1, '/*__TOKENS_CSS__*/ must appear exactly once in src/index.src.html'
-out = template.replace('/*__TOKENS_CSS__*/', read('src/tokens.css')).replace('/*__LOADER_CSS__*/', loader_css()).replace('/*__CSS__*/', read('src/game.css') + title_css + cards_css)
+out = template.replace('/*__TOKENS_CSS__*/', read('src/tokens.css')).replace('/*__LOADER_CSS__*/', loader_css()).replace('/*__CSS__*/', read('src/game.css') + title_css + cards_css
+    + read('src/inventory-tokens.css') + read('src/inventory.css'))
 for mark, text in data.items():
     out = out.replace(mark, text)
 out = out.replace('/*__JS__*/', js)

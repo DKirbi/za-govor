@@ -202,7 +202,7 @@ function setChoice(group, id) {
 // ------------------------------------------------------------ Kako igrati: controls for this device, then the puzzles
 const CONTROLS_DESK = [
   ['Povsod', [[['Esc'], 'premor: čas se ustavi, uganka se zakrije'], [['Enter'], 'potrdi ali nadaljuj']]],
-  ['Na poti', [[['→', 'Enter'], 'hodi naprej ali sprejmi, kar ponuja postaja'], [['Esc'], 'druga izbira na postaji'], [['T'], 'torba']]],
+  ['Na poti', [[['→', 'Enter'], 'hodi naprej ali sprejmi, kar ponuja postaja'], [['Esc'], 'druga izbira na postaji'], [['T'], 'torba · povleci predmet na drugo mesto ali ga izberi in klikni prazno mesto']]],
   ['Mreža črk', [[['a–ž'], 'tipkaj besedo; pot po sosednjih črkah se poišče sama'], ['miška', 'vleci čez sosednje črke ali klikaj eno za drugo; ponoven klik na zadnjo črko pošlje besedo, na prvo pa jo počisti'],
     [['Enter'], 'pošlji besedo'], [['Backspace', 'Del'], 'briši črko · počisti besedo'], [['presledek'], 'izreci zagovor, ko je poln'],
     [['←', '→'], 'izberi nasprotnika, ki ga napadeš (če ni v Nastavitvah izbran naključni)'], [['1', '2'], 'premešaj mrežo · torba']]],
@@ -214,7 +214,7 @@ const CONTROLS_DESK = [
 ];
 const CONTROLS_PHONE = [
   ['Povsod', [['Premor', 'gumb zgoraj ustavi čas in zakrije uganko; igra se ustavi tudi, ko jo zapustiš'], ['Izhod', 'na poti in v premoru: pove, kje je igra nazadnje shranila pot'], ['Nazaj', 'tipka nazaj na Androidu ustavi uganko, zapre okno ali te vrne v meni']]],
-  ['Na poti', [['Gumbi', 'pod sliko: hodi naprej ali izberi, kaj narediš na postaji'], ['Torba', 'napoji, strupi in predmeti']]],
+  ['Na poti', [['Gumbi', 'pod sliko: hodi naprej ali izberi, kaj narediš na postaji'], ['Torba', 'Povleci predmet na drugo mesto ali ga izberi in tapni prazno mesto. V bitki čas teče tudi ob odprti torbi.']]],
   ['Mreža črk', [['Vleci', 'po sosednjih črkah, tudi poševno, in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko, nato Pošlji ob besedi ali še enkrat zadnjo črko; ponoven pritisk na prvo črko počisti besedo'],
     ['⌫', 'ob besedi briše zadnjo črko'],
     ['Predlog', 'pritisk na predlog ga pošlje'], ['Gumbi', 'Zagovor, Premešaj in Torba so pod mrežo']]],
@@ -336,6 +336,7 @@ function renderAbout(at) {
     h('p', { class: 'lead' }, h('i', {}, 'Za govor!'), ' je besedna igra vlog s slovanskimi bogovi in junaki slovenskega ljudskega izročila. Junaki se bojujejo z besedami: prava beseda je napad, daljša udari močneje.'),
     EDITION.demo ? h('p', { class: 'demonote' }, h('b', {}, 'Demo različica za računalnik. '), DEMO.about || '') : null,
     h('p', {}, 'Pot vodi po Sloveniji, od Ptuja do Ljubljanskega gradu, kjer čaka zmaj. Začneš z enim junakom. Na poti srečaš nasprotnike, skrinje, plazove, vodnjake, krošnjarje, svetišča bogov in nove junake; v družini so največ trije, bog le eden. Zdravje se po bitki ne vrne samo: junaki se pozdravijo pri vodnjaku, ob novi ravni pa se pozdravijo do konca. Zlatnike zapraviš pri krošnjarju za napoje, strupe in predmete.'),
+    h('p', {}, 'Po zmagi se zlatniki shranijo za naslednje poti. Ob porazu izgubiš polovico zlatnikov. Pri krošnjarju lahko prodaš opremo in napoje ter trajno razširiš torbo.'),
     h('p', { class: 'muted' }, STAGE === 'zaprta alfa' ? 'Igra je v zaprti alfi: igrajo jo povabljeni preizkuševalci. Še nastaja in se po vsakem preizkusu spremeni.' : 'Igra še nastaja in se po vsakem preizkusu spremeni.'),
     versionLine('about-version'),
     sec('avtor', 'Avtor', creditAuthor()),

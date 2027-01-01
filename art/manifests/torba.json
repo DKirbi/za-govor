@@ -1,0 +1,271 @@
+{
+  "id": "torba",
+  "status": "review",
+  "portraitDeck": {
+    "source": "DKirbi/za-govor@d3ad1f47469f41d912ca8b0ca6211b26cfd60f01",
+    "covers": "art/exports/characters/hero-covers.json",
+    "icons": "art/exports/ui/cards/",
+    "text": "data/deck.json",
+    "usage": "The collection uses the portrait carousel, foil and illustrated card faces from main. Cards displayed in Torba share their renderer with hero training."
+  },
+  "collectionArt": {
+    "source": "DKirbi/za-govor@24fca30844b5dcd073066eb1a30cb66032b90ca0",
+    "indexes": [
+      "art/exports/collection-cards.json",
+      "art/exports/characters/signature-cards.json"
+    ],
+    "usage": "Show an item's painting above the grid. The upper pocket holds the collected cards, including portraits, opponents, items and signature cards."
+  },
+  "inventoryObjects": {
+    "source": "DKirbi/za-govor@537f183b7971f4df285221b1d393f5e36a595bf6",
+    "manifest": "art/manifests/folk-objects-gameplay.json",
+    "exports": "art/exports/objects/folk-art/gameplay/",
+    "usage": "Original transparent WebPs for all 26 item IDs in data/world.json, krosnjar and zlatnik. Use smooth scaling and the existing two-frame merchant animation."
+  },
+  "generator": "Built-in ImageGen",
+  "sources": [
+    {
+      "file": "art/source/ui/torba/exteriors.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "prompt": "Precise object edit. Image 1 is the exact production sprite sheet. Make a clean base layer for UI graphic overlays. Erase ONLY the four tiny brown STACK-OF-CARDS symbols from the four small upper right side-pocket flaps, one symbol per bag. Fill those four little spots seamlessly with matching unmarked linen or leather in the same color and lighting as the rest of each flap. In the top left the tiny brown mark sits above the string bow. In the top right it sits above a round brass snap. In the bottom left it sits above the little brass snap. In the bottom right the mark is just above the tiny square belt buckle. All four side pocket flaps should be entirely plain, except their original stitching and fasteners. KEEP ALL FOUR POCKETS AND THE ORIGINAL FASTENERS. Preserve every other detail, especially the large metal golden flower in the middle of the last backpack, the bedrolls, the small cloth pouch centered halfway down on starter's side, and the leather straps. Keep the same 2 by 2 composition, scale and exact position of each sprite, proportions, warm highlights, dark outlines and dry painted textures. No text. Transparent alpha background, no shadows on floor, no overlap, no cropping any bag."
+    },
+    {
+      "file": "art/source/ui/torba/interiors.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "prompt": "Repaint this inventory sprite sheet, using the first image as layout template and the second as the outside reference. Preserve the already successful four big empty dark chocolate compartments, their sizes and materials, the large lids folded back and all loose straps. FIX THE SIDE POCKETS ON ALL FOUR. These are bags placed down on the ground, mouth up, camera is directly OVERHEAD looking straight DOWN into the bag. No vertical pocket faces or badges can be seen. The right-hand pocket must be FORESHORTENED and much slimmer. All we see of the card sleeve is its narrow TOP RIDGE in the form of a closed slim, tall pill-shaped welt (width 11 percent the width of the whole bag, 3 times as long as wide), held tight against the right rim. Like a book seen only along its spine. Stitched raised piping around this long narrow closed top and a short horizontal fastening going across to the OUTSIDE right edge halfway down. Rope on linen, press stud on both middle packs, narrow belt on the premium. No front surfaces. As another new detail, some of the other sewn pockets should peek out around the periphery, but we see only slivers of the closed top edges (narrow raised rolls of leather with stitching, NO vertical faces). Keep the starter plain apart from the card sleeve and a length of loose curved shoulder strap lying to left; the second has slight bulge of an extra pocket on the left. On the lower two packs let a sliver of gathered leather pockets peek out behind the left edge, the front (bottom) edge and the right edge, as seen directly from the sky, to add volume. Organic roughed-up sides and folds, soft rim, supple leather. The focal point is the big dark empty interior surrounded by supple folded sides. Keep the four distinctive flaps including broad blank undersides and glimpse of the bedrolls. Same 2x2 square game atlas, same rich color and painterly strong outlines. All four sprites fully visible and SEPARATE, leave transparent padding between them, no text, no writing or cards. Transparent background."
+    },
+    {
+      "file": "art/source/ui/torba/interiors-cards.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "prompt": "A tiny surgical edit to the four sprites on this same identical transparent 2x2 sprite sheet. Preserve everything EXACTLY as it is except for opening the four slim vertical card sleeves at the far RIGHT. The lid of EACH narrow sleeve hinges on the long vertical seam running along its LEFT edge. SWING the long thin flap LEFTWARDS, laying it flat just over the dark brown interior along the right wall. Show TWO adjacent parallel narrow vertical rounded strips beside one another, like an open narrow spectacle case. The left one is the INNER FACE of the flat narrow stitched lid, and the right one is the open slot, a very narrow long dark empty slit with a raised stitched frame. THEY ARE SIDE BY SIDE, SAME LENGTH, BOTH VERTICAL, with the same top and bottom Y coordinates as the closed sleeve in the reference. Lid projects to the LEFT over only a narrow band of the big empty bag interior. A little short horizontal snap tab near center. No hinged flaps above, no change to the bag silhouette. Keep small pocket very slender, match materials (linen, leather, leather and red leather), get rid of the closed horizontal fastening straps. No cards in the empty slots, no paper, no contents or icons. Leave the other big flaps and the bedding and the other pockets and the rest of the artwork all identical. Professional hand painted game art, directly top down. Preserve precise alignment, separation and padding, transparent background."
+    }
+  ],
+  "format": "Original 1254x1254 RGBA PNG sheets and individual RGBA WebPs with alpha. No tiling.",
+  "processing": "Slice each sprite at its recorded bounds (left and top inclusive, right and bottom exclusive). Use the same registration for both overhead states. Export RGBA WebP at the recorded size and quality 92. The four exterior bases use high-quality canvas downsampling. Keep card emblems and grid lines off all sheets.",
+  "usage": "Tiers in reading order: light satchel, travel bag, mountain pack and expedition pack. Use the exterior for HUD and merchant offers. Overlay live slots on the interior with its main flap folded back. Reveal the matching right-hand pocket only when browsing, with the live stack clipped inside its empty well. Only the two largest packs have a lower utility pocket. The starter has a single matching cloth pocket midway down its right side. The separate emblem layer sits on the linen and leather pocket flaps. In the overhead view the lid folds inward toward the center of the bag. Show card faces in a separate full-size viewer above the bag. Only the paper edges belong in the sleeve.",
+  "exports": [
+    {
+      "file": "art/exports/ui/torba/satchel-closed.webp",
+      "tier": 1,
+      "pack": "satchel",
+      "state": "closed",
+      "sheet": "exteriors.png",
+      "crop": [
+        64,
+        0,
+        552,
+        580
+      ],
+      "size": [
+        323,
+        384
+      ]
+    },
+    {
+      "file": "art/exports/ui/torba/satchel-inside.webp",
+      "tier": 1,
+      "pack": "satchel",
+      "state": "inside",
+      "sheet": "interiors.png",
+      "crop": [
+        6,
+        0,
+        606,
+        609
+      ],
+      "size": [
+        600,
+        609
+      ]
+    },
+    {
+      "file": "art/exports/ui/torba/satchel-cards.webp",
+      "tier": 1,
+      "pack": "satchel",
+      "state": "cards",
+      "sheet": "interiors-cards.png",
+      "crop": [
+        6,
+        0,
+        606,
+        609
+      ],
+      "size": [
+        600,
+        609
+      ]
+    },
+    {
+      "file": "art/exports/ui/torba/travel-closed.webp",
+      "tier": 2,
+      "pack": "travel",
+      "state": "closed",
+      "sheet": "exteriors.png",
+      "crop": [
+        670,
+        6,
+        1206,
+        580
+      ],
+      "size": [
+        359,
+        384
+      ]
+    },
+    {
+      "file": "art/exports/ui/torba/travel-inside.webp",
+      "tier": 2,
+      "pack": "travel",
+      "state": "inside",
+      "sheet": "interiors.png",
+      "crop": [
+        630,
+        0,
+        1230,
+        609
+      ],
+      "size": [
+        600,
+        609
+      ]
+    },
+    {
+      "file": "art/exports/ui/torba/travel-cards.webp",
+      "tier": 2,
+      "pack": "travel",
+      "state": "cards",
+      "sheet": "interiors-cards.png",
+      "crop": [
+        630,
+        0,
+        1230,
+        609
+      ],
+      "size": [
+        600,
+        609
+      ]
+    },
+    {
+      "file": "art/exports/ui/torba/mountain-closed.webp",
+      "tier": 3,
+      "pack": "mountain",
+      "state": "closed",
+      "sheet": "exteriors.png",
+      "crop": [
+        16,
+        607,
+        585,
+        1230
+      ],
+      "size": [
+        351,
+        384
+      ]
+    },
+    {
+      "file": "art/exports/ui/torba/mountain-inside.webp",
+      "tier": 3,
+      "pack": "mountain",
+      "state": "inside",
+      "sheet": "interiors.png",
+      "crop": [
+        6,
+        609,
+        606,
+        1218
+      ],
+      "size": [
+        600,
+        609
+      ]
+    },
+    {
+      "file": "art/exports/ui/torba/mountain-cards.webp",
+      "tier": 3,
+      "pack": "mountain",
+      "state": "cards",
+      "sheet": "interiors-cards.png",
+      "crop": [
+        6,
+        609,
+        606,
+        1218
+      ],
+      "size": [
+        600,
+        609
+      ]
+    },
+    {
+      "file": "art/exports/ui/torba/expedition-closed.webp",
+      "tier": 4,
+      "pack": "expedition",
+      "state": "closed",
+      "sheet": "exteriors.png",
+      "crop": [
+        650,
+        604,
+        1241,
+        1225
+      ],
+      "size": [
+        365,
+        384
+      ]
+    },
+    {
+      "file": "art/exports/ui/torba/expedition-inside.webp",
+      "tier": 4,
+      "pack": "expedition",
+      "state": "inside",
+      "sheet": "interiors.png",
+      "crop": [
+        630,
+        609,
+        1230,
+        1218
+      ],
+      "size": [
+        600,
+        609
+      ]
+    },
+    {
+      "file": "art/exports/ui/torba/expedition-cards.webp",
+      "tier": 4,
+      "pack": "expedition",
+      "state": "cards",
+      "sheet": "interiors-cards.png",
+      "crop": [
+        630,
+        609,
+        1230,
+        1218
+      ],
+      "size": [
+        600,
+        609
+      ]
+    }
+  ],
+  "audio": {
+    "file": "art/exports/ui/torba/card-pocket.mp3",
+    "source": "Sound",
+    "duration": 0.8,
+    "description": "Small clasp snap and quick rustle on opening the sleeve, played at the game volume."
+  },
+  "emblem": {
+    "file": "art/source/ui/torba/card-emblem.svg",
+    "usage": "One replaceable alpha mask. The game positions it on each closed flap. Set its size, location and thread color per pack in src/inventory-tokens.css."
+  }
+}

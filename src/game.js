@@ -486,6 +486,7 @@ function joinHero(id, at) {
   if (at == null || at < 0) { HEROES.push(ROSTER[id]); S.heroes.push(st); } else { HEROES[at] = ROSTER[id]; S.heroes[at] = st; }
   S.lastHero = 0;
   achParty();
+  notePortraits();
   if (S.run && typeof fitGroups === 'function') fitGroups();   // battles ahead in this region match the new party size
 }
 const partyGod = () => HEROES.findIndex(x => x.god);
@@ -508,7 +509,7 @@ function autoPotion(k) {
   const R = S.run, st = S.heroes[k];
   if (!R || !(R.bag['ziva-voda'] > 0) || st.down || st.hp <= 0 || st.hp > st.maxHp * POTION_AT) return false;
   const got = Math.min(st.maxHp - st.hp, Math.round(st.maxHp * POTION_HEAL));
-  st.hp += got; R.bag['ziva-voda']--; sfx('heal');
+  st.hp += got; removePotion('ziva-voda'); sfx('heal');
   if (B && UI.heroEls && UI.heroEls[k]) { floatOn(UI.heroEls[k], `Živa voda +${got}`, 'heal'); log(`${HEROES[k].name} popije živo vodo (+${got}).`); renderSide(); }
   return true;
 }
@@ -577,6 +578,7 @@ function mountShell() {
   document.body.classList.remove('belted'); app.innerHTML = ''; app.append(SCR = h('div', { id: 'screen' }));
 }
 function go(screen, arg) {
+  closeInventory();
   const prev = S.screen;
   S.screen = screen;
   if (screen === 'title') {
@@ -902,7 +904,7 @@ function startBattle(node) {
     node, def, enemies: def.enemies.slice(0, FOE_SLOTS).map((k, i) => makeEnemy(k, i, def.scale, i === def.strong)),
     queue: def.enemies.slice(FOE_SLOTS).map((k, j) => ({ key: k, strong: j + FOE_SLOTS === def.strong })), target: 0, grid: [], path: [], typed: '', nopath: false,
     lemmaUses: new Map(), meter: Math.round(METER_MAX * Math.max(def.meterStart, S.meterBonus)), frames: [], frameIdle: 0, shield: has('svarogovo-kladivo') ? 8 : 0,
-    boost: 0, double: 1, evade: 0, grow: 0, heroBurn: {}, hbAcc: {}, scorchNext: 0, ward: 0, rally: {}, busy: {}, restore: {}, guard: null, dampen: null, rov: null, xpBy: {}, xpWhy: {}, snapBag: S.run ? JSON.stringify(S.run.bag) : null, snapSeme: S.run ? (S.run.seme || []).slice() : null, snapGold: S.run ? S.run.gold : 0,
+    boost: 0, double: 1, evade: 0, grow: 0, heroBurn: {}, hbAcc: {}, scorchNext: 0, ward: 0, rally: {}, busy: {}, restore: {}, guard: null, dampen: null, rov: null, xpBy: {}, xpWhy: {}, snapBag: S.run ? JSON.stringify(S.run.bag) : null, snapPockets: S.run?.pockets?.slice(), snapSeme: S.run ? (S.run.seme || []).slice() : null, snapGold: S.run ? S.run.gold : 0,
     get hp() { return S.partyHp; }, set hp(v) { S.partyHp = v; }, snap: JSON.stringify(S.heroes), revived: false, sleep: {}, time: 0, paused: false, over: false, cw: null, words: 0, logLines: [], fbTimer: 0,
     stats: { words: 0, longest: '', best: 0, cw: 0, xp: 0, gold: 0 }, lastFinisher: null,
   };
@@ -1040,6 +1042,7 @@ function renderHeroSt() {
   });
 }
 function renderPartyHp() {
+  if (inventory) refreshBagHealth();
   (UI.heroBars || []).forEach((bar, i) => {
     const st = S.heroes[i], pct = st.down ? 0 : 100 * st.hp / st.maxHp;
     bar.fill.style.width = pct + '%'; bar.bar.className = 'hpbar' + (pct <= 25 ? ' crit' : pct <= 50 ? ' low' : '');
@@ -1126,7 +1129,7 @@ function renderSide() {
           full ? null : h('i', { class: 'fill', style: { width: (100 * B.meter / METER_MAX) + '%' } }),
           h('span', {}, full ? 'Izreci zagovor' : `Zagovor ${Math.floor(B.meter)}/${METER_MAX}`)),
         h('button', { class: 'btn', onclick: () => shuffleGrid(true) }, 'Premešaj'),
-        bagCount(true) ? h('button', { class: 'btn', onclick: () => openBag() }, `Torba (${bagCount(true)})`) : null));
+        S.run ? battleBagButton() : null));
     return;
   }
   UI.side.append(
@@ -1139,7 +1142,7 @@ function renderSide() {
         'Izreci zagovor ', keycap('presledek'))),
     h('div', { class: 'box', style: { display: 'flex', gap: '8px' } },
       h('button', { class: 'btn small', style: { flex: 1 }, disabled: !!B.cw, onclick: () => shuffleGrid(true) }, 'Premešaj ', keycap('1')),
-      S.run ? h('button', { class: 'btn small', style: { flex: 1 }, disabled: !bagCount(true), onclick: () => openBag() }, `Torba (${bagCount(true)}) `, keycap('2')) : null),
+      S.run ? battleBagButton() : null),
     h('div', { class: 'box' }, h('h4', {}, 'Junaki in barve'),
       h('div', { class: 'legend' }, HEROES.map((hr, i) => h('div', { style: { '--c': ownC(i) } },
         h('span', { class: 'sw' }), h('span', {}, h('b', {}, hr.ini), ' ', hr.name, ' · ', hr.role),
@@ -1653,10 +1656,13 @@ function resolveWord(w, path) {
 
   aimByChance();
   const wn = B.words + 1;   // this word's number (B.words counts it below): a boss's charge opens after its last blow (src/bosses.js)
-  acts.forEach((a, n) => { a.n = n; later(() => { if (B && S.battle === B && !B.over) wordBlows(wn, () => heroAct(a, w)); }, n * 220); });
+  // A queued practice strike must never award cards or deal damage in a later journey.
+  const battle = B, journey = S.run;
+  const strike = fn => { if (B === battle && S.run === journey && !battle.over) wordBlows(wn, fn); };
+  acts.forEach((a, n) => { a.n = n; later(() => strike(() => heroAct(a, w)), n * 220); });
   // the gods' gifts (src/shrines.js) come with every word that fires a third skill
   const top3 = acts.filter(a => a.tier === 3 && a.k >= 0).reduce((m, a) => Math.max(m, a.gift || a.power), 0);
-  if (top3) giftsNow().forEach((g, i) => later(() => { if (B && S.battle === B && !B.over) wordBlows(wn, () => giftStrike(g, top3)); }, acts.length * 220 + 160 + i * 240));
+  if (top3) giftsNow().forEach((g, i) => later(() => strike(() => giftStrike(g, top3)), acts.length * 220 + 160 + i * 240));
 
   // bookkeeping
   B.words++; B.stats.words++;
@@ -2340,6 +2346,7 @@ function openFinisher() {
   openCrossword('finisher', id);
 }
 function openCrossword(kind, id, opts = {}) {
+  closeInventory();
   // every crossword on the letter wheel unless Nastavitve → Križanke says otherwise (src/wheel.js); the typed crossword
   // otherwise, and when no wheel fills the grid. A boss's event brings its own wheel or typed crossword (src/bosses.js
   // asks the same setting)
@@ -2702,11 +2709,13 @@ function checkEnd() {
   else if (B.enemies.every(e => e.hp <= 0)) { B.over = true; if (B.cw) closeCrossword('konec-boja'); later(() => { if (B === b) showResult(true); }, 900); }
 }
 function showResult(win) {
+  closeInventory();
   if (S.healAim) healAimStop();   // a remedy in hand goes back into the bag
   sfx(win ? 'win' : 'lose', { delay: .3 });
   const node = B.node, st = B.stats, R = S.run, D = DIFF(), C = node.challenge; B.won = win;
   statBattle(win);   // before the fallen rise or leave (src/stats.js; only when the player agreed)
   if (win && R) achBattleWon(node);   // src/achievements.js, also before anyone rises
+  const lostGold = settleBattleGold(win);
   let gold = 0, loot = null, god = null, left = [];
   if (win && R && node.stop) {
     gold = st.gold;
@@ -2744,12 +2753,14 @@ function showResult(win) {
       // with a reviewed hero in the party: one row per hero, with what their XP was made of (src/progression.js)
       xpRows() || [h('div', {}, 'Pridobljene izkušnje'), h('div', {}, `${st.xp} XP`)],
       gold ? h('div', {}, 'Zlatniki') : null, gold ? h('div', {}, `+${gold}`) : null,
+      lostGold ? [h('div', {}, 'Izgubljeni zlatniki'), h('div', {}, `−${lostGold}`)] : null,
+      R ? [h('div', {}, 'Prihranki'), h('div', {}, R.gold)] : null,
       loot ? h('div', {}, 'Plen') : null, loot ? h('div', {}, itemIcon(loot.id), ' ', loot.name) : null,
       h('div', {}, 'Ravni junakov'), h('div', {}, S.heroes.map(x => x.down ? '†' : x.lvl).join(' · '))),
     h('div', { class: 'row' },
       // trying a lost battle again from where it started is for practice battles and the test mode only
       !win && (!R || S.testMode) ? h('button', { class: 'btn', onclick: () => {
-        ov.remove(); S.heroes = JSON.parse(B.snap); if (R && B.snapBag) { R.bag = JSON.parse(B.snapBag); R.seme = B.snapSeme.slice(); R.gold = B.snapGold; } go('battle', node); } }, 'Poskusi znova') : null,
+        ov.remove(); S.heroes = JSON.parse(B.snap); if (R && B.snapBag) { restoreBattleBag(R); } go('battle', node); } }, 'Poskusi znova') : null,
       h('button', { class: 'btn primary', onclick: () => { ov.remove(); afterResult(win); } },
         win || (R && C) ? 'Naprej ' : !R ? 'Nazaj ' : canWithdraw(node) ? 'Umakni se ' : 'Konec poti ', keycap('Enter')))));
   document.body.append(ov);
@@ -2818,6 +2829,7 @@ function withdraw(node) {
 function battleKey(e) {
   if (!B) return;
   const k = e.key;
+  if ((k === 'Enter' || k === ' ') && e.target instanceof Element && e.target.closest('.battle-bag')) return;
   if (k === 'Escape') {
     e.preventDefault(); setPause(true); return;   // normally caught earlier by the capture listener
   }

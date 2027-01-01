@@ -1,0 +1,150 @@
+/* Painted leather, travel badge and card viewer, shared across display themes. */
+:root {
+  --pack-shadow: #000;
+  --pack-shade: #0005;
+  --pack-button-shadow: #0009;
+  --pack-button-hover: #000b;
+  --pack-badge-border: #986734;
+  --pack-badge-bg: #302013;
+  --pack-badge-ink: #ffe0a2;
+  --pack-night-edge: #030c16e6;
+  --pack-rail-bg: #04111c9c;
+  --pack-scrim: #08070780;
+  --pack-tab-bg: #0c1728;
+  --pack-tab-inset: #0f1728;
+  --pack-page-shadow: #1007018c;
+  --pack-close-bg: #10080580;
+  --pack-well: #10090699;
+  --pack-tab-bottom: #102136;
+  --pack-night-center: #122a3a99;
+  --pack-pocket-bg: #1b100bc9;
+  --pack-tab-hover: #1b384ebf;
+  --pack-title-shadow: #1f0802;
+  --pack-hide-dark: #21140f;
+  --pack-count-bg: #23160ef5;
+  --pack-edge-shadow: #241309;
+  --pack-action-ink: #28170b;
+  --pack-clasp-bg: #28170ebe;
+  --pack-hide-mid: #301d13;
+  --pack-tab-top: #304858;
+  --pack-hide-light: #392319;
+  --pack-linen-ink: #492817;
+  --pack-button-bg: #4a2d1c;
+  --pack-offer-bg: #513119;
+  --pack-paper-top: #5224058c;
+  --pack-portrait-bg: #542816;
+  --pack-tab-focus: #65cbe4;
+  --pack-paper-bottom: #70340999;
+  --pack-offer-line: #724a2c;
+  --pack-portrait-inset: #803c20;
+  --pack-edge: #916239;
+  --pack-button-line: #93663d;
+  --pack-edge-sheen: #ab744040;
+  --pack-pocket-line: #ad7945;
+  --pack-slot-line: #b38453;
+  --pack-rail-scroll: #b57d49;
+  --pack-rail-line: #b9905359;
+  --pack-rail-divider: #b9905373;
+  --pack-tag-line: #bb894d;
+  --pack-paper-shade: #bc8f5a;
+  --pack-portrait-line: #cb9551;
+  --pack-coin-line: #cd9a54;
+  --pack-gallery-line: #d5ab635c;
+  --pack-action-bottom: #d79a4c;
+  --pack-secondary: #d7bea3;
+  --pack-description: #e4d1ba;
+  --pack-tab-line: #ecc374;
+  --pack-pocket-glow: #efaa563d;
+  --pack-action-line: #efc370;
+  --pack-tab-count: #f0c77f;
+  --pack-tab-ink: #f0dfc2;
+  --pack-action-top: #f6ce7b;
+  --pack-paper: #f8e6bf;
+  --pack-tab-glow: #fad07736;
+  --pack-portrait-glow: #ffc76560;
+  --pack-hover: #ffd589;
+  --pack-focus: #ffda84;
+  --pack-portrait-thread: #ffdb89;
+  --pack-coins: #ffdb8d;
+  --pack-tab-selected: #ffdf94;
+  --pack-position: #ffdf97;
+  --pack-portrait-selected: #ffe1a0;
+  --pack-gallery-title: #ffe5ac;
+  --pack-gallery-ink: #ffebbf;
+  --pack-title: #ffecca;
+  --pack-clasp-line: #fff2bd85;
+  --pack-linen-sheen: #fff3cc;
+}
+
+/* Torba skin. Tier numbers are zero based. Artwork, fabric and the two live grids
+   are independent. Changing a token here never changes an item's footprint. */
+.pack-overlay {
+  --brass: #d7a75c;
+  --cream: #ffebbf;
+  --pack-count: #e7bd7d;
+  --pack-potion-cell: max(25px, 7.8cqw);
+  --pack-gear-cell: max(25px, 7.6cqw);
+  --pack-gap: .55cqw;
+  --pack-radius: 6px;
+  --pack-line: 1px;
+  --pack-divider: #dea86580;
+  --pack-border: #b38453;
+  --pack-mesh-border: #ce9b61;
+  --pack-empty: #0c0705ae;
+  --pack-filled: #3a251888;
+  --pack-mesh: #100906b0;
+  --pack-equipped: #49301f7a;
+  --pack-equipped-border: #c49357;
+  --pack-well-shadow: inset 0 2px 7px #000b;
+  --pack-highlight: #ffda86;
+  --pack-selected: #70491e9e;
+  --pack-glow: inset 0 0 7px #efad5266, 0 0 5px #efad5244;
+  --pack-allowed: #ffda8660;
+  --pack-blocked: #a7262677;
+  --pack-blocked-border: #ed655b;
+  --pack-item-shadow: drop-shadow(0 2px 3px #000);
+  --pack-owner-bg: #1d1410;
+  --pack-owner-ink: #fff3d4;
+  --pack-ghost-size: 46px;
+  --pack-drop-blur: 2px;
+  --pack-drop-opacity: .64;
+}
+
+/* Flap coordinates are percentages of each unpadded closed sprite. */
+.pack-exterior { --mark-color: #692607; --mark-opacity: .85; --mark-light: #ffd483b8; }
+.pack-exterior.tier-0 { --mark-x: 78.8%; --mark-y: 55.4%; --mark-w: 7.8%; --mark-color: #8e451d; }
+.pack-exterior.tier-1 { --mark-x: 82.4%; --mark-y: 40.1%; --mark-w: 8%; }
+.pack-exterior.tier-2 { --mark-x: 83.6%; --mark-y: 31%; --mark-w: 7.5%; }
+.pack-exterior.tier-3 { --mark-x: 82.3%; --mark-y: 32.5%; --mark-w: 7.6%; --mark-color: #f0b955; --mark-light: #50170b; }
+
+/* Registration of the overhead shell, pocket and lining. --fabric accepts any CSS
+   background, including a texture. Keep the token on the corresponding tier. */
+.pack-lining {
+  --pack-width: 97%;
+  --left: 14%; --right: 18%; --head: 47%; --hinge: 85.3%; --paper: 87.3%;
+  --well-top: 44.2%; --well-bottom: 19%; --pouch-center: 91%;
+  --fabric-inset: 44% 15% 16% 12%;
+  --fabric: radial-gradient(ellipse, #63271054, #190a0499);
+  --fabric-opacity: .84;
+  --fabric-radius: 12% / 19%;
+}
+.pack-lining.tier-0 {
+  --pack-width: 67%; --left: 21%; --right: 16%; --head: 54%; --hinge: 87.5%;
+  --paper: 89.7%; --well-bottom: 21%; --pouch-center: 93%;
+  --fabric-inset: 40% 14% 17% 20%;
+  --fabric: repeating-linear-gradient(45deg, #edc39408 0 1px, transparent 1px 3px), #55392154;
+}
+.pack-lining.tier-1 {
+  --pack-width: 78%; --left: 17%; --right: 19%; --head: 51%; --hinge: 84%;
+  --paper: 86%; --well-bottom: 21%; --pouch-center: 90.5%;
+  --fabric-inset: 39% 16% 17% 15%;
+  --fabric: radial-gradient(ellipse, #69331c54, #170a0699);
+}
+.pack-lining.tier-2 {
+  --pack-width: 88%; --hinge: 86%; --paper: 88%; --pouch-center: 91.2%;
+  --fabric-inset: 43% 15% 15% 12%;
+  --fabric: radial-gradient(ellipse, #59201759, #19060480);
+}
+@container (max-width: 450px) {
+  .pack-lining.tier-0 { --pack-width: 71%; }
+}

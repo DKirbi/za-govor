@@ -30,9 +30,9 @@ try {
   if (raw) { const s = JSON.parse(raw); if (saveFits(s)) SAVED = s; else { localStorage.removeItem(SAVE_KEY); SAVE_DROPPED = true; } }
 } catch (e) { /* no storage, or a broken save: start without one */ }
 
-function writeSave() {
+function writeSave(reason = 'battle') {
   const R = S.run; if (!R) return false;
-  const s = { v: SAVE_V, t: Date.now(), build: BUILD.version, region: WORLD.regions[R.ri].id,
+  const s = { v: SAVE_V, t: Date.now(), build: BUILD.version, region: WORLD.regions[R.ri].id, reason,
     know: S.know, mode: S.mode, suggest: S.suggest, testMode: !!S.testMode,
     party: HEROES.map(x => x.id), heroes: S.heroes.map(st => ({ ...st, leveled: false })),
     run: JSON.parse(JSON.stringify({ ...R, prompt: null, walking: false, over: false })) };
@@ -47,6 +47,8 @@ function loadSave() {
   S.run = JSON.parse(JSON.stringify(s.run));
   // Praprotno seme was a predmet until 0.56.0; now it is used up (src/goldstart.js)
   if ((S.run.relics || []).includes('praprotno-seme')) { S.run.relics = S.run.relics.filter(id => id !== 'praprotno-seme'); S.run.bag['praprotno-seme'] = (S.run.bag['praprotno-seme'] || 0) + 1; }
+  delete S.run.wearers?.['praprotno-seme'];
+  restoreInventory(S.run);
   if (!S.run.wellAt) S.run.wellAt = planWells();   // a save from 0.10.0: wells did not stand by chance yet
   migratePrayers(S.run);   // a save from before 24 Nov: one prayer, three shrines (src/shrines.js)
   // a save from before 0.17.0 (balance E): one event slot per region, a chest or a trap; regions already planned keep their stops
@@ -64,6 +66,7 @@ function loadSave() {
   s.heroes.forEach(st => { const X = lvXp(), l = clamp(st.lvl || 1, 1, MAX_LV); st.xp = Math.max(st.xp || 0, X[l - 1]); if (l < MAX_LV) st.xp = Math.min(st.xp, X[l] - 1); });
   HEROES.length = 0; s.party.forEach(id => HEROES.push(ROSTER[id]));
   S.heroes = s.heroes.map(st => ({ ...st, leveled: false })); S.lastHero = 0; S.meterBonus = 0;
+  notePortraits();
   return true;
 }
 // A won battle is a checkpoint when it is the last battle of a checkpoint region for this Znanje.
@@ -81,6 +84,7 @@ function nextCheckpoint() {
 }
 // what Izhod says: where the game last saved this journey
 function saveLine() {
+  if (SAVED?.reason === 'shop' && S.run && SAVED.run.starter === S.run.starter) return `Napredek je shranjen pri krošnjarju – ${regionName(SAVED.region)}.`;
   if (SAVED && S.run && SAVED.run.starter === S.run.starter) return `Napredek je shranjen po zadnji zmagi – ${regionName(SAVED.region)}.`;
   const nx = nextCheckpoint();
   return 'Napredek še ni shranjen' + (nx ? ` – prvo shranjevanje: ${nx}.` : '.');
@@ -98,7 +102,7 @@ function exitBtn(cls = '', onclick = askExit) {
 function leaveJourney() {
   if (B && S.screen === 'battle' && !B.over) {
     S.heroes = JSON.parse(B.snap);
-    if (S.run && B.snapBag) { S.run.bag = JSON.parse(B.snapBag); S.run.seme = B.snapSeme.slice(); S.run.gold = B.snapGold; }
+    if (S.run && B.snapBag) { restoreBattleBag(S.run); S.run.gold = B.snapGold; }
     if (B.node.stop) B.node.stop.passed = false;
     B.over = true;
   }

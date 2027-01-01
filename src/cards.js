@@ -146,7 +146,7 @@ function skillSource(skill) {
       h('h2', {}, skill.name), h('p', {}, skill.sourceNote), h('h3', {}, 'Viri'),
       h('ul', {}, skill.sources.map(s => h('li', {}, extLink(s.url, s.title)))),
       h('button', { class: 'dk-btn', autofocus: true, onclick: () => dialog.close() }, 'Zapri'));
-    document.body.append(dialog);
+    (e.currentTarget.closest('.pack-cards') || document.body).append(dialog);
     dialog.showModal();
   };
   return h('button', { class: 'dk-source', 'aria-haspopup': 'dialog', 'aria-label': 'Viri · ' + skill.sourceLine,
@@ -174,13 +174,20 @@ const partyRelics = id => S.run && HEROES.some(x => x.id === id) ? S.run.relics.
 function heroDeck(id, st, { all = false, buy = null, info = null, at = 'hero', onAt = null, noteAt = 0, onNote = null } = {}) {
   const ch = CHARS.find(c => c.id === id), own = !!(S.run && st && st.sk && HEROES.some(x => x.id === id));
   // the cards that exist: { key, name, label, pic, faces }
-  const cards = [{ key: 'hero', name: ch.name, label: `${ch.name}, karta junaka`, pic: heroCover(id), faces: () => heroFaces(id, st, { buy, own, noteAt, onNote, has: t => cards.some(c => c.key === 's' + t), to: t => to(cards.findIndex(c => c.key === 's' + t)) }) },
+  const cards = [{ key: 'hero', name: ch.name, label: `${ch.name}, karta junaka`, pic: heroCover(id), faces: links => heroFaces(id, st, { buy, own, noteAt, onNote, ...links }) },
     ...[1, 2, 3].filter(t => signOpen(id, t, st, all)).map(t => ({ key: 's' + t, cls: ' sign', name: ch.moves[t - 1], label: `${ch.moves[t - 1]}, karta veščine`, pic: signArt(id, t), faces: () => signFaces(id, t) })),
     ...partyRelics(id).map(r => ({ key: r, cls: ' item', name: ITEMS[r].name, label: `${ITEMS[r].name}, predmet družine`, pic: COLL.art[r], faces: () => itemFaces(r) }))];
+  return cardDeck({ cards, name: ch.name, x: heroDk(id).x }, at, onAt, { info, st, own });
+}
+
+// Train, hero encounters and the card pocket share a carousel, including all input methods.
+function cardDeck({ cards, name, x }, at, onAt, { info = null, st = null, own = false } = {}) {
+  const skillIndex = t => cards.findIndex(c => c.key === 's' + t);
+  const links = { has: t => skillIndex(t) >= 0, to: t => to(skillIndex(t)) };
   const n = cards.length, turned = cards.map(() => false);
   let cur = Math.max(0, cards.findIndex(c => c.key === at)), from = null, moved = 0;
-  const slots = cards.map(c => { const F = c.faces(); return h('div', { class: 'dk-slot', 'data-card': c.key }, h('div', { class: 'dk-in' }, h('div', { class: 'dk-face' }, F[0]), h('div', { class: 'dk-face dk-back' }, F[1]))); });
-  const tabs = cards.map((c, i) => h('button', { class: 'dk-tab' + (c.cls || ' hero'), role: 'tab', style: i ? null : { '--x': heroDk(id).x + '%' }, title: c.name, 'aria-label': c.label, onclick: () => to(i) }, c.pic ? h('img', { src: c.pic.src, alt: '', draggable: 'false' }) : null));
+  const slots = cards.map(c => { const F = c.faces(links); return h('div', { class: 'dk-slot', 'data-card': c.key }, h('div', { class: 'dk-in' }, h('div', { class: 'dk-face' }, F[0]), h('div', { class: 'dk-face dk-back' }, F[1]))); });
+  const tabs = cards.map((c, i) => h('button', { class: 'dk-tab ' + (c.cls || 'hero').trim(), role: 'tab', style: c.key === 'hero' ? { '--x': x + '%' } : null, title: c.name, 'aria-label': c.label || c.name, onclick: () => to(i) }, c.pic ? h('img', { src: c.pic.src, alt: '', draggable: 'false' }) : null));
   const deck = h('div', { class: 'dk-deck' }, slots);
   const pts = own ? heroPts(st) : 0;
   const purse = own ? h('div', { class: 'dk-pts' + (pts ? ' on' : ''), role: 'img', 'aria-label': `Točke veščin: ${pts}`, title: 'Točke veščin' }, h('b', {}, pts), gem('next')) : null;
@@ -199,13 +206,19 @@ function heroDeck(id, st, { all = false, buy = null, info = null, at = 'hero', o
     foilStart();
     prev.disabled = cur === 0; next.disabled = cur === n - 1; flip.setAttribute('aria-pressed', String(turned[cur]));
   };
-  const to = c => { c = clamp(c, 0, n - 1); if (c !== cur) { cur = c; sfx('sel', { rate: .9 + Math.min(c, 4) * .08, vol: .5 }); if (onAt) onAt(cards[c].key); const b = tabs[c], row = b.parentNode; if (row) row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); } dark(); place(); };
+  const to = c => { c = clamp(c, 0, n - 1); if (c !== cur) { cur = c; sfx('sel', { rate: .9 + Math.min(c, 4) * .08, vol: .5 }); if (onAt) onAt(cards[c].key); const b = tabs[c], row = b.parentNode; if (row) row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: bgMotion() ? 'smooth' : 'instant' }); } dark(); place(); };
   const turn = () => { turned[cur] = !turned[cur]; sfx('sel', { rate: turned[cur] ? 1.2 : .8 }); dark(); place(); };
   // a mouse over the card tilts it and moves the light on it (Codex); a finger does not
   const dark = () => { deck.classList.remove('lit'); ['--tx', '--ty'].forEach(v => deck.style.removeProperty(v)); };
   const light = e => { if (e.pointerType !== 'mouse' || from || !bgMotion()) return; const r = slots[cur].getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
     if (x < 0 || x > 1 || y < 0 || y > 1) return dark();
     Object.entries({ '--tx': (.5 - y) * 9 + 'deg', '--ty': (x - .5) * 12 + 'deg', '--lx': x * 100 + '%', '--ly': y * 100 + '%', '--sweep': (x * .59 + y * .41) * 100 + '%' }).forEach(([k, v]) => deck.style.setProperty(k, v)); deck.classList.add('lit'); };
+  // A horizontal fling must not consume the next thumbnail tap.
+  deck.addEventListener('touchmove', e => {
+    if (!from || !e.cancelable) return;
+    const finger = e.touches[0];
+    if (Math.abs(finger.clientX - from[0]) > Math.abs(finger.clientY - from[1])) e.preventDefault();
+  }, { passive: false });
   deck.addEventListener('pointerdown', e => { if (e.button) return; from = [e.clientX, e.clientY]; moved = 0; });
   deck.addEventListener('pointermove', e => { light(e); if (!from) return; moved = e.clientX - from[0]; if (Math.abs(moved) > 8) {
     // captured only once it is a swipe, so a tap still reaches a button on the card
@@ -219,9 +232,15 @@ function heroDeck(id, st, { all = false, buy = null, info = null, at = 'hero', o
   deck.addEventListener('pointerup', e => end(e, true)); deck.addEventListener('pointercancel', e => end(e, false)); deck.addEventListener('pointerleave', e => { dark(); end(e, true); });
   // the first placing, once the deck has its size, is not a movement
   place(); deck.classList.add('still');
-  new ResizeObserver(() => { place(); requestAnimationFrame(() => deck.classList.remove('still')); }).observe(deck);
-  const row = h('div', { class: 'dk-tabs', role: 'tablist', 'aria-label': `Karte: ${ch.name}` }, n > 1 ? [tabs[0], h('i', { class: 'dk-sep', role: 'presentation' }), tabs.slice(1)] : null);
-  return { el: h('div', { class: 'hm-card' }, h('div', { class: 'dk-head' }, row, purse), deck, h('div', { class: 'hm-actions' }, n > 1 ? [prev, flip, next] : flip, info)),
+  const observer = new ResizeObserver(() => {
+    place();
+    const tab = tabs[cur];
+    if (tab.parentElement) tab.parentElement.scrollLeft = tab.offsetLeft - (tab.parentElement.clientWidth - tab.offsetWidth) / 2;
+    requestAnimationFrame(() => deck.classList.remove('still'));
+  });
+  observer.observe(deck);
+  const row = h('div', { class: 'dk-tabs', role: 'tablist', 'aria-label': `Karte: ${name}` }, n <= 1 ? null : cards[0].key === 'hero' ? [tabs[0], h('i', { class: 'dk-sep', role: 'presentation' }), tabs.slice(1)] : tabs);
+  return { destroy: () => observer.disconnect(), el: h('div', { class: 'hm-card' }, h('div', { class: 'dk-head' }, row, purse), deck, h('div', { class: 'hm-actions' }, n > 1 ? [prev, flip, next] : flip, info)),
     key: e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) to(cur + d); else if (e.key === ' ' && !(e.target && e.target.closest && e.target.closest('.dk-buy, .dk-row'))) turn(); else return false; e.preventDefault(); return true; } };
 }
 

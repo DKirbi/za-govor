@@ -6,7 +6,7 @@ const { check, run } = runner('Design tokens');
 const src = f => fs.readFileSync(path.resolve(__dirname, '../src', f), 'utf8');
 const bare = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, '');
 const COLOUR = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|\b(?:rgb|hsl)a?\(/g;
-const CSS = ['game.css', 'title.css', 'cards.css', 'loader.css'];
+const CSS = ['game.css', 'title.css', 'cards.css', 'loader.css', 'inventory.css'];
 // what these draw is artwork (sprites, icons, battle animations, the title's painting), not interface
 const ART = ['art-extra.js', 'art-folk.js', 'art-title.js', 'effects.js', 'folk.js', 'stage.js', 'stage-props.js', 'title.js'];
 const JS = fs.readdirSync(path.resolve(__dirname, '../src')).filter(f => f.endsWith('.js') && !ART.includes(f));
@@ -26,8 +26,9 @@ run(async () => {
   const inJs = JS.flatMap(f => [...ui(f).matchAll(/#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6})(?![\w-])|\brgba?\(\s*\d/g)].map(m => f + ' ' + m[0]));
   check(!inJs.length, 'the interface scripts hold no fixed colour', inJs.slice(0, 6).join(', '));
 
-  const all = CSS.map(src).join('\n') + JS.map(src).join('\n') + ART.filter(f => !f.startsWith('art-')).map(src).join('\n') + tokens;
-  const local = new Set([...names(CSS.map(src).join('\n')), ...[...all.matchAll(/['"](--[\w-]+)['"]/g)].map(m => m[1]), ...[...all.matchAll(/@property (--[\w-]+)/g)].map(m => m[1]), ...[...all.matchAll(/style="(--[\w-]+)/g)].map(m => m[1])]);
+  const pack = src('inventory-tokens.css');
+  const all = pack + CSS.map(src).join('\n') + JS.map(src).join('\n') + ART.filter(f => !f.startsWith('art-')).map(src).join('\n') + tokens;
+  const local = new Set([...names(pack), ...names(CSS.map(src).join('\n')), ...[...all.matchAll(/['"](--[\w-]+)['"]/g)].map(m => m[1]), ...[...all.matchAll(/@property (--[\w-]+)/g)].map(m => m[1]), ...[...all.matchAll(/style="(--[\w-]+)/g)].map(m => m[1])]);
   const used = new Set([...bare(all).matchAll(/var\((--[\w-]+)/g)].map(m => m[1]));
   const known = new Set(root), bareUsed = new Set([...bare(all).matchAll(/var\((--[\w-]+)\)/g)].map(m => m[1])), missing = [...bareUsed].filter(n => !known.has(n) && !local.has(n));
   check(!missing.length, 'every token that is read exists', missing.join(' '));

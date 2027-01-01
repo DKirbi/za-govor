@@ -146,7 +146,7 @@ run(async () => {
   // a skill's name, or on a price that cannot be paid, opens a note over the painting; the party's relics stand in the row
   const vs = await ev(() => { const Z = window.__ZG, q = s => [...document.querySelectorAll(s)], out = {}, row = () => q('.dk-slot.cur .dk-skill').map(r => { const b = r.querySelector('.dk-buy'); return (b.classList.contains('go') ? '>' : b.classList.contains('on') ? '+' : '-') + b.querySelectorAll('.dk-gem').length; }).join();
     const cur = () => document.querySelector('.dk-slot.cur').dataset.card, purse = () => document.querySelector('.dk-pts b').textContent, note = () => { const n = document.querySelector('.dk-slot.cur .dk-note'); return n.hidden ? '' : n.textContent; };
-    Z.S.revealOff = true; Z.S.testMode = false; Z.newRun('krpan'); const st = Z.S.heroes[0]; st.sk = [2, 1, 0]; st.pts = 1; Z.giveItem('krpanova-sol'); Z.giveItem('perunova-sekira'); Z.giveItem('ziva-voda'); Z.go('train', { back: () => {} });
+    Z.S.revealOff = true; Z.S.testMode = false; Z.newRun('krpan'); Z.S.run.pack = 2; const st = Z.S.heroes[0]; st.sk = [2, 1, 0]; st.pts = 1; Z.giveItem('krpanova-sol'); Z.giveItem('perunova-sekira'); Z.giveItem('ziva-voda'); Z.go('train', { back: () => {} });
     out.row = row(); out.purse = purse(); out.cards = q('.dk-tabs > *').map(e => e.classList.contains('dk-sep') ? '|' : e.classList.contains('item') ? 'i' : 'k').join('');
     q('.dk-slot.cur .dk-buy')[0].click(); out.why = cur() + ' ' + note(); out.spent0 = st.pts; q('.dk-slot.cur .dk-row')[0].click(); out.shut = note();
     q('.dk-slot.cur .dk-row')[1].click(); out.name = note(); q('.dk-slot.cur .dk-buy')[1].click(); out.after = st.sk.join() + ' ' + purse() + ' ' + cur() + ' ' + row(); out.now = note();
@@ -314,7 +314,7 @@ run(async () => {
     const bad = []; for (const c of Z.CHARS) { if (await load(C.characterCards[c.id], 768, 512) || await load(C.covers[c.id], 768, 512)) bad.push(c.id); for (const n of [1, 2, 3]) if (await load(C.signCards[c.id + ':' + n], 640, 960)) bad.push(c.id + ':' + n); }
     for (const [id, P] of Object.entries(C.collection.art)) if (await load(P, 600, 400)) bad.push(id);
     return { bad, heroes: Z.CHARS.length, distinct: new Set([...Object.values(C.characterCards), ...Object.values(C.covers), ...Object.values(C.signCards), ...Object.values(C.collection.art)].map(P => P.src)).size, perun: C.characterCards.perun.alt }; });
-  check(!all.bad.length && all.heroes === 15 && all.distinct === 113 && /eagle/.test(all.perun), 'fifteen covers and fifteen story paintings, 45 signature cards, 13 opponents and 25 items: 113 different paintings', JSON.stringify(all));
+  check(!all.bad.length && all.heroes === 15 && all.distinct === 114 && /eagle/.test(all.perun), 'fifteen covers and fifteen story paintings, 45 signature cards, 13 opponents and 26 items: 114 different paintings', JSON.stringify(all));
   const foil = await ev(async () => { const Z = window.__ZG, wait = ms => new Promise(r => setTimeout(r, ms)), bad = [];
     for (const c of Z.CHARS) for (const n of [1, 2, 3]) { Z.openSignCard(c.id, n); const v = document.querySelector('.cv2'), f = v.querySelector('.foil svg'), b = f && f.querySelector('.fa').getBBox();
       if (!f || !(b.width > 0) || b.x < -4 || b.x + b.width > 324 || b.y + b.height > 484) bad.push(c.id + n); v.querySelector('.cv-close').click(); }

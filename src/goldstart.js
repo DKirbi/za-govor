@@ -44,7 +44,7 @@ function framesStart() {
   const R = S.run; let from = ''; B.frames = []; B.frameIdle = 0;
   if (R) {
     let used = 0;
-    while (R.bag['praprotno-seme'] > 0 && framesDue() < FRAMES_MAX) { R.bag['praprotno-seme']--; (R.seme || (R.seme = [])).push(SEME_BATTLES); used++; }
+    while (R.bag['praprotno-seme'] > 0 && framesDue() < FRAMES_MAX) { removePotion('praprotno-seme'); (R.seme || (R.seme = [])).push(SEME_BATTLES); used++; }
     if (used) { sfx('heal', { vol: .7 }); from = 'Praprotno seme, tri bitke. '; }
   }
   const n = showFrames(framesDue());

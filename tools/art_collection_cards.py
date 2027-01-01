@@ -5,7 +5,7 @@ Reads the art manifests (never the game's text), writes one WebP per painting an
   art/manifests/signature-cards.json       -> art/exports/characters/signature-cards.json   ("krpan:2", 45 portraits, 2:3)
   the same manifest, key 0 (the covers)    -> art/exports/characters/hero-covers.json       ("krpan", 15 heroes, 3:2)
   art/source/ui/krpan-night.png            -> art/exports/ui/night.webp                     (the night behind the cards)
-  art/manifests/opponents-and-items.json   -> art/exports/collection-cards.json             ("skrat", 13 opponents and 25 items, 3:2)
+  art/manifests/opponents-and-items.json   -> art/exports/collection-cards.json             ("skrat", 13 opponents and 26 items, 3:2)
 The masters are only read. The JPEGs beside them belong to Codex's preview and are not used by the game.
 
   python3 tools/art_collection_cards.py
