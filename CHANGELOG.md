@@ -38,7 +38,7 @@ After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git
 
 ## 0.56.0 — 31 Dec 2026 · zaprta alfa · Kako se igra is shown, and a golden frame starts the word
 
-Branch `feat/animated-tutorial` (0.55.0 is #104 or #111). Game Director, 30–31 Dec 2026.
+Branch `feat/animated-tutorial` (0.55.0 is #104 or #111). Game Director, 30 Dec 2026 – 2 Jan 2027.
 
 **The golden start (*Beseda na jeziku*), in place of *Namig***
 - **A gold frame** stands round the first letters of a strong word (5–7 letters). In a row it is one long frame, on a slant the
@@ -56,8 +56,10 @@ Branch `feat/animated-tutorial` (0.55.0 is #104 or #111). Game Director, 30–31
 - **The letter mesh plays three examples by itself, one after another:** a word pressed letter by letter with the golden frame,
   words dragged without it, and the zagovor: the full button, the letter circle, and the crossword filling, one word dragged and
   one pressed. A computer shows a cursor and adds the keyboard. The coloured letters light up with their heroes.
-- **Every other puzzle** has its own short slides too. One short line stands under each and nothing scrolls. Tabs, ← →, a swipe
-  and a pause button are there for whoever wants them; *Začni* works at any moment.
+- **Every other puzzle** has its own short slides too. One short line stands under each and nothing scrolls. *Začni* works at any moment.
+- **A film to watch (2 Jan 2027, in place of the named tabs):** it starts by itself and goes round and round. Under it stand only dots
+  and two arrows. An arrow, a dot, ← → or a swipe scrolls the animation itself, and the film goes on from there; before, a chosen
+  slide repeated for good. A small pause sign stays in the corner, because moving pictures need one (WCAG 2.2.2).
 - ***Kako igrati* opens with the animations** and plays them at once. The full rules are behind *Podrobna pravila*.
 - With reduced motion each slide is a still picture with the letters numbered.
 

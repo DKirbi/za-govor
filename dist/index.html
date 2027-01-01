@@ -2838,18 +2838,24 @@ body.mobile .winfo:has(> .props:not([style*="none"])) { height: 36px; }   /* pro
 .tut-rules .tut-time { margin-top: 12px; }
 
 .show { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
-.show-tabs { display: flex; gap: var(--space-6); overflow-x: auto; scrollbar-width: none; flex: none; }
-.show-tabs::-webkit-scrollbar { display: none; } .show-tabs:empty { display: none; }
-.show-tab { flex: none; min-height: calc(36px * var(--control)); padding: 0 calc(13px * var(--density)); border: var(--line-thin) solid var(--line); border-radius: var(--radius-pill); background: transparent; color: var(--dim);
-  font: inherit; font-size: calc(13.5px * var(--text)); font-weight: var(--weight-700); cursor: pointer; }
-.show-tab[aria-current="true"] { border-color: var(--gold); color: var(--gold-ink); background: color-mix(in srgb, var(--gold) 12%, transparent); }
-body.mobile .show-tab { min-height: 44px; padding: 0 calc(11px * var(--density)); }
-.show-box { position: relative; flex: 1 1 auto; min-height: 0; height: 300px; }
+.show-box { position: relative; flex: 1 1 auto; min-height: 0; height: 300px; overflow: hidden; border-radius: var(--radius); border: var(--line-thin) solid var(--line); background: var(--bg2); }   /* the frame stands still, the scenes scroll through it */
 .overlay.tut.indeck .show-box { height: auto; }
-.show-stage { position: absolute; inset: 0; overflow: hidden; container-type: size; border-radius: var(--radius); border: var(--line-thin) solid var(--line); background: var(--bg2); user-select: none; -webkit-user-select: none; pointer-events: none; }
+.show-stage { position: absolute; inset: 0; overflow: hidden; container-type: size; user-select: none; -webkit-user-select: none; pointer-events: none; }
+.show-stage.in { animation: showSlide .45s cubic-bezier(.35, 0, .2, 1); } .show-stage.out { animation: showSlideOut .45s cubic-bezier(.35, 0, .2, 1) both; }
+.show-stage.in > .sc { animation: none; }
+.show.swipe { touch-action: pan-y; }
+/* under the film: an arrow, the dots, an arrow */
+.show-nav { display: flex; align-items: center; justify-content: center; gap: var(--space-10); flex: none; }
+.show-arrow { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--dim); cursor: pointer; }
+.show-arrow svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.show-dots { display: flex; }
+.show-dot { width: 26px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }   /* the dot is small, what takes the finger is not */
+.show-dot::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--dim); opacity: .7; transition: background .2s, transform .2s; }
+.show-dot[aria-current="true"]::before { background: var(--gold); opacity: 1; transform: scale(1.25); }
+@media (hover: hover) { .show-arrow:hover { color: var(--ink); } .show-dot:not([aria-current="true"]):hover::before { opacity: 1; } }
 .show-pause { position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; border: 0; background: none; color: var(--dim); font-size: calc(11px * var(--text)); cursor: pointer; opacity: .7; }
 .show-pause:hover, .show-pause:focus-visible { opacity: 1; }
-.show-tab:focus-visible, .show-pause:focus-visible, .tut-rules summary:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: var(--radius-md); }
+.show-arrow:focus-visible, .show-dot:focus-visible, .show-pause:focus-visible, .tut-rules summary:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: var(--radius-md); }
 .show-line { margin: 0; flex: none; min-height: calc(2.7em); text-align: center; font-size: calc(15.5px * var(--text)); line-height: 1.35; font-weight: var(--weight-600); }
 .show .show-line { display: block; max-width: none; text-wrap: balance; } .car-slide .show { margin-top: 10px; } .show-line kbd, body.mobile .show kbd { display: inline-block; }
 
@@ -2932,7 +2938,7 @@ body.mobile .show-tab { min-height: 44px; padding: 0 calc(11px * var(--density))
 .show-stage.still * { animation: none !important; transition: none !important; }
 .show-stage.still :is(.tile, .wl)[data-n]:not([data-n=""])::before { content: attr(data-n); position: absolute; right: -5px; top: -5px; z-index: 3; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--on-gold); font-size: calc(11px * var(--text)); line-height: 1; }
 .show.paused .show-stage * { animation-play-state: paused !important; }
-@keyframes showIn { from { opacity: 0; } } @keyframes showPop { from { opacity: 0; transform: scale(.4); } } @keyframes showCall { to { box-shadow: 0 0 0 4px var(--c); } }
+@keyframes showIn { from { opacity: 0; } } @keyframes showSlide { from { transform: translateX(calc(100% * var(--way, 1))); } } @keyframes showSlideOut { to { transform: translateX(calc(-100% * var(--way, 1))); } } @keyframes showPop { from { opacity: 0; transform: scale(.4); } } @keyframes showCall { to { box-shadow: 0 0 0 4px var(--c); } }
 @keyframes showBurst { 0% { opacity: 0; transform: scale(.2); } 35% { opacity: .95; transform: scale(var(--hit, 1)); } 100% { opacity: 0; transform: scale(calc(var(--hit, 1) * 1.2)); } }
 @keyframes showLoot { from { opacity: 0; transform: translate(-50%, 0); } to { opacity: 1; transform: translate(calc(-50% + var(--dx)), -46px); } }
 @keyframes showSpike { from { transform: translateY(24px); opacity: 0; } 40% { opacity: 1; } to { transform: translateY(-14px); opacity: 1; } } @keyframes showFall { from { transform: translateY(-14px); } to { transform: translateY(26px); } } @keyframes showLand { to { transform: translateY(60px); opacity: 0; } }
@@ -8065,8 +8071,10 @@ function goldFrame(path, cols, rows, next, G = 14) {
 // show an animation of how the puzzles are actually being solved." Every way to play a puzzle is a scene of its own in a
 // small carousel: a finger drags or presses on a phone; on a computer it is a cursor, and one more scene shows the
 // keyboard. One short line stands under each scene. src/playtest.js (showTut) and src/menu.js (Kako igrati) use it.
+// 2 Jan 2027: the page is a film to watch. It starts by itself and goes on from scene to scene, round and round; under it
+// stand only dots and two arrows, and a scene scrolls in from the side as the one before it scrolls out.
 //
-// A scene is { tab, line, run }. run(P) builds its picture from the real game pieces, puts it on the stage (P.mount) and
+// A scene is { tab, line, run }; tab is its name for a screen reader (the dot's label). run(P) builds its picture from the real game pieces, puts it on the stage (P.mount) and
 // plays it once; the player runs it again from an empty stage, so a scene never has to tidy up after itself.
 // With "reduce motion" nothing moves: the scene jumps to its telling moment (P.peak), the letters numbered in order.
 const SHOW_STOP = { stop: true };
@@ -8078,19 +8086,21 @@ const POINTERS = {
   mouse: ['-2 -2 26 34', 'M0 0v24l6.2-5.6 4.2 9.6 4.6-2-4.2-9.4h8.4Z'],
 };
 
-// scenes: the scenes in order. film: move on to the next scene by itself until the player takes over; then, or without it,
-// the scene in view repeats.
-function showPlayer(scenes, { film = false, swipe = false } = {}) {
-  const still = lessMotion(), touch = S.mobile;
-  let idx = 0, auto = film && !still && scenes.length > 1, paused = false, on = false, turn = 0, tabs = [], stage, line, pauseB;
+// scenes: the scenes in order. The film goes on to the next one by itself, and after the last one to the first; an arrow or
+// a dot moves it to another scene, and it goes on from there. One scene alone repeats.
+const SHOW_SLIDE = 450;   // ms, as in src/game.css (.show-stage.in, .out)
+function showPlayer(scenes, { swipe = false } = {}) {
+  const still = lessMotion(), touch = S.mobile, many = scenes.length > 1;
+  let idx = 0, paused = false, on = false, turn = 0, dots = [], box, stage, line, pauseB;
+  const newStage = () => h('div', { class: 'show-stage' + (still ? ' still' : ''), 'aria-hidden': 'true' });
 
   function stageHand(id) {
-    const alive = () => on && id === turn && stage.isConnected;
+    const here = stage, alive = () => on && id === turn && here.isConnected;
     const [box, d] = POINTERS[touch ? 'finger' : 'mouse'], svg = svgEl('svg', { viewBox: box, 'aria-hidden': 'true' });
     svg.append(svgEl('path', { d }));
     const ptr = h('div', { class: 'ptr ' + (touch ? 'finger' : 'mouse'), hidden: true }, h('i', { class: 'ring' }), svg);
-    const P = { touch, still, stage, ptr,
-      mount: (...kids) => { stage.replaceChildren(h('div', { class: 'sc' }, kids), ptr); },
+    const P = { touch, still, stage: here, ptr,
+      mount: (...kids) => { here.replaceChildren(h('div', { class: 'sc' }, kids), ptr); },
       // a pause that stands still while the player has paused the film, and ends the scene when it leaves the stage
       wait: ms => still ? (alive() ? Promise.resolve() : Promise.reject(SHOW_STOP)) : new Promise((res, rej) => {
         let left = ms, last = performance.now();
@@ -8103,7 +8113,7 @@ function showPlayer(scenes, { film = false, swipe = false } = {}) {
       }),
       // the pointer glides to the middle of an element
       async to(el, ms = 420) {
-        const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect(), k = (stage.offsetWidth && s.width / stage.offsetWidth) || 1;
+        const s = here.getBoundingClientRect(), r = el.getBoundingClientRect(), k = (here.offsetWidth && s.width / here.offsetWidth) || 1;
         const x = (r.left - s.left + r.width / 2) / k, y = (r.top - s.top + r.height / 2) / k;
         if (ptr.hidden) { ptr.hidden = false; ptr.style.transition = 'none'; ptr.style.transform = `translate(${x + 60}px, ${y + 70}px)`; void ptr.offsetWidth; }
         ptr.style.transition = still ? 'none' : `transform ${ms}ms cubic-bezier(.4, .1, .3, 1)`;
@@ -8121,34 +8131,41 @@ function showPlayer(scenes, { film = false, swipe = false } = {}) {
     const id = ++turn;
     try {
       for (;;) {
-        stage.classList.toggle('still', still);
         await scenes[idx].run(stageHand(id));
         if (still) return;
         await stageHand(id).wait(1000);
-        if (auto) { set((idx + 1) % scenes.length); return; }
+        if (many) { set(idx + 1, 1); return; }
       }
     } catch (e) { if (e !== SHOW_STOP) throw e; }
   }
-  function set(i) {
-    idx = clamp(i, 0, scenes.length - 1);
-    tabs.forEach((t, k) => t.setAttribute('aria-current', k === idx ? 'true' : 'false'));
-    const t = tabs[idx]; if (t && t.parentNode.scrollWidth > t.parentNode.clientWidth) t.parentNode.scrollLeft = t.offsetLeft - 40;
+  // way: 1 the new scene comes from the right, -1 from the left, 0 it is simply there. Past the last scene comes the first.
+  function set(i, way = 0) {
+    idx = (i + scenes.length) % scenes.length;
+    dots.forEach((t, k) => t.setAttribute('aria-current', k === idx ? 'true' : 'false'));
     line.replaceChildren(...[scenes[idx].line].flat(Infinity).filter(x => x != null).map(x => x.nodeType ? x.cloneNode(true) : document.createTextNode(x)));
+    if (way && !still && on) {
+      box.querySelectorAll('.show-stage.out').forEach(e => e.remove());
+      const old = stage; stage = newStage(); [old, stage].forEach(e => e.style.setProperty('--way', way));
+      old.classList.remove('in'); old.classList.add('out'); stage.classList.add('in'); box.prepend(stage);
+      setTimeout(() => old.remove(), SHOW_SLIDE);
+    }
     if (on) play();
   }
   function setPaused(v) {
     paused = v; el.classList.toggle('paused', v);
     if (pauseB) { pauseB.textContent = v ? '▶' : '❚❚'; pauseB.setAttribute('aria-label', v ? 'Predvajaj prikaz' : 'Ustavi prikaz'); }
   }
-  // the player chose a scene: it stays and repeats
-  const take = i => { auto = false; setPaused(false); if (i !== idx || still) sfx('sel', { rate: 1.1, vol: .5 }); set(i); };
-  const el = h('div', { class: 'show', role: 'group', 'aria-roledescription': 'vrtiljak', 'aria-label': 'Prikaz igranja' },
-    h('div', { class: 'show-tabs', role: 'group', 'aria-label': 'Načini' }, scenes.length > 1 ? scenes.map((s, k) =>
-      h('button', { class: 'show-tab', type: 'button', ref: b => tabs.push(b), onclick: () => take(k) }, s.tab)) : null),
-    h('div', { class: 'show-box' },
-      h('div', { class: 'show-stage', 'aria-hidden': 'true', ref: e => stage = e }),
+  const take = (i, way = Math.sign(i - idx)) => { setPaused(false); if (i !== idx || still) sfx('sel', { rate: 1.1, vol: .5 }); set(i, way); };
+  const step = d => { if (many) take(idx + d, d); };
+  const arrow = (d, name) => h('button', { class: 'show-arrow', type: 'button', 'aria-label': name, onclick: () => step(d) }, (() => { const s = svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }); s.append(svgEl('path', { d: d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7' })); return s; })());
+  const el = h('div', { class: 'show' + (swipe ? ' swipe' : ''), role: 'group', 'aria-roledescription': 'vrtiljak', 'aria-label': 'Prikaz igranja' },
+    h('div', { class: 'show-box', ref: e => box = e }, stage = newStage(),
       still ? null : h('button', { class: 'show-pause', type: 'button', ref: b => pauseB = b, onclick: () => setPaused(!paused) })),
     h('p', { class: 'show-line', 'aria-hidden': 'true', ref: e => line = e }),
+    many ? h('div', { class: 'show-nav' }, arrow(-1, 'Prejšnji prikaz'),
+      h('div', { class: 'show-dots', role: 'group', 'aria-label': 'Prikazi' }, scenes.map((s, k) =>
+        h('button', { class: 'show-dot', type: 'button', 'aria-label': `${s.tab}, ${k + 1} od ${scenes.length}`, ref: b => dots.push(b), onclick: () => take(k) }))),
+      arrow(1, 'Naslednji prikaz')) : null,
     // what the scenes show, in words, for whoever cannot see them
     h('ol', { class: 'sr-only show-said' }, scenes.map(s => h('li', {}, [s.line].flat(Infinity).map(x => x && x.nodeType ? x.cloneNode(true) : x)))));
   setPaused(false); set(0);
@@ -8158,7 +8175,6 @@ function showPlayer(scenes, { film = false, swipe = false } = {}) {
     el.addEventListener('pointerdown', e => { x0 = e.clientX; });
     el.addEventListener('pointerup', e => { const d = x0 == null ? 0 : e.clientX - x0; x0 = null; if (Math.abs(d) > 45) step(d < 0 ? 1 : -1); });
   }
-  const step = d => { const i = idx + d; if (i >= 0 && i < scenes.length) take(i); };
   return { el, step, take, start() { if (!on) { on = true; requestAnimationFrame(() => { if (on) play(); }); } }, stop() { on = false; turn++; }, get idx() { return idx; }, get on() { return on; } };
 }
 
@@ -8685,7 +8701,7 @@ function showTut(kind, force) {
   if (deck && S.mobile) { const r = deck.getBoundingClientRect(), room = window.innerHeight - r.top - window.scrollY; if (room < 440 || r.height > room + 4) deck = null; }
   let first;
   const C = B && B.cw, timed = !!(C && C.timerMax !== Infinity), boss = kind === 'naboj' && B ? B.enemies.find(x => x.bars > 1) : null;
-  const show = showPlayer(showScenes(kind, { timed, e: boss }), { film: true, swipe: true });
+  const show = showPlayer(showScenes(kind, { timed, e: boss }), { swipe: true });
   const el = h('div', { class: 'overlay tut' + (deck ? ' indeck' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Kako se igra: ' + T.title }, h('div', { class: 'dialog tutdlg' },
     h('div', { class: 'tut-scroll' },
       h('div', { class: 'tut-head' }, h('h2', {}, T.title), h('span', { class: 'stop' }, 'čas stoji')),
@@ -9664,7 +9680,7 @@ function howtoSlides() {
 // A carousel of slides: tabs to jump, ← → buttons (and keys), swipe on touch screens.
 function carousel(slides, label) {
   const n = slides.length, reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const shows = slides.map(s => showPlayer(showScenes(s.id === 'cross' ? 'finisher' : s.id), { film: true }));   // src/tutor.js: only the slide in view plays
+  const shows = slides.map(s => showPlayer(showScenes(s.id === 'cross' ? 'finisher' : s.id)));   // src/tutor.js: only the slide in view plays
   let idx = clamp(S.howtoSlide || 0, 0, n - 1), track, count, live, prevB, nextB, tabs = [], els = [], settle = 0;
   const set = (i, scroll) => {
     idx = clamp(i, 0, n - 1); S.howtoSlide = idx;
