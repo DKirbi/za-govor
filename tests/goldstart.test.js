@@ -37,6 +37,7 @@ run(async () => {
   const end = await page.evaluate(() => { const Z = window.__ZG, B = Z.B, o = {}; B.enemies.forEach(e => { e.hp = e.maxHp = 9999; e.charge = -999; });
     const F = Z.framesAlive()[0]; Z.resolveWord(F.w, F.p.slice()); o.played = Z.framesAlive().length; o.help = B.wordTimes[0].help;
     Z.framesTick(11.9); o.before = Z.framesAlive().length; Z.framesTick(0.2); o.back = Z.framesAlive().length; o.other = Z.framesAlive()[0].w !== F.w; Z.shuffleGrid(true); o.shuffled = Z.framesAlive().length; return o; });
+  await sleep(1600);   // the word's blows land before the next battle takes its party
   check(end.played === 0 && end.help.startsWith('n') && end.shuffled === 0, 'the frame ends with its word and with a shuffle; the word is marked n in the statistics', JSON.stringify(end));
   check(end.before === 0 && end.back === 1 && end.other, 'Malček: it comes back after 12 s without a word, on another word', JSON.stringify(end));
   await battle('ucenjak', ['zlata-nit']);
