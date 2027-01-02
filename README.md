@@ -230,8 +230,9 @@ rock slide or a wall of spikes; Ptuj's is always a chest. Wells stay with 75 / 5
   neighbouring letters in any of 8 directions into a word and send it (at least 3 letters
   on Malček, 4 on Učenjak and Knjižni molj).
 - Used letters disappear and new ones fall in. *Premešaj* reshuffles the grid.
-- **A golden frame** can mark where a strong word begins: always on Malček, on the other two only from *Praprotno seme*
-  (three battles) or *Zlata nit* (Učenjak, two frames in every battle).
+- **A golden frame** can mark where a strong word begins: by itself only on Malček in the
+  first region. After that, and on the other two, only from *Praprotno seme* (three battles) or *Zlata nit* (two frames in
+  every battle; not on Knjižni molj). Only the pedlar sells them.
 - Most tiles belong to a hero (coloured, with the hero's initial). **The hero whose tiles
   you use attacks**: one tile = small move, two = medium, three or more = big move with a
   painted card. Several heroes can attack with one word.
@@ -414,7 +415,7 @@ until 0.11.0; its three settings now come with the three levels. Since 0.14.0 ea
 | The dragon | Can always be fought once more | — | Enemies grow a little stronger and quicker towards the end |
 | Shortest word in the mesh | 3 letters | 3 letters | 3 letters |
 | Starter words in the mesh | Four (5, 4, 4, 3 letters), first half of the road | Three (4, 3, 3), first quarter | Two of 3 letters, first region only |
-| Mesh tips | A golden frame round the start of a strong word (three letters) in every battle, word proposals, word count, coaching tips | Word count, coaching tips; the golden frame (two letters) only from *Praprotno seme* or *Zlata nit* | None of its own; the golden frame only from *Praprotno seme*, which is rare |
+| Mesh tips | A golden frame round the start of a strong word (three letters) in the first region, later only from *Praprotno seme* or *Zlata nit*; word proposals, word count, coaching tips | Word count, coaching tips; the golden frame (two letters) only from *Praprotno seme* or *Zlata nit* | None of its own; the golden frame only from *Praprotno seme*, which is rare |
 | Chest clue | Always | On about every other chest | Never |
 | Chests / wells (chance per place) | 60 % / 75 % | 45 % / 55 % | 30 % / 40 % |
 | Journey saved | Every quarter of the road | Every third | Once, at the half |

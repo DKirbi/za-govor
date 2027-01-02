@@ -44,11 +44,14 @@ Branch `feat/animated-tutorial` (0.55.0 is #104 or #111). Game Director, 30 Dec 
 - **A gold frame** stands round the first letters of a strong word (5–7 letters). In a row it is one long frame, on a slant the
   corners stay open, and its end is always open towards the next letter. A gold dot marks the first letter. It prefers starts
   whose letters belong to several heroes.
-- **Malček:** three letters, in every battle, and again after 12 s without a word.
-- **Učenjak and Knjižni molj:** two letters, only from items, at the start of a battle.
-  - ***Praprotno seme*** is now used up: it starts by itself and lasts three battles; two at once show two frames. The pedlar and
-    chests have it on Učenjak, and rarely on Knjižni molj. In a saved journey the old *predmet* becomes one seed.
-  - ***Zlata nit*** (new, 120 zlatnikov) shows two frames in every battle. Only the pedlar on Učenjak sells it, and only now and then. Its icon is a small stand-in until it is painted.
+- **Malček:** three letters in every battle of the **first region**, and again after 12 s without a word. It gets the player
+  started; after that the frame comes only from items, as on the other two.
+- **Items, only from the pedlar, never in chests.** They work at the start of a battle: three letters on Malček, two on Učenjak
+  and Knjižni molj.
+  - ***Praprotno seme*** is now used up: it starts by itself and lasts three battles; two at once show two frames. The pedlar
+    has it at half his stops (a quarter on Knjižni molj). In a saved journey the old *predmet* becomes one seed.
+  - ***Zlata nit*** (new, 120 zlatnikov) shows two frames in every battle. The pedlar has it at about a third of his stops, not
+    on Knjižni molj. Its icon is a small stand-in until it is painted.
 - **The *Namig* button is gone**, with its chip and marks. The keys are now `1` *Premešaj* and `2` *Torba*.
 - In the statistics `n` now means that the word began in a golden frame.
 
