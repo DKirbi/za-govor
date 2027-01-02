@@ -352,14 +352,77 @@
     "praprotno-seme": {
       "name": "Praprotno seme",
       "type": "icon",
-      "original": "docs/art-benchmarks/folk-world/originals/praprotno-seme.png",
-      "source": "art/source/objects/folk-art/gameplay/keepsakes.png",
-      "sourceDimensions": [1254,1254],
-      "export": "art/exports/objects/folk-art/gameplay/praprotno-seme.webp",
-      "exportDimensions": [80,80],
+      "source": "art/source/objects/folk-art/gameplay/praprotno-seme-potion.png",
+      "sourceDimensions": [
+        1254,
+        1254
+      ],
+      "export": "art/exports/objects/folk-art/gameplay/praprotno-seme-potion.webp",
+      "exportDimensions": [
+        80,
+        80
+      ],
       "logicalFrame": 16,
       "frames": [
-        {"pose":"Icon","bounds":[870,47,1189,411],"originalBounds":[1,1,13,14],"destination":[5,5,60,65],"packedBounds":[5,5,65,70]}
+        {
+          "pose": "Icon",
+          "bounds": [
+            173,
+            21,
+            1069,
+            1245
+          ],
+          "destination": [
+            14,
+            5,
+            51,
+            70
+          ],
+          "packedBounds": [
+            14,
+            5,
+            65,
+            75
+          ]
+        }
+      ]
+    },
+    "zlata-nit": {
+      "name": "Zlata nit",
+      "type": "icon",
+      "source": "art/source/objects/folk-art/gameplay/zlata-nit.png",
+      "sourceDimensions": [
+        1254,
+        1254
+      ],
+      "export": "art/exports/objects/folk-art/gameplay/zlata-nit.webp",
+      "exportDimensions": [
+        80,
+        80
+      ],
+      "logicalFrame": 16,
+      "frames": [
+        {
+          "pose": "Icon",
+          "bounds": [
+            33,
+            80,
+            1222,
+            1177
+          ],
+          "destination": [
+            5,
+            7,
+            70,
+            65
+          ],
+          "packedBounds": [
+            5,
+            7,
+            75,
+            72
+          ]
+        }
       ]
     },
     "pisanica": {

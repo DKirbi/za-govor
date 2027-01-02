@@ -132,8 +132,8 @@ function heroFx(k) {
   if (up.length) out.push({ tok: 'atk+', v: up.join(' ') });
   const less = (B.ward || 0) + (B.dampen && B.dampen.left > 0 ? B.dampen.by : 0);
   const guarded = !!(B.guard && B.guard.left > 0 && B.guard.k !== k && !S.heroes[B.guard.k].down);
-  const dodge = !!(B.rov && (B.rov.k === k || B.rov.ally === k));
-  if (less || B.shield > 0 || guarded || dodge) out.push({ tok: 'def+', v: less ? `+${less}` : '' });
+  const dodge = B.bell === k || !!(B.rov && (B.rov.k === k || B.rov.ally === k)), plate = B.plate.k === k ? B.plate.left : 0;
+  if (less || B.shield > 0 || guarded || dodge || plate) out.push({ tok: 'def+', v: plate ? `${plate}` : less ? `+${less}` : '' });
   return out;
 }
 const fxBadges = list => list.map(b => h('span', { class: 'fxb ' + (b.tok.endsWith('+') ? 'up' : 'down') }, fxIcon(b.tok), b.v ? h('b', {}, b.v) : null));

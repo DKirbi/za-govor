@@ -205,8 +205,8 @@
     const R = S.run;
     for (const id of o.buy) {
       const s = stop.stock.find(x => x.id === id && !x.sold), it = ITEMS[id];
-      if (!s || R.gold < it.price) continue;
-      R.gold -= it.price; giveItem(id); if (it.kind === 'relic') s.sold = true;
+      if (!s || R.gold < it.price || !giveItem(id)) continue;
+      R.gold -= it.price; s.sold = true;
     }
     stop.done = stop.passed = true;
   }

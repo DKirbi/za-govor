@@ -434,10 +434,10 @@
     {
       "key": "praprotno-seme",
       "use": "Item · Praprotno seme",
-      "file": "art/source/items/praprotno-seme/folk-art/collection.png",
-      "export": "art/exports/items/praprotno-seme/folk-art/collection.jpg",
+      "file": "art/source/items/praprotno-seme/folk-art/fern-potion.png",
+      "export": "art/exports/items/praprotno-seme/folk-art/fern-potion.jpg",
       "template": "item",
-      "scene": "One bright magical golden fern seed above a small open leaf green pouch and a curling fern frond, in an evening forest glade.",
+      "scene": "Emerald glass potion with a golden fern frond and seeds at midsummer dusk.",
       "size": [
         1536,
         1024
@@ -672,6 +672,24 @@
       "export": "art/exports/items/arnikino-mazilo/folk-art/collection.jpg",
       "template": "item",
       "scene": "One small squat apothecary glass vial of thick golden yellow arnica ointment, with a thick brown cork and short narrow neck. Beside it lies one bright yellow arnica flower with a green leaf. The vial is centered on a wood table with a simple summer meadow and mountains behind. No label.",
+      "size": [
+        1536,
+        1024
+      ],
+      "exportSize": [
+        780,
+        520
+      ],
+      "format": "PNG",
+      "exportFormat": "JPEG"
+    },
+    {
+      "key": "zlata-nit",
+      "use": "Item · Zlata nit",
+      "file": "art/source/items/zlata-nit/folk-art/collection.png",
+      "export": "art/exports/items/zlata-nit/folk-art/collection.jpg",
+      "template": "item",
+      "scene": "Golden thread on a carved wooden spool on blue linen with tulips.",
       "size": [
         1536,
         1024

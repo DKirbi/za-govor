@@ -5,7 +5,7 @@ const { check, run } = runner('Zlati okvir: the golden start');
 
 run(async () => {
   const { page, errors, shot } = await openGame({ width: 1280, height: 900 });
-  const battle = (know, items = [], party = ['krpan', 'kresnik', 'matjaz'], ri = 0) => page.evaluate((know, items, party, ri) => { const Z = window.__ZG; Z.S.tutOn = false; Z.S.know = know; Z.S.mode = 'real'; Z.newRun('krpan'); Z.setParty(party); items.forEach(id => Z.giveItem(id)); if (ri) Z.enterRegion(ri); Z.go('travel'); Z.stopBattle(Z.S.run.stops.find(s => s.enemies));
+  const battle = (know, items = [], party = ['krpan', 'kresnik', 'matjaz'], ri = 0) => page.evaluate((know, items, party, ri) => { const Z = window.__ZG; Z.S.tutOn = false; Z.S.know = know; Z.S.mode = 'real'; Z.newRun('krpan'); Z.setParty(party); if (items.length > 2 || items.includes('zlata-nit')) Z.S.run.pack = 1; items.forEach(id => Z.giveItem(id)); if (ri) Z.enterRegion(ri); Z.go('travel'); Z.stopBattle(Z.S.run.stops.find(s => s.enemies));
     const F = Z.framesAlive(); return { n: F.map(f => f.n), w: F.map(f => f.w), drawn: document.querySelectorAll('.meshwrap .gf').length, seme: Z.S.run.seme || [], bag: Z.S.run.bag['praprotno-seme'] || 0 }; }, know, items, party, ri);
 
   let r = await battle('malcek');

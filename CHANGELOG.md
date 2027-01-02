@@ -36,6 +36,30 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.58.0 — 2 Jan 2027 · zaprta alfa · Torba, one button at Krošnjar's, and equipment by hero
+
+Branch `bag-items-change`, on top of #110 (0.57.0 is #113). Rules for developers: `CLAUDE.md`.
+
+**Torba**
+- A painted bag with a grid for potions and one for equipment, in four sizes. Bigger ones are bought for good; gold stays
+  between journeys (all of it after a win, half after a loss). Things are moved by dragging or tapping. The side pocket
+  holds the cards won.
+
+**Equipment by hero** (Game Director, 2 Jan 2027)
+- **Some equipment works only for the hero who wears it: one attack, one health and one hint item each.** Perunova sekira,
+  Dažbogov kolut, Idrijska čipka and Krpanova sol are for attack; Kamen Alatir, Svarogovo kladivo, Kurentov zvonec and
+  Zlatorogova roža for health; Zlata nit is the hint. Belokranjska pisanica, Mokošino vreteno, Stribogova piščal and
+  Velesov rog work for the whole party, as before.
+- **Putting it on works like healing:** pick the item, the heroes with room glow and the first of them is picked; a second
+  tap or *Opremi* puts it on. The item stays in the bag with the hero's mark. *Zamenjaj* and *Snemi* change it.
+- Kurentov zvonec now lets its wearer dodge the first blow of a battle (the first enemy attack used to be late).
+- Older saves are shared out among the heroes.
+
+**Krošnjar**
+- His goods lie beside the bag, both on one phone screen. **One button says *Kupi* or *Prodaj*** by what is picked, with the
+  gold beside it; it matches the gold on the bag, and both turn red when there is too little.
+- Anything can be sold, worn or not, without a question.
+
 ## 0.57.0 — 2 Jan 2027 · zaprta alfa · Malček gets harder after the first region
 
 Branch `feat/malcek-ramp`, on top of #110. Game Director, 2 Jan 2027 (`docs/progression-design.md` §4h).

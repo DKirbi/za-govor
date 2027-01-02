@@ -1,8 +1,7 @@
 // ============================================================ the collection: opponent and item cards (23 Dec 2026)
-// Codex's paintings of 13 opponents and all 25 items (art/exports/collection-cards.json), read in Dosežki in junaki:
-// Nasprotniki and Predmeti. They never show in a battle or on the road, only here (Game Director, 23 Dec 2026).
+// Shared faces for Dosežki in junaki and the card pocket in Torba (art/exports/collection-cards.json).
 //  - an opponent's card opens once the opponent is beaten on a journey, as its entry did before (foeBeaten, src/menu.js);
-//  - an item's card opens once the party has had the item on a journey (ACHP.sets.items, giveItem in src/journey.js);
+//  - an item's card opens once the party has had the item on a journey (ACHP.sets.items, giveItem in src/inventory.js);
 //  - an opponent marked `soon` is painted but not in the game yet: its card is open and says so.
 // The texts are in data/collection.json; an item's name, price and effect come from data/world.json, so they stay true.
 const COLL = BGX.collection;
@@ -13,13 +12,22 @@ function noteItem(id) { if (!achOn() || itemFound(id)) return; achSetAdd('items'
 // Codex's faces (src/cards.css): the painting, the plate in the kind's colour, the text under it; the reverse is a story card
 const collFront = (cls, id, name, sub, body) => h('div', { class: 'dk-f coll ' + cls }, h('div', { class: 'dk-pic' }, collPic(id)), h('div', { class: 'dk-name' }, dkOrn(sub), dkTitle(name)), h('div', { class: 'dk-text' }, body), dkCorners());
 const collBack = (cls, name, body) => { const f = storyFace(dkUse('flower', 'dk-prop'), null, name, body); f.className += ' coll ' + cls; return f; };
+function illustratedFace(name, sub, pic, text) {
+  const front = collFront('keepsake', null, name, sub, h('p', { class: 'dk-top' }, text));
+  if (pic) front.querySelector('.dk-pic').append(h('img', { src: pic.src, alt: '', draggable: 'false' }));
+  return front;
+}
+function foeFaces(id) {
+  const C = COLL.foes[id];
+  const moves = Object.entries(C.moves);
+  return [collFront('foe', id, C.name, C.sub, [dkOrn('Napadi'), h('div', { class: 'dk-moves n' + moves.length }, moves.map(([m, t]) => h('p', {}, h('b', {}, m), h('span', {}, t))))]),
+    collBack('foe', C.name, [dkOrn('Iz pripovedk'), h('p', {}, C.lore), dkOrn('V boju'), h('p', {}, C.tactics),
+      C.soon ? h('p', { class: 'dk-when' }, `Na poti ${id === 'jaga-baba' ? 'je' : 'ga'} še ne srečaš.`) : null])];
+}
 function openFoeCard(id) {
   const C = COLL.foes[id]; if (!C) return false;
-  const moves = Object.entries(C.moves);
-  return cardViewer({ label: C.name, blocks: true, tone: 'port-cv coll-cv', kicker: `Karta nasprotnika · ${C.name}`,
-    front: collFront('foe', id, C.name, C.sub, [dkOrn('Napadi'), h('div', { class: 'dk-moves n' + moves.length }, moves.map(([m, t]) => h('p', {}, h('b', {}, m), h('span', {}, t))))]),
-    back: collBack('foe', C.name, [dkOrn('Iz pripovedk'), h('p', {}, C.lore), dkOrn('V boju'), h('p', {}, C.tactics),
-      C.soon ? h('p', { class: 'dk-when' }, `Na poti ${id === 'jaga-baba' ? 'je' : 'ga'} še ne srečaš.`) : null]) });
+  const [front, back] = foeFaces(id);
+  return cardViewer({ label: C.name, blocks: true, tone: 'port-cv coll-cv', kicker: `Karta nasprotnika · ${C.name}`, front, back });
 }
 // when an item works (Codex's wording), from its data in world.json
 const ITEM_WHEN = { passive: 'Vso pot', manual: 'Po izbiri', start: 'Ob začetku bitke', hurt: 'Ob poškodbi', fallen: 'Ob padcu junaka', locked: 'Ob zapori ali spanju' };

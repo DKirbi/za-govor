@@ -274,7 +274,7 @@ body.mobile .meet .dk-go { display: none; }   /* a swipe and the small cards go 
 @media (max-height: 760px) {   /* a short phone: the heading on one line, the note closer */
   body.mobile .meet > .hm-top { padding-bottom: 4px; }
   body.mobile .meet > .hm-foot .btn:not(:only-child) { flex: 1 1 40%; padding-inline: 8px; font-size: calc(14.5px * var(--text)); line-height: 1.2; }
-  body.mobile .meet .hm-mid-in { padding-bottom: 4px; } body.mobile .meet .hm-body { gap: var(--space-6); }
+  body.mobile .hm.belts.meet .hm-mid-in { padding-bottom: 4px; } body.mobile .meet .hm-body { gap: var(--space-6); }
   body.mobile .meet .dk-head { min-height: calc(48px * var(--control)); } body.mobile .meet .dk-tabs { padding-block: 3px; } body.mobile .meet .dk-tab { width: 30px; height: 42px; } body.mobile .meet .dk-sep { height: 38px; }
   body.mobile .meet .hm-name { display: flex; flex-direction: row-reverse; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-10); }
   body.mobile .meet .hm-name small { display: none; }   /* the card has it */

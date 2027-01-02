@@ -207,7 +207,7 @@ rock slide or a wall of spikes; Ptuj's is always a chest. Wells stay with 75 / 5
 - **Enemies are random:** every battle draws from the enemies of its region, and they grow
   stronger from region to region.
 - **Gold and items:** gold comes from chests (a won battle pays a coin or five); the pedlar
-  shows four things, each sold once: a remedy, potions or poisons and a relic, with names from
+  shows four things, each sold once: a remedy, potions or poisons and a piece of equipment, with names from
   Slavic myth and Slovene folklore (*Perunova sekira*, *Živa voda*, *Velesov strup*,
   *Zlatorogova roža*…). Remedies (*Zeliščni čaj*, *Arnikino mazilo*) are used from *Torba*
   on the hero you pick, any time outside a battle. See [docs/progression-design.md](docs/progression-design.md)
@@ -364,7 +364,10 @@ texts and above the heads of heroes and enemies for as long as the effect lasts.
   closes one slot and the other spikes spring at the heroes one by one (each hit shows on its
   hero); even a word from every slot lets one spike graze. Spikes never knock a hero out.
 - **Well:** every hero still standing is healed; the fallen stay down.
-- **Pedlar:** four things at most, each sold once: a remedy, potions or poisons and a relic.
+- **Pedlar:** four things at most, each sold once: a remedy, potions or poisons and a piece of equipment, and the next
+  bigger pack. His goods lie beside *Torba*; one button says *Kupi* or *Prodaj* by what is picked.
+- **Equipment (*Oprema*):** a hero wears one attack, one health and one hint item, each working only for them. The item
+  stays in *Torba* with the wearer's mark. Four items work for the whole party.
 - **Shrine of challenge (*Svetišče*):** every shrine belongs to one god and has its own look
   (Perun's carved post under an oak, Svarog's forge altar, Mokoš's spring with a spindle,
   Dažbog's sun disk, Stribog's windswept cairn, Veles's horned stone in the roots). The gods
@@ -604,6 +607,8 @@ CHROME_PATH=/path/to/chrome npm test      # if Chrome isn't found automatically
 | `tests/stage.test.js` | The painted battle animations: a scene for every skill and every enemy action, over whoever was really reached; the same battle with and without scenes; numbers and falls with the blow; shield, miss, counterattack; boss warnings gone when broken; pause, reduced motion, nothing left behind |
 | `tests/screens.test.js` | On a phone: the party's letters red, green and blue by their place in the party (far apart on the colour wheel) with a diamond of that colour under each hero and on the skill screen's dots; *Premor* as a tall, centred menu in one column; skill cards with a full border (dashed while not learned); the chest's one line and its square shape; a remedy offered only for the hurt heroes, healing the chosen one and waiting in a battle. |
 | `tests/split.test.js` | One layout for the road and the battle: road → battle → road → battle keeps the scene's place, size and scale at 1069×1132, 1440×800, 1280×720, in fullscreen at 1920×1080 (where the road used to be scaled up to 1.66×) and on a phone, with one hero and with three; the road is a header, the scene and the deck (*Na poti skozi Ptuj*, the region's line, the stop, the party); a phone's road header has the battle's two rows; every region has its `via`; the letter mesh's intro opens in the deck under the scene with *Začni* in reach on a computer and a phone, *Kako se igra* from *Premor* puts the pause window aside until *Nazaj*; the chest's intro is still a window |
+| `tests/inventory.test.js`, `tests/merchant.test.js` | *Torba*: capacity, packs, dragging, the card pocket, saves; a whole visit to the pedlar with the one Kupi / Prodaj button |
+| `tests/equipment.test.js` | Equipment by hero: one of each kind, every item's effect on its wearer and nobody else, passing it around, older saves |
 | `tests/goldstart.test.js` | The golden start: who has it on each Znanje, seeds that last three battles and stack to two frames, words of 5–7 letters that start in several heroes' colours, when it ends and comes back, the open frame, who sells the items |
 | `tests/tutor.test.js` | *Kako se igra* as animations: a slide for each way to play (finger, or cursor and keyboard), one short line each, nothing to scroll, the slides follow one another round and round, only dots and two arrows under them, which scroll the animation itself, pause, → and *Začni*, real words over neighbouring letters, only the slide in view plays, still pictures with reduced motion |
 | `tests/wheel.test.js` | Kolo črk: every zagovor makes a 7-letter wheel on every Znanje with base-form words from its letters and the key word in the grid; fewer words on Knjižni molj's wheels than Učenjak's and Malček's; Zaseda and the locks make 4-word wheels, the locks with URŠKA and ZMAJ (the test opens Vrtinec and Zmajeva uganka itself: no enemy uses a lock since 0.23.0); every crossword opens on the wheel by default on a computer and a phone, *Klasična križanka* types them all, *Oboje* takes turns; on a phone the wheel instead of clues and keyboard, some letters shown on Malček; a dragged grid word fills in and hits, again does nothing; an extra word hits weakly; letters that make no word do nothing; tapping works; ⟳ keeps the letters; the last word speaks the zagovor; Vrtinec's clock and first-time intro, a word hits back, URŠKA frees at once; Zaseda hits every enemy and its clock running out goes back to the mesh; Zmajeva uganka in calm mode has no clock and *Predaj se*; the keyboard on a computer; numbered hints and a numbered tab beside each word; on a computer three columns (hints, the crossword, a smaller wheel), the field asking for the keyboard and the wheel's key legend, typing with Backspace, Delete and Enter, the mouse clicking and dragging, the phone layout unchanged; *Nastavitve → Križanke* with its three choices. |
@@ -630,6 +635,7 @@ za-govor/
 │   ├── game.js               # battles, crosswords, chest, rock slide, heroes (no framework)
 │   ├── journey.js            # the road: regions, stops, party, items, pedlar, bag, spikes
 │   ├── backgrounds.js        # background A/B tests: variant choice, layered parallax packs, gallery entry
+│   ├── inventory.js          # Torba: packs, grid, who wears what, trade with the pedlar, the card pocket
 │   ├── goldstart.js          # the golden frame round the start of a word, and the items that bring it
 │   ├── tutor.js              # Kako se igra as short animations (finger, cursor, keyboard)
 │   ├── playtest.js           # pause, puzzle intros, fullscreen, fit to screen

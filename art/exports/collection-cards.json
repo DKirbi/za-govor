@@ -145,9 +145,9 @@
  },
  "praprotno-seme": {
   "alt": "Praprotno seme",
-  "source": "art/source/items/praprotno-seme/folk-art/collection.png",
-  "sourceSha1": "0f5b15642848b9a090e407e603dfab88be088e6b",
-  "card": "art/exports/items/praprotno-seme/folk-art/collection.webp"
+  "source": "art/source/items/praprotno-seme/folk-art/fern-potion.png",
+  "sourceSha1": "a441d337e8786191028f94e8d53cb23c98b737ff",
+  "card": "art/exports/items/praprotno-seme/folk-art/fern-potion.webp"
  },
  "pisanica": {
   "alt": "Belokranjska pisanica",
@@ -226,5 +226,11 @@
   "source": "art/source/items/arnikino-mazilo/folk-art/collection.png",
   "sourceSha1": "b2499cfd2c632554c6a87bb0e0d0808a496f2c28",
   "card": "art/exports/items/arnikino-mazilo/folk-art/collection.webp"
+ },
+ "zlata-nit": {
+  "alt": "Zlata nit",
+  "source": "art/source/items/zlata-nit/folk-art/collection.png",
+  "sourceSha1": "c6749963e5220543bd2d6716432e75beb491f828",
+  "card": "art/exports/items/zlata-nit/folk-art/collection.webp"
  }
 }
