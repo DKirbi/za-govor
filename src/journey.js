@@ -385,7 +385,8 @@ function enterRegion(i) {
       const heal = shuffle(WORLD.items.filter(it => it.kind === 'heal')).slice(0, SHOP_HEALS);
       const free = kind => shuffle(WORLD.items.filter(it => it.kind === kind && !R.relics.includes(it.id) && itemOffered(it, true)));
       const relics = free('relic').sort((a, b) => !!b.know - !!a.know).slice(0, 1);   // Zlata nit, when it comes up, takes the place
-      const uses = free('use').slice(0, SHOP_MAX - heal.length - relics.length);
+      // Praprotno seme, when it comes up, takes the potion's place: the golden frame has no other source (2 Jan 2027)
+      const uses = free('use').sort((a, b) => !!b.know - !!a.know).slice(0, SHOP_MAX - heal.length - relics.length);
       stop.stock = heal.concat(uses, relics).map(it => ({ id: it.id, sold: false }));
     }
     R.stops.push(stop);

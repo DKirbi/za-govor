@@ -1,16 +1,20 @@
 // The golden start (src/goldstart.js, Game Director, 30-31 Dec 2026): gold round the first letters of a strong word, open
-// towards the next letter. Malček has it in every battle; Učenjak and Knjižni molj only from Praprotno seme and Zlata nit.
+// towards the next letter. Malček has it in the first region; later, and on the other two, it comes only from Praprotno seme and Zlata nit.
 const { openGame, runner, sleep } = require('./harness');
 const { check, run } = runner('Zlati okvir: the golden start');
 
 run(async () => {
   const { page, errors, shot } = await openGame({ width: 1280, height: 900 });
-  const battle = (know, items = [], party = ['krpan', 'kresnik', 'matjaz']) => page.evaluate((know, items, party) => { const Z = window.__ZG; Z.S.tutOn = false; Z.S.know = know; Z.S.mode = 'real'; Z.newRun('krpan'); Z.setParty(party); items.forEach(id => Z.giveItem(id)); Z.go('travel'); Z.stopBattle(Z.S.run.stops.find(s => s.enemies));
-    const F = Z.framesAlive(); return { n: F.map(f => f.n), w: F.map(f => f.w), drawn: document.querySelectorAll('.meshwrap .gf').length, seme: Z.S.run.seme || [], bag: Z.S.run.bag['praprotno-seme'] || 0 }; }, know, items, party);
+  const battle = (know, items = [], party = ['krpan', 'kresnik', 'matjaz'], ri = 0) => page.evaluate((know, items, party, ri) => { const Z = window.__ZG; Z.S.tutOn = false; Z.S.know = know; Z.S.mode = 'real'; Z.newRun('krpan'); Z.setParty(party); items.forEach(id => Z.giveItem(id)); if (ri) Z.enterRegion(ri); Z.go('travel'); Z.stopBattle(Z.S.run.stops.find(s => s.enemies));
+    const F = Z.framesAlive(); return { n: F.map(f => f.n), w: F.map(f => f.w), drawn: document.querySelectorAll('.meshwrap .gf').length, seme: Z.S.run.seme || [], bag: Z.S.run.bag['praprotno-seme'] || 0 }; }, know, items, party, ri);
 
   let r = await battle('malcek');
   check(r.n.join() === '3' && r.drawn === 1, 'Malček: one frame round three letters when a battle begins', JSON.stringify(r)); await shot('goldstart-malcek');
   r = await battle('ucenjak'); check(!r.n.length && !r.drawn, 'Učenjak: none without an item');
+  for (const ri of [1, 4, 8]) { r = await battle('malcek', [], undefined, ri); const idle = await page.evaluate(() => { window.__ZG.framesTick(60); return window.__ZG.framesAlive().length; });
+    check(!r.n.length && !r.drawn && !idle, `Malček, region ${ri + 1}: no frame, not even after a minute without a word`, JSON.stringify([r, idle])); }
+  r = await battle('malcek', ['praprotno-seme'], undefined, 2); check(r.n.join() === '3' && r.seme.join() === '2', 'Malček after the first region: a seed brings one frame, three letters', JSON.stringify(r));
+  r = await battle('malcek', ['zlata-nit'], undefined, 2); check(r.n.join() === '3,3' && r.drawn === 2, 'Malček after the first region: Zlata nit brings two', JSON.stringify(r));
   r = await battle('ucenjak', ['zlata-nit']); check(r.n.join() === '2,2' && r.drawn === 2 && !r.seme.length, 'Učenjak with Zlata nit: two frames at once, round two letters each', JSON.stringify(r));
   r = await battle('molj', ['praprotno-seme']); check(r.n.join() === '2' && r.seme.join() === '2' && r.bag === 0, 'Knjižni molj with Praprotno seme: one frame, two more battles to come', JSON.stringify(r));
   r = await battle('ucenjak', ['praprotno-seme', 'praprotno-seme', 'praprotno-seme']); check(r.n.join() === '2,2' && r.drawn === 2 && r.seme.join() === '2,2' && r.bag === 1, 'two seeds show two frames at once, a third waits in the bag', JSON.stringify(r)); await shot('goldstart-two');
@@ -44,10 +48,13 @@ run(async () => {
   check(draw.row.rails && draw.row.necks === 0 && draw.down.rails && draw.slant.necks === 2 && draw.row.dot && draw.slant.dot, 'a row is one frame that runs on; a slant is joined by necks, the last one open', JSON.stringify(draw));
 
   // who sells it
-  const shop = await page.evaluate(() => { const Z = window.__ZG, o = {}; for (const know of ['malcek', 'ucenjak', 'molj']) { Z.S.know = know; const c = { nit: 0, seme: 0, chestNit: 0 };
-      for (let i = 0; i < 2000; i++) { if (Z.itemOffered(Z.ITEMS['zlata-nit'], true)) c.nit++; if (Z.itemOffered(Z.ITEMS['praprotno-seme'], true)) c.seme++; if (Z.itemOffered(Z.ITEMS['zlata-nit'])) c.chestNit++; } o[know] = c; } return o; });
-  check(shop.malcek.nit === 0 && shop.malcek.seme === 0 && shop.molj.nit === 0 && shop.ucenjak.nit > 500 && shop.ucenjak.seme === 2000 && shop.molj.seme > 350 && shop.molj.seme < 650 && !shop.ucenjak.chestNit,
-    'Zlata nit only from the pedlar on Učenjak; the seed on Učenjak, and rarely on Knjižni molj', JSON.stringify(shop));
+  const shop = await page.evaluate(() => { const Z = window.__ZG, o = {}; for (const know of ['malcek', 'ucenjak', 'molj']) { Z.S.know = know; const c = { nit: 0, seme: 0, chest: 0 };
+      for (let i = 0; i < 2000; i++) { if (Z.itemOffered(Z.ITEMS['zlata-nit'], true)) c.nit++; if (Z.itemOffered(Z.ITEMS['praprotno-seme'], true)) c.seme++; if (Z.itemOffered(Z.ITEMS['zlata-nit']) || Z.itemOffered(Z.ITEMS['praprotno-seme'])) c.chest++; } o[know] = c; } return o; });
+const part = (n, p) => n > 2000 * p - 150 && n < 2000 * p + 150;
+  check(part(shop.malcek.nit, .34) && part(shop.ucenjak.nit, .34) && shop.molj.nit === 0 && part(shop.malcek.seme, .5) && part(shop.ucenjak.seme, .5) && part(shop.molj.seme, .25) && !shop.malcek.chest && !shop.ucenjak.chest && !shop.molj.chest,
+    'the pedlar: a seed at half his stops (a quarter on Knjižni molj), Zlata nit at a third (never on Knjižni molj); neither is in a chest', JSON.stringify(shop));
+  const stock = await page.evaluate(() => { const Z = window.__ZG; let n = 0, seme = 0; Z.S.know = 'malcek'; for (let i = 0; i < 300; i++) { Z.newRun('krpan'); Z.enterRegion(2); const s = Z.S.run.stops.find(s => s.stock); if (s) { n++; if (s.stock.some(x => x.id === 'praprotno-seme')) seme++; } } return { n, seme }; });
+  check(stock.n === 300 && stock.seme > 110 && stock.seme < 190, 'the seed really lies on his cloth at about half the stops', JSON.stringify(stock));
   check(await page.evaluate(() => { const I = window.__ZG.ITEMS; return I['zlata-nit'].price >= 2 * Math.max(...Object.values(I).filter(i => i.kind === 'relic' && i.id !== 'zlata-nit').map(i => i.price)); }), 'Zlata nit costs twice the dearest other predmet');
 
   // the keys moved up after Namig went

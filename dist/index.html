@@ -3370,11 +3370,11 @@ body.mobile .meet .dk-go { display: none; }   /* a swipe and the small cards go 
     { "id": "kurentov-zvonec", "name": "Kurentov zvonec", "kind": "relic", "price": 35, "text": "Prvi nasprotnikov napad v vsaki bitki zamuja.", "icon": [ "bell", "#e9b93f", "#a8761c" ] },
     { "id": "krpanova-sol", "name": "Krpanova sol", "kind": "relic", "price": 30, "text": "Ponovljene besede izgubijo manj moči.", "icon": [ "pouch", "#f4f4f0", "#c9ced8" ] },
     { "id": "idrijska-cipka", "name": "Idrijska čipka", "kind": "relic", "price": 35, "text": "Besede s Č, Š ali Ž udarijo še 25 % močneje.", "icon": [ "lace", "#ffffff", "#ffffff" ] },
-    { "id": "zlata-nit", "name": "Zlata nit", "kind": "relic", "price": 120, "only": "shop", "know": { "ucenjak": 0.34 }, "text": "V vsaki bitki dva zlata okvirja pokažeta, kje se začneta močni besedi.", "icon": [ "spindle", "#f6d96a", "#e9b93f" ] },
+    { "id": "zlata-nit", "name": "Zlata nit", "kind": "relic", "price": 120, "only": "shop", "know": { "malcek": 0.34, "ucenjak": 0.34 }, "text": "V vsaki bitki dva zlata okvirja pokažeta, kje se začneta močni besedi.", "icon": [ "spindle", "#f6d96a", "#e9b93f" ] },
     { "id": "pisanica", "name": "Belokranjska pisanica", "kind": "relic", "price": 30, "text": "Pri skrinjah in plazovih imaš polovico več časa.", "icon": [ "egg", "#b8322f", "#1d1410" ] },
     { "id": "ziva-voda", "name": "Živa voda", "kind": "use", "price": 40, "text": "Samodejno: junak, ki pade pod tretjino zdravja, jo popije (+60 % zdravja).", "icon": [ "flask", "#4fb3d9", "#2f7a9a" ], "when": "hurt" },
     { "id": "mrtva-voda", "name": "Mrtva voda", "kind": "use", "price": 70, "text": "Samodejno: ko junak obleži, ga obudi s polovico zdravja.", "icon": [ "flask", "#6a5a8a", "#3a2a4a" ], "when": "fallen" },
-    { "id": "praprotno-seme", "name": "Praprotno seme", "kind": "use", "price": 35, "know": { "ucenjak": 1, "molj": 0.25 }, "text": "Samodejno na začetku bitke: tri bitke zlati okvir pokaže, kje se začne močna beseda. Dve semeni pokažeta dve.", "icon": [ "pouch", "#4f8a3a", "#2f5f44" ], "when": "start" },
+    { "id": "praprotno-seme", "name": "Praprotno seme", "kind": "use", "price": 35, "only": "shop", "know": { "malcek": 0.5, "ucenjak": 0.5, "molj": 0.25 }, "text": "Samodejno na začetku bitke: tri bitke zlati okvir pokaže, kje se začne močna beseda. Dve semeni pokažeta dve.", "icon": [ "pouch", "#4f8a3a", "#2f5f44" ], "when": "start" },
     { "id": "perunova-medica", "name": "Perunova medica", "kind": "use", "price": 25, "text": "Samodejno na začetku bitke: prve tri besede udarijo 50 % močneje.", "icon": [ "mug", "#e9a93f", "#a8761c" ], "when": "start" },
     { "id": "triglavov-napoj", "name": "Triglavov napoj", "kind": "use", "price": 35, "text": "Samodejno na začetku bitke: zagovor je takoj poln.", "icon": [ "flask", "#e9b93f", "#a8761c" ], "when": "start" },
     { "id": "vesnin-venec", "name": "Vesnin venec", "kind": "use", "price": 20, "text": "Samodejno: ko je junak pod polovico zdravja in ščita ni, ščit družine +15.", "icon": [ "wreath", "#6fae4a", "#f0a0c8" ], "when": "hurt" },
@@ -4097,7 +4097,7 @@ const CHESTS = [
 // Malček: learning words — the original game, Lahka consequences. Učenjak: longer, harder words and few tips,
 // Srednja consequences. Knjižni molj: crosswords in the style of paper crosswords, and no help of its own:
 // no letters revealed in crosswords, no clue at chests; Težka consequences.
-// frame: the golden start (src/goldstart.js): free in every battle or only from items, and how many letters it holds.
+// frame: the golden start (src/goldstart.js): free in the first region or only from items, and how many letters it holds.
 // Three-letter words count on every level (16 Nov 2026).
 // starters: whole words laid in rows when a battle's letter mesh opens (plantStarters): their lengths, the
 // share that runs backwards, and how far into the road the help lasts (share of the regions; 0 = the first region only).
@@ -7204,7 +7204,8 @@ function enterRegion(i) {
       const heal = shuffle(WORLD.items.filter(it => it.kind === 'heal')).slice(0, SHOP_HEALS);
       const free = kind => shuffle(WORLD.items.filter(it => it.kind === kind && !R.relics.includes(it.id) && itemOffered(it, true)));
       const relics = free('relic').sort((a, b) => !!b.know - !!a.know).slice(0, 1);   // Zlata nit, when it comes up, takes the place
-      const uses = free('use').slice(0, SHOP_MAX - heal.length - relics.length);
+      // Praprotno seme, when it comes up, takes the potion's place: the golden frame has no other source (2 Jan 2027)
+      const uses = free('use').sort((a, b) => !!b.know - !!a.know).slice(0, SHOP_MAX - heal.length - relics.length);
       stop.stock = heal.concat(uses, relics).map(it => ({ id: it.id, sold: false }));
     }
     R.stops.push(stop);
@@ -7972,16 +7973,19 @@ function bgGalleryFigures() {
 // Game Director, 30-31 Dec 2026: gold round the first letters of a word in the letter mesh. In a row the letters share one
 // long frame with no lines between them; on a slant their corners stay open and a narrow neck joins them. The end is
 // always open towards the next letter, so it never reads as a whole short word. It took the place of the Namig button.
-//   Malček: three letters, in every battle, and again after FRAME_BACK seconds without a word.
-//   Učenjak and Knjižni molj: two letters, only from an item, at the start of a battle: Praprotno seme (three battles; a
-//   frame each, so two at once show two) and, on Učenjak, Zlata nit (every battle, two frames: Game Director, 2 Jan 2027).
+// It gets the player started, so it is free only in the journey's first region (Game Director, 2 Jan 2027):
+//   Malček, first region: three letters, in every battle, and again after FRAME_BACK seconds without a word.
+//   Later, and on the other two everywhere: only from an item, at the start of a battle (Malček three letters, the others
+//   two). Praprotno seme: three battles, a frame each, so two at once show two. Zlata nit: every battle, two frames; not
+//   on Knjižni molj. Only the pedlar has them (data/world.json: only, know).
 const FRAME_BACK = 12, FRAMES_MAX = 2, SEME_BATTLES = 3, FRAME_LENS = [5, 7];
 // real words the frame must not point at, besides those the game never suggests (data/never-suggest.json)
 const FRAME_NEVER = new Set(['vagina', 'penis', 'sperma', 'spolovilo', 'ejakulacija', 'orgazem', 'splav', 'samomor', 'posilstvo', 'urin', 'driska']);
 
 // seeds at work: S.run.seme holds the battles each one still lasts
 const semeOn = () => (S.run && S.run.seme || []).length;
-const framesDue = () => Math.min(FRAMES_MAX, (LV().frame.free ? 1 : 0) + (has('zlata-nit') ? 2 : 0) + semeOn());
+const framesFree = () => LV().frame.free && (!S.run || S.run.ri === 0);
+const framesDue = () => Math.min(FRAMES_MAX, (framesFree() ? 1 : 0) + (has('zlata-nit') ? 2 : 0) + semeOn());
 const frameUsed = lem => B.lemmaUses.has(lem);
 
 // The word to point at: five to seven letters, its first letters in the colours of as many heroes as possible, then its
@@ -8023,7 +8027,7 @@ function framesStart() {
   if (n) fb(from + (n > 1 ? 'Dve besedi na jeziku: začneta se v zlatih okvirjih.' : 'Beseda na jeziku: začne se v zlatem okvirju.'), 'ok');
 }
 function framesTick(dt) {
-  if (B.cw || !LV().frame.free) return;
+  if (B.cw || !framesFree()) return;
   B.frameIdle = (B.frameIdle || 0) + dt;
   if (B.frameIdle >= FRAME_BACK && !B.path.length && !framesAlive().length) showFrames(1);
 }
@@ -8460,8 +8464,8 @@ function showScenes(kind, { timed = false, e = null } = {}) {
   const T = HOW_TAB(), m = S.mobile;
   const press = m ? 'Pritiskaj črko za črko in pritisni Pošlji.' : 'Klikaj črko za črko in klikni Pošlji.', type = { tab: T.type, line: ['Ali pa besedo natipkaj in pritisni ', KEY_ENTER(), '.'] };
   if (kind === 'mesh') {
-    // the frame is shown where the player will meet it: on Malček, in Kako igrati, and in a battle that has one now
-    const frame = !B || LV().frame.free ? 3 : framesAlive().length ? LV().frame.letters : 0;
+    // the frame is shown where the player will meet it: in Kako igrati, in Malček's first region, and in a battle that has one now
+    const frame = !B || framesFree() ? 3 : framesAlive().length ? LV().frame.letters : 0;
     return [
       { tab: T.tap, run: sceneMesh('tap', frame), line: (frame ? 'Zlati okvir pokaže začetek besede. ' : '') + press },
       { tab: T.drag, run: sceneMesh('drag'), line: 'Ali pa povleci čez sosednje črke. Daljša beseda udari močneje.' },

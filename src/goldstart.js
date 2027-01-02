@@ -2,16 +2,19 @@
 // Game Director, 30-31 Dec 2026: gold round the first letters of a word in the letter mesh. In a row the letters share one
 // long frame with no lines between them; on a slant their corners stay open and a narrow neck joins them. The end is
 // always open towards the next letter, so it never reads as a whole short word. It took the place of the Namig button.
-//   Malček: three letters, in every battle, and again after FRAME_BACK seconds without a word.
-//   Učenjak and Knjižni molj: two letters, only from an item, at the start of a battle: Praprotno seme (three battles; a
-//   frame each, so two at once show two) and, on Učenjak, Zlata nit (every battle, two frames: Game Director, 2 Jan 2027).
+// It gets the player started, so it is free only in the journey's first region (Game Director, 2 Jan 2027):
+//   Malček, first region: three letters, in every battle, and again after FRAME_BACK seconds without a word.
+//   Later, and on the other two everywhere: only from an item, at the start of a battle (Malček three letters, the others
+//   two). Praprotno seme: three battles, a frame each, so two at once show two. Zlata nit: every battle, two frames; not
+//   on Knjižni molj. Only the pedlar has them (data/world.json: only, know).
 const FRAME_BACK = 12, FRAMES_MAX = 2, SEME_BATTLES = 3, FRAME_LENS = [5, 7];
 // real words the frame must not point at, besides those the game never suggests (data/never-suggest.json)
 const FRAME_NEVER = new Set(['vagina', 'penis', 'sperma', 'spolovilo', 'ejakulacija', 'orgazem', 'splav', 'samomor', 'posilstvo', 'urin', 'driska']);
 
 // seeds at work: S.run.seme holds the battles each one still lasts
 const semeOn = () => (S.run && S.run.seme || []).length;
-const framesDue = () => Math.min(FRAMES_MAX, (LV().frame.free ? 1 : 0) + (has('zlata-nit') ? 2 : 0) + semeOn());
+const framesFree = () => LV().frame.free && (!S.run || S.run.ri === 0);
+const framesDue = () => Math.min(FRAMES_MAX, (framesFree() ? 1 : 0) + (has('zlata-nit') ? 2 : 0) + semeOn());
 const frameUsed = lem => B.lemmaUses.has(lem);
 
 // The word to point at: five to seven letters, its first letters in the colours of as many heroes as possible, then its
@@ -53,7 +56,7 @@ function framesStart() {
   if (n) fb(from + (n > 1 ? 'Dve besedi na jeziku: začneta se v zlatih okvirjih.' : 'Beseda na jeziku: začne se v zlatem okvirju.'), 'ok');
 }
 function framesTick(dt) {
-  if (B.cw || !LV().frame.free) return;
+  if (B.cw || !framesFree()) return;
   B.frameIdle = (B.frameIdle || 0) + dt;
   if (B.frameIdle >= FRAME_BACK && !B.path.length && !framesAlive().length) showFrames(1);
 }

@@ -392,8 +392,8 @@ function showScenes(kind, { timed = false, e = null } = {}) {
   const T = HOW_TAB(), m = S.mobile;
   const press = m ? 'Pritiskaj črko za črko in pritisni Pošlji.' : 'Klikaj črko za črko in klikni Pošlji.', type = { tab: T.type, line: ['Ali pa besedo natipkaj in pritisni ', KEY_ENTER(), '.'] };
   if (kind === 'mesh') {
-    // the frame is shown where the player will meet it: on Malček, in Kako igrati, and in a battle that has one now
-    const frame = !B || LV().frame.free ? 3 : framesAlive().length ? LV().frame.letters : 0;
+    // the frame is shown where the player will meet it: in Kako igrati, in Malček's first region, and in a battle that has one now
+    const frame = !B || framesFree() ? 3 : framesAlive().length ? LV().frame.letters : 0;
     return [
       { tab: T.tap, run: sceneMesh('tap', frame), line: (frame ? 'Zlati okvir pokaže začetek besede. ' : '') + press },
       { tab: T.drag, run: sceneMesh('drag'), line: 'Ali pa povleci čez sosednje črke. Daljša beseda udari močneje.' },
