@@ -875,22 +875,31 @@ function foePool() {
   const P = WORLD.balance.pool, K = P[S.know] || P.malcek, ri = S.run ? S.run.ri : 0;
   return K.party * partyFull() + K.flat[0] + K.flat[1] * ri;
 }
+// The ramp (Malček, Game Director, 2 Jan 2027; balance.pool.malcek.ramp): after the first region the enemies of a battle
+// have the party's full health × grow for every region passed, always a little over the party's; × strong in a battle with a
+// strong enemy or an ambush. They hit × atk. Povodni mož and the Lintvern have × boss their own health and hit × atk too;
+// gods and a boss's helpers keep their numbers.
+const ramp = () => S.run && S.run.ri > 0 ? (WORLD.balance.pool[S.know] || WORLD.balance.pool.malcek).ramp || null : null;
 // the scale of a battle for makeEnemy: the region's (regionScale), the pool, and the parts it is cut into
-function battleScale(sc, keys) {
+function battleScale(sc, keys, strong = -1, ambush = false) {
   if (!S.run || !sc) return sc;
   const part = k => ENEMIES[k].boss || ENEMIES[k].fixed ? 0 : ENEMIES[k].hp, all = keys.reduce((a, k) => a + part(k), 0);
-  return { ...sc, pool: foePool() * (keys.some(k => ENEMIES[k].boss) ? WORLD.balance.pool.helpers : 1), parts: all };
+  if (keys.some(k => ENEMIES[k].boss)) return { ...sc, pool: foePool() * WORLD.balance.pool.helpers, parts: all };
+  const R = ramp(); if (!R) return { ...sc, pool: foePool(), parts: all };
+  // a strong enemy's own factor (balance.strong.hp) is inside the battle's health here, not on top of it
+  const own = all + (strong >= 0 ? part(keys[strong]) * (WORLD.balance.strong.hp - 1) : 0);
+  return { ...sc, atk: sc.atk * R.atk, pool: partyFull() * R.grow ** S.run.ri * (strong >= 0 || ambush ? R.strong : 1), parts: own };
 }
 function makeEnemy(key, i, sc, strong) {
   const t = ENEMIES[key], run = S.run, ri = run ? run.ri : 0, own = t.boss || t.fixed;
   const s = own ? null : sc, el = strong && !own ? (WORLD.balance || {}).strong : null;
   const steep = run && !t.boss ? (((WORLD.balance || {}).steep || {})[S.know] || [0, 0]) : [0, 0], last = WORLD.regions.length - 1;
   const tier = !run ? 1 : ri === 0 ? DIFFS.lahka.foeHp : DIFF().foeHp, slow = 1 - steep[1] * ri / last;
-  const base = run && t.hpBy ? t.hpBy[LV().diff] || t.hp : t.hp;
+  const big = t.boss && !t.god ? ramp() : null, base = (run && t.hpBy ? t.hpBy[LV().diff] || t.hp : t.hp) * (big ? big.boss : 1);
   // an ordinary enemy of a journey: its part of the battle's health (battleScale); alone if the battle is not given
   const hp = Math.max(1, Math.round((s && run ? (s.pool != null ? s.pool : foePool()) * base / (s.parts || base) : base * tier * (1 + steep[0] * ri / last)) * (el ? el.hp : 1)));
   const name = el ? (t.f ? 'Silna ' : 'Silni ') + t.name[0].toLowerCase() + t.name.slice(1) : t.name;
-  const atk = Math.max(1, Math.round(t.atk * (s ? s.atk : 1) * (s && run ? (WORLD.balance.pool[S.know] || {}).atk || 1 : 1) * (el ? el.atk : 1)));
+  const atk = Math.max(1, Math.round(t.atk * (s ? s.atk : 1) * (s && run ? (WORLD.balance.pool[S.know] || {}).atk || 1 : 1) * (el ? el.atk : 1) * (big ? big.atk : 1)));
   return { key, i, ...t, name, strong: !!el, lvl: run ? run.ri + 1 : 1, atk, atkBase: atk, speed: t.speed * slow, calmStep: t.calmStep / slow,
     pattern: t.pattern.slice(), maxHp: hp, hp, charge: Math.random() * 0.25, step: 0,
     stunUntil: 0, stunWords: 0, burn: null, burnAcc: 0, burnTurns: 0, burnPer: 0, phase2on: false, el: null };
@@ -900,7 +909,7 @@ function newTile() {
 }
 function startBattle(node) {
   settleGear();   // src/inventory.js: what a hero who left was wearing
-  const def = { ...node.battle, scale: battleScale(node.battle.scale, node.battle.enemies) };
+  const def = { ...node.battle, scale: battleScale(node.battle.scale, node.battle.enemies, node.battle.strong, !!node.battle.ambush) };
   B = S.battle = {
     node, def, enemies: def.enemies.slice(0, FOE_SLOTS).map((k, i) => makeEnemy(k, i, def.scale, i === def.strong)),
     queue: def.enemies.slice(FOE_SLOTS).map((k, j) => ({ key: k, strong: j + FOE_SLOTS === def.strong })), target: 0, grid: [], path: [], typed: '', nopath: false,

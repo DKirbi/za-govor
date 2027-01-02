@@ -339,7 +339,7 @@ Saves from 0.13.0–0.16.0 load: every hero keeps their level (starting it on th
 
 - **The bosses (Game Director, 20 Nov):** the Lintvern is the toughest enemy on every Znanje, and each boss has helpers that should fall first.
   - **Povodni mož** 260 health, hits 16 (221 / 260 / 390 by Znanje; D: 240 / 12). **His two vile** (`reka.escort` in `data/world.json`) hit at ×0.75 (6 on Malček instead of 8), and every third move (*Val*, *Poplava*, ***Zdravilni val***) one heals him for 8 % of his health (18 on Malček) while she and he stand; with him unhurt or down she strikes instead.
-  - **Lintvern** 289 / 320 / 480 by Znanje (`hpBy` 340 / 320 / 320 times the Znanje factor; D: 170 / 250 / 313). His wyverns add their own blows (one per hero beyond the first, at most two, and as many again when he enrages): strike them first.
+  - **Lintvern** 405 (289 until 0.57.0, §4h) / 320 / 480 by Znanje (`hpBy` 340 / 320 / 320 times the Znanje factor; D: 170 / 250 / 313). His wyverns add their own blows (one per hero beyond the first, at most two, and as many again when he enrages): strike them first.
   - Tried on the way: Povodni mož at 400 / 16 (more health than the Lintvern, dropped); at 220 / 14 with the vile at ×0.6 Ljubljanica became a walkover; the vile's heal at 5 / 8 / 12 % hardly changes the result. Once the bot struck the helpers first, every Znanje got easier (Malček 63 %), so Povodni mož went back up to 260 / 16.
 - **Knjižni molj:** enemy health ×1.5 (D: ×1.25) and steeper towards the castle: up to +35 % health and 18 % quicker attacks (D: +15 % / 10 %).
 - Unchanged from D: a third enemy from Bled with three or more heroes, strong enemies from Trnovski gozd (40 %), at most one Pesjan, Ptuj the same tutorial on every Znanje *(29 Nov: no longer on Učenjak and Knjižni molj, §4e)*, Malček's second chance and its retry at the Lintvern, Učenjak's fallen rising at a region's end.
@@ -508,7 +508,7 @@ Malček game: six to nine words took the first škrat only to half its health.
 
 | Znanje | party | flat | attack | levels at XP |
 | --- | --- | --- | --- | --- |
-| Malček | 0.5 (1.0) | 10 + 22 a region (34 + 38) | ×0.62 (0.68) | 80 / 210 / 430 / 755 / 1180 / 1770 / 2600 / 3660 |
+| Malček (after the first region see §4h) | 0.5 (1.0) | 10 + 22 a region (34 + 38) | ×0.62 (0.68) | 80 / 210 / 430 / 755 / 1180 / 1770 / 2600 / 3660 |
 | Učenjak | 0.45 (1.05) | 9 + 16 a region (36 + 40) | ×0.9 (0.65) | 70 / 180 / 360 / 640 / 1000 / 1500 / 2200 / 3100 (as before 0.51) |
 | Knjižni molj | 1.2 | 36 + 50 a region | ×0.78 | 130 / 340 / 690 / 1220 / 1900 / 2850 / 4200 / 5900 |
 
@@ -537,30 +537,35 @@ beaten; 300 journeys a row. The player follows the testers' statistics of 6 Dec 
 3. At the testers' pace a Malček journey is almost never lost.
 
 
-## 4h. Tougher enemies after Ptuj: a trial in the simulator (2 Jan 2027, PROPOSED, not in the game)
-**Game Director (2 Jan 2027):** 99 % of Malček journeys won may be too easy. Try enemy health always a little over the party's (×1.1), ×1.2 for
-stronger and ×1.4 for very strong enemies; leave Ptuj alone and let the difficulty rise after it.
+## 4h. Malček's ramp after the first region (v0.57.0)
+**Game Director — CONFIRMED (2 Jan 2027):** "About the ramp I think yours is reasonable." Enemies must not get too spongy, but the later regions should be challenging and Malček should not be won 99 % of the time. He will share telemetry with the real speed of players.
 
-**Today** the enemies of an ordinary Malček battle have 0.97 × the party's full health at Peca, 1.11 at Triglav and 1.75 at Ljubljanica. So ×1.1 alone,
-read as a fixed share, makes the second half of the road easier. Stronger = a battle with a *Silni* enemy, or Zaseda; very strong = Povodni mož and
-the Lintvern. Gods, vile and wyverns keep their numbers.
+**Built** (`balance.pool.malcek.ramp` in `data/world.json`, `ramp()` and `battleScale()` in `src/game.js`, `tests/balance.test.js`). From the second region on, on Malček only:
 
-80 journeys a row, golden frames on (four of five found); Malček a word every 10 s, Učenjak every 8 s. Seconds and health: ordinary battles after Ptuj.
+| | Before | Ramp |
+| --- | --- | --- |
+| Health of a battle's enemies together | half the party's + 10 + 22 a region | the party's full health × 1.1 for every region passed: 1.10 at Peca, 1.46 at Trnovski gozd, 2.14 at Ljubljanica (`grow`) |
+| With a *Silni* enemy, or Zaseda | the Silni's own part × 1.6 | the whole battle × 1.2 (`strong`) |
+| Povodni mož, the Lintvern | their own numbers | their own health × 1.4 (`boss`): 309 and 405 |
+| Attack | ordinary enemies × 0.62; bosses their own | × 1.5 on top: 0.93, and bosses × 1.5 (`atk`) |
 
-| | Malček won | seconds | health lost | Učenjak won |
-| --- | --- | --- | --- | --- |
-| Now | 99 % (93–100) | 62 | 7 % | 76 % (66–84) |
-| A: exactly 1.1 × the party, 1.2 stronger | 96 % | 50 | 7 % | 62 % |
-| B: today's health × 1.1 / 1.2 / 1.4 | 98 % | 68 | 8 % | 75 % |
-| **C: the party × 1.1 for every region passed (Peca 1.10, Ljubljanica 2.1–2.2), × 1.2 / × 1.4 on top** | 100 % | 67 | 8 % | 60 % (49–70) |
-| D: today's health × 1.5 / 1.7 / 2 | 96 % | 89 | 9 % | |
-| E: B with attacks × 1.3 | 95 % | 66 | 10 % | |
-| **F: C with attacks × 1.5** | **85 % (76–91)** | 68 | 13 % | |
-| G: C with attacks × 2 | 48 % (37–58) | 64 | 17 % | |
+The first region, gods, vile, wyverns, Učenjak and Knjižni molj are as before.
 
-- **Health makes Malček longer, not harder:** even D is won 96 % of the time. Experience is damage dealt, so tougher enemies also raise stronger heroes. Attacks decide.
-- **PROPOSED:** F for Malček (attack ×0.93 after Ptuj, now ×0.62); Učenjak and Knjižni molj unchanged.
-- Run with `tools/sim/plan-tougher.json` (the bot's option `tough`), 16 journeys at a time. Knjižni molj was not simulated. The bot is a model of a player, not a tester.
+**Simulated** on the built game, 80 journeys a row, golden frames free only at Ptuj and otherwise bought:
+
+| Malček, a word every | Won | Seconds (ordinary battles after Ptuj) | Health lost |
+| --- | --- | --- | --- |
+| 6.9 s, before the ramp (a frame in every battle) | 100 % (95–100) | 46 | 4 % |
+| **6.9 s** | **100 % (95–100)** | 56 | 10 % |
+| **8.5 s** | **84 % (74–90)** | 67 | 13 % |
+| **10 s** | **55 % (44–65)** | 78 | 18 % |
+
+Učenjak, 8 s: 80 % (70–87).
+
+- **Speed decides, not health.** 6.9 s is the pace of the 21 reported Malček battles of 23 Dec (v0.47.0, one journey; 19 s a battle, 3.4 words). At that pace Malček is still always won; a slow beginner loses almost every second journey.
+- In the trial the same day (attacks × 1.5, frames in every battle) a 10 s player won 85 %; without the frames after Ptuj it is 55 %.
+- **OPEN, waits for telemetry:** one number cannot suit both players. Raising `atk` further hits the slow ones first. No battle from 0.54 or later has reached the Sheet yet.
+- **The trial** (2 Jan, slow player, frames in every battle): health alone, even × 1.5 / 1.7 / 2, still won 96 % and only made battles longer (62 → 89 s), since experience is damage dealt. Attacks × 1.5 won 85 %, × 2 won 48 %. The same ramp on Učenjak: 76 → 60 %, so it is not used there.
 
 ## 5. Roster — all playable
 | | Hero | Health | What they do | Moves (1 → 3 tiles) |

@@ -304,7 +304,7 @@ Enemies attack in real time, telegraphed by a glowing wind-up. Their strongest m
 | Volkodlak | 45 | Grows stronger every time you repeat a word |
 | Vodna vila | 30 | *Poplava*: floods letters so they can't be used |
 | Povodni mož (boss) | 221–390 by Znanje, in **two health bars** | *Poplava* floods the bottom row; at the middle of each bar *Vrtinec*, a one-minute event on the letter wheel (POVODNI, then MOŽ) while he strikes everyone every 15 s; two vodne vile fight beside him, and every third move one heals him (*Zdravilni val*): strike them first |
-| Lintvern (boss) | 289–480 by Znanje, the most of any enemy | *Kremplji* (a scratch), *Topot* (hits everyone, knocks heroes out of the mesh), *Ognjeni dih* at two thirds and one third of his health: a long breath nothing can stop, then fire on everyone and **scorched letters** that burn whoever uses them; wyverns (*zmajčki*) at his side and more when he enrages after his second event; **three health bars**, each with *Ognjeni vihar* on the letter wheel at its middle (ZMAJ, OGENJ, GRAD) |
+| Lintvern (boss) | 320–480 by Znanje, the most of any enemy | *Kremplji* (a scratch), *Topot* (hits everyone, knocks heroes out of the mesh), *Ognjeni dih* at two thirds and one third of his health: a long breath nothing can stop, then fire on everyone and **scorched letters** that burn whoever uses them; wyverns (*zmajčki*) at his side and more when he enrages after his second event; **three health bars**, each with *Ognjeni vihar* on the letter wheel at its middle (ZMAJ, OGENJ, GRAD) |
 
 Four regional enemies reuse these sprites in other colours for now: **Vešča** (puts a hero
 to sleep), **Perkmandeljc** and **Zmajev mladič** (bury letters), **Pesjan** (a heavy hit on
