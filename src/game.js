@@ -367,7 +367,7 @@ const CHESTS = [
 // Malček: learning words — the original game, Lahka consequences. Učenjak: longer, harder words and few tips,
 // Srednja consequences. Knjižni molj: crosswords in the style of paper crosswords, and no help of its own:
 // no letters revealed in crosswords, no clue at chests; Težka consequences.
-// frame: the golden start (src/goldstart.js): free in every battle or only from items, and how many letters it holds.
+// frame: the golden start (src/goldstart.js): free in the first region or only from items, and how many letters it holds.
 // Three-letter words count on every level (16 Nov 2026).
 // starters: whole words laid in rows when a battle's letter mesh opens (plantStarters): their lengths, the
 // share that runs backwards, and how far into the road the help lasts (share of the regions; 0 = the first region only).

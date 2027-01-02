@@ -2106,18 +2106,24 @@ body.mobile .winfo:has(> .props:not([style*="none"])) { height: 36px; }   /* pro
 .tut-rules .tut-time { margin-top: 12px; }
 
 .show { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
-.show-tabs { display: flex; gap: var(--space-6); overflow-x: auto; scrollbar-width: none; flex: none; }
-.show-tabs::-webkit-scrollbar { display: none; } .show-tabs:empty { display: none; }
-.show-tab { flex: none; min-height: calc(36px * var(--control)); padding: 0 calc(13px * var(--density)); border: var(--line-thin) solid var(--line); border-radius: var(--radius-pill); background: transparent; color: var(--dim);
-  font: inherit; font-size: calc(13.5px * var(--text)); font-weight: var(--weight-700); cursor: pointer; }
-.show-tab[aria-current="true"] { border-color: var(--gold); color: var(--gold-ink); background: color-mix(in srgb, var(--gold) 12%, transparent); }
-body.mobile .show-tab { min-height: 44px; padding: 0 calc(11px * var(--density)); }
-.show-box { position: relative; flex: 1 1 auto; min-height: 0; height: 300px; }
+.show-box { position: relative; flex: 1 1 auto; min-height: 0; height: 300px; overflow: hidden; border-radius: var(--radius); border: var(--line-thin) solid var(--line); background: var(--bg2); }   /* the frame stands still, the scenes scroll through it */
 .overlay.tut.indeck .show-box { height: auto; }
-.show-stage { position: absolute; inset: 0; overflow: hidden; container-type: size; border-radius: var(--radius); border: var(--line-thin) solid var(--line); background: var(--bg2); user-select: none; -webkit-user-select: none; pointer-events: none; }
+.show-stage { position: absolute; inset: 0; overflow: hidden; container-type: size; user-select: none; -webkit-user-select: none; pointer-events: none; }
+.show-stage.in { animation: showSlide .45s cubic-bezier(.35, 0, .2, 1); } .show-stage.out { animation: showSlideOut .45s cubic-bezier(.35, 0, .2, 1) both; }
+.show-stage.in > .sc { animation: none; }
+.show.swipe { touch-action: pan-y; }
+/* under the film: an arrow, the dots, an arrow */
+.show-nav { display: flex; align-items: center; justify-content: center; gap: var(--space-10); flex: none; }
+.show-arrow { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--dim); cursor: pointer; }
+.show-arrow svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.show-dots { display: flex; }
+.show-dot { width: 26px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }   /* the dot is small, what takes the finger is not */
+.show-dot::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--dim); opacity: .7; transition: background .2s, transform .2s; }
+.show-dot[aria-current="true"]::before { background: var(--gold); opacity: 1; transform: scale(1.25); }
+@media (hover: hover) { .show-arrow:hover { color: var(--ink); } .show-dot:not([aria-current="true"]):hover::before { opacity: 1; } }
 .show-pause { position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; border: 0; background: none; color: var(--dim); font-size: calc(11px * var(--text)); cursor: pointer; opacity: .7; }
 .show-pause:hover, .show-pause:focus-visible { opacity: 1; }
-.show-tab:focus-visible, .show-pause:focus-visible, .tut-rules summary:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: var(--radius-md); }
+.show-arrow:focus-visible, .show-dot:focus-visible, .show-pause:focus-visible, .tut-rules summary:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: var(--radius-md); }
 .show-line { margin: 0; flex: none; min-height: calc(2.7em); text-align: center; font-size: calc(15.5px * var(--text)); line-height: 1.35; font-weight: var(--weight-600); }
 .show .show-line { display: block; max-width: none; text-wrap: balance; } .car-slide .show { margin-top: 10px; } .show-line kbd, body.mobile .show kbd { display: inline-block; }
 
@@ -2200,7 +2206,7 @@ body.mobile .show-tab { min-height: 44px; padding: 0 calc(11px * var(--density))
 .show-stage.still * { animation: none !important; transition: none !important; }
 .show-stage.still :is(.tile, .wl)[data-n]:not([data-n=""])::before { content: attr(data-n); position: absolute; right: -5px; top: -5px; z-index: 3; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--on-gold); font-size: calc(11px * var(--text)); line-height: 1; }
 .show.paused .show-stage * { animation-play-state: paused !important; }
-@keyframes showIn { from { opacity: 0; } } @keyframes showPop { from { opacity: 0; transform: scale(.4); } } @keyframes showCall { to { box-shadow: 0 0 0 4px var(--c); } }
+@keyframes showIn { from { opacity: 0; } } @keyframes showSlide { from { transform: translateX(calc(100% * var(--way, 1))); } } @keyframes showSlideOut { to { transform: translateX(calc(-100% * var(--way, 1))); } } @keyframes showPop { from { opacity: 0; transform: scale(.4); } } @keyframes showCall { to { box-shadow: 0 0 0 4px var(--c); } }
 @keyframes showBurst { 0% { opacity: 0; transform: scale(.2); } 35% { opacity: .95; transform: scale(var(--hit, 1)); } 100% { opacity: 0; transform: scale(calc(var(--hit, 1) * 1.2)); } }
 @keyframes showLoot { from { opacity: 0; transform: translate(-50%, 0); } to { opacity: 1; transform: translate(calc(-50% + var(--dx)), -46px); } }
 @keyframes showSpike { from { transform: translateY(24px); opacity: 0; } 40% { opacity: 1; } to { transform: translateY(-14px); opacity: 1; } } @keyframes showFall { from { transform: translateY(-14px); } to { transform: translateY(26px); } } @keyframes showLand { to { transform: translateY(60px); opacity: 0; } }

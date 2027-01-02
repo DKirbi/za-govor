@@ -12,7 +12,7 @@ run(async () => {
     await battle();
     const open = kind => page.evaluate(kind => { const Z = window.__ZG; if (Z.G.tut) Z.closeTut(); Z.showTut(kind, true);
       const T = document.querySelector('.overlay.tut'), sc = T.querySelector('.tut-scroll');
-      return { tabs: [...T.querySelectorAll('.show-tab')].map(b => b.textContent), line: T.querySelector('.show-line').textContent, said: [...T.querySelectorAll('.show-said li')].map(x => x.textContent), over: sc.scrollHeight - sc.clientHeight, rules: !!T.querySelector('.tut-rules') }; }, kind);
+      return { tabs: [...T.querySelectorAll('.show-dot')].map(b => b.getAttribute('aria-label').split(',')[0]), words: T.querySelectorAll('.show button').length - T.querySelectorAll('.show-dot, .show-arrow, .show-pause').length + [...T.querySelectorAll('.show-dot, .show-arrow')].filter(b => b.textContent.trim()).length, line: T.querySelector('.show-line').textContent, said: [...T.querySelectorAll('.show-said li')].map(x => x.textContent), over: sc.scrollHeight - sc.clientHeight, rules: !!T.querySelector('.tut-rules') }; }, kind);
     const all = {}; for (const k of KINDS) all[k] = await open(k);
     check(KINDS.every(k => all[k].said.length && all[k].said.every(t => t.length > 10 && t.length <= 95) && all[k].line === all[k].said[0] && !all[k].rules),
       `${name}: every puzzle is shown with one short line for each scene, and no list of rules`, JSON.stringify(Object.fromEntries(KINDS.map(k => [k, Math.max(...all[k].said.map(t => t.length))]))));
@@ -20,11 +20,13 @@ run(async () => {
     const want = phone ? 'Pritiskaj,Vleci,Zagovor' : 'Klikaj,Vleci,Zagovor,Tipkaj';
     check(all.mesh.tabs.join() === want && all.kolo.tabs.includes('Tipkaj') === !phone, `${name}: ${phone ? 'dragging and pressing' : 'dragging, clicking and the keyboard'} each have a scene`, all.mesh.tabs.join());
 
+    check(KINDS.every(k => all[k].words === 0), `${name}: under the film there are only dots and two arrows, no named buttons`);
+
     // the first scene: the golden frame, the pointer spells JUNAKI, the opponent loses health; then the film moves on by itself, to the dragging and to the zagovor
     await open('mesh');
     const seen = await page.evaluate(async () => { const T = document.querySelector('.overlay.tut'), out = { words: [], frame: [], hp: 100, ptr: null, grid: 0, order: [] }, t0 = performance.now();
       while (performance.now() - t0 < 36000) { await new Promise(r => setTimeout(r, 40));
-        const cur = T.querySelector('.show-tab[aria-current="true"]').textContent; if (out.order[out.order.length - 1] !== cur) { if (out.order.length === 3) break; out.order.push(cur); }
+        const cur = T.querySelector('.show-dot[aria-current="true"]').getAttribute('aria-label').split(',')[0]; if (out.order[out.order.length - 1] !== cur) { if (out.order.length === 3) break; out.order.push(cur); }
         const k = out.order.length - 1, w = T.querySelector('.word.valid'), hp = T.querySelector('.sh-foe .hpbar i'), p = T.querySelector('.ptr:not([hidden])'); if (w && !out.words.includes(w.textContent)) out.words.push(w.textContent);
         if (T.querySelector('.show-stage .gf')) out.frame[k] = 1; if (hp) out.hp = Math.min(out.hp, parseFloat(hp.style.width)); if (p) out.ptr = p.className; out.grid = Math.max(out.grid, T.querySelectorAll('.show-stage .cell.ok').length); }
       return out; });
@@ -32,10 +34,19 @@ run(async () => {
       `${name}: by itself, JUNAKI is pressed, VODA and ZVEZDA are dragged, and the zagovor's crossword is solved`, JSON.stringify(seen));
     check(seen.frame[0] === 1 && !seen.frame[1] && !seen.frame[2] && seen.grid === 7, `${name}: only the first example has the golden frame, and the whole crossword fills`, JSON.stringify(seen.frame) + ' ' + seen.grid);
     await shot(`tutor-${name}`);
-    // the player takes over: the chosen scene stays
-    await open('mesh'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); await sleep(200);
-    const took = await page.evaluate(() => [...document.querySelectorAll('.show-tab')].findIndex(b => b.getAttribute('aria-current') === 'true'));
-    check(took === 2, `${name}: → shows the next scene`, String(took));
+    // an arrow or a dot scrolls the film: the new scene comes in as the old one leaves, and the film goes on from there
+    await open('mesh'); await sleep(300);
+    const at2 = () => page.evaluate(() => [...document.querySelectorAll('.show-dot')].findIndex(b => b.getAttribute('aria-current') === 'true'));
+    const slide = sel => page.evaluate(async sel => { document.querySelector(sel).click(); await new Promise(r => setTimeout(r, 160)); const x = s => { const e = document.querySelector(s); return e && Math.round(e.getBoundingClientRect().left - document.querySelector('.show-box').getBoundingClientRect().left); };
+      const out = { in: x('.show-stage.in'), out: x('.show-stage.out'), drawn: document.querySelectorAll('.show-stage > .sc').length }; await new Promise(r => setTimeout(r, 500)); out.left = document.querySelectorAll('.show-stage').length; out.rest = x('.show-stage'); return out; }, sel);
+    const fwd = await slide('.show-arrow:last-child'), i1 = await at2(), back = await slide('.show-arrow:first-child'), i2 = await at2(), round = await slide('.show-arrow:first-child'), i3 = await at2(), n = all.mesh.tabs.length;
+    check(fwd.in > 0 && fwd.out < 0 && back.in < 0 && back.out > 0 && [fwd, back, round].every(s => s.drawn === 2 && s.left === 1 && Math.abs(s.rest) <= 1), `${name}: the arrows scroll the animation itself, to the left and to the right`, JSON.stringify([fwd, back]));
+    check(i1 === 1 && i2 === 0 && i3 === n - 1, `${name}: before the first scene comes the last`, [i1, i2, i3].join());
+    await page.evaluate(() => document.querySelectorAll('.show-dot')[1].click()); await sleep(200); const on1 = await at2();
+    await page.waitForFunction(() => document.querySelectorAll('.show-dot')[2].getAttribute('aria-current') === 'true', { timeout: 25000 }).catch(() => {});
+    check(on1 === 1 && await at2() === 2, `${name}: after a dot the film goes on by itself`, `${on1} ${await at2()}`);
+    await open('mesh'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); await sleep(600);
+    check(await at2() === 2 && await page.evaluate(() => document.querySelectorAll('.show-stage').length) === 1, `${name}: → twice, quickly, shows the third scene`);
     // the pause button stops the pointer and the play
     await page.evaluate(() => document.querySelector('.show-pause').click()); await sleep(600);
     const at = () => page.evaluate(() => document.querySelector('.show-stage').innerHTML);
@@ -65,7 +76,7 @@ run(async () => {
   const still = () => page.evaluate(() => ({ html: document.querySelector('.show-stage').innerHTML, n: [...document.querySelectorAll('.show-stage .tile.sel')].map(t => t.dataset.n).sort().join(''), pause: !!document.querySelector('.show-pause') }));
   const a = await still(); await sleep(1200); const b = await still();
   check(a.html === b.html && a.n === '123456' && !a.pause, 'with reduced motion the scene stands still at its telling moment, its letters numbered', a.n);
-  for (const k of KINDS) for (let i = 0; i < 6; i++) await page.evaluate((k, i) => { const Z = window.__ZG; if (Z.G.tut) Z.closeTut(); Z.showTut(k, true); const t = document.querySelectorAll('.show-tab')[i]; if (t) t.click(); }, k, i);
+  for (const k of KINDS) for (let i = 0; i < 6; i++) await page.evaluate((k, i) => { const Z = window.__ZG; if (Z.G.tut) Z.closeTut(); Z.showTut(k, true); const t = document.querySelectorAll('.show-dot')[i]; if (t) t.click(); }, k, i);
   await sleep(300);
   check(!errors.length, 'reduced motion: every scene opens without errors', errors.join(' | '));
 });

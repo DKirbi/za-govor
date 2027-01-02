@@ -275,7 +275,7 @@ function howtoSlides() {
 // A carousel of slides: tabs to jump, ← → buttons (and keys), swipe on touch screens.
 function carousel(slides, label) {
   const n = slides.length, reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const shows = slides.map(s => showPlayer(showScenes(s.id === 'cross' ? 'finisher' : s.id), { film: true }));   // src/tutor.js: only the slide in view plays
+  const shows = slides.map(s => showPlayer(showScenes(s.id === 'cross' ? 'finisher' : s.id)));   // src/tutor.js: only the slide in view plays
   let idx = clamp(S.howtoSlide || 0, 0, n - 1), track, count, live, prevB, nextB, tabs = [], els = [], settle = 0;
   const set = (i, scroll) => {
     idx = clamp(i, 0, n - 1); S.howtoSlide = idx;

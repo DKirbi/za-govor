@@ -203,7 +203,7 @@ function showTut(kind, force) {
   if (deck && S.mobile) { const r = deck.getBoundingClientRect(), room = window.innerHeight - r.top - window.scrollY; if (room < 440 || r.height > room + 4) deck = null; }
   let first;
   const C = B && B.cw, timed = !!(C && C.timerMax !== Infinity), boss = kind === 'naboj' && B ? B.enemies.find(x => x.bars > 1) : null;
-  const show = showPlayer(showScenes(kind, { timed, e: boss }), { film: true, swipe: true });
+  const show = showPlayer(showScenes(kind, { timed, e: boss }), { swipe: true });
   const el = h('div', { class: 'overlay tut' + (deck ? ' indeck' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Kako se igra: ' + T.title }, h('div', { class: 'dialog tutdlg' },
     h('div', { class: 'tut-scroll' },
       h('div', { class: 'tut-head' }, h('h2', {}, T.title), h('span', { class: 'stop' }, 'čas stoji')),
