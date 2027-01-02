@@ -365,9 +365,9 @@ const CHESTS = [
 // Chosen on Nova pot together with pace (real-time or calm). Znanje sets both the puzzle help and the
 // combat consequences (DIFFS below; Težavnost was its own choice until 0.11.0 and is now part of Znanje):
 // Malček: learning words — the original game, Lahka consequences. Učenjak: longer, harder words and few tips,
-// Srednja consequences. Knjižni molj: crosswords in the style of paper crosswords, and no hints anywhere:
-// no Namig, no letters revealed in crosswords, no clue at chests, and the buttons are not there at all
-// (noHints); Težka consequences.
+// Srednja consequences. Knjižni molj: crosswords in the style of paper crosswords, and no help of its own:
+// no letters revealed in crosswords, no clue at chests; Težka consequences.
+// frame: the golden start (src/goldstart.js): free in the first region or only from items, and how many letters it holds.
 // Three-letter words count on every level (16 Nov 2026).
 // starters: whole words laid in rows when a battle's letter mesh opens (plantStarters): their lengths, the
 // share that runs backwards, and how far into the road the help lasts (share of the regions; 0 = the first region only).
@@ -375,13 +375,13 @@ const CHESTS = [
 // banks feed the grid, maxLen caps word length, rowMax / X / size shape the keyword column.
 // tools/cluebank.py mirrors the crossword settings to validate the clue banks.
 const LEVELS = {
-  malcek: { name: 'Malček', diff: 'lahka', starters: { lens: [5, 4, 4, 3], upto: 0.5, back: 0.25 }, minWord: 3, hints: 3, proposals: true, meshCount: true, coach: true, reveals: 5, showLen: true,
+  malcek: { name: 'Malček', diff: 'lahka', starters: { lens: [5, 4, 4, 3], upto: 0.5, back: 0.25 }, minWord: 3, frame: { free: true, letters: 3 }, proposals: true, meshCount: true, coach: true, reveals: 5, showLen: true,
     fin:  { banks: ['malcek'], maxLen: 7, rowMax: 6, X: 3, size: 9, count: 6 },
     easy: { banks: ['malcek'], maxLen: 5, rowMax: 5, X: 2, size: 7, count: 4, d: 1 } },
-  ucenjak: { name: 'Učenjak', diff: 'srednja', starters: { lens: [4, 3, 3], upto: 0.25, back: 0.4 }, minWord: 3, hints: 1, proposals: false, meshCount: true, coach: true, reveals: 2, showLen: true,
+  ucenjak: { name: 'Učenjak', diff: 'srednja', starters: { lens: [4, 3, 3], upto: 0.25, back: 0.4 }, minWord: 3, frame: { free: false, letters: 2 }, proposals: false, meshCount: true, coach: true, reveals: 2, showLen: true,
     fin:  { banks: ['ucenjak'], maxLen: 9, rowMax: 8, X: 4, size: 9, count: 6 },
     easy: { banks: ['malcek'], maxLen: 6, rowMax: 6, X: 2, size: 7, count: 4 } },
-  molj: { name: 'Knjižni molj', diff: 'tezka', starters: { lens: [3, 3], upto: 0, back: 0.5 }, minWord: 3, hints: 0, noHints: true, proposals: false, meshCount: false, coach: false, reveals: 0, showLen: false,
+  molj: { name: 'Knjižni molj', diff: 'tezka', starters: { lens: [3, 3], upto: 0, back: 0.5 }, minWord: 3, frame: { free: false, letters: 2 }, proposals: false, meshCount: false, coach: false, reveals: 0, showLen: false,
     fin:  { banks: ['molj', 'ucenjak'], maxLen: 9, rowMax: 8, X: 4, size: 9, count: 7 },
     easy: { banks: ['molj', 'ucenjak'], maxLen: 6, rowMax: 6, X: 2, size: 7, count: 4 } },
 };
@@ -901,8 +901,8 @@ function startBattle(node) {
   B = S.battle = {
     node, def, enemies: def.enemies.slice(0, FOE_SLOTS).map((k, i) => makeEnemy(k, i, def.scale, i === def.strong)),
     queue: def.enemies.slice(FOE_SLOTS).map((k, j) => ({ key: k, strong: j + FOE_SLOTS === def.strong })), target: 0, grid: [], path: [], typed: '', nopath: false,
-    lemmaUses: new Map(), meter: Math.round(METER_MAX * Math.max(def.meterStart, S.meterBonus)), hints: LV().noHints ? 0 : LV().hints + (has('praprotno-seme') ? 1 : 0), shield: has('svarogovo-kladivo') ? 8 : 0,
-    boost: 0, double: 1, evade: 0, grow: 0, heroBurn: {}, hbAcc: {}, scorchNext: 0, ward: 0, rally: {}, busy: {}, restore: {}, guard: null, dampen: null, rov: null, xpBy: {}, xpWhy: {}, snapBag: S.run ? JSON.stringify(S.run.bag) : null, snapGold: S.run ? S.run.gold : 0,
+    lemmaUses: new Map(), meter: Math.round(METER_MAX * Math.max(def.meterStart, S.meterBonus)), frames: [], frameIdle: 0, shield: has('svarogovo-kladivo') ? 8 : 0,
+    boost: 0, double: 1, evade: 0, grow: 0, heroBurn: {}, hbAcc: {}, scorchNext: 0, ward: 0, rally: {}, busy: {}, restore: {}, guard: null, dampen: null, rov: null, xpBy: {}, xpWhy: {}, snapBag: S.run ? JSON.stringify(S.run.bag) : null, snapSeme: S.run ? (S.run.seme || []).slice() : null, snapGold: S.run ? S.run.gold : 0,
     get hp() { return S.partyHp; }, set hp(v) { S.partyHp = v; }, snap: JSON.stringify(S.heroes), revived: false, sleep: {}, time: 0, paused: false, over: false, cw: null, words: 0, logLines: [], fbTimer: 0,
     stats: { words: 0, longest: '', best: 0, cw: 0, xp: 0, gold: 0 }, lastFinisher: null,
   };
@@ -922,6 +922,7 @@ function startBattle(node) {
   statStart();   // src/stats.js, only when the player agreed
   log(`${node.title}: ${B.enemies.map(e => e.name).join(', ')}.`);
   if (B.starters.length) log(starterLine());
+  framesStart();   // Beseda na jeziku (src/goldstart.js)
   { const b = B; later(() => { if (B === b && !B.over) autoItems('start'); }, 700); }
   if (def.ambush) {
     // the ambush is announced first, so the crossword does not come out of nowhere
@@ -1124,7 +1125,6 @@ function renderSide() {
         h('button', { class: 'btn zgbtn' + (full ? ' primary' : ''), disabled: !full, onclick: openFinisher },
           full ? null : h('i', { class: 'fill', style: { width: (100 * B.meter / METER_MAX) + '%' } }),
           h('span', {}, full ? 'Izreci zagovor' : `Zagovor ${Math.floor(B.meter)}/${METER_MAX}`)),
-        !LV().noHints && (LV().hints || B.hints > 0) ? h('button', { class: 'btn', disabled: B.hints <= 0, onclick: useHint }, `Namig (${B.hints})`) : null,
         h('button', { class: 'btn', onclick: () => shuffleGrid(true) }, 'Premešaj'),
         bagCount(true) ? h('button', { class: 'btn', onclick: () => openBag() }, `Torba (${bagCount(true)})`) : null));
     return;
@@ -1138,9 +1138,8 @@ function renderSide() {
       h('button', { class: 'btn' + (full ? ' primary' : ''), disabled: !full || !!B.cw, onclick: openFinisher, style: { width: '100%' } },
         'Izreci zagovor ', keycap('presledek'))),
     h('div', { class: 'box', style: { display: 'flex', gap: '8px' } },
-      !LV().noHints && (LV().hints || B.hints > 0) ? h('button', { class: 'btn small', style: { flex: 1 }, disabled: !!B.cw || B.hints <= 0, onclick: useHint }, `Namig (${B.hints}) `, keycap('1')) : null,
-      h('button', { class: 'btn small', style: { flex: 1 }, disabled: !!B.cw, onclick: () => shuffleGrid(true) }, 'Premešaj ', keycap('2')),
-      S.run ? h('button', { class: 'btn small', style: { flex: 1 }, disabled: !bagCount(true), onclick: () => openBag() }, `Torba (${bagCount(true)}) `, keycap('3')) : null),
+      h('button', { class: 'btn small', style: { flex: 1 }, disabled: !!B.cw, onclick: () => shuffleGrid(true) }, 'Premešaj ', keycap('1')),
+      S.run ? h('button', { class: 'btn small', style: { flex: 1 }, disabled: !bagCount(true), onclick: () => openBag() }, `Torba (${bagCount(true)}) `, keycap('2')) : null),
     h('div', { class: 'box' }, h('h4', {}, 'Junaki in barve'),
       h('div', { class: 'legend' }, HEROES.map((hr, i) => h('div', { style: { '--c': ownC(i) } },
         h('span', { class: 'sw' }), h('span', {}, h('b', {}, hr.ini), ' ', hr.name, ' · ', hr.role),
@@ -1376,10 +1375,9 @@ function renderPuzzle() {
     t.pop = false;
     mesh.append(el); return el;
   });
-  if (hintAlive()) B.hint.p.slice(0, 2).forEach(i => UI.tiles[i].classList.add('hinted'));
   wrap.append(mesh, svgEl('svg', { class: 'pathsvg', ref: el => UI.pathsvg = el }));
   UI.puzzle.append(wrap);
-  bindMeshPointer(wrap);
+  bindMeshPointer(wrap); paintFrames();
   if (B.paused) UI.puzzle.append(h('div', { class: 'pausebanner' }, h('div', {}, 'Premor — ', h('button', { class: 'btn', onclick: togglePause }, 'Nadaljuj'))));
   renderSelection();
 }
@@ -1475,31 +1473,19 @@ function shortestForms(entries) {
   }
   return kept;
 }
-// The hint (Namig) stays until its word is played, its letters change or the mesh is shuffled.
-function hintAlive() {
-  const H = B && B.hint; if (!H) return false;
-  if (H.p.some((i, k) => !B.grid[i] || B.grid[i].ch !== H.w[k])) { B.hint = null; return false; }
-  return true;
-}
-function hintChip() {
-  if (!hintAlive()) return null;
-  const H = B.hint;
-  return h('span', { class: 'hintchip', title: 'Namig ostane, dokler besede ne odigraš' }, 'Namig: ', h('b', {}, UP(H.w.slice(0, 2)) + '…'), ` ${H.w.length} črk${H.w.length === 2 ? 'i' : H.w.length < 5 ? 'e' : ''}`);
-}
 function renderProposals() {
   if (!UI.props) return;
   if (B.dragging && UI.props.childNodes.length) return;   // nothing jumps under the finger: the row waits for the release
   UI.props.innerHTML = '';
-  const L = LV(), props = S.suggest && L.proposals, hint = B.cw ? null : hintChip();
-  if (B.cw || (!props && !L.meshCount && !hint)) { UI.props.style.display = 'none'; return; }
+  const L = LV(), props = S.suggest && L.proposals;
+  if (B.cw || (!props && !L.meshCount)) { UI.props.style.display = 'none'; return; }
   UI.props.style.display = '';
   if (props) B.propsOn = true;   // for the statistics (src/stats.js), like propsShown below
-  if (hint) UI.props.append(hint);
   if (!B.path.length || !props) {
     if (!L.meshCount) return;
     const n = gridWordCount();
     const cnt = n >= 600 ? 'več kot 600' : n;
-    UI.props.append(h('span', { class: 'muted' }, S.mobile || !props || hint ? `${cnt} besed v mreži` : `V mreži je ${cnt} besed. Začni besedo in tu se pokažejo predlogi.`));
+    UI.props.append(h('span', { class: 'muted' }, S.mobile || !props ? `${cnt} besed v mreži` : `V mreži je ${cnt} besed. Začni besedo in tu se pokažejo predlogi.`));
     return;
   }
   const best = new Map();
@@ -1617,7 +1603,7 @@ function resolveWord(w, path) {
   statWord(w, path);   // its seconds and length (src/stats.js)
   achWord(w);   // achievements: words, unique base forms, long words, Č/Š/Ž (src/achievements.js)
   if (noteFound(w, 'mreza')) (B.found || (B.found = [])).push(w);   // a word new to this player, with no meaning yet
-  if (B.hint && (B.hint.w === w || (LEMMA.get(B.hint.w) || B.hint.w) === (LEMMA.get(w) || w))) B.hint = null;   // the hinted word is played
+  framesPlayed(w, path);
   const lem = LEMMA.get(w) || w;
   const uses = B.lemmaUses.get(lem) || 0;
   B.lemmaUses.set(lem, uses + 1);
@@ -2136,6 +2122,7 @@ function battleTick(dt) {
   if (B && !B.over && !B.paused && (B.autoT = (B.autoT || 0) + dt) > 0.5) { B.autoT = 0; autoItems('tick'); }
   if (!B || B.over || B.paused) return;
   B.time += dt; if (!B.cw) B.meshT = (B.meshT || 0) + dt;   // time on the letter mesh, for the statistics (src/stats.js)
+  framesTick(dt);
   reviewedTick(dt); if (B.over) return;   // Kurent's dance, Pregon zime, weakened enemies (src/progression.js)
   if (S.mode === 'real') {
     const k = B.cw && B.cw.kind;
@@ -2181,21 +2168,10 @@ function battleTick(dt) {
 
 // pause: see setPause() in the playtest round 2 block
 
-// ------------------------------------------------------------ hint + shuffle
-function useHint() {
-  if (B.cw) return;
-  if (B.hints <= 0) { fb(LV().noHints ? 'Knjižni molj igra brez namigov.' : 'Namigov je zmanjkalo.', 'warn'); return; }
-  const words = shortestForms([...allWords(400).entries()].filter(([w]) => w.length >= 4 && w.length <= 7));
-  if (!words.length) { fb('Ni dobrih besed — premešaj mrežo.', 'warn'); return; }
-  words.sort((a, b) => b[1].reduce((s, i) => s + tileScore(i), 0) - a[1].reduce((s, i) => s + tileScore(i), 0));
-  const [w, p] = words[rnd(Math.min(5, words.length))];
-  B.hints--; B.hint = { w, p: p.slice() }; B.hintTaken = true; renderSide();
-  p.slice(0, 2).forEach(i => { const el = UI.tiles[i]; el.classList.remove('hint'); void el.offsetWidth; el.classList.add('hint'); });
-  renderProposals();
-}
+// ------------------------------------------------------------ shuffle
 function shuffleGrid(byPlayer) {
   if (B.cw) return;
-  B.hint = null;
+  B.frames = []; B.frameIdle = 0;
   B.grid.forEach((t, i) => { if (!isLocked(t)) B.grid[i] = newTile(); });
   ensureSolvable(); clearWord();
   fb('Mreža premešana.' + (S.mode === 'calm' && byPlayer ? ' Nasprotniki so izkoristili trenutek.' : ''), 'warn');
@@ -2773,7 +2749,7 @@ function showResult(win) {
     h('div', { class: 'row' },
       // trying a lost battle again from where it started is for practice battles and the test mode only
       !win && (!R || S.testMode) ? h('button', { class: 'btn', onclick: () => {
-        ov.remove(); S.heroes = JSON.parse(B.snap); if (R && B.snapBag) { R.bag = JSON.parse(B.snapBag); R.gold = B.snapGold; } go('battle', node); } }, 'Poskusi znova') : null,
+        ov.remove(); S.heroes = JSON.parse(B.snap); if (R && B.snapBag) { R.bag = JSON.parse(B.snapBag); R.seme = B.snapSeme.slice(); R.gold = B.snapGold; } go('battle', node); } }, 'Poskusi znova') : null,
       h('button', { class: 'btn primary', onclick: () => { ov.remove(); afterResult(win); } },
         win || (R && C) ? 'Naprej ' : !R ? 'Nazaj ' : canWithdraw(node) ? 'Umakni se ' : 'Konec poti ', keycap('Enter')))));
   document.body.append(ov);
@@ -2862,9 +2838,8 @@ function battleKey(e) {
   if (k === ' ') { e.preventDefault(); if (B.meter >= METER_MAX) openFinisher(); else fb(`Zagovor še ni poln (${Math.floor(B.meter)}/${METER_MAX}).`, 'warn'); return; }
   if (k === 'ArrowLeft') { e.preventDefault(); cycleTarget(-1); return; }
   if (k === 'ArrowRight') { e.preventDefault(); cycleTarget(1); return; }
-  if (k === '1') { useHint(); return; }
-  if (k === '2') { shuffleGrid(true); return; }
-  if (k === '3') { openBag(); return; }
+  if (k === '1') { shuffleGrid(true); return; }
+  if (k === '2') { openBag(); return; }
   const ch = letterKey(e); if (ch) { e.preventDefault(); meshType(ch); }
 }
 function letterKey(e) {
@@ -3161,7 +3136,7 @@ function frame(t) {
 requestAnimationFrame(frame);
 
 // test hook for automated checks (harmless in play)
-window.__ZG = { lvXp, setLook, setAim, get AIM() { return AIM; }, toast, stageScale, Stage, staged, openFoeCard, openItemCard, itemFound, COLL, folkArt: () => ({ SPRITES, ICONS, ART, fxUrl, pxUrl }), ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, hasSign, openSignCard, rankCost, openHeroCard, openAchCard, achToast, ENC, encHero, achSign, heroDeck, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, cwComplete, cwFail, finishEvent, resolveWord, renderProposals, wheelSolve, statBattle, statStart, statCross, statEvent, statJourney, setNick, get PLAYER() { return PLAYER; }, get NICK() { return NICK; }, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, useHint: () => useHint(), shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
+window.__ZG = { SHOW_MESH, goldFrame, framesAlive, showFrames, framesTick, framesDue, pickFrame, FRAME_NEVER, itemOffered, lvXp, setLook, setAim, get AIM() { return AIM; }, toast, stageScale, Stage, staged, openFoeCard, openItemCard, itemFound, COLL, folkArt: () => ({ SPRITES, ICONS, ART, fxUrl, pxUrl }), ACH, get ACHP() { return ACHP; }, ACH_WORDS, achReset, achCheck, achProgress, hasSign, openSignCard, rankCost, openHeroCard, openAchCard, achToast, ENC, encHero, achSign, heroDeck, achSkillRank, noteHit, noteLongWord, battleTick: dt => battleTick(dt), bossEventMaybe, openBossEvent, bossEventHit, bossFloor, evMid, evEnd, BOSS_EVENT, BOSS_KEYS, GATHER, wordBlows, calmAfterWord: () => calmAfterWord(), makeWheel, wheelOn, setWheelPref, WHEEL_LV, wheelSubmit, wheelReveal, wheelShuffle, waitingPrayer, migratePrayers, get PARTY_MAX() { return PARTY_MAX; }, FOE_SLOTS, stepIn, statsOn, setStats, STATS, cwComplete, cwFail, finishEvent, resolveWord, renderProposals, wheelSolve, statBattle, statStart, statCross, statEvent, statJourney, setNick, get PLAYER() { return PLAYER; }, get NICK() { return NICK; }, flushStats, get STATS_OK() { return STATS_OK; }, BGX, AB, bgVariant, bgStatTags, bgPlace, setBgForce: v => { bgForce = v || null; }, stopBattle, attackAnim, delayFoe, rollStrong, bossGroup, enemyGroup, scorchedUsed, calmDragonWord, realDragonTick, canWithdraw, freeRetry, restAfterRegion, canGrow, poolPts, PTS_PER_LV, addXp, heroPts, noteSupport, fitGroups, regionScale, groupSize, makeEnemy, breathe, startCharge, scorchTiles, summonAdds, lvlMult, plantStarters: () => plantStarters(), starterLens, regionForms, planChests, planWells, planStops, planEvents, trainHere, enterRegion: i => enterRegion(i), openShop, openBag, SHOP_MAX, BATTLE_GOLD, CHEST_GOLD, noteFound, FOUND, SEEN, meaningOf, MEANINGS, isAsked, REGION_WORDS, shortestForms, shuffleGrid: b => shuffleGrid(b), readSaveRaw: () => localStorage.getItem('zg-save'), get SAVED() { return SAVED; }, writeSave, clearSave, loadSave, isCheckpoint, saveLine, askExit, checkpointIds, menuItems, renderWordForTest: () => renderSelection(), joinHero, spendPoint, partyPoints, godFoe, challengeBattle, leaveEnding, godWaits, godArrives, RIVAL, RIVAL_BAL, pactNext, setPactNext, takePactNext, startPact, pactGod, rivalWaits, rivalArrives, recruitGod, starterChoices, planShrines, GOD, DIFFS, setDiff: d => { S.know = Object.keys(LEVELS).find(k => LEVELS[k].diff === d) || S.know; }, planHeroes, pickHero, firedTier, upTags, gainXp, levelFor, LV_XP, MAX_LV, SKILL_UPS, REVIEWED, RK, XP_RULE, foeXp, foeLevel, heroMaxHp, rankText, heroState, reviewedHits: (h, e) => revHits(h, e), hurtParty: (n, e, all) => hurtParty(n, e, all), damageEnemy: (e, n, o) => damageEnemy(e, n, o), HERO_HOME, setLayout, setSound, get SOUND_ON() { return SOUND_ON; }, get VOLUME() { return VOLUME; }, BUILD, applySetup, get car() { return UI.car; }, LEX, REPORT_FORM, REJECTED, REPORTS, reportWord, flushReports, noteRejected, G, setPause, showTut, closeTut, resetTuts, TUT_SEEN, fitScreen, get ZOOM() { return ZOOM; }, LATER, UNLOCKED, unlock, healParty, autoPotion, autoItems, HEAL_CAP, S, HEROES, ROSTER, CHARS, PLAYSTYLE, ROLES, ownC, SLOT_C, skillPanel, ENEMIES, WORLD, ITEMS, setParty, resetRun, newRun, giveItem, travelAct, get B() { return B; }, WORDS, LEMMA, findPath: s => findPath(s), allWords: () => allWords(), go, NODES, makeCrossword: (k, id) => makeCrossword(k, id), openCrossword: (k, id, o) => openCrossword(k, id, o), closeCrossword: () => closeCrossword(), CLUES, LEVELS };
 go('title');
 // The loading screen (#zgload, src/loader.css) has covered the page since its first bytes; the first screen is drawn,
 // so it goes. If it was shown, it fades out; from the browser's cache it has not appeared yet and simply goes.

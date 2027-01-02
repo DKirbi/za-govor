@@ -36,6 +36,36 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.56.0 — 31 Dec 2026 · zaprta alfa · Kako se igra is shown, and a golden frame starts the word
+
+Branch `feat/animated-tutorial` (0.55.0 is #104 or #111). Game Director, 30 Dec 2026 – 2 Jan 2027.
+
+**The golden start (*Beseda na jeziku*), in place of *Namig***
+- **A gold frame** stands round the first letters of a strong word (5–7 letters). In a row it is one long frame, on a slant the
+  corners stay open, and its end is always open towards the next letter. A gold dot marks the first letter. It prefers starts
+  whose letters belong to several heroes.
+- **Malček:** three letters in every battle of the **first region**, and again after 12 s without a word. It gets the player
+  started; after that the frame comes only from items, as on the other two.
+- **Items, only from the pedlar, never in chests.** They work at the start of a battle: three letters on Malček, two on Učenjak
+  and Knjižni molj.
+  - ***Praprotno seme*** is now used up: it starts by itself and lasts three battles; two at once show two frames. The pedlar
+    has it at half his stops (a quarter on Knjižni molj). In a saved journey the old *predmet* becomes one seed.
+  - ***Zlata nit*** (new, 120 zlatnikov) shows two frames in every battle. The pedlar has it at about a third of his stops, not
+    on Knjižni molj. Its icon is a small stand-in until it is painted.
+- **The *Namig* button is gone**, with its chip and marks. The keys are now `1` *Premešaj* and `2` *Torba*.
+- In the statistics `n` now means that the word began in a golden frame.
+
+**Kako se igra: animations instead of text**
+- **The letter mesh plays three examples by itself, one after another:** a word pressed letter by letter with the golden frame,
+  words dragged without it, and the zagovor: the full button, the letter circle, and the crossword filling, one word dragged and
+  one pressed. A computer shows a cursor and adds the keyboard. The coloured letters light up with their heroes.
+- **Every other puzzle** has its own short slides too. One short line stands under each and nothing scrolls. *Začni* works at any moment.
+- **A film to watch (2 Jan 2027, in place of the named tabs):** it starts by itself and goes round and round. Under it stand only dots
+  and two arrows. An arrow, a dot, ← → or a swipe scrolls the animation itself, and the film goes on from there; before, a chosen
+  slide repeated for good. A small pause sign stays in the corner, because moving pictures need one (WCAG 2.2.2).
+- ***Kako igrati* opens with the animations** and plays them at once. The full rules are behind *Podrobna pravila*.
+- With reduced motion each slide is a still picture with the letters numbered.
+
 ## 0.54.0 — 29 Dec 2026 · zaprta alfa · Play statistics that show who plays and where they stop
 
 Branch `feat/player-stats`. Game Director, 29 Dec 2026: a random player id and an optional nickname, in the same Sheet as the word meanings.

@@ -281,3 +281,5 @@ body.mobile .meet .dk-go { display: none; }   /* a swipe and the small cards go 
   body.mobile .meet .hm-name .hstat { flex-basis: 100%; margin-top: 0; }
   body.mobile .meet .hm-mid-in > .note { padding: 6px 10px; font-size: calc(13px * var(--text)); line-height: 1.3; }
 }
+/* an item that waits for its painting shows its small pixel icon */
+.dk-pic img.px, .colltile img.px { object-fit: contain; image-rendering: pixelated; padding: 16%; }

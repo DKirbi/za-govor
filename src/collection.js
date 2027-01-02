@@ -6,7 +6,7 @@
 //  - an opponent marked `soon` is painted but not in the game yet: its card is open and says so.
 // The texts are in data/collection.json; an item's name, price and effect come from data/world.json, so they stay true.
 const COLL = BGX.collection;
-const collPic = (id, cls = '') => COLL.art[id] ? h('img', { class: cls, src: COLL.art[id].src, alt: '', draggable: 'false' }) : null;
+const collPic = (id, cls = '') => COLL.art[id] ? h('img', { class: cls, src: COLL.art[id].src, alt: '', draggable: 'false' }) : ICONS[id] ? h('img', { class: 'px ' + cls, src: ICONS[id], alt: '', draggable: 'false' }) : null;   // not painted yet: its small icon
 const itemFound = id => (ACHP.sets.items || []).includes(id);
 function noteItem(id) { if (!achOn() || itemFound(id)) return; achSetAdd('items', id); achSave(); }
 
@@ -27,7 +27,7 @@ const itemPrice = it => h('span', { class: 'dk-coin' }, h('i', { 'aria-hidden': 
 function itemFaces(id) {
   const it = ITEMS[id], cls = 'item ' + (it.kind === 'relic' ? 'relic' : it.kind === 'heal' ? 'heal' : it.poison ? 'poison' : 'use');
   return [collFront(cls, id, it.name, itemTag(it), [dkOrn(ITEM_WHEN[it.kind === 'heal' ? 'manual' : it.when || 'passive'] || 'Na poti'), h('p', { class: 'dk-top' }, it.text), itemPrice(it)]),
-    collBack(cls, it.name, [dkOrn('Na poti'), h('p', {}, COLL.items[id]), dkOrn('Kje ga dobiš'), h('p', {}, `V skrinji ali pri krošnjarju za ${zlat(it.price)}.`)])];
+    collBack(cls, it.name, [dkOrn('Na poti'), h('p', {}, COLL.items[id]), dkOrn('Kje ga dobiš'), h('p', {}, it.only === 'shop' ? `Samo pri krošnjarju za ${zlat(it.price)}.` : `V skrinji ali pri krošnjarju za ${zlat(it.price)}.`)])];
 }
 function openItemCard(id) {
   const it = ITEMS[id], F = itemFaces(id);

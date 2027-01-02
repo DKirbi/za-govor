@@ -51,13 +51,6 @@ run(async () => {
   check(rock.fall >= 22, 'the rocks fall slower than before (22 s in real time)', String(rock.fall));
   await page.evaluate(() => { window.__ZG.S.ev.done = true; window.__ZG.go('title'); });
 
-  // Knjižni molj: no Namig, even with Praprotno seme; Malček keeps it
-  const hints = await page.evaluate(() => { const Z = window.__ZG, out = {};
-    for (const k of ['malcek', 'molj']) { Z.S.know = k; Z.newRun('krpan'); Z.giveItem('praprotno-seme'); Z.go('battle', Z.NODES[0]);
-      out[k] = { hints: Z.B.hints, btn: [...document.querySelectorAll('.side button')].some(b => b.textContent.startsWith('Namig')) }; Z.B.over = true; Z.go('title'); }
-    return out; });
-  check(hints.molj.hints === 0 && !hints.molj.btn && hints.malcek.hints === 4 && hints.malcek.btn, 'Knjižni molj has no Namig at all, even with Praprotno seme', JSON.stringify(hints));
-
   // balance E (Game Director, 20 Nov 2026): every region has one event slot, a chest or a trap (never both), and a well
   // slot. The event is a chest by chance, fewer on higher Znanje, else a rock slide or spikes; Ptuj's is always a chest.
   // Wells stand by chance too, never a half of the road without one. Ljubljanica and Ljubljanski grad start with the event.

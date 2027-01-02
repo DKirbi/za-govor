@@ -4,9 +4,9 @@ const { openGame, runner, sleep, typeText } = require('./harness');
 const { check, run } = runner('Knowledge levels (Malček, Učenjak, Knjižni molj)');
 
 const EXPECT = {
-  malcek:  { hints: 3, namig: true,  proposals: true,  count: true,  coach: true,  minWord: 3, reveals: 5, lengths: true },
-  ucenjak: { hints: 1, namig: true,  proposals: false, count: true,  coach: true,  minWord: 3, reveals: 2, lengths: true },
-  molj:    { hints: 0, namig: false, proposals: false, count: false, coach: false, minWord: 3, reveals: 0, lengths: false },   // no hints anywhere (16 Nov)
+  malcek:  { frames: 1, letters: 3, proposals: true,  count: true,  coach: true,  minWord: 3, reveals: 5, lengths: true },
+  ucenjak: { frames: 0, letters: 0, proposals: false, count: true,  coach: true,  minWord: 3, reveals: 2, lengths: true },
+  molj:    { frames: 0, letters: 0, proposals: false, count: false, coach: false, minWord: 3, reveals: 0, lengths: false },   // no hints anywhere (16 Nov)
 };
 
 run(async () => {
@@ -35,12 +35,12 @@ run(async () => {
     await page.evaluate(() => { window.__ZG.S.mode = 'calm'; window.__ZG.go('battle', window.__ZG.NODES[2]); }); await sleep(600);
     const mesh = await page.evaluate(() => {
       const Z = window.__ZG, B = Z.B, props = document.querySelector('.props');
-      return { hints: B.hints, namig: [...document.querySelectorAll('.side button')].some(b => b.textContent.startsWith('Namig')),
+      return { frames: document.querySelectorAll('.mesh ~ .gf').length, letters: (Z.framesAlive()[0] || {}).n || 0, namig: [...document.querySelectorAll('.side button')].some(b => b.textContent.startsWith('Namig')),
         count: !!props && props.style.display !== 'none' && /besed/.test(props.textContent),
         coach: !!document.querySelector('.coach') && document.querySelector('.coach').style.display !== 'none',
         meta: document.body.textContent.includes(Z.LEVELS[Z.S.know].name) };
     });
-    check(mesh.hints === ex.hints && mesh.namig === ex.namig, `${name}: ${ex.hints} hints per battle, Namig button ${ex.namig ? 'shown' : 'hidden'}`);
+    check(mesh.frames === ex.frames && mesh.letters === ex.letters && !mesh.namig, `${name}: ${ex.frames ? 'a golden frame round three letters' : 'no golden frame without an item'}, and no Namig button`, JSON.stringify(mesh));
     check(mesh.count === ex.count, `${name}: word count of the mesh ${ex.count ? 'shown' : 'hidden'}`);
     check(mesh.coach === ex.coach, `${name}: coaching tips ${ex.coach ? 'shown' : 'hidden'}`);
     check(mesh.meta, `${name}: the level name is shown in the battle header`);

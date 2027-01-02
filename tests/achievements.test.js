@@ -330,8 +330,8 @@ run(async () => {
     // every move an opponent has in battle is on its card
     out.moves = Object.keys(Z.ENEMIES).filter(k => Object.values(Z.ENEMIES[k].moves).some(m => !Z.COLL.foes[k].moves[m]));
     Z.ACHP.counters = keepC; Z.ACHP.sets.items = keepI; return out; });
-  check(coll.soon.join() === 'jaga-baba,crni-pes' && coll.items === 25 && coll.open.join() === 'krpanova-sol' && coll.foe === 'Škrat' && !coll.bad.length && !coll.moves.length,
-    'the collection: 25 items, only the found one open; a beaten opponent opens its card; every text fits; Jaga baba and Črni pes are marked as coming', JSON.stringify(coll));
+  check(coll.soon.join() === 'jaga-baba,crni-pes' && coll.items === 26 && coll.open.join() === 'krpanova-sol' && coll.foe === 'Škrat' && !coll.bad.length && !coll.moves.length,
+    'the collection: 26 items, only the found one open; a beaten opponent opens its card; every text fits; Jaga baba and Črni pes are marked as coming', JSON.stringify(coll));
 
   // ---------------------------------------------------------------- Lintvern falls: story cards for the heroes alive
   await ev(() => { const Z = window.__ZG; Z.achReset(); Z.resetRun(); Z.S.testMode = false; Z.S.mode = 'calm'; Z.newRun('krpan'); Z.joinHero('kurent'); Z.joinHero('matjaz');

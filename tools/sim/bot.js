@@ -58,10 +58,37 @@
     spikes: { 6: 25, 5: 25, 4: 25, 3: 15, 0: 10 },   // slots a word closes (0: no real word)
     buy: ['ziva-voda', 'zeliscni-caj', 'arnikino-mazilo', 'alatir', 'perunova-sekira', 'svarogovo-kladivo', 'mrtva-voda', 'ziva-voda', 'vesnin-venec', 'perunova-medica', 'triglavov-napoj', 'kresna-zerjavica'],
     pray: true, join: true, maxT: 1500, recruit: false, pact: null,
+    frame: 0,         // the golden frame ignored; 0.8: four of five framed words are found
     until: null,      // index of the last region to play: the journey counts as won at its signpost (4 = Trnovski gozd)
     shrines: null,    // [regions]: exactly one shrine on the journey, in one of these regions at random (its own gods)
+    tough: null,      // a trial of tougher enemies, not in the game: { base: 'now' | 'party', grow, normal, strong, boss, atk }
     remedy: 0.5,      // use a remedy (čaj, mazilo) on a hero below this share of health, on the road and in battle; 0: never
   };
+
+  // ---------------------------------------------------------------- tougher enemies, a trial (Game Director, 2 Jan 2027)
+  // From the second region on (Ptuj stays as it is) the health of a battle's ordinary enemies together is
+  //   base 'party': the party's full health × grow^region × normal (or × strong: a battle with a strong enemy, or Zaseda)
+  //   base 'now':   what the game gives them today × the same
+  // `atk` multiplies the attack of every one of them, `boss` the health of Povodni mož and the Lintvern; gods and the bosses' helpers keep theirs.
+  let TOUGH = null, NODE = null;
+  if (!SIM._makeEnemy) {
+    SIM._makeEnemy = window.makeEnemy; SIM._startBattle = window.startBattle;
+    window.startBattle = node => { NODE = node; return SIM._startBattle(node); };
+    window.makeEnemy = (key, i, sc, strong) => {
+      const e = SIM._makeEnemy(key, i, sc, strong), T = TOUGH, ri = S.run ? S.run.ri : 0, t = ENEMIES[key];
+      if (!T || !S.run || ri < 1 || t.god || t.fixed) return e;
+      let k = 1;
+      if (t.boss) k = T.boss || 1;
+      else {
+        const bt = NODE.battle, hard = bt.strong >= 0 || !!bt.ambush; if (bt.enemies.some(x => ENEMIES[x].boss)) return e;
+        k = (hard ? T.strong : T.normal) * Math.pow(T.grow || 1, ri);
+        if (T.base === 'party') { const el = bt.strong >= 0 ? WORLD.balance.strong.hp : 1, own = bt.enemies.reduce((a, x, n) => a + ENEMIES[x].hp * (n === bt.strong ? el : 1), 0), all = bt.enemies.reduce((a, x) => a + ENEMIES[x].hp, 0);
+          k *= partyFull() / (foePool() * own / all); }
+      }
+      if (T.atk) e.atk = e.atkBase = Math.max(1, Math.round(e.atk * T.atk));
+      e.maxHp = e.hp = Math.max(1, Math.round(e.maxHp * k)); return e;
+    };
+  }
 
   // ---------------------------------------------------------------- skill points: learn the next skill, then the lowest rank
   function spendAll() {
@@ -89,6 +116,8 @@
   }
   function playWord(o, used) {
     aim(o);
+    // frame: how often the player finishes the word in the golden frame (src/goldstart.js) when there is one
+    if (o.frame && typeof framesAlive === 'function' && Math.random() < o.frame) { const F = framesAlive()[0]; if (F && !used.has(LEMMA.get(F.w) || F.w)) { used.add(LEMMA.get(F.w) || F.w); SIM.framed = (SIM.framed || 0) + 1; resolveWord(F.w, F.p.slice()); return true; } }
     const words = allWords(400); if (!words.size) return false;
     const all = [...words.entries()];
     const fresh = all.filter(([w]) => !used.has(LEMMA.get(w) || w));
@@ -210,7 +239,7 @@
 
   // ---------------------------------------------------------------- one journey
   SIM.journey = opts => {
-    const o = { ...DEF, ...opts };
+    const o = { ...DEF, ...opts }; TOUGH = o.tough;
     LATER.length = 0; G.paused = false; G.tut = null;
     S.know = o.know; S.mode = 'real'; S.tutOn = false; S.testMode = false;
     const starter = o.starter || pick(STARTERS);

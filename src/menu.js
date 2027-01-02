@@ -173,7 +173,7 @@ function renderNewRun() {
           LEVELS[k.id].proposals ? h('div', { class: 'subopt', 'data-for': k.id, hidden: U.know !== k.id },
             toggle('suggest', 'Predlogi besed med igro', 'Pod mrežo se pokažejo besede, ki jih lahko sestaviš.')) : null]))),
     h('div', { class: 'set-opts' },
-      toggle('tutOn', 'Pokaži razlage ugank', 'Pred prvo uganko vsake vrste kratka razlaga s sliko. Čas medtem stoji.'),
+      toggle('tutOn', 'Pokaži razlage ugank', 'Pred prvo uganko vsake vrste kratek prikaz igranja. Čas medtem stoji.'),
       DEV_OPTS ? h('div', { class: 'devbox' }, h('span', { class: 'devtag' }, 'Razvoj'),
         toggle('testMode', 'Preizkusni način', '200 zlatnikov, vsi junaki na izbiro, postaje in pokrajine lahko preskočiš.')) : null),
     statsAsk(),
@@ -205,7 +205,7 @@ const CONTROLS_DESK = [
   ['Na poti', [[['→', 'Enter'], 'hodi naprej ali sprejmi, kar ponuja postaja'], [['Esc'], 'druga izbira na postaji'], [['T'], 'torba']]],
   ['Mreža črk', [[['a–ž'], 'tipkaj besedo; pot po sosednjih črkah se poišče sama'], ['miška', 'vleci čez sosednje črke ali klikaj eno za drugo; ponoven klik na zadnjo črko pošlje besedo, na prvo pa jo počisti'],
     [['Enter'], 'pošlji besedo'], [['Backspace', 'Del'], 'briši črko · počisti besedo'], [['presledek'], 'izreci zagovor, ko je poln'],
-    [['←', '→'], 'izberi nasprotnika, ki ga napadeš (če ni v Nastavitvah izbran naključni)'], [['1', '2', '3'], 'namig · premešaj mrežo · torba']]],
+    [['←', '→'], 'izberi nasprotnika, ki ga napadeš (če ni v Nastavitvah izbran naključni)'], [['1', '2'], 'premešaj mrežo · torba']]],
   ['Kolo črk', [[['a–ž'], 'izberi črko na kolesu'], ['miška', 'vleci čez črke in spusti ali klikaj eno za drugo; ponoven klik na zadnjo črko (ali Pošlji) pošlje besedo, na prvo pa jo počisti'], [['Enter'], 'pošlji besedo'],
     [['Backspace'], 'briši zadnjo črko'], [['presledek'], 'premešaj kolo'], [['?'], 'razkrij črko (število je omejeno)']]],
   ['Klasična križanka', [[['a–ž'], 'vpiši odgovor'], [['Tab', 'Enter'], 'naslednja beseda (Shift + Tab: prejšnja)'], [['←', '↑', '↓', '→'], 'premik po mreži'],
@@ -217,7 +217,7 @@ const CONTROLS_PHONE = [
   ['Na poti', [['Gumbi', 'pod sliko: hodi naprej ali izberi, kaj narediš na postaji'], ['Torba', 'napoji, strupi in predmeti']]],
   ['Mreža črk', [['Vleci', 'po sosednjih črkah, tudi poševno, in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko, nato Pošlji ob besedi ali še enkrat zadnjo črko; ponoven pritisk na prvo črko počisti besedo'],
     ['⌫', 'ob besedi briše zadnjo črko'],
-    ['Predlog', 'pritisk na predlog ga pošlje'], ['Gumbi', 'Zagovor, Namig, Premešaj in Torba so pod mrežo']]],
+    ['Predlog', 'pritisk na predlog ga pošlje'], ['Gumbi', 'Zagovor, Premešaj in Torba so pod mrežo']]],
   ['Kolo črk', [['Vleci', 'po črkah na kolesu in spusti: beseda se pošlje sama'], ['Pritiskaj', 'črko za črko, nato Pošlji ob besedi ali še enkrat zadnjo črko; ponoven pritisk na prvo črko počisti besedo'], ['⌫', 'ob besedi briše zadnjo črko'], ['⟳', 'v sredini kolesa premeša črke'],
     ['Razkrij', 'pokaže eno črko (ne na stopnji Knjižni molj)']]],
   ['Klasična križanka in plaz', [['Tipkovnica', 'slovenska tipkovnica v igri, s Č, Š in Ž'], ['Naprej', 'skoči na naslednjo besedo; izbereš jo lahko tudi s pritiskom na mrežo'], ['Razkrij črko', 'pokaže eno črko (ne na stopnji Knjižni molj)']]],
@@ -258,11 +258,11 @@ function howtoSlides() {
     { id: 'mesh', short: 'Mreža', ...T('mesh'),
       time: 'Realni čas: nasprotniki napadajo sproti, zato so hitre besede vredne več kot popolne. Mirni način: nasprotniki počakajo na tvojo besedo.' },
     // every crossword opens on the wheel unless Nastavitve → Križanke says otherwise (src/wheel.js), so it comes first
-    { id: 'kolo', short: 'Kolo', title: 'Kolo črk', fig: wheel.fig,
+    { id: 'kolo', short: 'Kolo', title: 'Kolo črk',
       steps: [drag, hints, ['Pri zaklepanju je zlato obrobljena beseda geslo: ko jo najdeš, se rešiš takoj.'], extra],
       lead: 'Križanke rešuješ na kolesu črk. Odpre jih poln zagovor (mogočen udarec), nasprotnikovo zaklepanje (mreža črk je zaprta, dokler je ne rešiš) ali zaseda (udariš prvi). Vsaka najdena beseda je napad.',
       time: 'Pri zagovoru časa ni. Pri zaklepanju in zasedi kaže rdeča črta nad križanko, koliko časa ostane; v mirnem načinu časa ni.' },
-    { id: 'cross', short: 'Križanka', title: 'Klasična križanka', fig: cross.fig, steps: cross.steps,
+    { id: 'cross', short: 'Križanka', title: 'Klasična križanka', steps: cross.steps,
       lead: 'Namesto kolesa črk lahko v Nastavitvah (Križanke) izbereš klasično križanko z opisi besed ali oboje izmenično. Odpre jo poln zagovor, zaklepanje ali zaseda; vsaka pravilno rešena beseda je napad.',
       time: 'Pri zagovoru časa ni. Pri zaklepanju in zasedi kaže rdeča črta nad križanko, koliko časa ostane; v mirnem načinu časa ni.' },
     // a boss gathering strength before its event (src/bosses.js, Game Director 6 Dec 2026)
@@ -275,11 +275,13 @@ function howtoSlides() {
 // A carousel of slides: tabs to jump, ← → buttons (and keys), swipe on touch screens.
 function carousel(slides, label) {
   const n = slides.length, reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const shows = slides.map(s => showPlayer(showScenes(s.id === 'cross' ? 'finisher' : s.id)));   // src/tutor.js: only the slide in view plays
   let idx = clamp(S.howtoSlide || 0, 0, n - 1), track, count, live, prevB, nextB, tabs = [], els = [], settle = 0;
   const set = (i, scroll) => {
     idx = clamp(i, 0, n - 1); S.howtoSlide = idx;
     tabs.forEach((t, k) => t.setAttribute('aria-current', k === idx ? 'true' : 'false'));
     els.forEach((s, k) => { if (k === idx) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true'); });
+    shows.forEach((s, k) => k === idx ? s.start() : s.stop());
     count.textContent = `${idx + 1} / ${n}`; prevB.disabled = idx === 0;
     // the last slide: the button on the right takes you back to the menu instead of going dark
     const end = idx === n - 1; nextB.classList.toggle('primary', end); nextB.disabled = false;
@@ -299,12 +301,7 @@ function carousel(slides, label) {
     h('div', { class: 'car-track', ref: el => track = el, onscroll: onScroll }, slides.map((s, k) =>
       h('article', { class: 'car-slide', 'aria-roledescription': 'prosojnica', 'aria-label': `${k + 1} od ${n}: ${s.title}`, ref: el => els.push(el) },
         h('h3', {}, s.title),
-        h('p', { class: 'tut-lead' }, s.lead),
-        h('div', { class: 'tut-body' },
-          h('figure', { class: 'tut-fig' }, h('div', { class: 'tut-cap' }, s.cap || 'Primer rešene uganke'), s.fig),
-          h('div', {},
-            h('ol', { class: 'tut-steps' }, s.steps.filter(Boolean).map(st => h('li', {}, h('span', {}, st)))),
-            h('p', { class: 'tut-time info' }, s.time)))))),
+        shows[k].el, tutRules(s, () => fit())))),
     h('div', { class: 'car-nav' },
       h('button', { class: 'btn car-btn', ref: el => prevB = el, onclick: () => go2(idx - 1) }, h('span', { 'aria-hidden': 'true' }, '← '), 'Prejšnja'),
       h('span', { class: 'car-count', ref: el => count = el, 'aria-hidden': 'true' }),
@@ -318,16 +315,15 @@ function renderHowto() {
   SCR.append(h('div', { class: 'page howto' },
     crumb(),
     pageH1('Kako igrati'),
+    // first on the page, and playing at once (Game Director, 31 Dec 2026)
+    h('section', { class: 'howto-shows' }, h('h2', {}, 'Uganke'), carousel(howtoSlides(), 'Razlage ugank'),
+      h('p', { class: 'muted' }, 'Ko uganko srečaš prvič, se prikaz odpre tudi v igri, in čas medtem stoji. V premoru je vedno na voljo.')),
     h('p', { class: 'lead' }, 'Na poti te čakajo bitke in dogodki. V vsakem rešiš besedno uganko: prava beseda je napad, daljša udari močneje. Barvne črke povedo, kateri junak napade; več črk iste barve sproži močnejšo veščino.'),
     h('section', { class: 'words-ok' },
       h('h2', {}, 'Katere besede veljajo'),
       h('p', {}, 'Veljajo slovenske besede v vseh oblikah: samostalniki, glagoli, pridevniki, prislovi in druge (', h('i', {}, 'volk, volka, volkom, tečem, lep, hitro'), '). Na vseh stopnjah velja beseda s tremi črkami ali več.'),
       h('p', { class: 'muted' }, 'Lastna imena oseb in krajev (', h('i', {}, 'Eva, Ptuj'), ') ne veljajo, prav tako ne kratice. Je igra zavrnila pravo besedo? Pošlji nam jo v premoru ali na strani O igri.')),
-    controlsSection(),
-    h('section', {},
-      h('h2', {}, 'Uganke'),
-      h('p', { class: 'muted sec-lead' }, 'Ko uganko srečaš prvič, se razlaga pokaže tudi v igri, in čas medtem stoji. V premoru je vedno na voljo.'),
-      carousel(howtoSlides(), 'Razlage ugank'))));
+    controlsSection()));
   focusPage();
 }
 

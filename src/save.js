@@ -45,6 +45,8 @@ function loadSave() {
   const s = SAVED; if (!s) return false;
   S.know = s.know; S.mode = s.mode; S.suggest = !!s.suggest; S.testMode = !!s.testMode;
   S.run = JSON.parse(JSON.stringify(s.run));
+  // Praprotno seme was a predmet until 0.56.0; now it is used up (src/goldstart.js)
+  if ((S.run.relics || []).includes('praprotno-seme')) { S.run.relics = S.run.relics.filter(id => id !== 'praprotno-seme'); S.run.bag['praprotno-seme'] = (S.run.bag['praprotno-seme'] || 0) + 1; }
   if (!S.run.wellAt) S.run.wellAt = planWells();   // a save from 0.10.0: wells did not stand by chance yet
   migratePrayers(S.run);   // a save from before 24 Nov: one prayer, three shrines (src/shrines.js)
   // a save from before 0.17.0 (balance E): one event slot per region, a chest or a trap; regions already planned keep their stops
@@ -96,7 +98,7 @@ function exitBtn(cls = '', onclick = askExit) {
 function leaveJourney() {
   if (B && S.screen === 'battle' && !B.over) {
     S.heroes = JSON.parse(B.snap);
-    if (S.run && B.snapBag) { S.run.bag = JSON.parse(B.snapBag); S.run.gold = B.snapGold; }
+    if (S.run && B.snapBag) { S.run.bag = JSON.parse(B.snapBag); S.run.seme = B.snapSeme.slice(); S.run.gold = B.snapGold; }
     if (B.node.stop) B.node.stop.passed = false;
     B.over = true;
   }

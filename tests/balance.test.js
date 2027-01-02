@@ -222,15 +222,15 @@ run(async () => {
   check(new RegExp(`predlogi=(da|ne) · mediana=1[2-4]\\.\\ds · najpocasnejsa=1[2-4]\\.\\ds · casi=${word.length}x1[2-4]\\.\\d[npv]* · `).test(meta), 'and the seconds of the word with its length', meta);
   // every word its own seconds and what helped, on every Znanje
   const timed = await ev(page, () => ['malcek', 'ucenjak', 'molj'].map(know => { const Z = window.__ZG; Z.S.know = know; Z.S.suggest = false; Z.newRun('krpan'); Z.stopBattle(Z.S.run.stops.find(s => s.kind === 'battle')); Z.closeTut && Z.closeTut();
-    const B = Z.B, out = []; B.starters = []; B.enemies.forEach(e => { e.charge = -99; e.hp = e.maxHp = 9999; });
+    const B = Z.B, out = []; B.starters = []; Z.LEVELS[know].frame.free = false; B.frames = []; B.enemies.forEach(e => { e.charge = -99; e.hp = e.maxHp = 9999; });
     const play = (sec, len, prep) => { const w = [...Z.allWords().keys()].find(x => x.length === len) || [...Z.allWords().keys()][0]; B.meshT = (B.meshT || 0) + sec; B.path = Z.findPath(w); if (prep) prep(w); out.push(w.length); Z.resolveWord(w, B.path.slice()); };
-    play(6.2, 3); play(11.4, 5); play(4, 4, w => { B.hint = { w, p: [] }; }); play(3, 4, w => { B.propsShown = new Set([w]); }); play(2, 3, w => { B.starters = [{ w, path: B.path.slice() }]; });
+    play(6.2, 3); play(11.4, 5); play(4, 4, w => { B.frames = [{ w, p: B.path.slice(), n: 2 }]; }); play(3, 4, w => { B.propsShown = new Set([w]); }); play(2, 3, w => { B.starters = [{ w, path: B.path.slice() }]; });
     const m = Z.statBattle(true).meta; return { know, sent: (/znanje=(\w+)/.exec(m) || [])[1], pred: (/predlogi=(\w+)/.exec(m) || [])[1], casi: (/casi=([^·]*?) ·/.exec(m) || [])[1], want: [`${out[0]}x6.2`, `${out[1]}x11.4`, `${out[2]}x4.0n`, `${out[3]}x3.0p`, `${out[4]}x2.0v`].join(' ') }; }));
-  check(timed.every(x => x.sent === x.know && x.pred === 'ne' && x.casi === x.want), 'every word has its own seconds, length and help (n hint, p suggestion, v laid in a row) on every Znanje', JSON.stringify(timed));
-  const shown = await ev(page, () => { const Z = window.__ZG; Z.S.know = 'malcek'; Z.S.suggest = true; Z.newRun('krpan'); Z.stopBattle(Z.S.run.stops.find(s => s.kind === 'battle')); Z.closeTut && Z.closeTut(); const B = Z.B; B.starters = [];
+  check(timed.every(x => x.sent === x.know && x.pred === 'ne' && x.casi === x.want), 'every word has its own seconds, length and help (n golden frame, p suggestion, v laid in a row) on every Znanje', JSON.stringify(timed));
+  const shown = await ev(page, () => { const Z = window.__ZG; Z.S.know = 'malcek'; Z.S.suggest = true; Z.newRun('krpan'); Z.stopBattle(Z.S.run.stops.find(s => s.kind === 'battle')); Z.closeTut && Z.closeTut(); const B = Z.B; B.starters = []; B.frames = [];
     B.path = Z.findPath([...Z.allWords().keys()].find(x => x.length === 5)).slice(0, 1); Z.renderProposals(); const seen = [...(B.propsShown || [])]; const w = seen[0]; B.path = Z.findPath(w); Z.resolveWord(w, B.path.slice());
-    Z.useHint(); const taken = B.hintTaken; Z.S.suggest = false; const m = Z.statBattle(true).meta; return { n: seen.length, taken, pred: /predlogi=da/.test(m), casi: (/casi=([^·]*?) ·/.exec(m) || [])[1] }; });
-  check(shown.n > 0 && shown.taken && shown.pred && /^\dx[\d.]+p$/.test(shown.casi), 'a word the suggestions showed is marked p, and the row says they were on', JSON.stringify(shown));
+    Z.S.suggest = false; const m = Z.statBattle(true).meta; return { n: seen.length, pred: /predlogi=da/.test(m), casi: (/casi=([^·]*?) ·/.exec(m) || [])[1] }; });
+  check(shown.n > 0 && shown.pred && /^\dx[\d.]+p$/.test(shown.casi), 'a word the suggestions showed is marked p, and the row says they were on', JSON.stringify(shown));
   check(!row.posted.some(p => Object.values(p).some(v => String(v).split(/[ ·=:]+/).includes(word))) && !Object.values(r0).some(v => String(v).includes(word)), 'none of the words played are sent', word);
   // crosswords: one row each, with how it ended; the time does not count what came before it
   const cross = await ev(page, () => { const Z = window.__ZG, out = []; Z.newRun('krpan'); Z.stopBattle(Z.S.run.stops.find(s => s.kind === 'battle')); Z.closeTut && Z.closeTut(); const B = Z.B;
