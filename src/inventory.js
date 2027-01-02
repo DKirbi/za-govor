@@ -35,7 +35,6 @@ function restoreInventory(R) {
   // A checkpoint can predate a permanent upgrade or a defeat.
   if (!S.testMode && purse) { R.gold = purse.gold; R.pack = purse.pack; }
   if (!PACKS[R.pack]) R.pack = 0;
-  R.wearers ||= {};
   arrangeGear(R, PACKS[R.pack]);
 }
 // Restarting a battle also restores the cells spent by automatic remedies and fern seeds.
@@ -95,22 +94,53 @@ function itemFits(it) {
   }
   return potionCount() < pack.potions;
 }
-function giveItem(id) {
+// wear: a find goes straight to the first hero with room for it; bought goods wait for the player's choice
+function giveItem(id, wear = true) {
   const R = S.run, it = ITEMS[id];
   if (!R || !it || !itemFits(it)) return false;
   if (it.kind === 'relic') {
     R.relics.push(id);
     fitGear(R.gearSlots, id, PACKS[R.pack]);
-    R.wearers[id] = HEROES[0].id;
-    if (id === 'alatir') updateAlatir();
+    if (wear) wearGear(id, freeHero(it.slot));
   } else R.bag[id] = (R.bag[id] || 0) + 1;
   noteItem(id);
   return true;
 }
+// ------------------------------------------------------------ who wears what (Game Director, 2 Jan 2027)
+// An item with a `slot` (data/world.json) works only for the hero who wears it, and a hero wears one of each: attack, health,
+// hint. It stays in the bag with the wearer's mark. Items without a slot work for the whole party. R.wearers: item → hero id;
+// an item that is missing there lies in the bag unused. A fallen hero keeps the item, but it does nothing until they stand.
+const SLOT_NAME = { attack: 'Napad', health: 'Zdravje', hint: 'Namig' };
+function wearerOf(id) { return S.run && S.run.relics.includes(id) ? S.run.wearers?.[id] : undefined; }   // a function: the first party is made before this file runs
+const wornAt = id => { const who = wearerOf(id); return who ? HEROES.findIndex((hero, k) => hero.id === who && !S.heroes[k].down) : -1; };
+const wears = (k, id) => wornAt(id) === k;
+const wornIn = (k, slot) => S.run.relics.find(id => ITEMS[id].slot === slot && S.run.wearers[id] === HEROES[k].id);
+const freeHero = slot => slot ? HEROES.findIndex((hero, k) => !wornIn(k, slot)) : -1;
+// the hero's other item of that kind goes back to lying in the bag; k < 0 takes the item off
+function wearGear(id, k) {
+  const R = S.run, slot = ITEMS[id].slot; if (!slot) return;
+  delete R.wearers[id];
+  const old = k >= 0 && wornIn(k, slot); if (old) delete R.wearers[old];
+  if (k >= 0) R.wearers[id] = HEROES[k].id;
+  if (id === 'alatir' || old === 'alatir') updateAlatir();
+}
+// a hero left, or a save from before the slots: what nobody in the party can wear goes to the first hero with room
+function settleGear() {
+  const R = S.run; if (!R) return;
+  const old = R.wearers, seen = new Set(), loose = []; R.wearers = {};
+  for (const id of R.relics) {
+    const slot = ITEMS[id].slot, who = old?.[id]; if (!slot || (old && !who)) continue;
+    if (HEROES.some(hero => hero.id === who) && !seen.has(who + slot)) { R.wearers[id] = who; seen.add(who + slot); } else loose.push(id);
+  }
+  for (const id of loose) { const k = freeHero(ITEMS[id].slot); if (k >= 0) R.wearers[id] = HEROES[k].id; }
+  if (has('alatir')) updateAlatir();
+}
+// something to wear lies unused although a hero has room for it: the bag button shows a dot
+const gearWaits = () => S.run.relics.some(id => ITEMS[id].slot && !S.run.wearers[id] && freeHero(ITEMS[id].slot) >= 0);
 function updateAlatir() {
   S.heroes.forEach(st => {
     const max = heroMaxHp(st.id, st.lvl);
-    if (!st.down) st.hp = clamp(st.hp + max - st.maxHp, 1, max);
+    st.hp = Math.min(st.hp, max);   // only room for more health, so passing it around never heals
     st.maxHp = max;
   });
 }
@@ -142,9 +172,7 @@ function arrangeInventory() {
   const R = S.run, pack = PACKS[R.pack];
   R.pockets = orderedSlots(R.pockets, R.bag, pack.potions);
   arrangeGear(R, pack);
-  for (const id of R.relics) {
-    if (!HEROES.some(hero => hero.id === R.wearers[id])) R.wearers[id] = HEROES[0].id;
-  }
+  settleGear();
 }
 function removePotion(id, slot) {
   const R = S.run;
@@ -254,7 +282,9 @@ function openBag(shop = null, equipment = null) {
   const overlay = h('div', { class: 'overlay pack-overlay', onclick: e => { if (e.target === overlay) close(); } }, panel);
   document.body.append(overlay);
   S.bagEl = overlay;
-  const view = inventory = { overlay, shop, close, paint, selection: null, offer: null, cards: null, ghost: null };
+  const view = inventory = { overlay, shop, close, paint, selection: null, offer: null, aim: null, dealt: 0, cards: null, ghost: null };
+  // at the pedlar's his first thing is picked, so the one button starts as Kupi
+  if (shop && !equipment) view.offer = shop.stock.find(o => !o.sold) || null;
   if (equipment) {
     arrangeInventory();
     view.selection = { group: 'gearSlots', id: equipment, i: R.gearSlots.indexOf(equipment) };
@@ -266,14 +296,16 @@ function openBag(shop = null, equipment = null) {
     arrangeInventory();
     const previous = view.selection;
     if (previous?.group === 'gearSlots') previous.i = R.gearSlots.indexOf(previous.id);
-    if (!previous || R[previous.group][previous.i] !== previous.id) {
+    if (previous && R[previous.group][previous.i] !== previous.id) view.selection = null;
+    // at the pedlar's nothing is picked after a sale, so a second tap never sells the next thing
+    if (!view.selection && !shop) {
       const heal = R.pockets.findIndex(id => ITEMS[id]?.kind === 'heal');
       const group = R.pockets.some(Boolean) ? 'pockets' : 'gearSlots';
       const i = heal >= 0 ? heal : R[group].findIndex(Boolean);
       view.selection = i < 0 ? null : { group, i, id: R[group][i] };
     }
     const pack = PACKS[R.pack];
-    const page = h('section', { class: 'pack-page' }, (view.offer || view.selection) && packPreview(view), packInterior(view, pack));
+    const page = h('section', { class: 'pack-page' }, (view.offer || view.selection || shop) && packPreview(view), packInterior(view, pack));
     panel.replaceChildren(page);
     if (shop) panel.append(shopPanel(view));
   }
@@ -309,30 +341,53 @@ function packHeading(view, pack) {
     h('button', { class: 'pack-close', 'aria-label': 'Zapri torbo', onclick: view.close }, '×'));
 }
 function packPreview(view) {
-  const sel = view.selection, it = ITEMS[(view.offer || sel).id];
+  const sel = view.selection, offer = view.offer, next = PACKS[S.run.pack + 1];
   const preview = h('section', { class: 'pack-preview', 'aria-live': 'polite' });
+  if (offer === UPGRADE && next) {
+    preview.append(packExterior(next), h('div', {}, h('small', {}, 'Trajna razširitev'), h('h3', {}, next.name),
+      h('p', {}, `Napoji ${next.potions} · Oprema ${next.cols}×${next.rows}`)));
+    return preview;
+  }
+  const it = ITEMS[(offer || sel)?.id];
+  if (!it) { preview.append(h('p', {}, 'Izberi predmet, ki ga kupiš ali prodaš.')); return preview; }
   const actions = h('div', { class: 'pack-actions' });
-  if (view.offer) {
-    actions.append(offerButton(view, view.offer));
-  } else if (it.kind === 'relic') {
-    actions.append(h('span', {}, 'Nosi'), ...HEROES.map((hero, k) => h('button', {
-      class: 'pack-owner', title: hero.name, 'aria-label': hero.name, 'aria-pressed': String(S.run.wearers[it.id] === hero.id),
-      style: { '--owner': ownC(k) }, onclick: () => {
-        S.run.wearers[it.id] = hero.id;
-        if (view.shop && !S.testMode) writeSave('shop');
-        view.paint();
-      }
-    }, hero.ini)));
-  } else if (it.kind === 'heal') {
+  if (!offer && it.slot) actions.append(wearRow(view, it));
+  else if (!offer && it.kind === 'heal') {
     const use = h('button', { class: 'btn small primary', disabled: !S.heroes.some((st, k) => healable(k)),
       onclick: () => { view.close(); healAimStart(it.id, sel.i); } }, 'Uporabi');
     actions.append(h('div', { class: 'itemrow heal' }, use));
   }
-  if (view.shop && !view.offer) actions.append(h('button', { class: 'btn small pack-sell', onclick: () => sellItem(view, sel) },
-    'Prodaj ', h('i', { class: 'coin' }), salePrice(it)));
-  preview.append(inventoryPainting(it.id), h('div', {}, h('small', {}, it.kind === 'relic' ? 'Oprema · ' + gearSize(it) : itemTag(it)),
-    h('h3', {}, it.name), h('p', {}, it.text), actions));
+  const tag = it.kind === 'relic' ? `${it.slot ? SLOT_NAME[it.slot] : 'Za vso družino'} · ${gearSize(it)}` : itemTag(it);
+  preview.append(inventoryPainting(it.id), h('div', {}, h('small', {}, tag), h('h3', {}, it.name), h('p', {}, it.text), actions));
   return preview;
+}
+// Who wears it, picked the way a remedy is: heroes with room glow, the first of them is picked at once, a tap picks another,
+// a second tap or the button puts it on. The item stays in the bag and carries the wearer's mark. In battle it only tells.
+function wearRow(view, it) {
+  const on = HEROES.findIndex(hero => hero.id === S.run.wearers[it.id]);
+  if (S.screen === 'battle') return h('span', {}, on < 0 ? 'Ni opremljeno' : 'Nosi: ' + HEROES[on].name);
+  if (view.aim?.id !== it.id) view.aim = { id: it.id, k: on >= 0 ? on : freeHero(it.slot) };
+  const at = view.aim.k, other = at >= 0 && at !== on && wornIn(at, it.slot);
+  const wear = () => {
+    wearGear(it.id, at === on ? -1 : at);
+    sfx(at === on ? 'sel' : 'ok');
+    if (view.shop && !S.testMode) writeSave('shop');
+    renderTravelPanel();
+    view.paint();
+  };
+  return h('div', { class: 'pack-wear', role: 'group', 'aria-label': 'Kdo nosi' }, HEROES.map((hero, k) => {
+    const has = wornIn(k, it.slot), free = !has;
+    return h('button', { class: 'pack-hero' + (free ? ' free' : '') + (k === on ? ' on' : ''), 'aria-pressed': String(k === at), style: { '--owner': ownC(k) },
+      'aria-label': `${hero.name} · ${k === on ? 'nosi' : free ? 'prosto' : 'nosi: ' + ITEMS[has].name}`, title: hero.name,
+      onclick: () => {
+        if (k === at && k !== on) return wear();
+        view.aim.k = k;
+        sfx('sel', { rate: 1 + k * .08 });
+        view.paint();
+        view.overlay.querySelector('.pack-hero[aria-pressed="true"]')?.focus({ preventScroll: true });
+      } },
+      h('i', { style: { 'background-image': `url(${SPRITES[hero.id]})` } }), h('b', {}, hero.ini), has && k !== on ? itemIcon(has) : null);
+  }), h('button', { class: 'btn small primary pack-put', disabled: at < 0, onclick: wear }, at === on && on >= 0 ? 'Snemi' : other ? 'Zamenjaj' : 'Opremi'));
 }
 
 function positionGear(el, id, index, pack) {
@@ -379,16 +434,17 @@ function packInterior(view, pack) {
       packHeading(view, pack), items,
       h('div', { class: 'pack-sleeve', 'aria-hidden': 'true' },
         h('div', { class: 'sleeve-open' }, h('i', { class: 'paper-stack' })), h('div', { class: 'sleeve-closed' })),
-      side, h('span', { class: 'goldtag', title: 'Zlatniki' }, h('i', { class: 'coin' }), R.gold)),
+      side, purseTag(view)),
     extras.length ? h('div', { class: 'pack-extra' }, 'Zunaj torbe', extras) : null);
 }
 
 function packSlot(view, group, id, i) {
   const gear = group === 'gearSlots', sel = view.offer ? null : view.selection;
   const active = sel?.group === group && sel.i === i;
+  const waits = gear && id && ITEMS[id].slot && !S.run.wearers[id];
   const name = id ? ITEMS[id].name + (gear ? ' · ' + gearSize(ITEMS[id]) : '') : 'Prosto mesto';
   const owner = gear && id && HEROES.findIndex(hero => hero.id === S.run.wearers[id]);
-  const slot = h('button', { class: 'pack-slot',
+  const slot = h('button', { class: 'pack-slot' + (waits ? ' waits' : ''),
     title: name, 'aria-label': `${name} · ${i + 1}`, 'aria-pressed': String(active),
     'data-group': group, 'data-slot': i, 'data-item': id,
     onclick: () => {
@@ -595,50 +651,53 @@ function finishTrade(view) {
   sfx('ok');
   view.paint();
 }
-function offerButton(view, offer) {
-  const R = S.run, it = ITEMS[offer.id];
-  const reason = offer.sold ? 'prodano' : has(it.id) ? 'že imaš' : !itemFits(it) ? 'ni prostora' : '';
-  return h('button', { class: 'btn small pack-buy', disabled: !!reason || R.gold < it.price,
-    'aria-label': `Kupi · ${it.name} · ${reason || zlat(it.price)}`, onclick: () => {
-      if (inventory !== view || offer.sold || R.gold < it.price) return;
-      // Remember the empty slot before incrementing the count of an already owned potion.
-      const free = R.pockets.indexOf(null);
-      if (!giveItem(it.id)) return;
-      offer.sold = true;
-      R.gold -= it.price;
-      view.offer = null;
-      view.selection = it.kind === 'relic'
-        ? { group: 'gearSlots', id: it.id, i: R.gearSlots.indexOf(it.id) }
-        : { group: 'pockets', id: it.id, i: free };
-      finishTrade(view);
-    }
-  }, reason || ['Kupi ', h('i', { class: 'coin' }), it.price]);
-}
-function shopPanel(view) {
-  const R = S.run, stop = view.shop;
-  const list = h('div', { class: 'itemlist' });
-  for (const offer of stop.stock) {
-    const it = ITEMS[offer.id];
-    const inspect = h('button', { class: 'pack-inspect', 'aria-label': 'Poglej · ' + it.name,
-      'aria-pressed': String(view.offer === offer), onclick: () => {
-        view.offer = view.offer === offer ? null : offer;
-        view.paint();
-        if (view.offer) view.overlay.querySelector('.pack-preview').scrollIntoView({ block: 'nearest' });
-      } }, itemIcon(it.id), h('span', {}, h('b', {}, it.name, it.kind === 'relic' ? ' · ' + gearSize(it) : ''), it.text));
-    list.append(h('div', { class: 'itemrow' + (offer.sold ? ' sold' : ''), 'data-offer': offer.id },
-      inspect, offerButton(view, offer)));
+// The pedlar's goods lie in a grid like the bag's. One button serves both sides: Kupi while his thing is picked, Prodaj while
+// yours is, with the purse beside it. What the purse cannot pay turns both counters red.
+const UPGRADE = { upgrade: true };
+const offerPrice = offer => offer === UPGRADE ? PACKS[S.run.pack + 1].price : ITEMS[offer.id].price;
+const offerBlock = offer => offer === UPGRADE ? '' : offer.sold ? 'Prodano' : has(offer.id) ? 'Že imaš' : !itemFits(ITEMS[offer.id]) ? 'Ni prostora' : '';
+const tooDear = view => !!view.offer && !offerBlock(view.offer) && offerPrice(view.offer) > S.run.gold;
+const purseTag = view => h('span', { class: 'goldtag' + (tooDear(view) ? ' short' : ''), title: 'Zlatniki', 'aria-label': zlat(S.run.gold) + (tooDear(view) ? ', premalo' : '') }, h('i', { class: 'coin' }), S.run.gold);
+function buyOffer(view, offer) {
+  const R = S.run, price = offerPrice(offer);
+  if (offerBlock(offer) || R.gold < price) return;
+  if (offer === UPGRADE) { R.pack++; view.offer = null; }
+  else {
+    // Remember the empty slot before incrementing the count of an already owned potion.
+    const it = ITEMS[offer.id], free = R.pockets.indexOf(null);
+    if (!giveItem(it.id, false)) return;
+    offer.sold = true;
+    view.offer = null;
+    view.selection = it.kind === 'relic'
+      ? { group: 'gearSlots', id: it.id, i: R.gearSlots.indexOf(it.id) }
+      : { group: 'pockets', id: it.id, i: free };
   }
-  const next = PACKS[R.pack + 1];
-  const upgrade = next && h('section', { class: 'pack-upgrade' },
-    packExterior(next),
-    h('div', {}, h('b', {}, next.name), h('span', {}, `Trajna razširitev · Napoji ${next.potions} · Oprema ${next.cols}×${next.rows}`)),
-    h('button', { class: 'btn small primary', disabled: R.gold < next.price, onclick: () => {
-      if (inventory !== view || PACKS[R.pack + 1] !== next || R.gold < next.price) return;
-      R.gold -= next.price;
-      R.pack++;
-      finishTrade(view);
-    } }, 'Razširi ', h('i', { class: 'coin' }), next.price));
+  R.gold -= price;
+  finishTrade(view);
+}
+function tradeBar(view) {
+  const offer = view.offer, sel = view.selection, it = !offer && sel && ITEMS[sel.id], block = offer ? offerBlock(offer) : '';
+  const deal = () => {
+    // the same button turns from Kupi to Prodaj: a double tap must not sell what it has just bought
+    if (inventory !== view || performance.now() - view.dealt < DEAL_REST) return;
+    view.dealt = performance.now();
+    if (offer) buyOffer(view, offer); else sellItem(view, sel);
+  };
+  return h('div', { class: 'pack-trade' },
+    h('button', { class: 'btn primary ' + (it ? 'pack-sell' : 'pack-buy'), disabled: !it && (!offer || !!block || tooDear(view)), onclick: deal },
+      block || [it ? 'Prodaj' : 'Kupi', offer || it ? [h('i', { class: 'coin' }), it ? salePrice(it) : offerPrice(offer)] : null]),
+    purseTag(view));
+}
+const DEAL_REST = 450;
+function shopPanel(view) {
+  const next = PACKS[S.run.pack + 1];
+  const ware = (offer, id, name, art) => { const block = offerBlock(offer);
+    return h('button', { class: 'pack-ware' + (offer.sold ? ' sold' : ''), 'data-offer': id, title: name, 'aria-label': `${name} · ${block || zlat(offerPrice(offer))}`,
+      'aria-pressed': String(view.offer === offer), onclick: () => { view.offer = offer; sfx('sel'); view.paint(); view.overlay.querySelector('.pack-ware[aria-pressed="true"]')?.focus({ preventScroll: true }); } },
+      h('span', { class: 'ware-art' }, art), h('span', { class: 'ware-price' }, offer.sold ? 'prodano' : [h('i', { class: 'coin' }), offerPrice(offer)])); };
   return h('aside', { class: 'pack-shop' },
     h('div', { class: 'shophead' }, objEl('krosnjar', 1, 'npc'), h('h2', {}, 'Krošnjar')),
-    upgrade, list);
+    h('div', { class: 'pack-wares' }, view.shop.stock.map(offer => ware(offer, offer.id, ITEMS[offer.id].name, itemIcon(offer.id))),
+      next ? ware(UPGRADE, 'pack', next.name, packExterior(next)) : null),
+    tradeBar(view));
 }

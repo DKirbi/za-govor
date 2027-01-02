@@ -167,7 +167,7 @@ const busy = k => !!(B && B.busy && B.busy[k] > B.time);   // Kurent dancing: ou
 function reviewedAct(a, target, card) {
   const k = a.k, id = HEROES[k].id, r = Math.max(1, a.rank || 1), R = RK[id][a.tier - 1], p = a.power;
   const alive = () => B.enemies.filter(e => e.hp > 0);
-  const hit = (base, e = target) => e && e.hp > 0 ? damageEnemy(e, base * p + rallyBonus(k, e === target), { crit: a.crit, by: k }) : 0;
+  const hit = (base, e = target) => e && e.hp > 0 ? damageEnemy(e, base * p * (a.arms || 1) + rallyBonus(k, e === target), { crit: a.crit, by: k }) : 0;
   B.rally = B.rally || {}; B.busy = B.busy || {}; B.restore = B.restore || {};
   noteAttack(target, k);
   const say = [];

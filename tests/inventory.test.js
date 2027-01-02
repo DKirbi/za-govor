@@ -6,7 +6,7 @@ run(async () => {
   const ctx = await openGame();
   const { page, errors } = ctx;
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-  const ev = fn => page.evaluate(fn);
+  const ev = fn => page.evaluate(fn), rest = () => new Promise(r => setTimeout(r, 480));   // the one trade button rests after each deal
   const started = await ev(() => {
     const Z = window.__ZG;
     Z.newRun('kurent');
@@ -33,27 +33,33 @@ run(async () => {
   check(await ev(() => window.__ZG.WORLD.items.every(it => ICONS[it.id].startsWith('data:image/webp')) &&
     SPRITES.krosnjar.startsWith('data:image/webp') && getComputedStyle(document.querySelector('.pack-slot .icon')).imageRendering === 'auto'),
     'the inventory and merchant use the painted artwork with smooth scaling');
-  check(started.blocked && await ev(() => document.querySelectorAll('.pack-shop .itemrow button:disabled').length === 2),
+  check(started.blocked && await ev(() => [...document.querySelectorAll('.pack-ware:not([data-offer=pack])')].every(w => { document.querySelector(`[data-offer="${w.dataset.offer}"]`).click(); const b = document.querySelector('.pack-trade .btn'); return b.disabled && b.textContent === 'Ni prostora'; })),
     'a full starter bag blocks overflow and disables purchases in both compartments');
   await page.click('.pack-close');
   check(!await page.$('.pack-shop'), 'closing the bag closes the shop');
   await page.click('.tv-prompt .primary');
   await page.click('.gearSlots .pack-slot');
-  await page.click('.pack-owner:nth-of-type(2)');
+  await page.click('.pack-hero:nth-of-type(2)');
+  await page.click('.pack-hero:nth-of-type(2)');
   check(await ev(() => document.querySelector('.gearSlots b').textContent === 'Ju'), 'the selected bearer’s actual initials appear on equipment');
+  await rest();
   await page.click('.pack-sell');
   check(await ev(() => window.__ZG.S.run.gold === 1948 && !window.__ZG.S.run.relics.length) &&
     await ev(() => window.__ZG.S.heroes[0].maxHp) === started.hp, 'selling Alatir pays 48 and reverses the health bonus');
-  check(await ev(() => document.querySelector('.pack-shop .itemrow .pack-buy').disabled &&
+  await page.click('[data-offer="perunova-sekira"]');
+  check(await ev(() => document.querySelector('.pack-trade .pack-buy').disabled &&
     document.querySelectorAll('.gear-cell').length === 2), 'the starter cannot take a square axe even when empty');
   await page.click('.pockets [data-slot="0"]');
+  await rest();
   await page.click('.pack-sell');
   await page.click('.pockets [data-slot="1"]');
   await page.click('.pockets [data-slot="0"]');
   check(await ev(() => window.__ZG.S.run.pockets[0] === 'zeliscni-caj' && !window.__ZG.S.run.bag['ziva-voda'] &&
     window.__ZG.S.run.gold === 1968), 'selling and moving a potion to the freed slot preserve counts');
   for (const [potions, gear, gold] of [[6, 4, 1668], [8, 8, 1008], [10, 12, 8]]) {
-    await page.click('.pack-upgrade button');
+    await rest();
+    await page.click('[data-offer=pack]');
+    await page.click('.pack-trade .pack-buy');
     const result = await ev(() => [document.querySelectorAll('.pockets .pack-slot').length,
       document.querySelectorAll('.gear-cell').length, window.__ZG.S.run.gold]);
     check(result.join() === [potions, gear, gold].join(), 'the next purchase expands the grid and deducts its exact price', result.join());
@@ -63,7 +69,9 @@ run(async () => {
     width = nextWidth;
     if (gear === 4) {
       check(await ev(() => !window.__ZG.giveItem('stribogova-piscal')), 'a 4×1 flute cannot wrap across two short rows');
-      await page.click('.pack-shop .itemrow .pack-buy');
+      await rest();
+      await page.click('[data-offer="perunova-sekira"]');
+      await page.click('.pack-trade .pack-buy');
       check(await ev(() => window.__ZG.S.run.gold === 1608 && window.__ZG.S.run.gearSlots.every(x => x === 'perunova-sekira')),
         'the axe fills the 2×2 square and the price is deducted once');
     }
@@ -74,7 +82,7 @@ run(async () => {
         'tapping a free cell moves the entire axe');
     }
   }
-  check(!await page.$('.pack-upgrade'), 'the last expansion cannot be bought again');
+  check(!await page.$('[data-offer=pack]'), 'the last expansion cannot be bought again');
   check(await ev(() => !document.querySelector('.pack-collection') && document.querySelector('.pack-lining .goldtag').textContent === '8' &&
     document.querySelector('.pack-pouch').getAttribute('aria-expanded') === 'false'), 'the card pocket starts shut with gold underneath');
   await page.click('.pack-pouch');

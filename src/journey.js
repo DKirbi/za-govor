@@ -434,7 +434,7 @@ function renderTravelPanel() {
       h('span', { class: 'goldtag', title: 'Zlatniki' }, h('i', { class: 'coin' }), R.gold),
       h('span', { class: 'relics' }, R.relics.map(id => h('button', { type: 'button', title: `${ITEMS[id].name}: ${ITEMS[id].text}`,
         'aria-label': ITEMS[id].name, onclick: () => openBag(null, id) }, itemIcon(id)))),
-      h('button', { class: 'tv-bag', type: 'button', 'aria-label': `Torba (${count})`, 'aria-keyshortcuts': 'T', onclick: () => openBag() },
+      h('button', { class: 'tv-bag' + (gearWaits() ? ' waits' : ''), type: 'button', 'aria-label': `Torba (${count})${gearWaits() ? ', oprema čaka' : ''}`, 'aria-keyshortcuts': 'T', onclick: () => openBag() },
         h('span', { class: 'tv-bag-art', 'aria-hidden': 'true' },
           packExterior(),
           h('span', { class: 'tv-bag-count' }, count)),

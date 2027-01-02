@@ -27,63 +27,77 @@ This branch builds on [PR #110](https://github.com/DKirbi/za-govor/pull/110). Ke
 
 | Znanje | Letters | How the frame appears |
 | --- | ---: | --- |
-| Malček | 3 | Free at the start of every battle. Returns after 12 seconds without a word. |
+| Malček | 3 | Free in the region the journey starts in, where it returns after 12 seconds without a word. Later from Praprotno seme or Zlata nit. |
 | Učenjak | 2 | From Praprotno seme or Zlata nit. |
-| Knjižni molj | 2 | Only from Praprotno seme. Its eligibility roll is 25% here. |
+| Knjižni molj | 2 | Only from Praprotno seme. He has it at 25% of his stops here. |
 
-- **Praprotno seme** (`praprotno-seme`) is a potion. It costs 35 coins, sells for 17 and fills one Napoji cell per copy. It automatically consumes one copy per available frame at battle start. Each lasts three battles including the current battle. Two active seeds produce two frames. With the spool, one seed completes the pair and a spare waits in the bag. Preserve `R.seme`, including on battle restart, and update the live grid via `removePotion`. Convert an old equipment copy before restoring the gear mesh. Retire the earlier extra-hint and healing proposals.
-- **Zlata nit** (`zlata-nit`) is special equipment. It costs 120 coins and sells for 96. It fills a 2×2 square, first available in Popotna torba. Only Krošnjar on Učenjak can sell it. Preserve its 34% eligibility roll and shop-only flag even in fallback paths. It grants a two-letter start every battle while carried. Keep this price fixed when the proposed Svetinja prices change. At present it is twice the next highest equipment price of 60.
+- **Praprotno seme** (`praprotno-seme`) is a potion. It costs 35 coins, sells for 17 and fills one Napoji cell per copy. It automatically consumes one copy per available frame at battle start. Each lasts three battles including the current battle. Two active seeds produce two frames. Only Krošnjar has it (`only: shop`): at half his stops on Malček and Učenjak. While the spool is worn the seeds stay in the bag. Preserve `R.seme`, including on battle restart, and update the live grid via `removePotion`. Convert an old equipment copy before restoring the gear mesh. Retire the earlier extra-hint and healing proposals.
+- **Zlata nit** (`zlata-nit`) is special equipment. It costs 120 coins and sells for 96. It fills a 2×2 square, first available in Popotna torba. Only Krošnjar sells it, on Malček and Učenjak. Preserve its 34% eligibility roll and shop-only flag even in fallback paths. It is the one **hint** item: worn by a hero, it shows two frames in every battle. Keep this price fixed when the proposed Svetinja prices change. At present it is twice the next highest equipment price of 60.
 - **Oster jezik** is available for future use. **Bojanova medica** is a possible future potion. Neither belongs in the item pool yet.
 - The [art manifest](art/manifests/beseda-na-jeziku.json) records the prompts for the two transparent icons and two collection paintings. The icon exports are 80×80 RGBA WebPs in [the gameplay pack](art/manifests/folk-objects-gameplay.json). The 600×400 paintings appear above the grid and in the card viewer. Keep [the collection index](art/exports/collection-cards.json) aligned with the 26 items and 13 opponents. Check with `python tools/art_folk_sprites.py --check` and `python tools/art_collection_cards.py --check` before rebuilding.
-- Run `node tests/goldstart.test.js` and `node tests/merchant.test.js`. For the two-item fixture start with 155 coins, buy both items, verify a full 2×2 mesh and one occupied potion cell, then enter battle. Expect two frames, an empty potion cell and two remaining seed battles.
+- Run `node tests/goldstart.test.js` and `node tests/merchant.test.js`. For the two-item fixture start with 155 coins, buy both items, verify a full 2×2 mesh and one occupied potion cell, then enter battle. Put the spool on with **Opremi**, then expect two frames and the seed still in the bag.
 
-### Claude implementation task · personal equipment and Svetinja
+### Equipment by hero
 
-The following balance changes are pending. The bag, trade, art and golden frames are already implemented. Change eight items to apply only to the wearer, keep four sacred items party-wide and preserve Zlata nit as the separate shop-only item described above. Use **Svetinja** for the highest rarity in Slovene, **svetinje** in the plural. Reserve that label for the four party items below. A god's name in an item's title does not determine its rarity. For example, Perunova sekira remains personal.
+Game Director, 2 January 2027, built. Some equipment is worn by one hero and works only for that hero. A hero wears **one attack, one health and one hint item**. This replaces the earlier plan of several personal items per hero.
 
-Keep the existing IDs, internal `kind: "relic"` and `R.relics` for compatibility with saves, art and achievements. Add explicit scope and rarity fields to [data/world.json](data/world.json). Read these fields in combat, loot, Torba, Krošnjar and [collection cards](src/collection.js). Update the Slovene effect text. Derive resale through `salePrice`. The sell column below gives the expected results.
+`slot` in [data/world.json](data/world.json) says which. An item without a slot works for the whole party while it is carried and needs no wearer.
 
-| Osebna oprema | Rarity | Shape | Buy | Sell | Effect on the wearer |
-| --- | --- | --- | ---: | ---: | --- |
-| Krpanova sol | Navadna | 2×1 | 30 | 24 | Use the gentler `REPEAT_SOL` penalty for this hero's repeated words. |
-| Idrijska čipka | Navadna | 2×1 | 35 | 28 | Deal an extra 25% damage with words containing Č, Š or Ž. |
-| Kurentov zvonec | Navadna | 2×1 | 45 | 36 | Evade the first incoming enemy hit each battle. Remove the old enemy attack delay. |
-| Dažbogov kolut | Redka | 2×2 | 50 | 40 | Deal 25% more damage with words of at least six letters. |
-| Svarogovo kladivo | Redka | 2×2 | 55 | 44 | Begin each battle with 8 personal shield points. |
-| Zlatorogova roža | Redka | 2×1 | 55 | 44 | Once per journey, survive a lethal hit with 1 HP. |
-| Perunova sekira | Redka | 2×2 | 60 | 48 | Deal 15% more attack damage. |
-| Kamen Alatir | Redka | 2×1 | 60 | 48 | Increase maximum HP by 20%. |
+| Slot | Items | Effect on the wearer |
+| --- | --- | --- |
+| `attack`, Napad | Perunova sekira | Blows +15% |
+| | Dažbogov kolut | Blows +25% with words of at least six letters |
+| | Idrijska čipka | Blows another 25% harder with Č, Š or Ž |
+| | Krpanova sol | The gentler `REPEAT_SOL` for repeated words |
+| `health`, Zdravje | Kamen Alatir | Maximum health +20% |
+| | Svarogovo kladivo | A shield of 8 of their own in every battle (`B.plate`) |
+| | Kurentov zvonec | Dodges the first enemy blow of every battle (`B.bell`) |
+| | Zlatorogova roža | Once per journey survives a lethal hit with 1 health |
+| `hint`, Namig | Zlata nit | Two golden frames in every battle |
+| none, za vso družino | Belokranjska pisanica, Mokošino vreteno, Stribogova piščal, Velesov rog | As before, for everyone |
 
-| Svetinja | Shape | Buy | Sell | Effect on the party |
-| --- | --- | ---: | ---: | --- |
-| Belokranjska pisanica | 2×1 | 100 | 80 | Give 50% more time for chests, rock slides and darts. |
-| Mokošino vreteno | 4×1 | 140 | 112 | Charge the shared Zagovor meter 30% faster. |
-| Stribogova piščal | 4×1 | 160 | 128 | Slow enemy attacks by 15%. Keep real-time and calm modes consistent. |
-| Velesov rog | 2×1 | 180 | 144 | Increase gold rewards by 50% through `gainGold`. Exclude sales, banking, refunds and starting gold. |
+- `R.wearers` maps an item to a hero ID. An item that is missing there lies in the bag unused. Use `wearGear`, `wornAt`, `wears` and `freeHero` in [src/inventory.js](src/inventory.js). Keep `has(id)` for the party-wide four and for ownership.
+- **Putting it on works like healing by tapping.** Select the item: heroes with room glow and the first of them is picked. A tap picks another, a second tap or **Opremi** puts it on. **Zamenjaj** takes the hero's other item of that kind off, **Snemi** takes this one off. The item never leaves the bag. It carries the wearer's two-letter mark.
+- A bought item waits for that choice. A find from a chest or a boss goes straight to the first hero with room. When something waits although a hero has room, the count on the bag button glows.
+- Damage bonuses (`arms`) count for the wearer's own blows, not for healing, shields, shared blows or gifts. The repeat penalty on the Zagovor meter stays the ordinary one.
+- A fallen hero keeps the item, but it does nothing until they stand. In battle the bag only tells who wears it (PROPOSED).
+- Passing Alatir around never heals. It makes room for more health, and taking it off only cuts what no longer fits.
+- `settleGear` runs on load, before a battle and when the bag opens. It shares out what a hero who left was wearing and saves from before the slots. What the player took off stays off.
+- Run `node tests/equipment.test.js`.
 
-#### Ownership and combat
+#### Still open: rarity, prices and loot
 
-- Allow several personal items per hero within the bag's capacity. Default each new personal item to the first hero. **Nosi** changes the wearer between battles. Show the wearer's two-letter `ini` on the item. Keep Torba usable and the clock running in battle, with reassignment disabled. A fallen hero keeps their assignment but loses active personal effects until revived.
-- Activate a Svetinja automatically while carried. Show a small golden flower and **Aktivno za vso družino** in place of wearer controls. It stays active when a hero falls. Keep the flower separate from the replaceable card-pocket embroidery.
-- Save personal assignments by hero ID in `R.wearers`. On load or party changes, remove stale assignments for sacred items and assign orphaned personal items to a remaining hero. Preserve gear positions, spent charges, collection cards and sold stock. All gear belongs to one journey. The banked purse, pack tier and collection persist.
-- Keep `has(id)` for ownership. Add a wearer check using the acting or targeted hero's ID. In `resolveWord` and the attack paths in [src/game.js](src/game.js) and [src/progression.js](src/progression.js), apply personal modifiers per hero. A shared word may trigger several heroes. Keep the ordinary repeat penalty on the shared meter, the usual Č/Š/Ž bonus on other heroes, and personal damage bonuses off shared blows and healing.
-- Resolve the bell and hammer separately for each hero hit, including area attacks. Protect only their wearer. Keep the hammer shield separate from `B.shield`. Reset the bell and personal shield at battle start. A lethal hit saved by the rose leaves exactly 1 HP. Check both `woundHero` and `burnHero`. Keep `R.rozaUsed` spent across transfers, sales, reacquisition and reloads for the journey.
-- Recalculate Alatir's bonus on acquisition, transfer, level change, sale and load. Repeated transfers must never generate healing, revive a fallen hero or leave the previous wearer with increased maximum HP.
+**Not built.** This part of the earlier plan waits for the Game Director. Use **Svetinja** for the highest rarity in Slovene, **svetinje** in the plural, only for the four party-wide items.
 
-#### Rarity, loot and presentation
+| Item | Rarity | Shape | Buy | Sell |
+| --- | --- | --- | ---: | ---: |
+| Krpanova sol | Navadna | 2×1 | 30 | 24 |
+| Idrijska čipka | Navadna | 2×1 | 35 | 28 |
+| Kurentov zvonec | Navadna | 2×1 | 45 | 36 |
+| Dažbogov kolut | Redka | 2×2 | 50 | 40 |
+| Svarogovo kladivo | Redka | 2×2 | 55 | 44 |
+| Zlatorogova roža | Redka | 2×1 | 55 | 44 |
+| Perunova sekira | Redka | 2×2 | 60 | 48 |
+| Kamen Alatir | Redka | 2×1 | 60 | 48 |
+| Belokranjska pisanica | Svetinja | 2×1 | 100 | 80 |
+| Mokošino vreteno | Svetinja | 4×1 | 140 | 112 |
+| Stribogova piščal | Svetinja | 4×1 | 160 | 128 |
+| Velesov rog | Svetinja | 2×1 | 180 | 144 |
 
 - Apply the **60% Navadna / 30% Redka / 10% Svetinja** distribution only when rolling equipment. On boss equipment rolls raise the Svetinja chance to **20%**. Split the remaining weight between eligible personal tiers in the same 2 to 1 ratio. Keep consumables and the shop-only Zlata nit out of these equipment rolls. Pass the reward source to `randomItem` so boss odds cannot leak into chests.
 - Filter out owned gear and check fit before selecting a reward. Roll the rarity first, then choose from eligible items in that tier. If a personal tier is empty, prefer another eligible personal item. Keep the sacred chance capped. If no suitable equipment fits, use the existing consumable fallback or return no item. Never delete or displace existing gear.
 - In [src/journey.js](src/journey.js), replace the four-item shop cap. Offer two remedies, one potion or poison, and one unowned personal item sized for the pack when available. On Učenjak, an eligible Zlata nit takes that fourth place if the pack can hold a square. Independently roll **15%** for a fifth offer, an eligible Svetinja. This bonus offer never replaces the fourth offer. Keep the pack upgrade separate. Generate the stock once per stop and validate free cells again at purchase.
 - Use aged bronze with plain parchment for **Navadna**, silver with engraved trim for **Redka**, and an ornamental gold frame with subtle shimmer for **Svetinja**. Add reusable tokens in [src/inventory-tokens.css](src/inventory-tokens.css). Show the rarity in text as well as color in previews, shop offers and collection cards. Respect reduced motion and preserve drag, selection and blocked-placement feedback.
 
+Test both sides of the 10%, 20% and 15% thresholds, unavailable tiers, full packs and a fifth offer that survives reopening, an upgrade and a reload. The merchant walkthrough's coins change with the prices (Velesov rog would sell for 144).
+
 ### Encounter and item interactions
 
 - Walking up to Krošnjar opens Torba alongside the wares. Closing the bag closes both panels. **Poglej robo** or the bag button reopens them until **Pojdi mimo**. Keep the same stock through reopening, upgrades and reloads. Each offer sells once.
-- Tap an offer's picture or name to inspect it for free. **Kupi** works from the row or preview. Validate gold, stock, ownership and available space again on purchase. Each equipment ID is unique. Multiple copies of a consumable each take one slot. Select the new copy after purchase.
+- Krošnjar's goods lie in a grid beside the bag, the next pack among them. **One button serves the whole trade:** **Kupi** while his thing is selected, **Prodaj** while yours is. His gold counter stands beside it and always matches the one on the bag. If the selected thing costs more than the purse holds, both turn red and the button is off. The button rests for 0.45 s after a trade, so a double tap never sells what it has just bought. After a sale nothing is selected. Validate gold, stock, ownership and available space again on purchase. Each equipment ID is unique. Multiple copies of a consumable each take one slot. Select the new copy after purchase.
 - Torba opens from the road with **T** and in a journey battle with **2**. The combat clock keeps running while inspecting items or browsing cards. Close the overlay when combat ends. Respect reduced motion. Leave empty compartments as grids with no empty-state text.
 - Tapping an owned object shows its painting, effects and controls above the grid. Keep the grid interactive. **Uporabi** starts targeting for a remedy.
-- **Prodaj** appears for owned items at Krošnjar. Pay 80% of any equipment price or 50% of a consumable's price, rounded down. Use `salePrice` directly so the horn's reward multiplier cannot inflate sales. Clear the correct copy or the entire equipment footprint and wearer. Remove its bonus immediately, including recalculating HP through `updateAlatir`. A sale leaves earned collection cards intact.
+- **Prodaj** sells anything in the bag, worn or not, without asking again. Pay 80% of any equipment price or 50% of a consumable's price, rounded down. Use `salePrice` directly so the horn's reward multiplier cannot inflate sales. Clear the correct copy or the entire equipment footprint and wearer. Remove its bonus immediately, including recalculating HP through `updateAlatir`. A sale leaves earned collection cards intact.
 
 ### Layout and movement
 
@@ -126,17 +140,11 @@ Build both editions with `python build.py` and `python build.py --demo`. Run the
 - `node tests/merchant.test.js` drives a repeatable Triglav visit with a seeded mountain pack, party, goods and purse. Check the pictures in `test-output/torba-merchant-*.png`. The test also moves items on a touch viewport and checks independent logo, lining and grid styling.
 - `node tests/inventory.test.js` covers capacity, upgrades, ownership, collection, mobile navigation, battle timing and persistence. Use `node tests/journey.test.js`, `node tests/achievements.test.js` and `node tests/save.test.js` for related journey behavior. `node tests/run-all.js` includes both inventory suites.
 
-#### Acceptance checks for the equipment changes
-
-- Add deterministic tests for the eight personal items and four svetinje, and retain coverage for Zlata nit and Praprotno seme. Use the same word with two active heroes, then swap the wearer between battles. Check the unaffected hero and shared meter. Cover area attacks, burns, falling and revival, single-use effects, repeated Alatir transfers and a checkpoint with old wearer data.
-- In `tests/journey.test.js`, replace the four-item maximum assertion. Control the random draws to check both sides of the 10%, 20% and 15% thresholds, unavailable tiers and full packs. Verify that a fifth offer survives closing and reopening the shop, a pack upgrade and a saved reload. Include a phone viewport.
-- In `tests/inventory.test.js` and `tests/merchant.test.js`, check personal initials, the automatic flower badge, locked assignments during live combat and selling both categories. Keep drag and touch coverage. The seeded merchant test begins with Velesov rog already in the bag. Its new resale price is 144 coins, up from 32. Update the HUD, saved balance and transaction assertions together when the new prices ship.
-
-| Merchant walkthrough | Current coins | Target coins |
-| --- | ---: | ---: |
-| Inspect Perunova sekira before purchase | 200 | 200 |
-| Buy it, assign it to Jurij and check the Ju badge | 140 | 140 |
-| Move the horn, reject an overlapping axe, sell the horn and reposition the axe | 172 | 284 |
-| Buy a second tea, swap it with a remedy and sell the selected tea | 164 | 276 |
-| Buy arnica and mead, reorder the potions, then reload through **Nadaljuj pot** | 109 | 221 |
-| Check saved stock, slots and wearer, then sell the equipped axe and clear its four cells | 157 | 269 |
+| Merchant walkthrough | Coins |
+| --- | ---: |
+| Inspect Perunova sekira before purchase | 200 |
+| Buy it, assign it to Jurij and check the Ju badge | 140 |
+| Move the horn, reject an overlapping axe, sell the horn and reposition the axe | 172 |
+| Buy a second tea, swap it with a remedy and sell the selected tea | 164 |
+| Buy arnica and mead, reorder the potions, then reload through **Nadaljuj pot** | 109 |
+| Check saved stock, slots and wearer, then sell the equipped axe and clear its four cells | 157 |

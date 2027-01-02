@@ -215,9 +215,10 @@ run(async () => {
   check(stock.length <= 4 && stock.filter(k => k === 'heal').length === 2 && stock.filter(k => k === 'use').length === 1 && stock.filter(k => k === 'relic').length <= 1,
     'the pedlar offers four things at most: two remedies, one potion or poison and a relic (Game Director, 6 Dec 2026)', stock.join());
   const before = await state(page);
-  await page.evaluate(() => document.querySelectorAll('.pack-shop .itemrow .btn').forEach(b => { if (!b.disabled) b.click(); }));
-  const once = await page.evaluate(() => [...document.querySelectorAll('.dialog.bag .itemrow')].filter(r => r.classList.contains('sold')).map(r => r.querySelector('.btn').disabled && r.querySelector('.btn').textContent));
-  check(once.length >= 1 && once.every(t => t === 'prodano'), 'each thing is sold once: bought, it shows prodano and cannot be bought again', once.join());
+  // one button for the whole trade (2 Jan 2027): pick a thing, then Kupi; it rests for a moment after each deal
+  for (const s of await page.$$eval('.pack-ware:not([data-offer=pack])', w => w.map(e => e.dataset.offer))) { await page.click(`[data-offer="${s}"]`); if (await page.$('.pack-trade .pack-buy:enabled')) { await page.click('.pack-trade .pack-buy'); await sleep(480); } }
+  const once = await page.evaluate(() => [...document.querySelectorAll('.pack-ware.sold')].map(w => { document.querySelector(`[data-offer="${w.dataset.offer}"]`).click(); const b = document.querySelector('.pack-trade .btn'); return b.disabled && b.textContent; }));
+  check(once.length >= 1 && once.every(t => t === 'Prodano'), 'each thing is sold once: bought, it shows prodano and cannot be bought again', once.join());
   await sleep(200); await shot('journey-05-pedlar');
   s = await state(page);
   check(s.gold < before.gold && s.relics.length === 1 && s.relics.length <= before.relics.length + 1, 'buying spends gold and respects the starter equipment limit', JSON.stringify({ gold: s.gold, relics: s.relics, bag: s.bag }));
@@ -338,7 +339,7 @@ run(async () => {
   const strib = await page.evaluate(() => { const Z = window.__ZG, k = Z.godFoe('stribog'), e = Z.ENEMIES[k]; return { pattern: e.pattern.join(), gust: e.moves.gust, special: e.moves.special }; });
   check(strib.pattern === 'gust,gust,special' && strib.gust === 'Sapica' && strib.special === 'Vihar', 'Stribog blows two gusts (Sapica, letters stay) between his storms (Vihar mixes the letters; 28 Nov 2026)', JSON.stringify(strib));
   // his special is a chain: every hero is hit, the first hardest
-  const chain = await page.evaluate(() => { const Z = window.__ZG, B = Z.B; Z.S.heroes.forEach(h => { h.down = false; h.hp = h.maxHp = 200; }); B.shield = 0; B.evade = 0;
+  const chain = await page.evaluate(() => { const Z = window.__ZG, B = Z.B; Z.S.heroes.forEach(h => { h.down = false; h.hp = h.maxHp = 200; }); B.shield = 0; B.evade = 0; B.bell = B.plate.k = -1;   // whatever a chest gave them
     enemyAct(B.enemies[0]); return Z.S.heroes.map(h => 200 - h.hp); });
   check(chain.length >= 2 && chain.every(d => d > 0) && chain[0] > chain[chain.length - 1], 'Nevihta hits every hero, the first hardest and the last least', JSON.stringify(chain));
   await shot('journey-08b-challenge');

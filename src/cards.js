@@ -166,17 +166,17 @@ function signFaces(id, t) {
     h('div', { class: 'dk-plate' }, h('span', { class: 'dk-seal', 'aria-hidden': 'true' }, skillIcon(id, t)), dkTitle(name), h('p', {}, signLine(id, t))), dkVine(), dkCorners()), back];
 }
 // ---------------------------------------------------------------- the deck on the hero screens
-// The small cards on top: the hero, a line, then the signature cards won and the items the party carries; a hero with no
+// The small cards on top: the hero, a line, then the signature cards won, what the hero wears and the items that work for the whole party; a hero with no
 // other card has no row, but its place stays, so the first card won moves nothing. In the corner the
 // hero's points. A swipe, ← →, the side buttons or the small cards go through the deck; a tap on the card, Space or Obrni
 // karto turns it. Every card is the same size, so nothing on the screen moves.
-const partyRelics = id => S.run && HEROES.some(x => x.id === id) ? S.run.relics.filter(r => ITEMS[r] && COLL.art[r]) : [];
+const partyRelics = id => S.run && HEROES.some(x => x.id === id) ? S.run.relics.filter(r => ITEMS[r] && COLL.art[r] && (!ITEMS[r].slot || wearerOf(r) === id)) : [];
 function heroDeck(id, st, { all = false, buy = null, info = null, at = 'hero', onAt = null, noteAt = 0, onNote = null } = {}) {
   const ch = CHARS.find(c => c.id === id), own = !!(S.run && st && st.sk && HEROES.some(x => x.id === id));
   // the cards that exist: { key, name, label, pic, faces }
   const cards = [{ key: 'hero', name: ch.name, label: `${ch.name}, karta junaka`, pic: heroCover(id), faces: links => heroFaces(id, st, { buy, own, noteAt, onNote, ...links }) },
     ...[1, 2, 3].filter(t => signOpen(id, t, st, all)).map(t => ({ key: 's' + t, cls: ' sign', name: ch.moves[t - 1], label: `${ch.moves[t - 1]}, karta veščine`, pic: signArt(id, t), faces: () => signFaces(id, t) })),
-    ...partyRelics(id).map(r => ({ key: r, cls: ' item', name: ITEMS[r].name, label: `${ITEMS[r].name}, predmet družine`, pic: COLL.art[r], faces: () => itemFaces(r) }))];
+    ...partyRelics(id).map(r => ({ key: r, cls: ' item', name: ITEMS[r].name, label: `${ITEMS[r].name}, ${ITEMS[r].slot ? 'oprema junaka' : 'predmet družine'}`, pic: COLL.art[r], faces: () => itemFaces(r) }))];
   return cardDeck({ cards, name: ch.name, x: heroDk(id).x }, at, onAt, { info, st, own });
 }
 

@@ -66,6 +66,7 @@ function loadSave() {
   s.heroes.forEach(st => { const X = lvXp(), l = clamp(st.lvl || 1, 1, MAX_LV); st.xp = Math.max(st.xp || 0, X[l - 1]); if (l < MAX_LV) st.xp = Math.min(st.xp, X[l] - 1); });
   HEROES.length = 0; s.party.forEach(id => HEROES.push(ROSTER[id]));
   S.heroes = s.heroes.map(st => ({ ...st, leveled: false })); S.lastHero = 0; S.meterBonus = 0;
+  settleGear();
   notePortraits();
   return true;
 }

@@ -146,7 +146,7 @@ run(async () => {
   // a skill's name, or on a price that cannot be paid, opens a note over the painting; the party's relics stand in the row
   const vs = await ev(() => { const Z = window.__ZG, q = s => [...document.querySelectorAll(s)], out = {}, row = () => q('.dk-slot.cur .dk-skill').map(r => { const b = r.querySelector('.dk-buy'); return (b.classList.contains('go') ? '>' : b.classList.contains('on') ? '+' : '-') + b.querySelectorAll('.dk-gem').length; }).join();
     const cur = () => document.querySelector('.dk-slot.cur').dataset.card, purse = () => document.querySelector('.dk-pts b').textContent, note = () => { const n = document.querySelector('.dk-slot.cur .dk-note'); return n.hidden ? '' : n.textContent; };
-    Z.S.revealOff = true; Z.S.testMode = false; Z.newRun('krpan'); Z.S.run.pack = 2; const st = Z.S.heroes[0]; st.sk = [2, 1, 0]; st.pts = 1; Z.giveItem('krpanova-sol'); Z.giveItem('perunova-sekira'); Z.giveItem('ziva-voda'); Z.go('train', { back: () => {} });
+    Z.S.revealOff = true; Z.S.testMode = false; Z.newRun('krpan'); Z.S.run.pack = 2; const st = Z.S.heroes[0]; st.sk = [2, 1, 0]; st.pts = 1; Z.giveItem('krpanova-sol'); Z.giveItem('perunova-sekira'); Z.giveItem('pisanica'); Z.giveItem('ziva-voda'); Z.go('train', { back: () => {} });
     out.row = row(); out.purse = purse(); out.cards = q('.dk-tabs > *').map(e => e.classList.contains('dk-sep') ? '|' : e.classList.contains('item') ? 'i' : 'k').join('');
     q('.dk-slot.cur .dk-buy')[0].click(); out.why = cur() + ' ' + note(); out.spent0 = st.pts; q('.dk-slot.cur .dk-row')[0].click(); out.shut = note();
     q('.dk-slot.cur .dk-row')[1].click(); out.name = note(); q('.dk-slot.cur .dk-buy')[1].click(); out.after = st.sk.join() + ' ' + purse() + ' ' + cur() + ' ' + row(); out.now = note();
@@ -155,7 +155,7 @@ run(async () => {
   check(vs.row === '-2,+1,+1' && vs.purse === '1' && /^hero .*Manjka še 1 točka veščin\.$/.test(vs.why) && vs.spent0 === 1 && vs.shut === '' && vs.after === '2,2,0 0 hero -2,-2,-1', 'Veščine: one diamond or two at each skill; a step too dear explains itself in a note, a step paid for is taken and the corner counts down', JSON.stringify(vs));
   check(/Dvakrat udari s pestjo/.test(vs.name) && /Stopnja 2 .*20/.test(vs.name) && /Vrže vrečo soli/.test(vs.now) && /Stopnja 3/.test(vs.now), 'a tap on a skill\'s name says what it does now and what the next stopnja brings; after a purchase the note follows', JSON.stringify(vs));
   check(vs.none === 3 && vs.card === '2,3,0 s2 1 4', 'the signature card joins the deck, on top, the moment its skill reaches stopnja 3', JSON.stringify(vs));
-  check(vs.cards === 'k|ii' && vs.item === 'Krpanova sol', 'the party\'s relics stand as cards in the row; potions do not', JSON.stringify(vs));
+  check(vs.cards === 'k|ii' && vs.item === 'Krpanova sol', 'what the hero wears and the party\'s own items stand as cards in the row; the axe nobody wears and potions do not', JSON.stringify(vs));
   check(vs.road === '-2,>0,-1' && /pri vodnjaku ali na kažipotu/.test(vs.where) && vs.kept === 3, 'on the road the same card sells nothing and says where points are spent', JSON.stringify(vs));
   // a god's card says so, a hero's does not
   const gods = await ev(() => { const Z = window.__ZG; return Z.CHARS.map(c => { Z.go('hero', { kind: 'codex', ids: [c.id], crumb: 'Nazaj', next: () => {} }); const g = document.querySelector('.dk-hero .dk-name .dk-orn .dk-god'); return g ? c.id + ':' + g.textContent : ''; }).filter(Boolean).sort().join(); });

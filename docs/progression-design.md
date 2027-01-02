@@ -614,23 +614,30 @@ The six drawn enemies stay. Four regional enemies reuse their sprites with a col
 
 **New remedies (PROPOSED, Claude, 6 Dec 2026, waiting for the Game Director):** see the pull request of v0.34.0.
 
-**Relics — work all the time, one of each**
+**Equipment (*oprema*, in the data `relic`), one of each in the game**
+
+**By hero (Game Director, 2 Jan 2027; IMPLEMENTED v0.58.0, `src/inventory.js`, `data/world.json → slot`, `tests/equipment.test.js`).** Some equipment is worn by one hero and works only for that hero, who can wear **one attack, one health and one hint item**. It is put on the way a remedy is used: pick it, the heroes with room glow and the first of them is picked, a second tap or *Opremi* puts it on. It stays in the bag with the wearer's mark. The other four items work for the whole party. *(Supersedes "every relic works for the whole party".)* The rules in full: `CLAUDE.md`.
+
+- **PROPOSED, built for review:** which item is which kind; Kurentov zvonec as a dodge (until now the first enemy attack was late); a fallen hero's item rests; no changes during a battle; finds from chests go to the first hero with room.
+
+**Trade (Game Director, 2 Jan 2027; IMPLEMENTED v0.58.0):** the pedlar's goods lie beside the bag; one button is *Kupi* or *Prodaj* by what is picked, his gold counter beside it matches the bag's, and both turn red when there is too little. Everything can be sold, worn or not, without a question.
+
 
 | Item | Price | Effect |
 | --- | --- | --- |
-| Perunova sekira | 60 | All hero attacks +15 % |
-| Kamen Alatir | 60 | Highest health of every hero +20 % |
-| Zlatorogova roža | 55 | Once per journey a hero survives a lethal hit with 1 health |
-| Stribogova piščal | 50 | Enemies attack 15 % slower |
-| Dažbogov kolut | 50 | Words of six or more letters +25 % |
-| Svarogovo kladivo | 45 | Every battle starts with a shield of 8 |
-| Mokošino vreteno | 45 | The zagovor fills 30 % faster |
-| Velesov rog | 40 | Gold from battles and chests +50 % (since 27 Nov nearly all of it is from chests) |
-| Kurentov zvonec | 35 | The first enemy attack of every battle is late |
-| Idrijska čipka | 35 | Words with Č, Š or Ž hit another 25 % harder |
-| Krpanova sol | 30 | Repeated words lose less power |
-| Zlata nit | 120 | A golden frame round the start of a strong word in every battle; Malček and Učenjak, only from the pedlar (0.56.0). *Praprotno seme* is no longer a relic: see the potions |
-| Belokranjska pisanica | 30 | Half as much time again at chests and rock slides |
+| Perunova sekira (attack) | 60 | The wearer's blows +15 % |
+| Kamen Alatir (health) | 60 | The wearer's highest health +20 % |
+| Zlatorogova roža (health) | 55 | Once per journey the wearer survives a lethal hit with 1 health |
+| Stribogova piščal (party) | 50 | Enemies attack 15 % slower |
+| Dažbogov kolut (attack) | 50 | The wearer's blows +25 % with words of six or more letters |
+| Svarogovo kladivo (health) | 45 | The wearer starts every battle with a shield of 8 |
+| Mokošino vreteno (party) | 45 | The zagovor fills 30 % faster |
+| Velesov rog (party) | 40 | Gold from battles and chests +50 % (since 27 Nov nearly all of it is from chests) |
+| Kurentov zvonec (health) | 35 | The wearer dodges the first blow of every battle |
+| Idrijska čipka (attack) | 35 | The wearer's blows another 25 % harder with Č, Š or Ž |
+| Krpanova sol (attack) | 30 | Repeated words lose less power for the wearer |
+| Zlata nit (hint) | 120 | Two golden frames in every battle while a hero wears it; Malček and Učenjak, only from the pedlar (0.56.0). *Praprotno seme* is no longer a relic: see the potions |
+| Belokranjska pisanica (party) | 30 | Half as much time again at chests and rock slides |
 
 **Potions and poisons — used up automatically (see section 3 for when)**
 
@@ -712,8 +719,7 @@ Hard cap: **one** recruitable hero per region. Where two or more heroes belong t
 - **CONFIRMED (2 Jan 2027, supersedes Malček's frame in every battle):** "The frame is a hint so that it gets the player started." Malček has it by itself only in the region the journey starts in (today Ptuj). After that the hints disappear and come only from what Krošnjar sells, and neither item is in chests. So both are now sold on Malček too. The first pedlar stands at Triglav.
 - **CONFIRMED:** the frame's end is open; the other two have it only from items; seeds last three battles and stack; Zlata nit is one of a kind and very dear; Knjižni molj has only the rare potion.
 - **CONFIRMED (2 Jan 2027):** the item hint is two frames at once, of two letters each. Zlata nit shows both by itself; a seed is a frame, so two seeds show two (they stack, 31 Dec). With Zlata nit the seeds stay in the bag.
-- **CONFIRMED; the slots are PR #112 (`bag-items-change`, stacked on this one):** Zlata nit takes four equipment slots (2 × 2 in *Torba*, from *Popotna torba* on) and works for the whole party. Without #112 it costs only gold.
-  - **To match in #112:** its rule "with the spool, one seed completes the pair" gives way to two frames from Zlata nit alone (`framesDue`, its item text, `tests/goldstart.test.js`, the two-item fixture in `tests/merchant.test.js`, its `CLAUDE.md`).
+- **CONFIRMED and built (v0.58.0):** Zlata nit takes four equipment slots (2 × 2 in *Torba*, from *Popotna torba* on). It is the hint item a hero wears (§7); its frames are for the whole party.
 - **PROPOSED, built for review:** the price, the pedlar's chances (a seed that comes up takes the potion's place on his cloth, otherwise it would be one potion in ten), three letters from the items on Malček, the 12 s, *Praprotno seme* as the potion, *Beseda na jeziku* as the name of the effect.
 
 **Other hints:** *Razkrij črko* — malček 5, učenjak 2, knjižni molj none; the chest clue — always, on about every other chest, never.

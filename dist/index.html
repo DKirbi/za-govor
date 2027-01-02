@@ -3361,6 +3361,7 @@ body.mobile .meet .dk-go { display: none; }   /* a swipe and the small cards go 
   --pack-paper-top: #5224058c;
   --pack-portrait-bg: #542816;
   --pack-tab-focus: #65cbe4;
+  --pack-short: #ff8a7a;
   --pack-paper-bottom: #70340999;
   --pack-offer-line: #724a2c;
   --pack-portrait-inset: #803c20;
@@ -3509,12 +3510,14 @@ body.mobile .meet .dk-go { display: none; }   /* a swipe and the small cards go 
 .pack-panel button { cursor: pointer; }
 .pack-panel button:focus-visible { outline: 2px solid var(--pack-focus); outline-offset: 2px; }
 .pack-close { border: 0; border-radius: 50%; background: var(--pack-close-bg); width: 36px; height: 36px; font-size: 24px; flex: none; }
-.pack-panel .btn, .pack-owner { border: 1px solid var(--pack-button-line); background: var(--pack-button-bg); color: var(--cream); min-height: 34px; }
+.pack-panel .btn { border: 1px solid var(--pack-button-line); background: var(--pack-button-bg); color: var(--cream); min-height: 34px; }
 .pack-panel .btn.primary { background: linear-gradient(var(--pack-action-top),var(--pack-action-bottom)); color: var(--pack-action-ink); border-color: var(--pack-action-line); }
 .pack-panel .btn:disabled { opacity: .58; cursor: default; }
-.pack-panel .btn:hover:enabled, .pack-owner:hover, .pack-close:hover { border-color: var(--pack-hover); filter: brightness(1.18); }
+.pack-panel .btn:hover:enabled, .pack-hero:hover, .pack-close:hover { border-color: var(--pack-hover); filter: brightness(1.18); }
 .pack-preview { display: flex; gap: 18px; align-items: center; min-height: 146px; padding: 14px 22px; margin: 8px 0 0; }
 .pack-preview > div { flex: 1; min-width: 0; }
+.pack-preview > .pack-exterior { height: 92px; }
+.pack-preview > p { flex: 1; text-align: center; }
 .pack-preview > img { width: 88px; height: 105px; object-fit: contain; flex: none; border-radius: 6px; filter: drop-shadow(0 4px 4px var(--pack-button-shadow)); }
 .pack-preview small { color: var(--brass); text-transform: uppercase; letter-spacing: .12em; font-weight: 700; font-size: 10px; }
 .pack-preview h3 { font-size: 20px; margin: 2px 0 3px; }
@@ -3522,9 +3525,21 @@ body.mobile .meet .dk-go { display: none; }   /* a swipe and the small cards go 
 .pack-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px; font-size: 12px; }
 .pack-actions:empty { display: none; }
 .pack-actions .itemrow.heal { display: contents; }
-.pack-owner { border-radius: 8px; font-weight: 700; min-width: 35px; }
-.pack-owner[aria-pressed=true] { border-color: var(--owner); box-shadow: inset 0 -3px var(--owner); }
-.pack-actions .pack-sell { margin-left: auto; color: var(--pack-focus); }
+/* Who wears it: the same glow as healing by tapping (game.css, haGlow). */
+.pack-wear { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.pack-hero {
+  position: relative; width: 50px; height: 50px; padding: 0; border-radius: 10px;
+  border: 1px solid var(--pack-button-line); background: var(--pack-empty);
+}
+.pack-hero > i { position: absolute; inset: 1px 2px 3px; background: 0 100% / 200% auto no-repeat; }   /* the sheet's first frame */
+.pack-hero.free > i { animation: haGlow 1.1s ease-in-out infinite; }
+.pack-hero[aria-pressed=true] { border-color: var(--heal-pick-line); box-shadow: inset 0 0 0 1px var(--heal-pick-edge-2), 0 0 11px var(--heal-pick-edge); }
+.pack-hero[aria-pressed=true] > i { animation: none; filter: drop-shadow(0 0 2px var(--heal-pick-glow-2)) drop-shadow(0 0 6px var(--heal-pick-glow)); }
+.pack-hero:not(.free, .on, [aria-pressed=true]) > i { opacity: .6; }
+.pack-hero > b { position: absolute; bottom: -4px; left: -4px; padding: 1px 4px; border: 1px solid var(--owner); border-radius: 4px;
+  background: var(--pack-owner-bg); color: var(--pack-owner-ink); font-size: 11px; line-height: 1.2; }
+.pack-hero > .icon { position: absolute; right: -5px; top: -5px; width: 24px; height: 24px; filter: var(--pack-item-shadow); }
+.pack-put { min-width: 84px; }
 .pack-panel .coin { margin: 0 4px 0 2px; }
 .pack-interior { position: relative; }
 .pack-lining {
@@ -3761,26 +3776,44 @@ body.mobile .meet .dk-go { display: none; }   /* a swipe and the small cards go 
 .pack-shop { width: min(360px, 39%); padding: 14px; }
 .pack-shop .shophead { margin: 0 0 8px; }
 .pack-shop .shophead .obj.spr { --px: 1px; }
-.pack-shop .itemrow, .pack-upgrade { display: grid; grid-template-columns: 32px 1fr auto; gap: 9px; padding: 10px 8px;
-  align-items: center; background: var(--pack-pocket-bg); border: 1px solid var(--pack-offer-line); border-radius: 9px; }
-.pack-shop .itemrow span, .pack-upgrade span { display: block; color: var(--pack-secondary); font-size: 12px; line-height: 1.35; }
-.pack-inspect { display: grid; grid-column: span 2; grid-template-columns: 32px 1fr; align-items: center;
-  gap: 9px; text-align: left; padding: 0; border: 0; background: none; }
-.pack-inspect b { color: var(--cream); }
-.pack-shop .itemrow:has(.pack-inspect[aria-pressed=true]) { border-color: var(--pack-highlight); background: var(--pack-selected); }
-.pack-inspect:hover b { color: var(--pack-highlight); }
-.pack-buy { white-space: nowrap; }
-.pack-buy:enabled { color: var(--pack-highlight); }
-.pack-upgrade { grid-template-columns: 42px 1fr auto; margin-bottom: 12px; background: var(--pack-offer-bg); border-color: var(--pack-tag-line); font-size: 13px; }
-.pack-upgrade .pack-exterior { height: 44px; }
-.pack-shop .btn.small { padding: 6px 8px; }
+/* at the pedlar's the card on top keeps its height whatever is picked, so nothing under it moves */
+.pack-panel:has(.pack-shop) .pack-preview { min-height: 164px; }
+.pack-wares { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pack-ware {
+  display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 4px; min-width: 0; padding: 8px 2px 6px;
+  border: 1px solid var(--pack-border); border-radius: 9px; background: var(--pack-pocket-bg); color: var(--pack-coins);
+}
+.pack-ware:hover { border-color: var(--pack-hover); }
+.pack-ware[aria-pressed=true] { border-color: var(--pack-highlight); background: var(--pack-selected); box-shadow: var(--pack-glow); }
+.ware-art { display: grid; place-items: center; height: 46px; }
+.ware-art .icon { width: 42px; height: 42px; filter: var(--pack-item-shadow); }
+.ware-art .pack-exterior { height: 46px; }
+.ware-price { display: flex; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.pack-ware.sold { opacity: .5; }
+/* One button for both sides, the purse beside it. On a phone it stays in reach at the bottom edge. */
+.pack-trade { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.pack-trade .btn { flex: 1; min-height: 44px; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.pack-trade .btn .coin { margin: 0; }
+.pack-panel .pack-trade .pack-sell { background: var(--pack-button-bg); color: var(--pack-coins); border-color: var(--pack-clasp-line); }
+.pack-trade .goldtag { display: flex; align-items: center; min-width: 74px; justify-content: center; font-size: 16px; font-weight: 700; color: var(--pack-coins); font-variant-numeric: tabular-nums; }
+.pack-panel .goldtag.short { color: var(--pack-short); }
+/* lies unused: no wearer yet */
+.pack-slot.waits .icon { opacity: .72; }
+.tv-bag.waits .tv-bag-count { box-shadow: 0 0 0 2px var(--heal-pick-line), 0 0 9px var(--heal-pick-glow); }
 @media (max-width: 790px) {
   .pack-overlay { padding: 8px 0; }
   .pack-overlay .pack-panel:has(.pack-shop) { flex-direction: column; width: min(96vw, 540px); gap: 6px; }
-  .pack-shop { width: 100%; }
+  .pack-shop { width: 100%; padding: 8px 12px 10px; position: sticky; bottom: 0; z-index: 4; }
+  .pack-shop .shophead { position: absolute; bottom: calc(100% - 3px); left: 8px; margin: 0; pointer-events: none; transform: scale(.58); transform-origin: 0 100%; }
+  .pack-shop .shophead h2 { position: absolute; clip-path: inset(50%); }
+  .pack-wares { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .pack-trade { margin-top: 8px; }
 }
 @container (max-width: 450px) {
-  .pack-preview { gap: 10px; min-height: 132px; padding: 12px; }
+  .pack-preview { gap: 10px; min-height: 132px; padding: 10px 12px; }
+  .pack-panel:has(.pack-shop) .pack-preview { min-height: 168px; }
+  .pack-hero { width: 46px; height: 46px; }
+  .pack-put { min-width: 76px; }
   .pack-preview > img { width: 68px; height: 88px; }
   .pack-preview h3 { font-size: 17px; }
   .pack-preview p { font-size: 12px; }
@@ -3843,18 +3876,18 @@ body.mobile .meet .dk-go { display: none; }   /* a swipe and the small cards go 
     { "id": "grad", "name": "Ljubljanski grad", "via": "na grajski grič", "bg": "grad", "intro": "Na grajskem griču gnezdi Lintvern, ljubljanski zmaj. Tu se pot konča.", "stops": [ "event", "shop", "well", "boss" ], "pool": [], "boss": [ "lintvern" ], "adds": { "key": "zmajcek", "max": 2 } }
   ],
   "items": [
-    { "id": "perunova-sekira", "name": "Perunova sekira", "kind": "relic", "shape": [ 2, 2 ], "price": 60, "text": "Vsi udarci junakov +15 %.", "icon": [ "axe", "#c9ced8", "#8492a6" ] },
-    { "id": "svarogovo-kladivo", "name": "Svarogovo kladivo", "kind": "relic", "shape": [ 2, 2 ], "price": 45, "text": "Vsaka bitka se začne s ščitom 8.", "icon": [ "hammer", "#8492a6", "#5d6270" ] },
+    { "id": "perunova-sekira", "name": "Perunova sekira", "kind": "relic", "slot": "attack", "shape": [ 2, 2 ], "price": 60, "text": "Junak, ki jo nosi, udari 15 % močneje.", "icon": [ "axe", "#c9ced8", "#8492a6" ] },
+    { "id": "svarogovo-kladivo", "name": "Svarogovo kladivo", "kind": "relic", "slot": "health", "shape": [ 2, 2 ], "price": 45, "text": "Junak, ki ga nosi, začne vsako bitko s ščitom 8.", "icon": [ "hammer", "#8492a6", "#5d6270" ] },
     { "id": "velesov-rog", "name": "Velesov rog", "kind": "relic", "shape": [ 2, 1 ], "price": 40, "text": "Zlatniki iz bitk in skrinj +50 %.", "icon": [ "horn", "#eadfc2", "#b3a481" ] },
     { "id": "mokosino-vreteno", "name": "Mokošino vreteno", "kind": "relic", "shape": [ 4, 1 ], "price": 45, "text": "Zagovor se polni 30 % hitreje.", "icon": [ "spindle", "#f2ecdc", "#b8322f" ] },
     { "id": "stribogova-piscal", "name": "Stribogova piščal", "kind": "relic", "shape": [ 4, 1 ], "price": 50, "text": "Nasprotniki napadajo 15 % počasneje.", "icon": [ "pipe", "#c9a86a", "#7a4d2a" ] },
-    { "id": "dazbogov-kolut", "name": "Dažbogov kolut", "kind": "relic", "shape": [ 2, 2 ], "price": 50, "text": "Besede s šestimi ali več črkami +25 %.", "icon": [ "disc", "#e9b93f", "#f6d96a" ] },
-    { "id": "zlatorogova-roza", "name": "Zlatorogova roža", "kind": "relic", "shape": [ 2, 1 ], "price": 55, "text": "Enkrat na pot junak preživi smrtni udarec z 1 zdravjem.", "icon": [ "flower", "#e0507a", "#f6d96a" ] },
-    { "id": "alatir", "name": "Kamen Alatir", "kind": "relic", "shape": [ 2, 1 ], "price": 60, "text": "Najvišje zdravje vseh junakov +20 %.", "icon": [ "stone", "#f4ecd8", "#c9bfa0" ] },
-    { "id": "kurentov-zvonec", "name": "Kurentov zvonec", "kind": "relic", "shape": [ 2, 1 ], "price": 35, "text": "Prvi nasprotnikov napad v vsaki bitki zamuja.", "icon": [ "bell", "#e9b93f", "#a8761c" ] },
-    { "id": "krpanova-sol", "name": "Krpanova sol", "kind": "relic", "shape": [ 2, 1 ], "price": 30, "text": "Ponovljene besede izgubijo manj moči.", "icon": [ "pouch", "#f4f4f0", "#c9ced8" ] },
-    { "id": "idrijska-cipka", "name": "Idrijska čipka", "kind": "relic", "shape": [ 2, 1 ], "price": 35, "text": "Besede s Č, Š ali Ž udarijo še 25 % močneje.", "icon": [ "lace", "#ffffff", "#ffffff" ] },
-    { "id": "zlata-nit", "name": "Zlata nit", "kind": "relic", "shape": [ 2, 2 ], "price": 120, "only": "shop", "know": { "malcek": 0.34, "ucenjak": 0.34 }, "text": "V vsaki bitki dva zlata okvirja pokažeta, kje se začneta močni besedi.", "icon": [ "spindle", "#f6d96a", "#e9b93f" ] },
+    { "id": "dazbogov-kolut", "name": "Dažbogov kolut", "kind": "relic", "slot": "attack", "shape": [ 2, 2 ], "price": 50, "text": "Junak, ki ga nosi, z besedami s šestimi ali več črkami udari 25 % močneje.", "icon": [ "disc", "#e9b93f", "#f6d96a" ] },
+    { "id": "zlatorogova-roza", "name": "Zlatorogova roža", "kind": "relic", "slot": "health", "shape": [ 2, 1 ], "price": 55, "text": "Junak, ki jo nosi, enkrat na pot preživi smrtni udarec z 1 zdravjem.", "icon": [ "flower", "#e0507a", "#f6d96a" ] },
+    { "id": "alatir", "name": "Kamen Alatir", "kind": "relic", "slot": "health", "shape": [ 2, 1 ], "price": 60, "text": "Junak, ki ga nosi, ima 20 % višje najvišje zdravje.", "icon": [ "stone", "#f4ecd8", "#c9bfa0" ] },
+    { "id": "kurentov-zvonec", "name": "Kurentov zvonec", "kind": "relic", "slot": "health", "shape": [ 2, 1 ], "price": 35, "text": "Junak, ki ga nosi, se v vsaki bitki izogne prvemu udarcu.", "icon": [ "bell", "#e9b93f", "#a8761c" ] },
+    { "id": "krpanova-sol", "name": "Krpanova sol", "kind": "relic", "slot": "attack", "shape": [ 2, 1 ], "price": 30, "text": "Junaku, ki jo nosi, ponovljene besede izgubijo manj moči.", "icon": [ "pouch", "#f4f4f0", "#c9ced8" ] },
+    { "id": "idrijska-cipka", "name": "Idrijska čipka", "kind": "relic", "slot": "attack", "shape": [ 2, 1 ], "price": 35, "text": "Junak, ki jo nosi, z besedami s Č, Š ali Ž udari še 25 % močneje.", "icon": [ "lace", "#ffffff", "#ffffff" ] },
+    { "id": "zlata-nit", "name": "Zlata nit", "kind": "relic", "slot": "hint", "shape": [ 2, 2 ], "price": 120, "only": "shop", "know": { "malcek": 0.34, "ucenjak": 0.34 }, "text": "Ko jo nosi junak, v vsaki bitki dva zlata okvirja pokažeta, kje se začneta močni besedi.", "icon": [ "spindle", "#f6d96a", "#e9b93f" ] },
     { "id": "pisanica", "name": "Belokranjska pisanica", "kind": "relic", "shape": [ 2, 1 ], "price": 30, "text": "Pri skrinjah in plazovih imaš polovico več časa.", "icon": [ "egg", "#b8322f", "#1d1410" ] },
     { "id": "ziva-voda", "name": "Živa voda", "kind": "use", "price": 40, "text": "Samodejno: junak, ki pade pod tretjino zdravja, jo popije (+60 % zdravja).", "icon": [ "flask", "#4fb3d9", "#2f7a9a" ], "when": "hurt" },
     { "id": "mrtva-voda", "name": "Mrtva voda", "kind": "use", "price": 70, "text": "Samodejno: ko junak obleži, ga obudi s polovico zdravja.", "icon": [ "flask", "#6a5a8a", "#3a2a4a" ], "when": "fallen" },
@@ -4671,7 +4704,7 @@ const lvHp = lvl => 1 + 0.08 * (lvl - 1), lvAtk = lvl => 1 + 0.04 * (lvl - 1), l
 const HP_GROW = { ajda: 0.10 }, HP_MIN_STEP = { kurent: 1 };
 const baseHpAt = (id, lvl) => { const b = HERO_HP[id] || 28; return Math.max(b * (HP_GROW[id] != null ? 1 + HP_GROW[id] * (lvl - 1) : lvHp(lvl)), b + (HP_MIN_STEP[id] || 0) * (lvl - 1)); };
 const levelFor = xp => { let l = 1; while (l < MAX_LV && xp >= LV_XP[l]) l++; return l; };
-const heroMaxHp = (id, lvl) => Math.round(baseHpAt(id, lvl) * (has('alatir') ? 1.2 : 1));
+const heroMaxHp = (id, lvl) => Math.round(baseHpAt(id, lvl) * (wearerOf('alatir') === id ? 1.2 : 1));
 // sk[t]: 0 = skill t+1 not learned yet, 1–3 = its stopnja (rank)
 const heroState = (id, lvl = 1) => ({ id, hp: heroMaxHp(id, lvl), maxHp: heroMaxHp(id, lvl), lvl, xp: lvXp()[lvl - 1], pts: 0, sk: [1, 0, 0], down: false, leveled: false });
 // a hero's own unspent skill points on a journey, and whether hero `st` can spend one (a skill to learn or raise)
@@ -4781,7 +4814,7 @@ function setLook(v) { LOOK = v === 'svetlo' ? 'svetlo' : 'temno'; try { localSto
 applyLook();
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.56.0", "stage": "zaprta alfa", "commit": ""};
+const BUILD = {"version": "0.58.0", "stage": "zaprta alfa", "commit": ""};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
@@ -5113,11 +5146,12 @@ function newTile() {
   return { ch: BAG[rnd(BAG.length)], owner: Math.random() < OWN_SHARE[HEROES.length] ? rnd(HEROES.length) : -1, lockUntil: 0, lockWords: 0, flood: false, pop: true };
 }
 function startBattle(node) {
+  settleGear();   // src/inventory.js: what a hero who left was wearing
   const def = { ...node.battle, scale: battleScale(node.battle.scale, node.battle.enemies) };
   B = S.battle = {
     node, def, enemies: def.enemies.slice(0, FOE_SLOTS).map((k, i) => makeEnemy(k, i, def.scale, i === def.strong)),
     queue: def.enemies.slice(FOE_SLOTS).map((k, j) => ({ key: k, strong: j + FOE_SLOTS === def.strong })), target: 0, grid: [], path: [], typed: '', nopath: false,
-    lemmaUses: new Map(), meter: Math.round(METER_MAX * Math.max(def.meterStart, S.meterBonus)), frames: [], frameIdle: 0, shield: has('svarogovo-kladivo') ? 8 : 0,
+    lemmaUses: new Map(), meter: Math.round(METER_MAX * Math.max(def.meterStart, S.meterBonus)), frames: [], frameIdle: 0, shield: 0, plate: { k: wornAt('svarogovo-kladivo'), left: 8 }, bell: wornAt('kurentov-zvonec'),
     boost: 0, double: 1, evade: 0, grow: 0, heroBurn: {}, hbAcc: {}, scorchNext: 0, ward: 0, rally: {}, busy: {}, restore: {}, guard: null, dampen: null, rov: null, xpBy: {}, xpWhy: {}, snapBag: S.run ? JSON.stringify(S.run.bag) : null, snapPockets: S.run?.pockets?.slice(), snapSeme: S.run ? (S.run.seme || []).slice() : null, snapGold: S.run ? S.run.gold : 0,
     get hp() { return S.partyHp; }, set hp(v) { S.partyHp = v; }, snap: JSON.stringify(S.heroes), revived: false, sleep: {}, time: 0, paused: false, over: false, cw: null, words: 0, logLines: [], fbTimer: 0,
     stats: { words: 0, longest: '', best: 0, cw: 0, xp: 0, gold: 0 }, lastFinisher: null,
@@ -5129,7 +5163,6 @@ function startBattle(node) {
   if (esc) B.enemies.forEach(e => { if (e.key !== esc.key) return; e.atk = e.atkBase = Math.max(1, Math.round(e.atk * (esc.atk || 1))); e.pattern = esc.pattern.slice(); e.healOf = esc.of; e.healPart = esc.heal; });
   B.enemies.forEach(e => {
     if (has('stribogova-piscal')) { e.speed *= 1.15; e.calmStep /= 1.15; if (e.phase2) e.phase2 = { ...e.phase2, speed: e.phase2.speed * 1.15 }; }
-    if (has('kurentov-zvonec')) e.charge = -0.6;
   });
   for (let i = 0; i < ROWS * COLS; i++) B.grid.push(newTile());
   ensureSolvable();
@@ -5824,11 +5857,14 @@ function resolveWord(w, path) {
   const lem = LEMMA.get(w) || w;
   const uses = B.lemmaUses.get(lem) || 0;
   B.lemmaUses.set(lem, uses + 1);
-  const rep = (has('krpanova-sol') ? REPEAT_SOL : REPEAT)[Math.min(uses, 3)], lenM = LEN_MULT(w.length);
-  const crit = path.some(i => SUMNIKI.includes(B.grid[i].ch)) ? (has('idrijska-cipka') ? 1.875 : 1.5) : 1;
-  // relics and potions: one multiplier on every hero's attack with this word
+  const rep = REPEAT[Math.min(uses, 3)], lenM = LEN_MULT(w.length);
+  const crit = path.some(i => SUMNIKI.includes(B.grid[i].ch)) ? 1.5 : 1;
+  // what a hero wears (Game Director, 2 Jan 2027) counts for that hero alone: the salt softens their repeats, the rest (arms)
+  // makes their own blows harder, not their healing and shields
+  const salt = wornAt('krpanova-sol'), arms = k => (wears(k, 'perunova-sekira') ? 1.15 : 1) * (w.length >= 6 && wears(k, 'dazbogov-kolut') ? 1.25 : 1) * (crit > 1 && wears(k, 'idrijska-cipka') ? 1.25 : 1);
+  // potions: one multiplier on every hero's attack with this word
   const boosted = B.boost > 0, dbl = B.double;
-  const gear = (has('perunova-sekira') ? 1.15 : 1) * (has('dazbogov-kolut') && w.length >= 6 ? 1.25 : 1) * (boosted ? 1.5 : 1) * dbl;
+  const gear = (boosted ? 1.5 : 1) * dbl;
   if (boosted) B.boost--;
   B.double = 1;
   const lvl = 1;   // levels are per hero now, see heroMult
@@ -5844,11 +5880,11 @@ function resolveWord(w, path) {
     const tier = firedTier(k, counts[k]), rank = skillLv(S.heroes[k], tier), more = Math.max(0, counts[k] - tier), ups = upTags(k, tier);
     const up = ups.reduce((m, t) => m * (t === 'moc' ? 1.25 : 1), 1), krit = ups.includes('krit') && Math.random() < 0.3;
     // reviewed heroes (src/progression.js): their rank values replace TIER × RANK_POW (and SKILL_UPS, see upTags); the word's own multipliers stay
-    const rev = hr.kit === 'reviewed', word = (1 + 0.15 * more) * up * (krit ? 2 : 1) * lenM * rep * crit * gear * heroMult(k, w.length) * (dom ? 1.5 : 1);
+    const rev = hr.kit === 'reviewed', word = (1 + 0.15 * more) * up * (krit ? 2 : 1) * lenM * (k === salt ? REPEAT_SOL[Math.min(uses, 3)] : rep) * crit * gear * heroMult(k, w.length) * (dom ? 1.5 : 1);
     // Balance D: a reviewed hero fires every skill they know up to the number of their letters, lowest first, each at its
     // own rank, so learning a skill only ever adds to a word (two letters: skills 1 and 2; three: all three)
-    if (rev) { for (let t = 1; t <= tier; t++) acts.push({ k, tier: t, rank: skillLv(S.heroes[k], t), dom, ups: [], krit, crit: crit > 1 || krit, power: word, gift: TIER[t] * word }); return; }
-    acts.push({ k, tier, rank, dom, ups, krit, crit: crit > 1 || krit, power: (rev ? 1 : TIER[tier] * RANK_POW[rank]) * word, gift: TIER[tier] * word });
+    if (rev) { for (let t = 1; t <= tier; t++) acts.push({ k, tier: t, rank: skillLv(S.heroes[k], t), dom, ups: [], krit, crit: crit > 1 || krit, arms: arms(k), power: word, gift: TIER[t] * word }); return; }
+    acts.push({ k, tier, rank, dom, ups, krit, crit: crit > 1 || krit, arms: arms(k), power: (rev ? 1 : TIER[tier] * RANK_POW[rank]) * word, gift: TIER[tier] * word });
   });
   if (!acts.length) acts.push({ k: -1, tier: 1, power: 0.6 * lenM * rep * crit * gear * lvl });
 
@@ -5915,7 +5951,7 @@ function heroActs(a, w) {
   if (hero.kit === 'reviewed') { reviewedAct(a, target, card); actionNote(el, card); noteHit(hero.id, card); renderEnemies(); return; }
   noteAttack(target, a.k);   // the party's XP counts every hero's attacks (src/progression.js)
   const others = () => B.enemies.filter(e => e !== target && e.hp > 0), alive = () => B.enemies.filter(e => e.hp > 0);
-  const hit = (m, e = target) => damageEnemy(e, m * p + rallyBonus(a.k, e === target), { crit: a.crit, by: a.k });   // + Kraljeva vojska's bonus, once
+  const hit = (m, e = target) => damageEnemy(e, m * p * (a.arms || 1) + rallyBonus(a.k, e === target), { crit: a.crit, by: a.k });   // + Kraljeva vojska's bonus, once
   const shield = m => { const sh = Math.round(m * p), was = B.shield; B.shield = Math.min(30, B.shield + sh); noteSupport(target, a.k, B.shield - was); renderPartyHp(); floatOn(UI.party, `ščit +${sh}`, 'info'); return sh; };
   // a skill at a higher stopnja lasts longer: stuns, burns, poison, weakening and dodges (×1,5 and ×2)
   const dur = RANK_DUR[a.rank || 1];
@@ -6090,10 +6126,12 @@ function shieldHits(hits) {
   return hits;
 }
 function woundHero(k, d, src) {
+  if (src && B.bell === k) { B.bell = -1; floatOn(UI.heroEls[k], 'izmik!', 'info'); log(`Kurentov zvonec: ${HEROES[k].name} se izogne udarcu.`); return 0; }
+  if (src && B.plate.k === k && B.plate.left > 0) { const sh = Math.min(B.plate.left, d); B.plate.left -= sh; d -= sh; floatOn(UI.heroEls[k], `ščit −${sh}`, 'info'); renderHeroSt(); if (!d) return 0; }
   const st = S.heroes[k], real = Math.min(st.hp, d); st.hp -= real;
   if (real > 0) achHurt();
   floatOn(UI.heroEls[k], `−${real}`, 'dmg'); shakeEl(UI.heroEls[k]);
-  if (st.hp <= 0 && has('zlatorogova-roza') && !S.run.rozaUsed) { S.run.rozaUsed = true; st.hp = 1; floatOn(UI.heroEls[k], 'Zlatorogova roža', 'heal'); log(`Zlatorogova roža reši junaka ${HEROES[k].name}.`); }
+  if (st.hp <= 0 && wears(k, 'zlatorogova-roza') && !S.run.rozaUsed) { S.run.rozaUsed = true; st.hp = 1; floatOn(UI.heroEls[k], 'Zlatorogova roža', 'heal'); log(`Zlatorogova roža reši junaka ${HEROES[k].name}.`); }
   if (st.hp <= 0) heroFalls(k);
   else revWounded(k, real, src);   // Kresna moč (src/progression.js)
   return real;
@@ -6283,7 +6321,7 @@ function burnHero(k, n) {
   B.heroBurn[k] = Math.max(0, (B.heroBurn[k] || 0) - n);
   const real = Math.min(st.hp, n); st.hp -= real;
   if (UI.heroEls && UI.heroEls[k]) floatOn(UI.heroEls[k], `−${real}`, 'burn');
-  if (st.hp <= 0) { if (has('zlatorogova-roza') && S.run && !S.run.rozaUsed) { S.run.rozaUsed = true; st.hp = 1; } else heroFalls(k); }
+  if (st.hp <= 0) { if (wears(k, 'zlatorogova-roza') && !S.run.rozaUsed) { S.run.rozaUsed = true; st.hp = 1; } else heroFalls(k); }
   renderPartyHp();
   const b = B; if (!living().length) later(() => { if (B === b) checkEnd(); }, 400);
 }
@@ -7749,7 +7787,7 @@ function renderTravelPanel() {
       h('span', { class: 'goldtag', title: 'Zlatniki' }, h('i', { class: 'coin' }), R.gold),
       h('span', { class: 'relics' }, R.relics.map(id => h('button', { type: 'button', title: `${ITEMS[id].name}: ${ITEMS[id].text}`,
         'aria-label': ITEMS[id].name, onclick: () => openBag(null, id) }, itemIcon(id)))),
-      h('button', { class: 'tv-bag', type: 'button', 'aria-label': `Torba (${count})`, 'aria-keyshortcuts': 'T', onclick: () => openBag() },
+      h('button', { class: 'tv-bag' + (gearWaits() ? ' waits' : ''), type: 'button', 'aria-label': `Torba (${count})${gearWaits() ? ', oprema čaka' : ''}`, 'aria-keyshortcuts': 'T', onclick: () => openBag() },
         h('span', { class: 'tv-bag-art', 'aria-hidden': 'true' },
           packExterior(),
           h('span', { class: 'tv-bag-count' }, count)),
@@ -8233,7 +8271,6 @@ function restoreInventory(R) {
   // A checkpoint can predate a permanent upgrade or a defeat.
   if (!S.testMode && purse) { R.gold = purse.gold; R.pack = purse.pack; }
   if (!PACKS[R.pack]) R.pack = 0;
-  R.wearers ||= {};
   arrangeGear(R, PACKS[R.pack]);
 }
 // Restarting a battle also restores the cells spent by automatic remedies and fern seeds.
@@ -8293,22 +8330,53 @@ function itemFits(it) {
   }
   return potionCount() < pack.potions;
 }
-function giveItem(id) {
+// wear: a find goes straight to the first hero with room for it; bought goods wait for the player's choice
+function giveItem(id, wear = true) {
   const R = S.run, it = ITEMS[id];
   if (!R || !it || !itemFits(it)) return false;
   if (it.kind === 'relic') {
     R.relics.push(id);
     fitGear(R.gearSlots, id, PACKS[R.pack]);
-    R.wearers[id] = HEROES[0].id;
-    if (id === 'alatir') updateAlatir();
+    if (wear) wearGear(id, freeHero(it.slot));
   } else R.bag[id] = (R.bag[id] || 0) + 1;
   noteItem(id);
   return true;
 }
+// ------------------------------------------------------------ who wears what (Game Director, 2 Jan 2027)
+// An item with a `slot` (data/world.json) works only for the hero who wears it, and a hero wears one of each: attack, health,
+// hint. It stays in the bag with the wearer's mark. Items without a slot work for the whole party. R.wearers: item → hero id;
+// an item that is missing there lies in the bag unused. A fallen hero keeps the item, but it does nothing until they stand.
+const SLOT_NAME = { attack: 'Napad', health: 'Zdravje', hint: 'Namig' };
+function wearerOf(id) { return S.run && S.run.relics.includes(id) ? S.run.wearers?.[id] : undefined; }   // a function: the first party is made before this file runs
+const wornAt = id => { const who = wearerOf(id); return who ? HEROES.findIndex((hero, k) => hero.id === who && !S.heroes[k].down) : -1; };
+const wears = (k, id) => wornAt(id) === k;
+const wornIn = (k, slot) => S.run.relics.find(id => ITEMS[id].slot === slot && S.run.wearers[id] === HEROES[k].id);
+const freeHero = slot => slot ? HEROES.findIndex((hero, k) => !wornIn(k, slot)) : -1;
+// the hero's other item of that kind goes back to lying in the bag; k < 0 takes the item off
+function wearGear(id, k) {
+  const R = S.run, slot = ITEMS[id].slot; if (!slot) return;
+  delete R.wearers[id];
+  const old = k >= 0 && wornIn(k, slot); if (old) delete R.wearers[old];
+  if (k >= 0) R.wearers[id] = HEROES[k].id;
+  if (id === 'alatir' || old === 'alatir') updateAlatir();
+}
+// a hero left, or a save from before the slots: what nobody in the party can wear goes to the first hero with room
+function settleGear() {
+  const R = S.run; if (!R) return;
+  const old = R.wearers, seen = new Set(), loose = []; R.wearers = {};
+  for (const id of R.relics) {
+    const slot = ITEMS[id].slot, who = old?.[id]; if (!slot || (old && !who)) continue;
+    if (HEROES.some(hero => hero.id === who) && !seen.has(who + slot)) { R.wearers[id] = who; seen.add(who + slot); } else loose.push(id);
+  }
+  for (const id of loose) { const k = freeHero(ITEMS[id].slot); if (k >= 0) R.wearers[id] = HEROES[k].id; }
+  if (has('alatir')) updateAlatir();
+}
+// something to wear lies unused although a hero has room for it: the bag button shows a dot
+const gearWaits = () => S.run.relics.some(id => ITEMS[id].slot && !S.run.wearers[id] && freeHero(ITEMS[id].slot) >= 0);
 function updateAlatir() {
   S.heroes.forEach(st => {
     const max = heroMaxHp(st.id, st.lvl);
-    if (!st.down) st.hp = clamp(st.hp + max - st.maxHp, 1, max);
+    st.hp = Math.min(st.hp, max);   // only room for more health, so passing it around never heals
     st.maxHp = max;
   });
 }
@@ -8340,9 +8408,7 @@ function arrangeInventory() {
   const R = S.run, pack = PACKS[R.pack];
   R.pockets = orderedSlots(R.pockets, R.bag, pack.potions);
   arrangeGear(R, pack);
-  for (const id of R.relics) {
-    if (!HEROES.some(hero => hero.id === R.wearers[id])) R.wearers[id] = HEROES[0].id;
-  }
+  settleGear();
 }
 function removePotion(id, slot) {
   const R = S.run;
@@ -8452,7 +8518,9 @@ function openBag(shop = null, equipment = null) {
   const overlay = h('div', { class: 'overlay pack-overlay', onclick: e => { if (e.target === overlay) close(); } }, panel);
   document.body.append(overlay);
   S.bagEl = overlay;
-  const view = inventory = { overlay, shop, close, paint, selection: null, offer: null, cards: null, ghost: null };
+  const view = inventory = { overlay, shop, close, paint, selection: null, offer: null, aim: null, dealt: 0, cards: null, ghost: null };
+  // at the pedlar's his first thing is picked, so the one button starts as Kupi
+  if (shop && !equipment) view.offer = shop.stock.find(o => !o.sold) || null;
   if (equipment) {
     arrangeInventory();
     view.selection = { group: 'gearSlots', id: equipment, i: R.gearSlots.indexOf(equipment) };
@@ -8464,14 +8532,16 @@ function openBag(shop = null, equipment = null) {
     arrangeInventory();
     const previous = view.selection;
     if (previous?.group === 'gearSlots') previous.i = R.gearSlots.indexOf(previous.id);
-    if (!previous || R[previous.group][previous.i] !== previous.id) {
+    if (previous && R[previous.group][previous.i] !== previous.id) view.selection = null;
+    // at the pedlar's nothing is picked after a sale, so a second tap never sells the next thing
+    if (!view.selection && !shop) {
       const heal = R.pockets.findIndex(id => ITEMS[id]?.kind === 'heal');
       const group = R.pockets.some(Boolean) ? 'pockets' : 'gearSlots';
       const i = heal >= 0 ? heal : R[group].findIndex(Boolean);
       view.selection = i < 0 ? null : { group, i, id: R[group][i] };
     }
     const pack = PACKS[R.pack];
-    const page = h('section', { class: 'pack-page' }, (view.offer || view.selection) && packPreview(view), packInterior(view, pack));
+    const page = h('section', { class: 'pack-page' }, (view.offer || view.selection || shop) && packPreview(view), packInterior(view, pack));
     panel.replaceChildren(page);
     if (shop) panel.append(shopPanel(view));
   }
@@ -8507,30 +8577,53 @@ function packHeading(view, pack) {
     h('button', { class: 'pack-close', 'aria-label': 'Zapri torbo', onclick: view.close }, '×'));
 }
 function packPreview(view) {
-  const sel = view.selection, it = ITEMS[(view.offer || sel).id];
+  const sel = view.selection, offer = view.offer, next = PACKS[S.run.pack + 1];
   const preview = h('section', { class: 'pack-preview', 'aria-live': 'polite' });
+  if (offer === UPGRADE && next) {
+    preview.append(packExterior(next), h('div', {}, h('small', {}, 'Trajna razširitev'), h('h3', {}, next.name),
+      h('p', {}, `Napoji ${next.potions} · Oprema ${next.cols}×${next.rows}`)));
+    return preview;
+  }
+  const it = ITEMS[(offer || sel)?.id];
+  if (!it) { preview.append(h('p', {}, 'Izberi predmet, ki ga kupiš ali prodaš.')); return preview; }
   const actions = h('div', { class: 'pack-actions' });
-  if (view.offer) {
-    actions.append(offerButton(view, view.offer));
-  } else if (it.kind === 'relic') {
-    actions.append(h('span', {}, 'Nosi'), ...HEROES.map((hero, k) => h('button', {
-      class: 'pack-owner', title: hero.name, 'aria-label': hero.name, 'aria-pressed': String(S.run.wearers[it.id] === hero.id),
-      style: { '--owner': ownC(k) }, onclick: () => {
-        S.run.wearers[it.id] = hero.id;
-        if (view.shop && !S.testMode) writeSave('shop');
-        view.paint();
-      }
-    }, hero.ini)));
-  } else if (it.kind === 'heal') {
+  if (!offer && it.slot) actions.append(wearRow(view, it));
+  else if (!offer && it.kind === 'heal') {
     const use = h('button', { class: 'btn small primary', disabled: !S.heroes.some((st, k) => healable(k)),
       onclick: () => { view.close(); healAimStart(it.id, sel.i); } }, 'Uporabi');
     actions.append(h('div', { class: 'itemrow heal' }, use));
   }
-  if (view.shop && !view.offer) actions.append(h('button', { class: 'btn small pack-sell', onclick: () => sellItem(view, sel) },
-    'Prodaj ', h('i', { class: 'coin' }), salePrice(it)));
-  preview.append(inventoryPainting(it.id), h('div', {}, h('small', {}, it.kind === 'relic' ? 'Oprema · ' + gearSize(it) : itemTag(it)),
-    h('h3', {}, it.name), h('p', {}, it.text), actions));
+  const tag = it.kind === 'relic' ? `${it.slot ? SLOT_NAME[it.slot] : 'Za vso družino'} · ${gearSize(it)}` : itemTag(it);
+  preview.append(inventoryPainting(it.id), h('div', {}, h('small', {}, tag), h('h3', {}, it.name), h('p', {}, it.text), actions));
   return preview;
+}
+// Who wears it, picked the way a remedy is: heroes with room glow, the first of them is picked at once, a tap picks another,
+// a second tap or the button puts it on. The item stays in the bag and carries the wearer's mark. In battle it only tells.
+function wearRow(view, it) {
+  const on = HEROES.findIndex(hero => hero.id === S.run.wearers[it.id]);
+  if (S.screen === 'battle') return h('span', {}, on < 0 ? 'Ni opremljeno' : 'Nosi: ' + HEROES[on].name);
+  if (view.aim?.id !== it.id) view.aim = { id: it.id, k: on >= 0 ? on : freeHero(it.slot) };
+  const at = view.aim.k, other = at >= 0 && at !== on && wornIn(at, it.slot);
+  const wear = () => {
+    wearGear(it.id, at === on ? -1 : at);
+    sfx(at === on ? 'sel' : 'ok');
+    if (view.shop && !S.testMode) writeSave('shop');
+    renderTravelPanel();
+    view.paint();
+  };
+  return h('div', { class: 'pack-wear', role: 'group', 'aria-label': 'Kdo nosi' }, HEROES.map((hero, k) => {
+    const has = wornIn(k, it.slot), free = !has;
+    return h('button', { class: 'pack-hero' + (free ? ' free' : '') + (k === on ? ' on' : ''), 'aria-pressed': String(k === at), style: { '--owner': ownC(k) },
+      'aria-label': `${hero.name} · ${k === on ? 'nosi' : free ? 'prosto' : 'nosi: ' + ITEMS[has].name}`, title: hero.name,
+      onclick: () => {
+        if (k === at && k !== on) return wear();
+        view.aim.k = k;
+        sfx('sel', { rate: 1 + k * .08 });
+        view.paint();
+        view.overlay.querySelector('.pack-hero[aria-pressed="true"]')?.focus({ preventScroll: true });
+      } },
+      h('i', { style: { 'background-image': `url(${SPRITES[hero.id]})` } }), h('b', {}, hero.ini), has && k !== on ? itemIcon(has) : null);
+  }), h('button', { class: 'btn small primary pack-put', disabled: at < 0, onclick: wear }, at === on && on >= 0 ? 'Snemi' : other ? 'Zamenjaj' : 'Opremi'));
 }
 
 function positionGear(el, id, index, pack) {
@@ -8577,16 +8670,17 @@ function packInterior(view, pack) {
       packHeading(view, pack), items,
       h('div', { class: 'pack-sleeve', 'aria-hidden': 'true' },
         h('div', { class: 'sleeve-open' }, h('i', { class: 'paper-stack' })), h('div', { class: 'sleeve-closed' })),
-      side, h('span', { class: 'goldtag', title: 'Zlatniki' }, h('i', { class: 'coin' }), R.gold)),
+      side, purseTag(view)),
     extras.length ? h('div', { class: 'pack-extra' }, 'Zunaj torbe', extras) : null);
 }
 
 function packSlot(view, group, id, i) {
   const gear = group === 'gearSlots', sel = view.offer ? null : view.selection;
   const active = sel?.group === group && sel.i === i;
+  const waits = gear && id && ITEMS[id].slot && !S.run.wearers[id];
   const name = id ? ITEMS[id].name + (gear ? ' · ' + gearSize(ITEMS[id]) : '') : 'Prosto mesto';
   const owner = gear && id && HEROES.findIndex(hero => hero.id === S.run.wearers[id]);
-  const slot = h('button', { class: 'pack-slot',
+  const slot = h('button', { class: 'pack-slot' + (waits ? ' waits' : ''),
     title: name, 'aria-label': `${name} · ${i + 1}`, 'aria-pressed': String(active),
     'data-group': group, 'data-slot': i, 'data-item': id,
     onclick: () => {
@@ -8793,52 +8887,55 @@ function finishTrade(view) {
   sfx('ok');
   view.paint();
 }
-function offerButton(view, offer) {
-  const R = S.run, it = ITEMS[offer.id];
-  const reason = offer.sold ? 'prodano' : has(it.id) ? 'že imaš' : !itemFits(it) ? 'ni prostora' : '';
-  return h('button', { class: 'btn small pack-buy', disabled: !!reason || R.gold < it.price,
-    'aria-label': `Kupi · ${it.name} · ${reason || zlat(it.price)}`, onclick: () => {
-      if (inventory !== view || offer.sold || R.gold < it.price) return;
-      // Remember the empty slot before incrementing the count of an already owned potion.
-      const free = R.pockets.indexOf(null);
-      if (!giveItem(it.id)) return;
-      offer.sold = true;
-      R.gold -= it.price;
-      view.offer = null;
-      view.selection = it.kind === 'relic'
-        ? { group: 'gearSlots', id: it.id, i: R.gearSlots.indexOf(it.id) }
-        : { group: 'pockets', id: it.id, i: free };
-      finishTrade(view);
-    }
-  }, reason || ['Kupi ', h('i', { class: 'coin' }), it.price]);
-}
-function shopPanel(view) {
-  const R = S.run, stop = view.shop;
-  const list = h('div', { class: 'itemlist' });
-  for (const offer of stop.stock) {
-    const it = ITEMS[offer.id];
-    const inspect = h('button', { class: 'pack-inspect', 'aria-label': 'Poglej · ' + it.name,
-      'aria-pressed': String(view.offer === offer), onclick: () => {
-        view.offer = view.offer === offer ? null : offer;
-        view.paint();
-        if (view.offer) view.overlay.querySelector('.pack-preview').scrollIntoView({ block: 'nearest' });
-      } }, itemIcon(it.id), h('span', {}, h('b', {}, it.name, it.kind === 'relic' ? ' · ' + gearSize(it) : ''), it.text));
-    list.append(h('div', { class: 'itemrow' + (offer.sold ? ' sold' : ''), 'data-offer': offer.id },
-      inspect, offerButton(view, offer)));
+// The pedlar's goods lie in a grid like the bag's. One button serves both sides: Kupi while his thing is picked, Prodaj while
+// yours is, with the purse beside it. What the purse cannot pay turns both counters red.
+const UPGRADE = { upgrade: true };
+const offerPrice = offer => offer === UPGRADE ? PACKS[S.run.pack + 1].price : ITEMS[offer.id].price;
+const offerBlock = offer => offer === UPGRADE ? '' : offer.sold ? 'Prodano' : has(offer.id) ? 'Že imaš' : !itemFits(ITEMS[offer.id]) ? 'Ni prostora' : '';
+const tooDear = view => !!view.offer && !offerBlock(view.offer) && offerPrice(view.offer) > S.run.gold;
+const purseTag = view => h('span', { class: 'goldtag' + (tooDear(view) ? ' short' : ''), title: 'Zlatniki', 'aria-label': zlat(S.run.gold) + (tooDear(view) ? ', premalo' : '') }, h('i', { class: 'coin' }), S.run.gold);
+function buyOffer(view, offer) {
+  const R = S.run, price = offerPrice(offer);
+  if (offerBlock(offer) || R.gold < price) return;
+  if (offer === UPGRADE) { R.pack++; view.offer = null; }
+  else {
+    // Remember the empty slot before incrementing the count of an already owned potion.
+    const it = ITEMS[offer.id], free = R.pockets.indexOf(null);
+    if (!giveItem(it.id, false)) return;
+    offer.sold = true;
+    view.offer = null;
+    view.selection = it.kind === 'relic'
+      ? { group: 'gearSlots', id: it.id, i: R.gearSlots.indexOf(it.id) }
+      : { group: 'pockets', id: it.id, i: free };
   }
-  const next = PACKS[R.pack + 1];
-  const upgrade = next && h('section', { class: 'pack-upgrade' },
-    packExterior(next),
-    h('div', {}, h('b', {}, next.name), h('span', {}, `Trajna razširitev · Napoji ${next.potions} · Oprema ${next.cols}×${next.rows}`)),
-    h('button', { class: 'btn small primary', disabled: R.gold < next.price, onclick: () => {
-      if (inventory !== view || PACKS[R.pack + 1] !== next || R.gold < next.price) return;
-      R.gold -= next.price;
-      R.pack++;
-      finishTrade(view);
-    } }, 'Razširi ', h('i', { class: 'coin' }), next.price));
+  R.gold -= price;
+  finishTrade(view);
+}
+function tradeBar(view) {
+  const offer = view.offer, sel = view.selection, it = !offer && sel && ITEMS[sel.id], block = offer ? offerBlock(offer) : '';
+  const deal = () => {
+    // the same button turns from Kupi to Prodaj: a double tap must not sell what it has just bought
+    if (inventory !== view || performance.now() - view.dealt < DEAL_REST) return;
+    view.dealt = performance.now();
+    if (offer) buyOffer(view, offer); else sellItem(view, sel);
+  };
+  return h('div', { class: 'pack-trade' },
+    h('button', { class: 'btn primary ' + (it ? 'pack-sell' : 'pack-buy'), disabled: !it && (!offer || !!block || tooDear(view)), onclick: deal },
+      block || [it ? 'Prodaj' : 'Kupi', offer || it ? [h('i', { class: 'coin' }), it ? salePrice(it) : offerPrice(offer)] : null]),
+    purseTag(view));
+}
+const DEAL_REST = 450;
+function shopPanel(view) {
+  const next = PACKS[S.run.pack + 1];
+  const ware = (offer, id, name, art) => { const block = offerBlock(offer);
+    return h('button', { class: 'pack-ware' + (offer.sold ? ' sold' : ''), 'data-offer': id, title: name, 'aria-label': `${name} · ${block || zlat(offerPrice(offer))}`,
+      'aria-pressed': String(view.offer === offer), onclick: () => { view.offer = offer; sfx('sel'); view.paint(); view.overlay.querySelector('.pack-ware[aria-pressed="true"]')?.focus({ preventScroll: true }); } },
+      h('span', { class: 'ware-art' }, art), h('span', { class: 'ware-price' }, offer.sold ? 'prodano' : [h('i', { class: 'coin' }), offerPrice(offer)])); };
   return h('aside', { class: 'pack-shop' },
     h('div', { class: 'shophead' }, objEl('krosnjar', 1, 'npc'), h('h2', {}, 'Krošnjar')),
-    upgrade, list);
+    h('div', { class: 'pack-wares' }, view.shop.stock.map(offer => ware(offer, offer.id, ITEMS[offer.id].name, itemIcon(offer.id))),
+      next ? ware(UPGRADE, 'pack', next.name, packExterior(next)) : null),
+    tradeBar(view));
 }
 // ============================================================ background variants for A/B tests
 // data/backgrounds.json names the region backgrounds being compared. Variant A is always the art in use (BG, from
@@ -9061,7 +9158,7 @@ const FRAME_NEVER = new Set(['vagina', 'penis', 'sperma', 'spolovilo', 'ejakulac
 // seeds at work: S.run.seme holds the battles each one still lasts
 const semeOn = () => (S.run && S.run.seme || []).length;
 const framesFree = () => LV().frame.free && (!S.run || S.run.ri === 0);
-const framesDue = () => Math.min(FRAMES_MAX, (framesFree() ? 1 : 0) + (has('zlata-nit') ? 2 : 0) + semeOn());
+const framesDue = () => Math.min(FRAMES_MAX, (framesFree() ? 1 : 0) + (wornAt('zlata-nit') >= 0 ? 2 : 0) + semeOn());
 const frameUsed = lem => B.lemmaUses.has(lem);
 
 // The word to point at: five to seven letters, its first letters in the colours of as many heroes as possible, then its
@@ -11092,8 +11189,8 @@ function heroFx(k) {
   if (up.length) out.push({ tok: 'atk+', v: up.join(' ') });
   const less = (B.ward || 0) + (B.dampen && B.dampen.left > 0 ? B.dampen.by : 0);
   const guarded = !!(B.guard && B.guard.left > 0 && B.guard.k !== k && !S.heroes[B.guard.k].down);
-  const dodge = !!(B.rov && (B.rov.k === k || B.rov.ally === k));
-  if (less || B.shield > 0 || guarded || dodge) out.push({ tok: 'def+', v: less ? `+${less}` : '' });
+  const dodge = B.bell === k || !!(B.rov && (B.rov.k === k || B.rov.ally === k)), plate = B.plate.k === k ? B.plate.left : 0;
+  if (less || B.shield > 0 || guarded || dodge || plate) out.push({ tok: 'def+', v: plate ? `${plate}` : less ? `+${less}` : '' });
   return out;
 }
 const fxBadges = list => list.map(b => h('span', { class: 'fxb ' + (b.tok.endsWith('+') ? 'up' : 'down') }, fxIcon(b.tok), b.v ? h('b', {}, b.v) : null));
@@ -11266,7 +11363,7 @@ const busy = k => !!(B && B.busy && B.busy[k] > B.time);   // Kurent dancing: ou
 function reviewedAct(a, target, card) {
   const k = a.k, id = HEROES[k].id, r = Math.max(1, a.rank || 1), R = RK[id][a.tier - 1], p = a.power;
   const alive = () => B.enemies.filter(e => e.hp > 0);
-  const hit = (base, e = target) => e && e.hp > 0 ? damageEnemy(e, base * p + rallyBonus(k, e === target), { crit: a.crit, by: k }) : 0;
+  const hit = (base, e = target) => e && e.hp > 0 ? damageEnemy(e, base * p * (a.arms || 1) + rallyBonus(k, e === target), { crit: a.crit, by: k }) : 0;
   B.rally = B.rally || {}; B.busy = B.busy || {}; B.restore = B.restore || {};
   noteAttack(target, k);
   const say = [];
@@ -12231,6 +12328,7 @@ function loadSave() {
   s.heroes.forEach(st => { const X = lvXp(), l = clamp(st.lvl || 1, 1, MAX_LV); st.xp = Math.max(st.xp || 0, X[l - 1]); if (l < MAX_LV) st.xp = Math.min(st.xp, X[l] - 1); });
   HEROES.length = 0; s.party.forEach(id => HEROES.push(ROSTER[id]));
   S.heroes = s.heroes.map(st => ({ ...st, leveled: false })); S.lastHero = 0; S.meterBonus = 0;
+  settleGear();
   notePortraits();
   return true;
 }
@@ -13025,17 +13123,17 @@ function signFaces(id, t) {
     h('div', { class: 'dk-plate' }, h('span', { class: 'dk-seal', 'aria-hidden': 'true' }, skillIcon(id, t)), dkTitle(name), h('p', {}, signLine(id, t))), dkVine(), dkCorners()), back];
 }
 // ---------------------------------------------------------------- the deck on the hero screens
-// The small cards on top: the hero, a line, then the signature cards won and the items the party carries; a hero with no
+// The small cards on top: the hero, a line, then the signature cards won, what the hero wears and the items that work for the whole party; a hero with no
 // other card has no row, but its place stays, so the first card won moves nothing. In the corner the
 // hero's points. A swipe, ← →, the side buttons or the small cards go through the deck; a tap on the card, Space or Obrni
 // karto turns it. Every card is the same size, so nothing on the screen moves.
-const partyRelics = id => S.run && HEROES.some(x => x.id === id) ? S.run.relics.filter(r => ITEMS[r] && COLL.art[r]) : [];
+const partyRelics = id => S.run && HEROES.some(x => x.id === id) ? S.run.relics.filter(r => ITEMS[r] && COLL.art[r] && (!ITEMS[r].slot || wearerOf(r) === id)) : [];
 function heroDeck(id, st, { all = false, buy = null, info = null, at = 'hero', onAt = null, noteAt = 0, onNote = null } = {}) {
   const ch = CHARS.find(c => c.id === id), own = !!(S.run && st && st.sk && HEROES.some(x => x.id === id));
   // the cards that exist: { key, name, label, pic, faces }
   const cards = [{ key: 'hero', name: ch.name, label: `${ch.name}, karta junaka`, pic: heroCover(id), faces: links => heroFaces(id, st, { buy, own, noteAt, onNote, ...links }) },
     ...[1, 2, 3].filter(t => signOpen(id, t, st, all)).map(t => ({ key: 's' + t, cls: ' sign', name: ch.moves[t - 1], label: `${ch.moves[t - 1]}, karta veščine`, pic: signArt(id, t), faces: () => signFaces(id, t) })),
-    ...partyRelics(id).map(r => ({ key: r, cls: ' item', name: ITEMS[r].name, label: `${ITEMS[r].name}, predmet družine`, pic: COLL.art[r], faces: () => itemFaces(r) }))];
+    ...partyRelics(id).map(r => ({ key: r, cls: ' item', name: ITEMS[r].name, label: `${ITEMS[r].name}, ${ITEMS[r].slot ? 'oprema junaka' : 'predmet družine'}`, pic: COLL.art[r], faces: () => itemFaces(r) }))];
   return cardDeck({ cards, name: ch.name, x: heroDk(id).x }, at, onAt, { info, st, own });
 }
 

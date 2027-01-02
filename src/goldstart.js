@@ -14,7 +14,7 @@ const FRAME_NEVER = new Set(['vagina', 'penis', 'sperma', 'spolovilo', 'ejakulac
 // seeds at work: S.run.seme holds the battles each one still lasts
 const semeOn = () => (S.run && S.run.seme || []).length;
 const framesFree = () => LV().frame.free && (!S.run || S.run.ri === 0);
-const framesDue = () => Math.min(FRAMES_MAX, (framesFree() ? 1 : 0) + (has('zlata-nit') ? 2 : 0) + semeOn());
+const framesDue = () => Math.min(FRAMES_MAX, (framesFree() ? 1 : 0) + (wornAt('zlata-nit') >= 0 ? 2 : 0) + semeOn());
 const frameUsed = lem => B.lemmaUses.has(lem);
 
 // The word to point at: five to seven letters, its first letters in the colours of as many heroes as possible, then its
