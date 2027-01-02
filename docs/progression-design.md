@@ -562,6 +562,8 @@ The first region, gods, vile, wyverns, Učenjak and Knjižni molj are as before.
 
 Učenjak, 8 s: 80 % (70–87).
 
+**With equipment by hero as well (v0.58.0, §7)**, 64 journeys a row: 94 % (85–98) at 6.9 s, 59 % (47–71) at 8.5 s, 28 % (19–40) at 10 s. This is the game as merged. Učenjak stays as it is (Game Director, 2 Jan 2027).
+
 - **Speed decides, not health.** 6.9 s is the pace of the 21 reported Malček battles of 23 Dec (v0.47.0, one journey; 19 s a battle, 3.4 words). At that pace Malček is still always won; a slow beginner loses almost every second journey.
 - In the trial the same day (attacks × 1.5, frames in every battle) a 10 s player won 85 %; without the frames after Ptuj it is 55 %.
 - **OPEN, waits for telemetry:** one number cannot suit both players. Raising `atk` further hits the slow ones first. No battle from 0.54 or later has reached the Sheet yet.
