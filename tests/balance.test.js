@@ -65,18 +65,22 @@ run(async () => {
   // ---- enemy health follows the party (Game Director, 23 Dec 2026): a share of the party's full health and a flat number by
   // region, cut into parts by the enemies' kinds; attack by region; Knjižni molj quickens; the gods follow the road
   const pool = await ev(page, () => { const Z = window.__ZG, out = {}; Z.S.mode = 'calm';
-    const fight = (know, party, ri, lvl, foes) => { Z.S.know = know; Z.newRun(party[0]); party.slice(1).forEach(id => Z.joinHero(id)); Z.S.heroes.forEach(h => { h.lvl = lvl; h.maxHp = h.hp = Z.heroMaxHp(h.id, lvl); }); Z.S.run.ri = ri;
+    const fight = (know, party, ri, lvl, foes, more = {}) => { Z.S.know = know; Z.newRun(party[0]); party.slice(1).forEach(id => Z.joinHero(id)); Z.S.heroes.forEach(h => { h.lvl = lvl; h.maxHp = h.hp = Z.heroMaxHp(h.id, lvl); }); Z.S.run.ri = ri;
       const full = Z.S.heroes.reduce((a, h) => a + h.maxHp, 0); Z.S.heroes[party.length - 1].down = party.length > 1;
-      Z.stopBattle({ kind: 'battle', enemies: foes, strong: -1 }); return { full, foes: Z.B.enemies.map(e => e.maxHp), all: Z.B.enemies.reduce((a, e) => a + e.maxHp, 0) }; };
+      Z.stopBattle({ kind: 'battle', enemies: foes, strong: -1, ...more }); return { full, atk: Z.B.enemies.map(e => e.atk), foes: Z.B.enemies.map(e => e.maxHp), all: Z.B.enemies.reduce((a, e) => a + e.maxHp, 0) }; };
     out.first = fight('malcek', ['krpan'], 0, 1, ['skrat']); out.two = fight('malcek', ['krpan', 'kurent'], 0, 1, ['skrat', 'vesca']);
     out.gozd = fight('malcek', ['krpan', 'kurent', 'ajda'], 4, 4, ['mora', 'volkodlak', 'vesca']); out.grown = fight('malcek', ['krpan', 'kurent', 'ajda'], 4, 7, ['mora', 'volkodlak', 'vesca']);
+    out.peca = fight('malcek', ['krpan', 'kurent'], 1, 2, ['skrat', 'vesca']); out.silni = fight('malcek', ['krpan', 'kurent', 'ajda'], 4, 4, ['mora', 'volkodlak', 'vesca'], { strong: 1 }); out.elite = fight('malcek', ['krpan', 'kurent', 'ajda'], 4, 4, ['mora', 'volkodlak', 'vesca'], { kind: 'elite' });
     out.uc = fight('ucenjak', ['krpan', 'kurent', 'ajda'], 4, 4, ['mora', 'volkodlak', 'vesca']); out.molj = fight('molj', ['krpan', 'kurent', 'ajda'], 4, 4, ['mora', 'volkodlak', 'vesca']);
     const st = Z.S.heroes[0], had = Z.S.run.relics.slice(); Z.S.know = 'malcek'; Z.S.run.relics.push('alatir'); Z.S.heroes.forEach(h => { h.maxHp = Z.heroMaxHp(h.id, h.lvl); });
     Z.stopBattle({ kind: 'battle', enemies: ['mora', 'volkodlak', 'vesca'], strong: -1 }); out.alatir = Z.B.enemies.reduce((a, e) => a + e.maxHp, 0); Z.S.run.relics = had; Z.S.know = 'malcek'; return out; });
   const near = (a, b) => Math.abs(a - b) <= 2;
-  check(near(pool.first.all, pool.first.full / 2 + 10) && near(pool.two.all, pool.two.full / 2 + 10) && near(pool.gozd.all, pool.gozd.full / 2 + 10 + 22 * 4), 'Malček: the enemies of a battle have half the whole party\'s full health (the fallen too) + 10 + 22 a region between them', JSON.stringify(pool));
+  check(near(pool.first.all, pool.first.full / 2 + 10) && near(pool.two.all, pool.two.full / 2 + 10), 'Malček, first region: the enemies of a battle have half the whole party\'s full health (the fallen too) + 10 between them', JSON.stringify(pool));
+  check(near(pool.peca.all, pool.peca.full * 1.1) && near(pool.gozd.all, pool.gozd.full * 1.1 ** 4), 'Malček\'s ramp (Game Director, 2 Jan 2027): from the second region on the party\'s full health × 1,1 for every region passed', [pool.peca.full, pool.peca.all, pool.gozd.full, pool.gozd.all].join());
+  check(near(pool.silni.all, pool.gozd.full * 1.1 ** 4 * 1.2) && near(pool.elite.all, pool.gozd.full * 1.1 ** 4 * 1.2) && pool.silni.foes[1] > pool.elite.foes[1], '× 1,2 with a Silni enemy or in an ambush, and the Silni takes the bigger part', [pool.silni.all, pool.elite.all, pool.silni.foes, pool.elite.foes].join());
+  check(pool.gozd.atk.every((a, i) => Math.abs(a - pool.uc.atk[i] / 0.9 * 0.62 * 1.5) <= 1), 'and they hit × 1,5', [pool.gozd.atk, pool.uc.atk].join(' / '));
   check(pool.gozd.foes[1] > pool.gozd.foes[0] && pool.gozd.foes[0] > pool.gozd.foes[2] && near(pool.gozd.foes[1] / pool.gozd.all * 106, 45), 'each gets its part by its kind: a Volkodlak more than a Mora, a Mora more than a Vešča', pool.gozd.foes.join());
-  check(pool.grown.all > pool.gozd.all + 10 && near(pool.grown.all - pool.gozd.all, (pool.grown.full - pool.gozd.full) / 2) && near(pool.alatir, pool.gozd.all), 'a party that has grown meets tougher enemies; Alatir\'s extra health does not count', `${pool.gozd.all} → ${pool.grown.all}, Alatir ${pool.alatir}`);
+  check(pool.grown.all > pool.gozd.all + 10 && near(pool.grown.all - pool.gozd.all, (pool.grown.full - pool.gozd.full) * 1.1 ** 4) && near(pool.alatir, pool.gozd.all), 'a party that has grown meets tougher enemies; Alatir\'s extra health does not count', `${pool.gozd.all} → ${pool.grown.all}, Alatir ${pool.alatir}`);
   check(pool.uc.all < pool.gozd.all * 0.9 && pool.molj.all > pool.gozd.all * 1.5, 'less on Učenjak than on Malček (Game Director, 27 Dec), most on Knjižni molj', [pool.gozd.all, pool.uc.all, pool.molj.all].join(' / '));
   await ev(page, () => { const Z = window.__ZG; Z.newRun('krpan'); Z.go('travel'); });
   const curve = await ev(page, () => { const Z = window.__ZG, R = Z.S.run, out = {};
@@ -113,11 +117,11 @@ run(async () => {
     pov.hp = pov.maxHp - 30; v.step = 2; enemyAct(v); out.healed = pov.hp - (pov.maxHp - 30);
     pov.hp = pov.maxHp; v.step = 2; const hp0 = Z.S.partyHp; enemyAct(v); out.struck = hp0 - Z.S.partyHp; out.full = pov.hp === pov.maxHp;
     pov.hp = 0; v.step = 2; const hp1 = Z.S.partyHp; enemyAct(v); out.struckDead = hp1 - Z.S.partyHp; return out; });
-  check(escort.v[1] === Math.max(1, Math.round(escort.plain * 0.75)) && escort.v[2] === 'attack,flood,heal' && Math.abs(escort.v[0] - escort.helpers) <= 1 && escort.pov[0] === 221 && escort.pov[0] < 289,
-    'beside Povodni mož the vile hit at 0,75 and every third move is Zdravilni val; on Malček he has less health than the Lintvern (289)', JSON.stringify(escort));
+  check(escort.v[1] === Math.max(1, Math.round(escort.plain * 0.75)) && escort.v[2] === 'attack,flood,heal' && Math.abs(escort.v[0] - escort.helpers) <= 1 && escort.pov[0] === Math.round(260 * 0.85 * 1.4) && escort.pov[0] < 405,
+    'beside Povodni mož the vile hit at 0,75 and every third move is Zdravilni val; on Malček he has less health than the Lintvern (405)', JSON.stringify(escort));
   check(escort.healed === Math.round(escort.pov[0] * 0.08) && escort.struck > 0 && escort.full && escort.struckDead > 0,
     'Zdravilni val heals him 8 % of his health; unhurt or fallen, the vila strikes instead', JSON.stringify(escort));
-  check(boss.dragon.join() === [289, 320, 480].join() && boss.wyvern === Math.round(55 * 1.5 * 1.35), 'Lintvern: 289 / 320 / 480 health on Malček / Učenjak / Knjižni molj, the most of any enemy; wyverns do not grow by region (only by Znanje)', JSON.stringify(boss));
+  check(boss.dragon.join() === [405, 320, 480].join() && boss.wyvern === Math.round(55 * 1.5 * 1.35), 'Lintvern: 405 (289 × 1,4) / 320 / 480 health on Malček / Učenjak / Knjižni molj, the most of any enemy; wyverns do not grow by region (only by Znanje)', JSON.stringify(boss));
   check(boss.adds.join(' | ') === 'lintvern | zmajcek lintvern | zmajcek lintvern zmajcek | zmajcek lintvern zmajcek', 'one wyvern per hero beyond the first, at most two', boss.adds.join(' | '));
 
   // ---- the Lintvern in battle (Učenjak, a full party of three, the castle)

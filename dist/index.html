@@ -3341,7 +3341,7 @@ body.mobile .meet .dk-go { display: none; }   /* a swipe and the small cards go 
   "chance": { "chest": { "malcek": 0.6, "ucenjak": 0.45, "molj": 0.3 }, "traps": [ "trap", "darts" ], "firstChest": true, "well": { "malcek": 0.75, "ucenjak": 0.55, "molj": 0.4 } },
   "checkpoints": { "malcek": [ "peca", "gozd", "predjama" ], "ucenjak": [ "triglav", "piran" ], "molj": [ "gozd" ] },
   "balanceNote": "Balance E (20 Nov 2026), retuned for a party of three on 29 Nov 2026 (v0.27.0), from the road simulations of the real game (tools/sim, docs/progression-design.md §4c and §4e): soft first regions, a road that rises gently from Trnovski gozd to Ljubljansko barje, and the bosses untouched, so that a Malček player at a word every 10 s wins about half of the journeys. pool (Game Director, 23 Dec 2026, v0.51.0, §4f): the health all enemies of a battle have together, by Znanje: party × the full health of the whole party + flat[0] + flat[1] × the region (0 for Ptuj); each enemy gets its part by its own health in ENEMIES. pool.atk: a factor on their attack, since battles last longer. helpers: the share of the pool the vile beside Povodni mož have together. Bosses, gods and the Lintvern's wyverns keep their own numbers. atk: enemy attack by region, in travel order. thirdFrom: from this region on a battle has a third enemy once the party has three or more heroes. single: at most one of these in one battle. strong: from this region on, in this share of battles one enemy is strong (Silni …, Silna …), with more health and harder hits. steep: by Znanje, how much more health the Lintvern's wyverns and how much faster attacks all enemies but the bosses have by the last region, growing region by region. A region's `sizes` fixes how many enemies its battles have, in order. A lost battle at Ptuj never ends the journey. escort (Ljubljanica, Game Director 20 Nov 2026): in the boss battle the vile beside Povodni mož hit weaker (atk ×) and every third move (pattern) heal him for `heal` of his health while they and he stand.",
-  "balance": { "pool": { "malcek": { "party": 0.5, "flat": [ 10, 22 ], "atk": 0.62 }, "ucenjak": { "party": 0.45, "flat": [ 9, 16 ], "atk": 0.9 }, "molj": { "party": 1.2, "flat": [ 36, 50 ], "atk": 0.78 }, "helpers": 0.42 },
+  "balance": { "pool": { "malcek": { "party": 0.5, "flat": [ 10, 22 ], "atk": 0.62, "ramp": { "grow": 1.1, "strong": 1.2, "boss": 1.4, "atk": 1.5 } }, "ucenjak": { "party": 0.45, "flat": [ 9, 16 ], "atk": 0.9 }, "molj": { "party": 1.2, "flat": [ 36, 50 ], "atk": 0.78 }, "helpers": 0.42 },
     "levels": { "malcek": [ 0, 80, 210, 430, 755, 1180, 1770, 2600, 3660 ], "ucenjak": [ 0, 70, 180, 360, 640, 1000, 1500, 2200, 3100 ], "molj": [ 0, 130, 340, 690, 1220, 1900, 2850, 4200, 5900 ] },
     "atk": [ 0.8, 0.7, 0.95, 1.15, 1.15, 1.25, 1.4, 1.6, 2.0, 2.0 ], "thirdFrom": "bled", "single": [ "pesjan" ],
     "strong": { "from": "gozd", "chance": 0.4, "hp": 1.6, "atk": 1.25 }, "steep": { "malcek": [ 0, 0 ], "ucenjak": [ 0, 0 ], "molj": [ 0.35, 0.18 ] } },
@@ -4296,7 +4296,7 @@ function setLook(v) { LOOK = v === 'svetlo' ? 'svetlo' : 'temno'; try { localSto
 applyLook();
 
 // Version of this build, filled in by build.py from package.json and git (see CHANGELOG.md).
-const BUILD = {"version": "0.56.0", "stage": "zaprta alfa", "commit": ""};
+const BUILD = {"version": "0.57.0", "stage": "zaprta alfa", "commit": ""};
 const app = $('#app');
 let SCR = null;   // current screen container
 // There is no top bar: pages under the menu have a sticky way back, timed puzzles a Premor button in their header,
@@ -4603,22 +4603,31 @@ function foePool() {
   const P = WORLD.balance.pool, K = P[S.know] || P.malcek, ri = S.run ? S.run.ri : 0;
   return K.party * partyFull() + K.flat[0] + K.flat[1] * ri;
 }
+// The ramp (Malček, Game Director, 2 Jan 2027; balance.pool.malcek.ramp): after the first region the enemies of a battle
+// have the party's full health × grow for every region passed, always a little over the party's; × strong in a battle with a
+// strong enemy or an ambush. They hit × atk. Povodni mož and the Lintvern have × boss their own health and hit × atk too;
+// gods and a boss's helpers keep their numbers.
+const ramp = () => S.run && S.run.ri > 0 ? (WORLD.balance.pool[S.know] || WORLD.balance.pool.malcek).ramp || null : null;
 // the scale of a battle for makeEnemy: the region's (regionScale), the pool, and the parts it is cut into
-function battleScale(sc, keys) {
+function battleScale(sc, keys, strong = -1, ambush = false) {
   if (!S.run || !sc) return sc;
   const part = k => ENEMIES[k].boss || ENEMIES[k].fixed ? 0 : ENEMIES[k].hp, all = keys.reduce((a, k) => a + part(k), 0);
-  return { ...sc, pool: foePool() * (keys.some(k => ENEMIES[k].boss) ? WORLD.balance.pool.helpers : 1), parts: all };
+  if (keys.some(k => ENEMIES[k].boss)) return { ...sc, pool: foePool() * WORLD.balance.pool.helpers, parts: all };
+  const R = ramp(); if (!R) return { ...sc, pool: foePool(), parts: all };
+  // a strong enemy's own factor (balance.strong.hp) is inside the battle's health here, not on top of it
+  const own = all + (strong >= 0 ? part(keys[strong]) * (WORLD.balance.strong.hp - 1) : 0);
+  return { ...sc, atk: sc.atk * R.atk, pool: partyFull() * R.grow ** S.run.ri * (strong >= 0 || ambush ? R.strong : 1), parts: own };
 }
 function makeEnemy(key, i, sc, strong) {
   const t = ENEMIES[key], run = S.run, ri = run ? run.ri : 0, own = t.boss || t.fixed;
   const s = own ? null : sc, el = strong && !own ? (WORLD.balance || {}).strong : null;
   const steep = run && !t.boss ? (((WORLD.balance || {}).steep || {})[S.know] || [0, 0]) : [0, 0], last = WORLD.regions.length - 1;
   const tier = !run ? 1 : ri === 0 ? DIFFS.lahka.foeHp : DIFF().foeHp, slow = 1 - steep[1] * ri / last;
-  const base = run && t.hpBy ? t.hpBy[LV().diff] || t.hp : t.hp;
+  const big = t.boss && !t.god ? ramp() : null, base = (run && t.hpBy ? t.hpBy[LV().diff] || t.hp : t.hp) * (big ? big.boss : 1);
   // an ordinary enemy of a journey: its part of the battle's health (battleScale); alone if the battle is not given
   const hp = Math.max(1, Math.round((s && run ? (s.pool != null ? s.pool : foePool()) * base / (s.parts || base) : base * tier * (1 + steep[0] * ri / last)) * (el ? el.hp : 1)));
   const name = el ? (t.f ? 'Silna ' : 'Silni ') + t.name[0].toLowerCase() + t.name.slice(1) : t.name;
-  const atk = Math.max(1, Math.round(t.atk * (s ? s.atk : 1) * (s && run ? (WORLD.balance.pool[S.know] || {}).atk || 1 : 1) * (el ? el.atk : 1)));
+  const atk = Math.max(1, Math.round(t.atk * (s ? s.atk : 1) * (s && run ? (WORLD.balance.pool[S.know] || {}).atk || 1 : 1) * (el ? el.atk : 1) * (big ? big.atk : 1)));
   return { key, i, ...t, name, strong: !!el, lvl: run ? run.ri + 1 : 1, atk, atkBase: atk, speed: t.speed * slow, calmStep: t.calmStep / slow,
     pattern: t.pattern.slice(), maxHp: hp, hp, charge: Math.random() * 0.25, step: 0,
     stunUntil: 0, stunWords: 0, burn: null, burnAcc: 0, burnTurns: 0, burnPer: 0, phase2on: false, el: null };
@@ -4627,7 +4636,7 @@ function newTile() {
   return { ch: BAG[rnd(BAG.length)], owner: Math.random() < OWN_SHARE[HEROES.length] ? rnd(HEROES.length) : -1, lockUntil: 0, lockWords: 0, flood: false, pop: true };
 }
 function startBattle(node) {
-  const def = { ...node.battle, scale: battleScale(node.battle.scale, node.battle.enemies) };
+  const def = { ...node.battle, scale: battleScale(node.battle.scale, node.battle.enemies, node.battle.strong, !!node.battle.ambush) };
   B = S.battle = {
     node, def, enemies: def.enemies.slice(0, FOE_SLOTS).map((k, i) => makeEnemy(k, i, def.scale, i === def.strong)),
     queue: def.enemies.slice(FOE_SLOTS).map((k, j) => ({ key: k, strong: j + FOE_SLOTS === def.strong })), target: 0, grid: [], path: [], typed: '', nopath: false,

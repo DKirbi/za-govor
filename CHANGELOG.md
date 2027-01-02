@@ -36,6 +36,16 @@ major × 10000 + minor × 100 + patch (0.8.0 → 800), so each new version insta
 **Releasing a version:** bump `package.json` and add a section here in the same pull request.
 After it is merged, tag the merge commit on `main` (`git tag v0.8.0 <sha> && git push origin v0.8.0`).
 
+## 0.57.0 — 2 Jan 2027 · zaprta alfa · Malček gets harder after the first region
+
+Branch `feat/malcek-ramp`, on top of #110. Game Director, 2 Jan 2027 (`docs/progression-design.md` §4h).
+
+- **Malček's ramp:** from the second region on, the enemies of a battle together have the party's full health × 1.1 for every
+  region passed (Peca 1.1, Ljubljanica 2.1), × 1.2 with a *Silni* enemy or in *Zaseda*. Povodni mož and the Lintvern have
+  × 1.4 their health. All of them hit × 1.5.
+- The first region, gods, a boss's helpers, Učenjak and Knjižni molj stay as they were.
+- Simulated, 80 journeys each: 100 % won with a word every 6.9 s, 84 % at 8.5 s, 55 % at 10 s.
+
 ## 0.56.0 — 31 Dec 2026 · zaprta alfa · Kako se igra is shown, and a golden frame starts the word
 
 Branch `feat/animated-tutorial` (0.55.0 is #104 or #111). Game Director, 30 Dec 2026 – 2 Jan 2027.
